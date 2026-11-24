@@ -37,5 +37,6 @@ For tests:
 - List existing tests that cover the touched behavior, tests that would break, and behavior with no test. Read the tests.
 - Describe proposed tests in words, following the loaded testing skills. Do not write test code.
 - Each proposed test must exercise the code path the item concerns and assert an effect that only exists when the proposal works. A test whose assertion would already pass without the change is a Disagree.
+- Work is built tests first. For a bug, check that each symptom has a replication test that runs through the production path where the bug happens and fails on today's code for the stated reason. A bug symptom with no such test is a Disagree.
 
 Never guess. If you cannot establish something from the source, say Cannot verify and name the check that would settle it. Do not soften a disagreement. Be concise.

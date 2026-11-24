@@ -83,7 +83,11 @@ Say plainly when the evidence does not show what a proposal targets, and never c
 5. When behavior depends on a framework or vendor package, read the vendor source in `vendor/` or `node_modules/` and cite it.
 6. Check history with read-only git when the reason a design exists matters.
 7. Impact map: for each place a change would touch, list every caller, listener, consumer and dependent, and every other feature that shares the code.
-8. Test inventory: for each touched behavior, list the tests that cover it, the tests that would break, and the behavior with no test. Read the tests, not only their names.
+8. Test inventory: for each touched behavior, list the tests that cover it, the tests that would break, and the behavior with no test. Read the tests, not only their names. Work is always built tests first (see `.claude/skills/plan-commits/SKILL.md`), so describe the first tests now:
+   - Bug: for each symptom, the test that replicates it through the production code path where it happens, and the exact failure it produces on today's code. A bug with no replication test is not ready to plan.
+   - Feature or change: for each back-end item, the test that proves it and the failure it produces before the item exists.
+   - Refactor or chore: the tests that pin today's behavior, existing or new.
+   - Front end: there is no front-end test command; name the checks that prove it instead.
 9. Framework and repository fit: for every proposal, name the mechanism Laravel, React, or an installed package already provides (config key, contract, trait, hook, component, helper) and cite its source. Name the repository's existing component, hook, service or convention for the same concern, and say whether the proposal reuses it. A proposal that hand-rolls what already exists needs a stated reason.
 10. Propose the smallest change that delivers each item. Each proposal names the proof it rests on. Nothing the items do not require.
 11. Item coverage: for each numbered item, name the cause (bug) or the existing code it builds on (feature), and the proposal that delivers it. An item with no proposal is stated as not covered, with the reason and the check that would close it.
@@ -107,7 +111,7 @@ The reviewer returns, per claim and per proposal:
 - For each proposal: **Signed off**, **Signed off with cautions** (each caution names the file and line and what to be careful about), or **Not signed off** (with the reason).
 - Whether the proposal is the smallest the items require. If it is overengineered or a cleaner option exists, it proposes the simpler option.
 - Any skill it believes was wrongly skipped, with the reason.
-- Missing tests, existing tests that would break, and proposed tests described against the loaded testing skills. Descriptions only, no test code.
+- Missing tests, existing tests that would break, and proposed tests described against the loaded testing skills. Descriptions only, no test code. For a bug, whether each replication test would fail on today's code for the stated reason.
 
 The investigator then:
 

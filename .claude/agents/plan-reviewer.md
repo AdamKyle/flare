@@ -20,7 +20,9 @@ For the plan as a whole:
 - Items: for each numbered item, name the commits that deliver it. An item no commit delivers must be stated in the plan as not delivered, with the reason. Name any that are neither delivered nor stated.
 - Coverage: every agreed proposal maps to at least one commit, and no commit does anything the agreed proposals do not require. Name anything missing or extra.
 - Consistency: the plan does not contradict the investigation text (fields, argument style, files, components, order). Name each contradiction with both locations.
-- Order: each commit's dependencies are real, and the repository works after each commit. The only exception is a commit marked `red` (failing tests only) that is immediately followed by the commit that makes them pass.
+- Order: each commit's dependencies are real, and the repository works after every `green`, `pin` and `ui` commit. A `red` commit (failing tests only) must be immediately followed by the `green` commit that makes exactly those tests pass.
+- Tests first: every back-end change is a `red` then `green` pair; no back-end production change appears without a preceding `red` commit that tests it. A `red` commit touches only tests, a `green` commit touches no tests, a `pin` commit adds passing tests for no-behavior-change work, and a `ui` commit touches only front-end files. For a bug, the first `red` commit replicates each symptom through the production path where it happens. Name any commit that breaks these rules.
+- Subjects: each commit's planned subject is 72 characters or fewer and starts with a past-tense verb as defined in `.claude/skills/implement-commits/SKILL.md`.
 - Gaps: name any question the plan leaves unanswered, any assumption not tagged Verified, Inferred or Unknown, and any step that depends on something not yet established.
 
 For every commit:
@@ -30,7 +32,7 @@ For every commit:
   - each commit carries tests or names existing tests that stay green, and names the commands that prove it;
   - each test runs through the production code path the item concerns, not only a sibling path;
   - each test asserts an effect that exists only when the commit works; an assertion that would already hold without the change is a disagreement;
-  - red commits fail for the stated reason, and the paired commit turns exactly those tests green;
+  - each `red` test states its expected failure, that failure is what today's code would produce, and the paired `green` commit turns exactly those tests green;
   - nothing else already covers it. Read the existing tests.
 - Check it against every loaded skill and cite the rule lines. Any departure from any rule is Not signed off. There are no approved deviations.
 - Framework and repository fit: look in `vendor/` and `node_modules/` for what Laravel, React or the installed package already provides, and for the repository's existing component, hook, service or convention for the same concern. Say whether the commit uses them.

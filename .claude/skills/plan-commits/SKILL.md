@@ -49,11 +49,20 @@ The plan names two branches at the top:
 ## Commit rules
 
 - At most 150 added lines per commit, tests included. The plan targets 120 or fewer estimated lines for margin. Estimates are estimates; the implement step measures real added lines with `git diff --numstat` and stops if a commit exceeds 150.
-- Each commit carries tests, or names the existing tests that must stay green because it changes no behavior. Front-end commits name the checks that prove them (type check, lint, unused files, build) in addition to any tests the loaded skills require.
-- Each commit leaves the repository working. One exception: a `red` commit that adds only failing tests, immediately followed by the commit that makes them pass. Each pair states which tests are red and why they fail. Each commit in a pair still counts its own lines toward 150.
+- Tests first, always. Back-end work is planned as alternating pairs:
+  - a `red` commit that adds or changes only tests, and those tests fail;
+  - immediately followed by a `green` commit that changes only production code and turns exactly those tests green;
+  - then the next `red` commit, and so on.
+  A `red` commit never touches production code. A `green` commit never touches tests. Each commit counts its own lines toward 150.
+- Every `red` entry states, per test, the exact failure expected (the failing assertion and why, or the missing class, method, route or column) and the production path the test runs through.
+- Bugs: the first `red` commit replicates each reported symptom through the production code path where it happens, so the bug is shown to exist before it is fixed. The `green` commit is the fix, and turning those tests green proves it cannot happen again.
+- Features and changes: each `red` commit tests the back-end behavior of the items its `green` commit delivers.
+- Refactors and chores with no behavior change: a failing test is impossible, so the first commit is a `pin` commit that adds tests describing today's behavior, which pass now. The following commits change code and keep them green. If existing tests already pin the behavior, name them instead of adding a `pin` commit.
+- Front end: there is no front-end test command (see the loaded front-end skills). Front-end commits are single commits, marked `ui`, proven by `yarn lint`, `yarn type-check`, `yarn unused-files-check` and `yarn build`.
+- The repository works after every `green`, `pin` and `ui` commit. Only a `red` commit leaves failing tests, and the next commit is always its `green`.
 - A commit that cannot be divided and exceeds 150 is flagged to the user with the reason.
 - Every commit follows every loaded skill with no deviations. A commit that needs a rule departure is not planned; stop and show the user the rule.
-- Tests prove the item. Each test runs through the production code path the item concerns, and asserts an effect that exists only when the commit works. Each test entry names the assertion that fails without the commit. An assertion on state that already held before the change does not count.
+- Tests prove the item. Each test runs through the production code path the item concerns, and asserts an effect that exists only when the paired `green` commit works. An assertion on state that already held before the change does not count.
 - Every item on the entry is either delivered by named commits or stated as not delivered by this plan, with the reason.
 - The plan never contradicts the investigation sections of the page. If planning shows the investigation text is wrong, the investigation is corrected first (through Phase 3), not overridden in the plan.
 
@@ -86,11 +95,12 @@ Plan header: work type, base branch, work branch, Skills applied.
 
 Plan format, per commit:
 
-- Id and title; `red` marker if applicable.
+- Id, title, and marker: `red`, `green`, `pin` or `ui`. A `green` entry names the `red` commit it turns green.
 - The items it serves.
 - Files touched and what changes, in words.
-- Tests and checks: tests added (described per the loaded testing skills, no test code), existing tests that stay green, and the commands that prove the commit.
-- Estimated added lines, with the split between code and tests.
+- Tests and checks: for `red` and `pin`, the tests added or changed (described per the loaded testing skills, no test code) and, for `red`, the exact failure each one is expected to produce; for `green`, the `red` tests it turns green and the existing tests that stay green; for `ui`, the front-end checks; and the commands that prove the commit.
+- Estimated added lines.
+- Commit subject: 72 characters or fewer, starting with a past-tense verb (see the commit subject rule in `.claude/skills/implement-commits/SKILL.md`).
 - Dependencies (earlier commits, open unknowns).
 - Skill rules it follows, with skill name and line citations.
 - Done when.
