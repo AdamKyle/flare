@@ -10,6 +10,7 @@ use App\Game\Automation\Services\AutomationRestrictionService;
 use App\Game\Battle\Events\AttackTimeOutEvent;
 use App\Game\Battle\Handlers\BattleEventHandler;
 use App\Game\Battle\ServerFight\MonsterPlayerFight;
+use App\Game\BattleRewardProcessing\Enums\BattleRewardRequestPriority;
 use App\Game\BattleRewardProcessing\Jobs\BattleAttackHandler;
 use App\Game\BattleRewardProcessing\Services\WeeklyBattleService;
 use App\Game\Core\Traits\ResponseBuilder;
@@ -98,7 +99,7 @@ class MonsterFightService
     private function handleMonsterDefeatedDuringSetup(Character $character, array $data, bool $returnData): array
     {
         if (! $returnData) {
-            $this->battleEventHandler->processMonsterDeath($character->id, $data['monster']['id']);
+            $this->battleEventHandler->processMonsterDeath($character->id, $data['monster']['id'], priority: BattleRewardRequestPriority::FIRST);
 
             event(new AttackTimeOutEvent($character));
         }

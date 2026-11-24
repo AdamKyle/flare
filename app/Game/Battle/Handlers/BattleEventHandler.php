@@ -72,14 +72,13 @@ class BattleEventHandler
     }
 
     /**
-     * Processes what we should do when the monster dies.
-     *
-     * - Handles rewarding the player
+     * Claim the weekly fight kill and queue the Character's reward for the Monster's death at the given priority.
      *
      * @param int $characterId
      * @param int $monsterId
      * @param array $context
      * @param BattleRewardRequestSourceType $sourceType
+     * @param BattleRewardRequestPriority $priority
      * @return void
      */
     public function processMonsterDeath(
@@ -87,6 +86,7 @@ class BattleEventHandler
         int $monsterId,
         array $context = [],
         BattleRewardRequestSourceType $sourceType = BattleRewardRequestSourceType::BATTLE,
+        BattleRewardRequestPriority $priority = BattleRewardRequestPriority::SECOND,
     ): void {
         $character = Character::find($characterId);
         $monster = Monster::find($monsterId);
@@ -99,7 +99,7 @@ class BattleEventHandler
 
         $enqueueResult = $this->battleRewardProcessingQueueManager->enqueue(
             $characterId,
-            BattleRewardRequestPriority::SECOND,
+            $priority,
             $sourceType,
             $sourceId,
             [

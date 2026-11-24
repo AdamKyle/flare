@@ -43,11 +43,10 @@ class KingdomUpdateService
     ) {}
 
     /**
-     * Sets the kingdom.
+     * Set the kingdom to update and its owning Character, or no Character when the NPC owns it.
      *
-     * - Grabs the character from the kingdom, assuming the kingdom is not npc owned.
-     *
-     * @return $this
+     * @param Kingdom $kingdom
+     * @return KingdomUpdateService
      */
     public function setKingdom(Kingdom $kingdom): KingdomUpdateService
     {
@@ -65,10 +64,9 @@ class KingdomUpdateService
     }
 
     /**
-     * Get the kingdom.
+     * Return the updated kingdom, or null when it was handed to the NPC or destroyed.
      *
-     * - Can be null due to handing over to the NPC, Destroying it,
-     *   or the NPC kingdom being destroyed.
+     * @return ?Kingdom
      */
     public function getKingdom(): ?Kingdom
     {
@@ -80,7 +78,9 @@ class KingdomUpdateService
     }
 
     /**
-     * Update a kingdom.
+     * Run the hourly kingdom update: NPC hand-over or destruction, over-population, healing, morale, treasury, resources, population and protection.
+     *
+     * @return void
      */
     public function updateKingdom(): void
     {
@@ -227,7 +227,9 @@ class KingdomUpdateService
     }
 
     /**
-     * Is the current population greater than the max population?
+     * Check whether the kingdom's current population is above its max population.
+     *
+     * @return bool
      */
     private function isTheOldManAngry(): bool
     {
@@ -239,11 +241,9 @@ class KingdomUpdateService
     }
 
     /**
-     * Should we give the kingdom to the NPC?
+     * Check whether a player-owned kingdom has never been walked or was last walked 90 or more days ago.
      *
-     * - If the kingdom is not NPC Owned and never been walked, then yes, hand it over.
-     * - If the kingdom has been walked and is not NPC owned, has it been walked in the last 30 days?
-     *   - If the date since last walked is equal to or greater than 30 days, than hand it over.
+     * @return bool
      */
     private function shouldGiveKingdomToNpc(): bool
     {
@@ -263,7 +263,9 @@ class KingdomUpdateService
     }
 
     /**
-     * Get the last time walked in days.
+     * Return the number of days since the kingdom was last walked.
+     *
+     * @return int
      */
     private function getLastTimeWalked(): int
     {
@@ -271,9 +273,9 @@ class KingdomUpdateService
     }
 
     /**
-     * Heal 5% of the damage buildings.
+     * Heal each damaged building that is not in the building queue by 5% of its current durability.
      *
-     * - Only heals if the buildings are not in queue.
+     * @return void
      */
     private function healBuildingsByPercentage(): void
     {
@@ -300,11 +302,9 @@ class KingdomUpdateService
     }
 
     /**
-     * Update the kingdom morale.
+     * Adjust the kingdom morale from its building durability, minus 10% when it has not been walked for 30 or more days.
      *
-     * - If a kingdom has not been walked in 30 days or more, it looses 10% of its morale.
-     * - If a kingdom has buildings whose durability is less than then the buildings max durability
-     *   and the building can increase/decrease the morale it will lose or gain morale based on the durability.
+     * @return void
      */
     private function updateKingdomMorale(): void
     {
@@ -361,12 +361,9 @@ class KingdomUpdateService
     }
 
     /**
-     * Updates a kingdom resources.
+     * Increase wood, clay, stone and iron from each resource building that exists and is not destroyed.
      *
-     * - Updates for each resource: Wood, Clay, Stone and Iron
-     * - If the building does not give resources, move on.
-     * - If the buildings durability is 0 move on.
-     * - Finally increase the resource of the building.
+     * @return void
      */
     private function updateKingdomResources(): void
     {
@@ -375,24 +372,20 @@ class KingdomUpdateService
         foreach ($resources as $resource) {
             $building = $this->kingdom->buildings->where('gives_resources', true)->where('increase_in_'.$resource)->first();
 
-            if ($building->current_durability === 0) {
+            if (is_null($building) || $building->current_durability === 0) {
                 continue;
             }
 
-            if (! is_null($building)) {
-                $this->increaseResource($building, $resource);
-            }
+            $this->increaseResource($building, $resource);
         }
 
         $this->kingdom = $this->kingdom->refresh();
     }
 
     /**
-     * Update the kingdom population.
+     * Grow the kingdom population from the farm, scaled by the farm's durability and capped at the max population.
      *
-     * - Won't update if the Farm durability is below 0.
-     * - Gives partial population based on the durability of the farm building.
-     * - Gives full resources if the building durability is maxed.
+     * @return void
      */
     private function updateKingdomPopulation(): void
     {
@@ -425,7 +418,9 @@ class KingdomUpdateService
     }
 
     /**
-     * Reduce or increase the morale based on the building durability.
+     * Calculate the kingdom morale after building durability effects.
+     *
+     * @return float
      */
     private function reduceOrIncreaseMoraleForBuildings(): float
     {
@@ -433,11 +428,11 @@ class KingdomUpdateService
     }
 
     /**
-     * Increase the resources of the building.
+     * Increase one kingdom resource by the building's output, scaled by the building's durability and capped at the resource max.
      *
-     * - If the building durability is not maxed, we take a percentage
-     *   based on the current dur / max dur and give a percentage of what the building would
-     *   give for resources.
+     * @param KingdomBuilding $building
+     * @param string $resource
+     * @return void
      */
     private function increaseResource(KingdomBuilding $building, string $resource): void
     {
@@ -464,7 +459,10 @@ class KingdomUpdateService
     }
 
     /**
-     * Fetches a skill which effects kingdoms.
+     * Return the Character's Skill that affects kingdoms.
+     *
+     * @param Character $character
+     * @return Skill
      */
     private function getCharacterSkillThatEffectsKingdoms(Character $character): Skill
     {
@@ -474,7 +472,9 @@ class KingdomUpdateService
     }
 
     /**
-     * Fetches the keep building.
+     * Return the kingdom's Keep building.
+     *
+     * @return KingdomBuilding
      */
     private function getTheKeepBuilding(): KingdomBuilding
     {
@@ -484,11 +484,9 @@ class KingdomUpdateService
     }
 
     /**
-     * Alerts the player their kingdom was updated.
+     * Tell the online owner the kingdom was updated when they allow update messages, then push the updated kingdom to them.
      *
-     * - Will send server message if the player is only and has the setting enabled.
-     * - Will send email if the user is not online and has the setting enabled.
-     * - Updates the player kingdom.
+     * @return void
      */
     private function alertUsersOfKingdomRemoval(): void
     {

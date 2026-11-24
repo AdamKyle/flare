@@ -14,14 +14,14 @@
                 :model="$user"
                 modelKey="chat_text_color"
                 :options="[
-                                          'ocean-depths' => 'ocean-depths',
-                                          'memories-grass' => 'memories-grass',
-                                          'depths-despair' => 'depths-despair',
-                                          'lipstick' => 'lipstick',
-                                          'fifties-cheeks' => 'fifties-cheeks',
-                                          'sky-clouds' => 'sky-clouds',
-                                          'golden-sheen' => 'golden-sheen',
-                                        ]"
+                    'ocean-depths' => 'ocean-depths',
+                    'memories-grass' => 'memories-grass',
+                    'depths-despair' => 'depths-despair',
+                    'lipstick' => 'lipstick',
+                    'fifties-cheeks' => 'fifties-cheeks',
+                    'sky-clouds' => 'sky-clouds',
+                    'golden-sheen' => 'golden-sheen',
+                ]"
             />
 
             <x-form-elements.check-box name="chat_is_bold" label="Bold text?" :model="$user" model-key="chat_is_bold" />

@@ -12,6 +12,7 @@ use App\Flare\Models\RaidBossParticipation;
 use App\Game\Battle\Concerns\HandleGivingAncestorItem;
 use App\Game\Battle\Events\UpdateRaidAttacksLeft;
 use App\Game\Battle\Handlers\BattleEventHandler;
+use App\Game\BattleRewardProcessing\Enums\BattleRewardRequestPriority;
 use App\Game\Core\Items\Services\ItemSocketRollService;
 use App\Game\Core\Items\Values\ItemSocketEligibility;
 use App\Game\Maps\Services\Common\UpdateRaidMonstersForLocation;
@@ -19,6 +20,7 @@ use App\Game\Messages\Events\GlobalMessageEvent;
 use App\Game\Messages\Events\ServerMessageEvent;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
@@ -46,15 +48,20 @@ class RaidBossRewardHandler implements ShouldQueue
     }
 
     /**
+     * Queue the Raid Boss kill reward ahead of automated rewards, then hand out the Raid rewards and refresh the Raid monsters.
+     *
+     * @param BattleEventHandler $battleEventHandler
+     * @param ItemSocketEligibility $itemSocketEligibility
+     * @param ItemSocketRollService $itemSocketRollService
      * @return void
      *
-     * @throws \Exception
+     * @throws ModelNotFoundException
      */
     public function handle(BattleEventHandler $battleEventHandler, ItemSocketEligibility $itemSocketEligibility, ItemSocketRollService $itemSocketRollService): void
     {
         $character = Character::find($this->characterId);
 
-        $battleEventHandler->processMonsterDeath($this->characterId, $this->monsterId);
+        $battleEventHandler->processMonsterDeath($this->characterId, $this->monsterId, priority: BattleRewardRequestPriority::FIRST);
 
         if (is_null($this->raidId)) {
             return;
@@ -74,28 +81,37 @@ class RaidBossRewardHandler implements ShouldQueue
     }
 
     /**
-     * Handle the raid boss when its killed.
+     * Announce the Raid Boss kill, give the killer the ancient reward, give the top damage dealers gear, and end all attacks on the boss.
      *
-     * - No one can attack anymore. The attacks will not reset.
-     * - Give ancestral item to winner.
-     * - Give top 10 damage dealers a piece of gear.
+     * @param Character $character
+     * @param Monster $raidBoss
+     * @param ItemSocketEligibility $itemSocketEligibility
+     * @param ItemSocketRollService $itemSocketRollService
+     * @return void
      */
-    private function handleWhenRaidBossIsKilled(Character $charater, Monster $raidBoss, ItemSocketEligibility $itemSocketEligibility, ItemSocketRollService $itemSocketRollService): void
+    private function handleWhenRaidBossIsKilled(Character $character, Monster $raidBoss, ItemSocketEligibility $itemSocketEligibility, ItemSocketRollService $itemSocketRollService): void
     {
-        event(new GlobalMessageEvent($charater->name.' Has slaughted: '.$raidBoss->name.' and has recieved a special Ancient gift from The Poet him self!'));
+        event(new GlobalMessageEvent($character->name.' Has slaughted: '.$raidBoss->name.' and has recieved a special Ancient gift from The Poet him self!'));
 
         $raid = Raid::find($this->raidId);
         $raidBossRecord = RaidBoss::where('raid_id', $raid->id)
             ->where('raid_boss_id', $raidBoss->id)
             ->firstOrFail();
 
-        $this->giveAncientReward($charater, $raid->artifact_item_id);
+        $this->giveAncientReward($character, $raid->artifact_item_id);
 
         $this->giveGearReward($raid, $raidBossRecord, $itemSocketEligibility, $itemSocketRollService);
 
         $this->zeroKilledBossParticipations($raid, $raidBossRecord);
     }
 
+    /**
+     * Set every participant's remaining attacks on the killed Raid Boss to zero and tell each of them.
+     *
+     * @param Raid $raid
+     * @param RaidBoss $raidBoss
+     * @return void
+     */
     private function zeroKilledBossParticipations(Raid $raid, RaidBoss $raidBoss): void
     {
         RaidBossParticipation::where('raid_id', $raid->id)
@@ -120,6 +136,12 @@ class RaidBossRewardHandler implements ShouldQueue
 
     /**
      * Give the top participating Characters their random gear reward for the Raid Boss.
+     *
+     * @param Raid $raid
+     * @param RaidBoss $raidBoss
+     * @param ItemSocketEligibility $itemSocketEligibility
+     * @param ItemSocketRollService $itemSocketRollService
+     * @return void
      */
     private function giveGearReward(Raid $raid, RaidBoss $raidBoss, ItemSocketEligibility $itemSocketEligibility, ItemSocketRollService $itemSocketRollService): void
     {
