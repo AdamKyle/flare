@@ -211,6 +211,7 @@ Controllers, requests, services, values, events, tests, factories, imports, and 
 ## Database And Persistence
 
 * Prefer Eloquent model methods, relationships, scopes, and query builders over raw SQL.
+* Do not run broadcasts, HTTP calls, or other slow side effects inside a database transaction. Dispatch them after commit with `DB::afterCommit` so row locks are not held while they run.
 * Do not use database transactions by default.
 * Use a transaction only when multiple writes must succeed or fail together and there is a real consistency risk.
 * Avoid N+1 queries by eager loading relationships when needed.
