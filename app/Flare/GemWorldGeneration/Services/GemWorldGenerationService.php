@@ -74,7 +74,7 @@ class GemWorldGenerationService
     }
 
     /**
-     * Ensure the generated Location Gem World exists, synchronizing its assets and Locations.
+     * Ensure the generated Location Gem World exists, synchronizing its assets and Locations, or skip a profile that has no Gem World name.
      *
      * @param GameLocationGemParamter $gemParamter
      * @param bool $generateWhenMissing
@@ -83,6 +83,19 @@ class GemWorldGenerationService
     public function generateLocationGem(GameLocationGemParamter $gemParamter, bool $generateWhenMissing = false): GemWorldGenerationResult
     {
         $startedAt = now();
+
+        if (is_null($gemParamter->gem_world_name)) {
+            return $this->result(
+                $gemParamter->name,
+                $this->locationGemProfileLabel($gemParamter),
+                GeneratedGemMapType::LOCATION_GEM,
+                'skipped',
+                $gemParamter->generatedMap,
+                0,
+                $startedAt,
+                'Skipped Location Gem profile with no Gem World name: '.$gemParamter->name,
+            );
+        }
 
         if (! is_null($gemParamter->generatedMap)) {
             return $this->syncExistingGeneratedMap(
