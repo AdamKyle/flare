@@ -43,6 +43,7 @@ Before changing code, inspect the existing implementation, nearby files, related
 * Do not add `declare(strict_types=1);`.
 * Do not make classes `final`.
 * Use constructor property promotion with `private readonly` for injected dependencies when appropriate.
+* Do not add helper methods (private, protected, or public) when making a change. Write the logic inline in the method being changed.
 * Prefer small, focused methods with one clear responsibility.
 * Keep parameter lists short.
 * Avoid deeply nested conditionals.
@@ -63,9 +64,16 @@ Before changing code, inspect the existing implementation, nearby files, related
 * Do not add inline comments.
 * Do not add narrative comments.
 * Do not remove existing comments unless explicitly requested.
-* Add docblocks only when they match existing project style or are needed for complex array shapes/generics.
-* Do not add class-level docblocks unless the nearby project style requires them.
-* When adding a controller, request, service, command, job, event, listener, provider, or model method to an existing file, match the docblock style already used in that file.
+* Classes, interfaces, traits, and enums get no docblock.
+* Every method you add or modify gets a docblock, in this exact shape:
+  * a one-sentence summary (no multi-sentence prose, no rationale or "because" clauses);
+  * a blank ` *` line;
+  * `@param Type $name` for each parameter, in signature order, single space, using the real type (`int`, not `integer`; a by-reference `array &$items` is `@param array $items`);
+  * `@return Type`, omitted only when the method returns `void`;
+  * any existing `@throws` lines may stay after the tags.
+* Constructors are the one exception: `@param` lines only, one per parameter including promoted properties, and no summary sentence.
+* Apply this only to methods you added or modified. Do not document untouched legacy methods in the same file.
+* Test methods are governed by the `phpunit-testing` skill, not by this rule.
 
 ## App Game Module Structure
 

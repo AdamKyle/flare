@@ -41,6 +41,9 @@ Before writing or changing a test, inspect the existing test class, nearby tests
 * Use model factories from `database/factories` to build test data.
 * Keep assertions specific to the single behavior under test.
 * Do not assert on unrelated side effects that are not part of the behavior being verified.
+* `Character::factory()->create()` defaults `user_id` to 1 and `name` to `fake`, and both have enforced constraints. Always pass an explicit `user_id` from a real `User::factory()->create()`, and a distinct `name` whenever a test creates more than one character.
+* Never test that a job re-dispatches itself to the queue. Re-dispatch blocks are marked `@codeCoverageIgnore` and left untested.
+* Each test must fail when the production change it covers is reverted. A test whose assertion already holds before the change does not count.
 
 ## Running Tests
 

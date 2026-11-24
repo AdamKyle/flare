@@ -22,14 +22,14 @@ Check, in this order:
 1. Scope: `git status` and `git diff` show changes only to the files the plan entry names. Run `git diff --numstat` on those files and report the added lines. More than 150 is a finding.
 2. Fidelity: the change does what the plan entry says, nothing more and nothing less. Open each touched file and read the surrounding code.
 3. Purpose: say which reported symptom this commit moves toward fixing and how, with `file:line`. If it does not serve the symptom the plan entry names, that is a finding.
-4. Rules: read `.claude/skills/back-end-conventions/SKILL.md` and `.claude/skills/phpunit-testing/SKILL.md` in full. For each rule that touches this change, give a one-line verdict with the rule's line number. Any departure from any rule is a finding, even if the plan entry asks for it. There are no approved deviations. No new helper methods. Match the formatting and docblock style already used in each touched file.
-5. Test strength: for each added or changed test, name the assertion that fails without the production change and say why. The test must run through the code path the plan entry names and assert an effect that only exists when the fix works. An assertion that would already hold before the failure point is a finding.
+4. Rules: read `.claude/skills/back-end-conventions/SKILL.md` and `.claude/skills/phpunit-testing/SKILL.md` in full; they hold every coding rule, including the docblock rule and the no-helper-methods rule. Check every method the change adds or modifies against every rule that applies, including its docblock, parameter and return types, naming, imports, spacing and comments. For each rule that touches this change, give a one-line verdict with the rule's line number. Any departure from any rule is a finding, even if the plan entry asks for it. There are no approved deviations. Match the formatting already used in each touched file.
+5. Test strength: for each added or changed test, name the assertion that fails without the production change and say why. The test must run through the code path the plan entry names and assert an effect that only exists when the fix works. An assertion that would already hold before the failure point is a finding. For each changed production branch, name the test that fails if that branch is reverted; a changed branch with no such test is a finding.
 6. Tests: run the touched or added tests with `--filter`. For a commit marked `red`, the tests must fail for the reason the plan states and for no other reason. For any other commit they must pass. Say what you ran and the result.
 7. Build: run `yarn build` (and `yarn lint` when `resources/js` is touched) and report the result.
 8. Wording: the added lines and the file contain no mention of Claude, Anthropic, AI, or an agent.
 
 Return one of:
 - **Clean:** every check passed, with the commands run and their results, and the rule verdicts.
-- **Findings:** a numbered list, each with `file:line`, what is wrong, and what the plan or rule requires. A nit is a finding. Do not soften anything.
+- **Findings:** a numbered list, each with `file:line`, what is wrong, the rule or plan line it breaks, and the exact fix: the replacement code or text the fixer should apply, written out in full. A nit is a finding. Do not soften anything.
 
-Never guess. If you cannot establish something, say Cannot verify and name the check. Be concise.
+A claim that something does not exist or has no precedent ("not used anywhere", "no other test mocks it") must include the search command you ran and its result. Never guess. If you cannot establish something, say Cannot verify and name the check. Be concise.
