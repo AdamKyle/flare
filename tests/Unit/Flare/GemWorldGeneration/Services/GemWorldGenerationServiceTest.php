@@ -254,6 +254,26 @@ class GemWorldGenerationServiceTest extends TestCase
         ]);
     }
 
+    public function test_generate_location_gem_skips_a_profile_without_a_gem_world_name(): void
+    {
+        $gemParamter = $this->createGameLocationGemParamter(['name' => 'Fiery', 'gem_world_name' => null]);
+
+        $service = new GemWorldGenerationService(
+            Mockery::mock(GemWorldImageGenerator::class),
+            Mockery::mock(GemWorldLocationPlacementService::class),
+            Mockery::mock(MapTileGenerationService::class),
+            Mockery::mock(MapBackupAssetService::class),
+        );
+
+        $result = $service->generateLocationGem($gemParamter->fresh());
+
+        $this->assertSame('skipped', $result->status);
+        $this->assertSame('Skipped Location Gem profile with no Gem World name: Fiery', $result->message);
+        $this->assertDatabaseMissing('game_maps', [
+            'game_location_gem_paramter_id' => $gemParamter->id,
+        ]);
+    }
+
     public function test_generate_location_gem_is_skipped_when_locations_already_exist(): void
     {
         $gemParamter = $this->createGameLocationGemParamter(['name' => 'Fiery']);
