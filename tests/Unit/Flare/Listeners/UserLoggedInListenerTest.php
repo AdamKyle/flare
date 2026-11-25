@@ -167,4 +167,42 @@ class UserLoggedInListenerTest extends TestCase
 
         Event::assertDispatchedTimes(AdminStatisticsDashboardUpdated::class, 1);
     }
+
+    public function test_same_day_with_an_already_recorded_user_id_still_broadcasts_the_whos_playing_update(): void
+    {
+        $user = $this->createUser();
+        $this->createUserSiteAccessStatistics(['amount_signed_in' => 3, 'amount_registered' => 1, 'invalid_ips' => ['1.1.1.1'], 'invalid_user_ids' => [$user->id]]);
+
+        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
+
+        (new UserLoggedInListener())->handle(new Login('web', $user, false));
+
+        Event::assertDispatchedTimes(WhosPlayingStatisticsUpdated::class, 1);
+    }
+
+    public function test_same_day_with_null_invalid_ips_starts_the_ip_list_with_the_user(): void
+    {
+        $otherUser = $this->createUser();
+        $this->createUserSiteAccessStatistics(['amount_signed_in' => 3, 'amount_registered' => 1, 'invalid_ips' => null, 'invalid_user_ids' => [$otherUser->id]]);
+        $user = $this->createUser();
+
+        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
+
+        (new UserLoggedInListener())->handle(new Login('web', $user, false));
+
+        $record = UserSiteAccessStatistics::where('amount_signed_in', 4)->first();
+
+        $this->assertSame([$user->ip_address], $record->invalid_ips);
+    }
+
+    public function test_will_be_deleted_is_kept_when_the_user_has_no_character(): void
+    {
+        $user = $this->createUser(['will_be_deleted' => true]);
+
+        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
+
+        (new UserLoggedInListener())->handle(new Login('web', $user, false));
+
+        $this->assertTrue($user->fresh()->will_be_deleted);
+    }
 }
