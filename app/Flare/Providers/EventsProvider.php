@@ -22,30 +22,20 @@ class EventsProvider extends ServiceProvider
             UpdateSkillListener::class,
         ],
 
-        // When a user logs in.
+        // When a user logs in. The session is recorded first so the Who's Playing announcement counts it.
         Login::class => [
-            UserLoggedInListener::class,
             RecordUserLoginTimeListener::class,
+            UserLoggedInListener::class,
         ],
 
         Logout::class => [
             RecordUserLogOutTimeListener::class,
         ],
 
-        // When a user is registered.
+        // When a user is registered. The session is recorded first so the Who's Playing announcement counts it.
         Registered::class => [
-            UserRegisteredListener::class,
             RecordUserLoginTimeListener::class,
+            UserRegisteredListener::class,
         ],
     ];
-
-    /**
-     * Bootstrap services.
-     *
-     * @return void
-     */
-    public function boot()
-    {
-        parent::boot();
-    }
 }
