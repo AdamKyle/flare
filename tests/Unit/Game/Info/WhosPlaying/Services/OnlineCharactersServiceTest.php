@@ -1,0 +1,115 @@
+<?php
+
+namespace Tests\Unit\Game\Info\WhosPlaying\Services;
+
+use App\Game\Info\WhosPlaying\Services\OnlineCharactersService;
+use App\Game\Info\WhosPlaying\Values\WhosPlayingPeriod;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Setup\Character\CharacterFactory;
+use Tests\TestCase;
+use Tests\Traits\CreateUserLoginDuration;
+
+class OnlineCharactersServiceTest extends TestCase
+{
+    use CreateUserLoginDuration, RefreshDatabase;
+
+    public function test_lists_a_character_with_an_open_session_and_a_fresh_heartbeat(): void
+    {
+        $this->travelTo('2026-01-01 12:00:00');
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+
+        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::Now, 10, 1);
+
+        $this->assertSame(1, $page->total());
+        $this->assertSame($character->user_id, $page->items()[0]->user_id);
+    }
+
+    public function test_excludes_a_character_whose_heartbeat_is_older_than_thirty_minutes(): void
+    {
+        $this->travelTo('2026-01-01 12:00:00');
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 10:00:00',
+            'last_heart_beat' => '2026-01-01 11:00:00',
+            'last_activity' => '2026-01-01 11:00:00',
+        ]);
+
+        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::Now, 10, 1);
+
+        $this->assertSame(0, $page->total());
+    }
+
+    public function test_lists_the_longest_online_character_first(): void
+    {
+        $this->travelTo('2026-01-01 12:00:00');
+        $recent = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $longest = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $recent->user_id,
+            'logged_in_at' => '2026-01-01 11:30:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $longest->user_id,
+            'logged_in_at' => '2026-01-01 10:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+
+        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::Now, 10, 1);
+
+        $this->assertSame($longest->user_id, $page->items()[0]->user_id);
+    }
+
+    public function test_sums_the_completed_sessions_of_a_character_over_the_period(): void
+    {
+        $this->travelTo('2026-01-01 12:00:00');
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 08:00:00',
+            'logged_out_at' => '2026-01-01 08:10:00',
+            'last_heart_beat' => '2026-01-01 08:10:00',
+            'last_activity' => '2026-01-01 08:10:00',
+            'duration_in_seconds' => 600,
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2025-12-31 08:00:00',
+            'logged_out_at' => '2025-12-31 08:15:00',
+            'last_heart_beat' => '2025-12-31 08:15:00',
+            'last_activity' => '2025-12-31 08:15:00',
+            'duration_in_seconds' => 900,
+        ]);
+
+        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LastSevenDays, 10, 1);
+
+        $this->assertSame(1500, $page->items()[0]->total_duration);
+    }
+
+    public function test_excludes_sessions_older_than_the_period(): void
+    {
+        $this->travelTo('2026-01-01 12:00:00');
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2025-12-20 08:00:00',
+            'logged_out_at' => '2025-12-20 08:10:00',
+            'last_heart_beat' => '2025-12-20 08:10:00',
+            'last_activity' => '2025-12-20 08:10:00',
+            'duration_in_seconds' => 600,
+        ]);
+
+        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LastSevenDays, 10, 1);
+
+        $this->assertSame(0, $page->total());
+    }
+}
