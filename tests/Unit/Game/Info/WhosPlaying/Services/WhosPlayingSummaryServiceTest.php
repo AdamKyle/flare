@@ -28,6 +28,19 @@ class WhosPlayingSummaryServiceTest extends TestCase
         $this->assertSame(['today' => 2, 'last_hour' => 1, 'last_month' => 3, 'last_year' => 4], $summary['signup_summary']);
     }
 
+    public function test_counts_sign_ups_made_exactly_at_the_start_of_each_window(): void
+    {
+        $this->travelTo('2026-01-01 12:00:00');
+        $this->createUser(['created_at' => '2026-01-01 00:00:00']);
+        $this->createUser(['created_at' => '2026-01-01 11:00:00']);
+        $this->createUser(['created_at' => '2025-12-01 12:00:00']);
+        $this->createUser(['created_at' => '2025-01-01 12:00:00']);
+
+        $summary = (new WhosPlayingSummaryService(new OnlineCharactersService))->summary();
+
+        $this->assertSame(['today' => 2, 'last_hour' => 1, 'last_month' => 3, 'last_year' => 4], $summary['signup_summary']);
+    }
+
     public function test_counts_logins_for_the_last_hour_today_last_month_and_last_year(): void
     {
         $this->travelTo('2026-01-01 12:00:00');
