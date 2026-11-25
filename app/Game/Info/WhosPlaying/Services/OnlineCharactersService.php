@@ -27,6 +27,16 @@ class OnlineCharactersService
     }
 
     /**
+     * Count the characters with an open session and a heartbeat in the last thirty minutes.
+     *
+     * @return int
+     */
+    public function countOnline(): int
+    {
+        return $this->onlineQuery()->count();
+    }
+
+    /**
      * Build the query for characters with an open session and a heartbeat in the last thirty minutes.
      *
      * @return Builder
