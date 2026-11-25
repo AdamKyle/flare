@@ -53,6 +53,8 @@ class RecordUserLogOutTimeListenerTest extends TestCase
 
     public function test_closes_the_open_session_and_broadcasts_statistics_updates(): void
     {
+        Carbon::setTestNow('2026-07-19 12:00:00');
+
         $user = $this->createUser();
         $session = $this->createUserLoginDuration([
             'user_id' => $user->id,
@@ -68,8 +70,8 @@ class RecordUserLogOutTimeListenerTest extends TestCase
         (new RecordUserLogOutTimeListener())->handle(new Logout('web', $user));
 
         $session->refresh();
-        $this->assertNotNull($session->logged_out_at);
-        $this->assertNotNull($session->duration_in_seconds);
+        $this->assertTrue($session->logged_out_at->equalTo(now()));
+        $this->assertSame(3600, $session->duration_in_seconds);
         Event::assertDispatched(AdminStatisticsDashboardUpdated::class);
         Event::assertDispatched(WhosPlayingStatisticsUpdated::class);
     }
