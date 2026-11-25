@@ -307,7 +307,6 @@ return [
         App\Game\Character\Builders\StatDetailsBuilder\Providers\ServiceProvider::class,
         App\Game\Character\CharacterCreation\Providers\ServiceProvider::class,
         App\Game\Character\CharacterInventory\Providers\ServiceProvider::class,
-        App\Game\Core\Providers\ServiceProvider::class,
         App\Game\Battle\Providers\ServiceProvider::class,
         App\Game\BattleRewardProcessing\Providers\ServiceProvider::class,
         App\Game\Messages\Providers\EventsProvider::class,
