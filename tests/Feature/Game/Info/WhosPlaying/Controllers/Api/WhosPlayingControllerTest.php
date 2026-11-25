@@ -4,12 +4,14 @@ namespace Tests\Feature\Game\Info\WhosPlaying\Controllers\Api;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
+use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateUser;
+use Tests\Traits\CreateUserLoginDuration;
 
 class WhosPlayingControllerTest extends TestCase
 {
-    use CreateUser, RefreshDatabase;
+    use CreateUser, CreateUserLoginDuration, RefreshDatabase;
 
     public function test_returns_the_summary_to_a_visitor_who_is_not_logged_in(): void
     {
@@ -42,5 +44,87 @@ class WhosPlayingControllerTest extends TestCase
         $response = $this->getJson('/api/information/whos-playing/summary');
 
         $response->assertStatus(429);
+    }
+
+    public function test_lists_the_characters_online_now_when_no_period_is_given(): void
+    {
+        $this->travelTo('2026-01-01 12:00:00');
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+
+        $response = $this->getJson('/api/information/whos-playing/characters');
+
+        $response->assertOk();
+        $response->assertJsonCount(1, 'data');
+        $response->assertJsonPath('data.0.name', $character->name);
+        $response->assertJsonPath('data.0.duration', 3600);
+    }
+
+    public function test_lists_the_time_played_by_each_character_over_the_period(): void
+    {
+        $this->travelTo('2026-01-01 12:00:00');
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 08:00:00',
+            'logged_out_at' => '2026-01-01 08:10:00',
+            'last_heart_beat' => '2026-01-01 08:10:00',
+            'last_activity' => '2026-01-01 08:10:00',
+            'duration_in_seconds' => 600,
+        ]);
+
+        $response = $this->getJson('/api/information/whos-playing/characters?period=7');
+
+        $response->assertOk();
+        $response->assertJsonPath('data.0.name', $character->name);
+        $response->assertJsonPath('data.0.duration', 600);
+    }
+
+    public function test_returns_only_the_requested_page_of_characters(): void
+    {
+        $this->travelTo('2026-01-01 12:00:00');
+        $first = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $first->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $second = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $second->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+
+        $response = $this->getJson('/api/information/whos-playing/characters?per_page=1&page=2');
+
+        $response->assertOk();
+        $response->assertJsonCount(1, 'data');
+        $response->assertJsonPath('meta.pagination.current_page', 2);
+        $response->assertJsonPath('meta.pagination.total', 2);
+        $response->assertJsonPath('meta.can_load_more', false);
+    }
+
+    public function test_rejects_a_period_that_is_not_offered(): void
+    {
+        $response = $this->getJson('/api/information/whos-playing/characters?period=5');
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('period');
+    }
+
+    public function test_rejects_more_than_fifty_characters_per_page(): void
+    {
+        $response = $this->getJson('/api/information/whos-playing/characters?per_page=51');
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('per_page');
     }
 }
