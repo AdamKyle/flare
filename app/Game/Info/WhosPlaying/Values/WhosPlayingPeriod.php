@@ -4,10 +4,10 @@ namespace App\Game\Info\WhosPlaying\Values;
 
 enum WhosPlayingPeriod: int
 {
-    case Now = 0;
-    case LastSevenDays = 7;
-    case LastFourteenDays = 14;
-    case LastMonth = 31;
+    case NOW = 0;
+    case LAST_SEVEN_DAYS = 7;
+    case LAST_FOURTEEN_DAYS = 14;
+    case LAST_MONTH = 31;
 
     /**
      * Determine whether the period means who is online right now.
@@ -16,6 +16,6 @@ enum WhosPlayingPeriod: int
      */
     public function isNow(): bool
     {
-        return $this === self::Now;
+        return $this === self::NOW;
     }
 }
