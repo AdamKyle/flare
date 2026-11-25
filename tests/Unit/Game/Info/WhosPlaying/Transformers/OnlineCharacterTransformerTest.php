@@ -17,7 +17,7 @@ class OnlineCharacterTransformerTest extends TestCase
     public function test_transforms_an_online_session_into_the_public_character_row(): void
     {
         $this->travelTo('2026-01-01 12:00:00');
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->assignAutomation([])->getCharacter();
         $this->createUserLoginDuration([
             'user_id' => $character->user_id,
             'logged_in_at' => '2026-01-01 11:00:00',
@@ -32,7 +32,7 @@ class OnlineCharacterTransformerTest extends TestCase
             'name' => $character->name,
             'level' => $character->level,
             'map' => 'Surface',
-            'currently_exploring' => false,
+            'currently_exploring' => true,
             'duration' => 3600,
             'last_activity' => $session->last_activity->toIso8601String(),
         ], $row);
