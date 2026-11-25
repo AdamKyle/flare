@@ -2,7 +2,6 @@
 
 namespace App\Game\Core\Events;
 
-use App\Game\Core\Services\WhosPlayingStatisticsService;
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
@@ -13,27 +12,33 @@ class WhosPlayingStatisticsUpdated implements ShouldBroadcastNow
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public array $snapshot;
-
-    public function __construct(?array $snapshot = null)
-    {
-        $this->snapshot = $snapshot ?? resolve(WhosPlayingStatisticsService::class)->snapshot();
-    }
-
+    /**
+     * Broadcast on the public Who's Playing channel.
+     *
+     * @return Channel
+     */
     public function broadcastOn(): Channel
     {
         return new Channel('whos-playing-statistics');
     }
 
+    /**
+     * Name the Who's Playing statistics broadcast event.
+     *
+     * @return string
+     */
     public function broadcastAs(): string
     {
         return 'whos.playing.statistics.updated';
     }
 
+    /**
+     * Return the empty Who's Playing statistics broadcast payload.
+     *
+     * @return array
+     */
     public function broadcastWith(): array
     {
-        return [
-            'snapshot' => $this->snapshot,
-        ];
+        return [];
     }
 }
