@@ -333,4 +333,70 @@ class OnlineCharactersServiceTest extends TestCase
 
         $this->assertSame(1, $counts[$surface->id]);
     }
+
+    public function test_counts_a_character_with_two_open_sessions_once_in_the_online_total(): void
+    {
+        $this->travelTo('2026-01-01 12:00:00');
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 11:40:00',
+            'last_heart_beat' => '2026-01-01 11:40:00',
+            'last_activity' => '2026-01-01 11:40:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 11:40:05',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+
+        $total = (new OnlineCharactersService)->countOnline();
+
+        $this->assertSame(1, $total);
+    }
+
+    public function test_lists_a_character_with_two_open_sessions_once(): void
+    {
+        $this->travelTo('2026-01-01 12:00:00');
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 11:40:00',
+            'last_heart_beat' => '2026-01-01 11:40:00',
+            'last_activity' => '2026-01-01 11:40:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 11:40:05',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+
+        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1);
+
+        $this->assertSame(1, $page->total());
+    }
+
+    public function test_lists_the_latest_open_session_of_a_character_with_two(): void
+    {
+        $this->travelTo('2026-01-01 12:00:00');
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 11:40:00',
+            'last_heart_beat' => '2026-01-01 11:40:00',
+            'last_activity' => '2026-01-01 11:40:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 11:40:05',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+
+        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1);
+
+        $this->assertSame('2026-01-01 11:40:05', $page->items()[0]->logged_in_at->toDateTimeString());
+    }
 }
