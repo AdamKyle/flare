@@ -65,6 +65,14 @@ class WhosPlayingControllerTest extends TestCase
         $response->assertJsonPath('data.0.duration', 3600);
     }
 
+    public function test_pages_ten_characters_at_a_time_by_default(): void
+    {
+        $response = $this->getJson('/api/information/whos-playing/characters');
+
+        $response->assertOk();
+        $response->assertJsonPath('meta.pagination.per_page', 10);
+    }
+
     public function test_lists_the_time_played_by_each_character_over_the_period(): void
     {
         $this->travelTo('2026-01-01 12:00:00');
@@ -118,6 +126,22 @@ class WhosPlayingControllerTest extends TestCase
 
         $response->assertStatus(422);
         $response->assertJsonValidationErrors('period');
+    }
+
+    public function test_rejects_a_page_size_below_one(): void
+    {
+        $response = $this->getJson('/api/information/whos-playing/characters?per_page=0');
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('per_page');
+    }
+
+    public function test_rejects_a_page_below_one(): void
+    {
+        $response = $this->getJson('/api/information/whos-playing/characters?page=0');
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('page');
     }
 
     public function test_rejects_more_than_fifty_characters_per_page(): void
