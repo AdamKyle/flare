@@ -47,47 +47,6 @@ class UserLoggedInListenerTest extends TestCase
         Event::assertNotDispatched(UpdateSiteStatisticsChart::class);
     }
 
-    public function test_new_day_creates_a_new_statistics_record(): void
-    {
-        $this->createUserSiteAccessStatistics(['amount_signed_in' => 3, 'amount_registered' => 1, 'invalid_ips' => [], 'invalid_user_ids' => [], 'created_at' => now()->subDays(2)]);
-        $user = $this->createUser();
-
-        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
-
-        (new UserLoggedInListener())->handle(new Login('web', $user, false));
-
-        $this->assertSame(2, UserSiteAccessStatistics::count());
-    }
-
-    public function test_same_day_with_null_invalid_user_ids_increments_signed_in(): void
-    {
-        $existing = $this->createUserSiteAccessStatistics(['amount_signed_in' => 3, 'amount_registered' => 1, 'invalid_ips' => null, 'invalid_user_ids' => null]);
-        $user = $this->createUser();
-
-        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
-
-        (new UserLoggedInListener())->handle(new Login('web', $user, false));
-
-        $this->assertSame(2, UserSiteAccessStatistics::count());
-        $latest = UserSiteAccessStatistics::where('amount_signed_in', $existing->amount_signed_in + 1)->first();
-        $this->assertSame($existing->amount_signed_in + 1, $latest->amount_signed_in);
-    }
-
-    public function test_same_day_with_a_new_user_id_appends_and_increments(): void
-    {
-        $otherUser = $this->createUser();
-        $existing = $this->createUserSiteAccessStatistics(['amount_signed_in' => 3, 'amount_registered' => 1, 'invalid_ips' => ['1.1.1.1'], 'invalid_user_ids' => [$otherUser->id]]);
-        $user = $this->createUser();
-
-        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
-
-        (new UserLoggedInListener())->handle(new Login('web', $user, false));
-
-        $latest = UserSiteAccessStatistics::where('amount_signed_in', $existing->amount_signed_in + 1)->first();
-        $this->assertSame($existing->amount_signed_in + 1, $latest->amount_signed_in);
-        $this->assertContains($user->id, $latest->invalid_user_ids);
-    }
-
     public function test_same_day_with_an_already_recorded_user_id_does_not_create_a_new_record(): void
     {
         $user = $this->createUser();
@@ -128,5 +87,84 @@ class UserLoggedInListenerTest extends TestCase
         (new UserLoggedInListener())->handle(new Login('web', $user, false));
 
         $this->assertFalse($user->fresh()->will_be_deleted);
+    }
+
+    public function test_first_login_record_starts_the_counts_with_the_user(): void
+    {
+        $user = $this->createUser();
+
+        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
+
+        (new UserLoggedInListener())->handle(new Login('web', $user, false));
+
+        $record = UserSiteAccessStatistics::first();
+
+        $this->assertSame(1, $record->amount_signed_in);
+        $this->assertSame(0, $record->amount_registered);
+        $this->assertSame([$user->ip_address], $record->invalid_ips);
+        $this->assertSame([$user->id], $record->invalid_user_ids);
+    }
+
+    public function test_new_day_record_restarts_the_counts_with_the_user(): void
+    {
+        $this->createUserSiteAccessStatistics(['amount_signed_in' => 3, 'amount_registered' => 1, 'invalid_ips' => ['1.1.1.1'], 'invalid_user_ids' => [99], 'created_at' => now()->subDays(2)]);
+        $user = $this->createUser();
+
+        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
+
+        (new UserLoggedInListener())->handle(new Login('web', $user, false));
+
+        $record = UserSiteAccessStatistics::where('amount_signed_in', 1)->first();
+
+        $this->assertSame(2, UserSiteAccessStatistics::count());
+        $this->assertSame(0, $record->amount_registered);
+        $this->assertSame([$user->ip_address], $record->invalid_ips);
+        $this->assertSame([$user->id], $record->invalid_user_ids);
+    }
+
+    public function test_same_day_with_a_new_user_id_carries_the_counts_and_appends_the_user(): void
+    {
+        $otherUser = $this->createUser();
+        $this->createUserSiteAccessStatistics(['amount_signed_in' => 3, 'amount_registered' => 1, 'invalid_ips' => ['1.1.1.1'], 'invalid_user_ids' => [$otherUser->id]]);
+        $user = $this->createUser();
+
+        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
+
+        (new UserLoggedInListener())->handle(new Login('web', $user, false));
+
+        $record = UserSiteAccessStatistics::where('amount_signed_in', 4)->first();
+
+        $this->assertSame(2, UserSiteAccessStatistics::count());
+        $this->assertSame(1, $record->amount_registered);
+        $this->assertSame(['1.1.1.1', $user->ip_address], $record->invalid_ips);
+        $this->assertSame([$otherUser->id, $user->id], $record->invalid_user_ids);
+    }
+
+    public function test_same_day_with_null_invalid_user_ids_starts_the_lists_with_the_user(): void
+    {
+        $this->createUserSiteAccessStatistics(['amount_signed_in' => 3, 'amount_registered' => 1, 'invalid_ips' => ['1.1.1.1'], 'invalid_user_ids' => null]);
+        $user = $this->createUser();
+
+        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
+
+        (new UserLoggedInListener())->handle(new Login('web', $user, false));
+
+        $record = UserSiteAccessStatistics::where('amount_signed_in', 4)->first();
+
+        $this->assertSame(2, UserSiteAccessStatistics::count());
+        $this->assertSame(1, $record->amount_registered);
+        $this->assertSame([$user->ip_address], $record->invalid_ips);
+        $this->assertSame([$user->id], $record->invalid_user_ids);
+    }
+
+    public function test_first_login_record_broadcasts_the_admin_dashboard_update_once(): void
+    {
+        $user = $this->createUser();
+
+        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
+
+        (new UserLoggedInListener())->handle(new Login('web', $user, false));
+
+        Event::assertDispatchedTimes(AdminStatisticsDashboardUpdated::class, 1);
     }
 }
