@@ -37,6 +37,23 @@ class OnlineCharactersService
     }
 
     /**
+     * Count the characters online right now on each map, keyed by the game map id.
+     *
+     * @return array
+     */
+    public function countOnlineByMap(): array
+    {
+        return $this->onlineQuery()
+            ->reorder()
+            ->join('characters', 'characters.user_id', '=', 'user_login_durations.user_id')
+            ->join('maps', 'maps.character_id', '=', 'characters.id')
+            ->selectRaw('maps.game_map_id, COUNT(DISTINCT characters.id) as total')
+            ->groupBy('maps.game_map_id')
+            ->pluck('total', 'game_map_id')
+            ->all();
+    }
+
+    /**
      * Build the query for characters with an open session and a heartbeat in the last thirty minutes.
      *
      * @return Builder
