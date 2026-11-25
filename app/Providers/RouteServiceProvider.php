@@ -20,11 +20,11 @@ class RouteServiceProvider extends ServiceProvider
     protected $namespace = 'App\Http\Controllers';
 
     /**
-     * Define your route model bindings, pattern filters, etc.
+     * Configure the application's rate limiters and boot the route provider.
      *
      * @return void
      */
-    public function boot()
+    public function boot(): void
     {
         $this->configureRateLimiting();
 
@@ -36,30 +36,24 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function configureRateLimiting()
+    private function configureRateLimiting(): void
     {
-
-        // When sending public or private messages
         RateLimiter::for('chat', function (Request $request) {
             return Limit::perMinute(25)->by($request->ip());
         });
 
-        // When fighting monsters
         RateLimiter::for('fighting', function (Request $request) {
             return Limit::perMinute(100)->by($request->ip());
         });
 
-        // When crafting items
         RateLimiter::for('crafting', function (Request $request) {
             return Limit::perMinute(100)->by($request->ip());
         });
 
-        // When enchanting items
         RateLimiter::for('enchanting', function (Request $request) {
             return Limit::perMinute(100)->by($request->ip());
         });
 
-        // When moving around the map (including traversing)
         RateLimiter::for('moving', function (Request $request) {
             return Limit::perMinute(100)->by($request->ip());
         });
@@ -72,8 +66,6 @@ class RouteServiceProvider extends ServiceProvider
      */
     public function map(): void
     {
-
-        // Map Routes:
         $this->mapWebRoutes();
         $this->mapAdminRoutes();
         $this->mapAdminMonitoringWebRoutes();
@@ -98,7 +90,6 @@ class RouteServiceProvider extends ServiceProvider
         $this->mapGamblingRoutes();
         $this->mapEvents();
 
-        // Api Routes:
         $this->mapAdminApiRoutes();
         $this->mapAdminMonitoringApiRoutes();
         $this->mapAdminGameMapsApiRoutes();
@@ -120,16 +111,13 @@ class RouteServiceProvider extends ServiceProvider
         $this->mapInformationApiRoutes();
         $this->mapWhosPlayingApiRoutes();
 
-        // Game Core Api Routes:
         $this->mapGemRoutes();
 
-        // NPC Actions:
         $this->mapSeerActions();
         $this->mapQueenOfHeartsActions();
         $this->mapWorkBenchActions();
         $this->mapLabyrinthOracleRoutes();
 
-        // Game Api Routes
         $this->mapApiRoutes();
         $this->mapCharacterSheetRoutes();
         $this->mapCharacterInventoryRoutes();
@@ -160,11 +148,9 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the "web" routes for the application.
      *
-     * These routes all receive session state, CSRF protection, etc.
-     *
      * @return void
      */
-    protected function mapWebRoutes()
+    private function mapWebRoutes(): void
     {
         Route::middleware('web')
             ->namespace($this->namespace)
@@ -172,11 +158,11 @@ class RouteServiceProvider extends ServiceProvider
     }
 
     /**
-     * Define the Game Core Gem routes.
+     * Define the Gems api routes.
      *
      * @return void
      */
-    protected function mapGemRoutes()
+    private function mapGemRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -187,11 +173,9 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the "api" routes for the application.
      *
-     * These routes are typically stateless.
-     *
      * @return void
      */
-    protected function mapApiRoutes()
+    private function mapApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['api', 'update.player-activity'])
@@ -204,7 +188,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapMonstersApiRoutes()
+    private function mapMonstersApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -217,7 +201,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapGameNpcsApiRoutes()
+    private function mapGameNpcsApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -230,7 +214,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapCharacterSheetRoutes()
+    private function mapCharacterSheetRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -243,7 +227,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapCharacterInventoryRoutes()
+    private function mapCharacterInventoryRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -256,7 +240,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapExplorationAutomationApiRoutes()
+    private function mapExplorationAutomationApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -269,7 +253,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapDelveAutomationApiRoutes()
+    private function mapDelveAutomationApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -282,7 +266,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapFactionLoyaltyAutomationApiRoutes()
+    private function mapFactionLoyaltyAutomationApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -295,7 +279,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapBatchCraftingAutomationApiRoutes()
+    private function mapBatchCraftingAutomationApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -308,7 +292,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapGameKingdomApiRoutes()
+    private function mapGameKingdomApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -321,7 +305,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapGameSkillsApiRoutes()
+    private function mapGameSkillsApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -334,7 +318,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapShopApiRoutes()
+    private function mapShopApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -347,7 +331,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapAdminRoutes()
+    private function mapAdminRoutes(): void
     {
         Route::middleware('web')
             ->namespace('App\Admin\Controllers')
@@ -359,7 +343,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapAdminApiRoutes()
+    private function mapAdminApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -372,7 +356,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapAdminMonitoringWebRoutes()
+    private function mapAdminMonitoringWebRoutes(): void
     {
         Route::middleware('web')
             ->namespace('App\Admin\Controllers')
@@ -384,7 +368,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapAdminMonitoringApiRoutes()
+    private function mapAdminMonitoringApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -395,9 +379,9 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Game Maps web routes.
      *
-     * @return void Registers the Admin Game Maps web routes.
+     * @return void
      */
-    protected function mapAdminGameMapsWebRoutes(): void
+    private function mapAdminGameMapsWebRoutes(): void
     {
         Route::middleware('web')
             ->namespace('App\Admin\GameMaps\Controllers')
@@ -407,9 +391,9 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Game Maps api routes.
      *
-     * @return void Registers the Admin Game Maps api routes.
+     * @return void
      */
-    protected function mapAdminGameMapsApiRoutes(): void
+    private function mapAdminGameMapsApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -420,9 +404,9 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Locations web routes.
      *
-     * @return void Registers the Admin Locations web routes.
+     * @return void
      */
-    protected function mapAdminLocationsWebRoutes(): void
+    private function mapAdminLocationsWebRoutes(): void
     {
         Route::middleware('web')
             ->namespace('App\Admin\Locations\Controllers')
@@ -432,9 +416,9 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Locations api routes.
      *
-     * @return void Registers the Admin Locations api routes.
+     * @return void
      */
-    protected function mapAdminLocationsApiRoutes(): void
+    private function mapAdminLocationsApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -445,9 +429,9 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Npcs web routes.
      *
-     * @return void Registers the Admin NPCs web routes.
+     * @return void
      */
-    protected function mapAdminNpcsWebRoutes(): void
+    private function mapAdminNpcsWebRoutes(): void
     {
         Route::middleware('web')
             ->namespace('App\Admin\Npcs\Controllers')
@@ -457,9 +441,9 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Npcs api routes.
      *
-     * @return void Registers the Admin NPCs api routes.
+     * @return void
      */
-    protected function mapAdminNpcsApiRoutes(): void
+    private function mapAdminNpcsApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -470,9 +454,9 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Items web routes.
      *
-     * @return void Registers the Admin Items web routes.
+     * @return void
      */
-    protected function mapAdminItemsWebRoutes(): void
+    private function mapAdminItemsWebRoutes(): void
     {
         Route::middleware('web')
             ->namespace('App\Admin\Items\Controllers')
@@ -482,9 +466,9 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Items api routes.
      *
-     * @return void Registers the Admin Items api routes.
+     * @return void
      */
-    protected function mapAdminItemsApiRoutes(): void
+    private function mapAdminItemsApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -495,9 +479,9 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Quests web routes.
      *
-     * @return void Registers the Admin Quests web routes.
+     * @return void
      */
-    protected function mapAdminQuestsWebRoutes(): void
+    private function mapAdminQuestsWebRoutes(): void
     {
         Route::middleware('web')
             ->namespace('App\Admin\Quests\Controllers')
@@ -507,9 +491,9 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Quests api routes.
      *
-     * @return void Registers the Admin Quests api routes.
+     * @return void
      */
-    protected function mapAdminQuestsApiRoutes(): void
+    private function mapAdminQuestsApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -520,9 +504,9 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Monsters web routes.
      *
-     * @return void Registers the Admin Monsters web routes.
+     * @return void
      */
-    protected function mapAdminMonstersWebRoutes(): void
+    private function mapAdminMonstersWebRoutes(): void
     {
         Route::middleware('web')
             ->namespace('App\Admin\Monsters\Controllers')
@@ -532,9 +516,9 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Monsters api routes.
      *
-     * @return void Registers the Admin Monsters api routes.
+     * @return void
      */
-    protected function mapAdminMonstersApiRoutes(): void
+    private function mapAdminMonstersApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -545,7 +529,7 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Classes web routes.
      *
-     * @return void Registers the Admin Classes web routes.
+     * @return void
      */
     private function mapAdminClassesWebRoutes(): void
     {
@@ -557,7 +541,7 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Classes api routes.
      *
-     * @return void Registers the Admin Classes api routes.
+     * @return void
      */
     private function mapAdminClassesApiRoutes(): void
     {
@@ -570,7 +554,7 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Races web routes.
      *
-     * @return void Registers the Admin Races web routes.
+     * @return void
      */
     private function mapAdminRacesWebRoutes(): void
     {
@@ -582,7 +566,7 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Races api routes.
      *
-     * @return void Registers the Admin Races api routes.
+     * @return void
      */
     private function mapAdminRacesApiRoutes(): void
     {
@@ -595,7 +579,7 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Class Masteries web routes.
      *
-     * @return void Registers the Admin Class Masteries web routes.
+     * @return void
      */
     private function mapAdminClassMasteriesWebRoutes(): void
     {
@@ -607,7 +591,7 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Class Masteries api routes.
      *
-     * @return void Registers the Admin Class Masteries api routes.
+     * @return void
      */
     private function mapAdminClassMasteriesApiRoutes(): void
     {
@@ -645,7 +629,7 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Map Gems web routes.
      *
-     * @return void Registers the Admin Map Gems web routes.
+     * @return void
      */
     private function mapAdminMapGemsWebRoutes(): void
     {
@@ -657,7 +641,7 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Map Gems api routes.
      *
-     * @return void Registers the Admin Map Gems api routes.
+     * @return void
      */
     private function mapAdminMapGemsApiRoutes(): void
     {
@@ -670,7 +654,7 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Location Gems web routes.
      *
-     * @return void Registers the Admin Location Gems web routes.
+     * @return void
      */
     private function mapAdminLocationGemsWebRoutes(): void
     {
@@ -682,7 +666,7 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the Admin Location Gems api routes.
      *
-     * @return void Registers the Admin Location Gems api routes.
+     * @return void
      */
     private function mapAdminLocationGemsApiRoutes(): void
     {
@@ -770,9 +754,9 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Define the public Information api routes.
      *
-     * @return void Registers the public, read-only Information api routes.
+     * @return void
      */
-    protected function mapInformationApiRoutes(): void
+    private function mapInformationApiRoutes(): void
     {
         Route::prefix('api/information')
             ->middleware(['web', 'update.player-activity'])
@@ -798,7 +782,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapGameCoreRoutes()
+    private function mapGameCoreRoutes(): void
     {
         Route::middleware('web')
             ->namespace('App\Game\Core\Controllers')
@@ -810,7 +794,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapQuestRoutes()
+    private function mapQuestRoutes(): void
     {
         Route::middleware('web')
             ->namespace('App\Game\Quests\Controllers')
@@ -822,7 +806,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapGuideQuestsRoutes()
+    private function mapGuideQuestsRoutes(): void
     {
         Route::middleware('web')
             ->namespace('App\Game\GuideQuests\Controllers')
@@ -834,7 +818,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapCharacterPassiveSkillsRoutes()
+    private function mapCharacterPassiveSkillsRoutes(): void
     {
         Route::middleware('web')
             ->namespace('App\Game\PassiveSkills\Controllers')
@@ -846,7 +830,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapGamblingRoutes()
+    private function mapGamblingRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -859,7 +843,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapGameCoreApiRoutes()
+    private function mapGameCoreApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web'])
@@ -872,7 +856,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapGameMessageApiRoutes()
+    private function mapGameMessageApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware('web')
@@ -885,7 +869,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapGameBattleApiRoutes()
+    private function mapGameBattleApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -898,7 +882,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapGameMapApiRoutes()
+    private function mapGameMapApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware('web')
@@ -911,7 +895,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapGameMarketApiRoutes()
+    private function mapGameMarketApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -924,7 +908,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapQuestApiRoutes()
+    private function mapQuestApiRoutes(): void
     {
         Route::middleware(['web', 'update.player-activity'])
             ->namespace('App\Game\Quests\Controllers')
@@ -936,7 +920,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapGamePassiveSkillApiRoutes()
+    private function mapGamePassiveSkillApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware('web')
@@ -949,7 +933,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapGameGuideQuestsApiRoutes()
+    private function mapGameGuideQuestsApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -962,7 +946,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapSpecialtyShopApiRoutes()
+    private function mapSpecialtyShopApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -975,7 +959,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapReincarnateApiRoutes()
+    private function mapReincarnateApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -988,7 +972,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapClassRanksApiRoutes()
+    private function mapClassRanksApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -1001,7 +985,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapSeerActions()
+    private function mapSeerActions(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -1014,7 +998,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapQueenOfHeartsActions()
+    private function mapQueenOfHeartsActions(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -1027,7 +1011,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapLabyrinthOracleRoutes()
+    private function mapLabyrinthOracleRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -1040,7 +1024,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapWorkBenchActions()
+    private function mapWorkBenchActions(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -1053,7 +1037,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapEvents()
+    private function mapEvents(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -1066,7 +1050,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapFactionLoyaltyApiRoutes()
+    private function mapFactionLoyaltyApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
@@ -1079,7 +1063,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapTopsApiRoutes()
+    private function mapTopsApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware(['web', 'update.player-activity'])
