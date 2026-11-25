@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Game\Info\WhosPlaying\Services;
+
+use App\Flare\Models\UserLoginDuration;
+use App\Game\Info\WhosPlaying\Values\WhosPlayingPeriod;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
+
+class OnlineCharactersService
+{
+    /**
+     * Paginate the characters online right now, or the characters ranked by time played over the period.
+     *
+     * @param WhosPlayingPeriod $period
+     * @param int $perPage
+     * @param int $page
+     * @return LengthAwarePaginator
+     */
+    public function paginate(WhosPlayingPeriod $period, int $perPage, int $page): LengthAwarePaginator
+    {
+        if ($period->isNow()) {
+            return $this->onlineQuery()->paginate($perPage, ['*'], 'page', $page);
+        }
+
+        return $this->playedQuery($period)->paginate($perPage, ['*'], 'page', $page);
+    }
+
+    /**
+     * Build the query for characters with an open session and a heartbeat in the last thirty minutes.
+     *
+     * @return Builder
+     */
+    private function onlineQuery(): Builder
+    {
+        return UserLoginDuration::with(['user.character.map.gameMap'])
+            ->whereNull('duration_in_seconds')
+            ->whereNull('logged_out_at')
+            ->where('last_heart_beat', '>=', now()->subMinutes(30))
+            ->whereHas('user.character')
+            ->orderBy('logged_in_at')
+            ->orderBy('id');
+    }
+
+    /**
+     * Build the query for the time each character played over the period, most time first.
+     *
+     * @param WhosPlayingPeriod $period
+     * @return Builder
+     */
+    private function playedQuery(WhosPlayingPeriod $period): Builder
+    {
+        return UserLoginDuration::with(['user.character.map.gameMap'])
+            ->selectRaw('user_id, SUM(duration_in_seconds) as total_duration, MAX(last_activity) as last_activity')
+            ->withCasts(['total_duration' => 'integer'])
+            ->where('duration_in_seconds', '>', 0)
+            ->where('logged_in_at', '>=', now()->subDays($period->value))
+            ->whereHas('user.character')
+            ->groupBy('user_id')
+            ->orderByDesc('total_duration')
+            ->orderBy('user_id');
+    }
+}
