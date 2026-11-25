@@ -7,12 +7,13 @@ use App\Game\Info\WhosPlaying\Values\WhosPlayingPeriod;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
+use Tests\Traits\CreateGameMap;
 use Tests\Traits\CreateUser;
 use Tests\Traits\CreateUserLoginDuration;
 
 class OnlineCharactersServiceTest extends TestCase
 {
-    use CreateUser, CreateUserLoginDuration, RefreshDatabase;
+    use CreateGameMap, CreateUser, CreateUserLoginDuration, RefreshDatabase;
 
     public function test_lists_a_character_with_an_open_session_and_a_fresh_heartbeat(): void
     {
@@ -251,5 +252,85 @@ class OnlineCharactersServiceTest extends TestCase
         $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
 
         $this->assertSame(0, $page->total());
+    }
+
+    public function test_counts_the_online_characters_on_each_map(): void
+    {
+        $this->travelTo('2026-01-01 12:00:00');
+        $surface = $this->createGameMap(['default' => true]);
+        $labyrinth = $this->createGameMap(['default' => false]);
+        $first = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $surface)->getCharacter();
+        $second = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $surface)->getCharacter();
+        $third = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $labyrinth)->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $first->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $second->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $third->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+
+        $counts = (new OnlineCharactersService)->countOnlineByMap();
+
+        $this->assertSame(2, $counts[$surface->id]);
+        $this->assertSame(1, $counts[$labyrinth->id]);
+    }
+
+    public function test_counts_a_character_with_two_open_sessions_once(): void
+    {
+        $this->travelTo('2026-01-01 12:00:00');
+        $surface = $this->createGameMap(['default' => true]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $surface)->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 10:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+
+        $counts = (new OnlineCharactersService)->countOnlineByMap();
+
+        $this->assertSame(1, $counts[$surface->id]);
+    }
+
+    public function test_leaves_an_offline_character_out_of_the_map_count(): void
+    {
+        $this->travelTo('2026-01-01 12:00:00');
+        $surface = $this->createGameMap(['default' => true]);
+        $online = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $surface)->getCharacter();
+        $offline = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $surface)->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $online->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $offline->user_id,
+            'logged_in_at' => '2026-01-01 10:00:00',
+            'last_heart_beat' => '2026-01-01 11:29:00',
+            'last_activity' => '2026-01-01 11:29:00',
+        ]);
+
+        $counts = (new OnlineCharactersService)->countOnlineByMap();
+
+        $this->assertSame(1, $counts[$surface->id]);
     }
 }
