@@ -10,9 +10,12 @@ use Illuminate\Auth\Events\Logout;
 class RecordUserLogOutTimeListener
 {
     /**
-     * Handle the event.
+     * Close the user's open session when they log out and announce the change.
+     *
+     * @param Logout $event
+     * @return void
      */
-    public function handle(Logout $event)
+    public function handle(Logout $event): void
     {
         if (is_null($event->user)) {
             return;
@@ -34,11 +37,7 @@ class RecordUserLogOutTimeListener
             return;
         }
 
-        $loggedOutAt = now();
-
-        if ($loggedOutAt->lt($foundRecord->logged_in_at)) {
-            $loggedOutAt = $foundRecord->logged_in_at;
-        }
+        $loggedOutAt = now()->max($foundRecord->logged_in_at);
 
         $foundRecord->update([
             'logged_out_at' => $loggedOutAt,
