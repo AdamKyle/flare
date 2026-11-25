@@ -12,12 +12,12 @@ use Spatie\ShortSchedule\ShortSchedule;
 class Kernel extends ConsoleKernel
 {
     /**
-     * Define the application's command schedule.
+     * Register the application's scheduled commands.
      *
-     * @param Schedule $schedule Laravel's scheduler receiving the application's scheduled tasks.
-     * @return void Registers every scheduled command against the supplied scheduler.
+     * @param Schedule $schedule
+     * @return void
      */
-    protected function schedule(Schedule $schedule)
+    protected function schedule(Schedule $schedule): void
     {
 
         // Delete the flagged users once a month.
@@ -62,7 +62,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('check:for-complete-guide-quests')->everySecond();
 
         // See if we have inactive sessions that need to be filled out.
-        $schedule->command('check:inactive-sessions')->everyFifteenMinutes();
+        $schedule->command('check:inactive-sessions')->everyMinute();
 
         /**
          * Game Events:
