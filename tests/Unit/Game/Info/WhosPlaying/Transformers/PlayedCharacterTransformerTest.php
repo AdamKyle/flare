@@ -17,7 +17,7 @@ class PlayedCharacterTransformerTest extends TestCase
     public function test_transforms_time_played_into_the_public_character_row(): void
     {
         $this->travelTo('2026-01-01 12:00:00');
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->assignAutomation([])->getCharacter();
         $this->createUserLoginDuration([
             'user_id' => $character->user_id,
             'logged_in_at' => '2026-01-01 08:00:00',
@@ -38,5 +38,24 @@ class PlayedCharacterTransformerTest extends TestCase
             'duration' => 1500,
             'last_activity' => $played->last_activity->toIso8601String(),
         ], $row);
+    }
+
+    public function test_reports_no_map_for_a_played_character_without_a_location(): void
+    {
+        $this->travelTo('2026-01-01 12:00:00');
+        $character = (new CharacterFactory)->createBaseCharacter()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 08:00:00',
+            'logged_out_at' => '2026-01-01 08:25:00',
+            'last_heart_beat' => '2026-01-01 08:25:00',
+            'last_activity' => '2026-01-01 08:25:00',
+            'duration_in_seconds' => 1500,
+        ]);
+        $played = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LastSevenDays, 10, 1)->items()[0];
+
+        $row = (new PlayedCharacterTransformer)->transform($played);
+
+        $this->assertNull($row['map']);
     }
 }
