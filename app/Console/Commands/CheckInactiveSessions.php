@@ -24,45 +24,56 @@ class CheckInactiveSessions extends Command
     protected $description = 'Checks for and updates - inactive sessions';
 
     /**
-     * Execute the console command.
+     * Close every open session that has been inactive for longer than the threshold and announce the change.
+     *
+     * @return void
      */
     public function handle(): void
     {
-        $threshold = Carbon::now()->subMinutes(30);
-        $updatedSessions = 0;
-        $now = now();
+        $threshold = now()->subMinutes(30);
 
-        UserLoginDuration::whereNull('logged_out_at')
+        $inactiveSessions = UserLoginDuration::whereNull('logged_out_at')
             ->whereNull('duration_in_seconds')
             ->get()
-            ->each(function (UserLoginDuration $login) use (&$updatedSessions, $now, $threshold): void {
-                $loggedOutAt = collect([
-                    $login->last_heart_beat,
-                    $login->last_activity,
-                ])->filter()->sortByDesc(fn ($activity) => $activity->getTimestamp())->first() ?? $login->logged_in_at;
+            ->filter(fn (UserLoginDuration $session): bool => $this->lastSeenAt($session)->lt($threshold));
 
-                if ($loggedOutAt->lt($login->logged_in_at)) {
-                    $loggedOutAt = $login->logged_in_at;
-                }
-
-                if ($loggedOutAt->gt($now)) {
-                    $loggedOutAt = $now;
-                }
-
-                if ($loggedOutAt->gte($threshold)) {
-                    return;
-                }
-
-                $login->update([
-                    'logged_out_at' => $loggedOutAt,
-                    'duration_in_seconds' => $login->logged_in_at->diffInSeconds($loggedOutAt),
-                ]);
-
-                $updatedSessions++;
-            });
-
-        if ($updatedSessions > 0) {
-            broadcast(new WhosPlayingStatisticsUpdated());
+        if ($inactiveSessions->isEmpty()) {
+            return;
         }
+
+        foreach ($inactiveSessions as $session) {
+            $this->closeSession($session);
+        }
+
+        broadcast(new WhosPlayingStatisticsUpdated());
+    }
+
+    /**
+     * Resolve the latest moment the session was seen, never earlier than its login time.
+     *
+     * @param UserLoginDuration $session
+     * @return Carbon
+     */
+    private function lastSeenAt(UserLoginDuration $session): Carbon
+    {
+        return $session->last_heart_beat
+            ->max($session->last_activity)
+            ->max($session->logged_in_at);
+    }
+
+    /**
+     * Close the session at the moment it was last seen and record how long it lasted.
+     *
+     * @param UserLoginDuration $session
+     * @return void
+     */
+    private function closeSession(UserLoginDuration $session): void
+    {
+        $loggedOutAt = $this->lastSeenAt($session);
+
+        $session->update([
+            'logged_out_at' => $loggedOutAt,
+            'duration_in_seconds' => $session->logged_in_at->diffInSeconds($loggedOutAt),
+        ]);
     }
 }
