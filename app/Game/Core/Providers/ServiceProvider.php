@@ -6,7 +6,6 @@ use App\Game\Battle\Services\BattleDrop;
 use App\Game\Character\CharacterCreation\Calculators\BaseStatCalculator;
 use App\Game\Core\Items\Builders\BuildMythicItem;
 use App\Game\Core\Services\CharacterPassiveSkills;
-use App\Game\Core\Services\CharactersOnline;
 use App\Game\Core\Services\CharacterStatRepairService;
 use App\Game\Core\Services\DropCheckService;
 use App\Game\Core\Services\GoldRush;
@@ -22,7 +21,7 @@ class ServiceProvider extends ApplicationServiceProvider
      *
      * @return void
      */
-    public function register()
+    public function register(): void
     {
         $this->app->bind(Manager::class, function ($app) {
             return new Manager;
@@ -45,10 +44,6 @@ class ServiceProvider extends ApplicationServiceProvider
             );
         });
 
-        $this->app->bind(CharactersOnline::class, function ($app) {
-            return new CharactersOnline;
-        });
-
         $this->app->bind(CharacterStatRepairService::class, function ($app) {
             return new CharacterStatRepairService(
                 $app->make(BaseStatCalculator::class)
@@ -61,5 +56,5 @@ class ServiceProvider extends ApplicationServiceProvider
      *
      * @return void
      */
-    public function boot() {}
+    public function boot(): void {}
 }
