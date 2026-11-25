@@ -47,26 +47,39 @@ class OnlineCharactersService
             ->reorder()
             ->join('characters', 'characters.user_id', '=', 'user_login_durations.user_id')
             ->join('maps', 'maps.character_id', '=', 'characters.id')
-            ->selectRaw('maps.game_map_id, COUNT(DISTINCT characters.id) as total')
+            ->selectRaw('maps.game_map_id, COUNT(*) as total')
             ->groupBy('maps.game_map_id')
             ->pluck('total', 'game_map_id')
             ->all();
     }
 
     /**
-     * Build the query for characters with an open session and a heartbeat in the last thirty minutes.
+     * Build the query for the latest open session of each character online right now.
      *
      * @return Builder
      */
     private function onlineQuery(): Builder
     {
         return UserLoginDuration::with(['user.character.map.gameMap'])
-            ->whereNull('duration_in_seconds')
-            ->whereNull('logged_out_at')
-            ->where('last_heart_beat', '>=', now()->subMinutes(30))
+            ->whereIn('user_login_durations.id', $this->latestOpenSessionIdsQuery())
             ->whereHas('user.character')
             ->orderBy('logged_in_at')
             ->orderBy('id');
+    }
+
+    /**
+     * Build the query for the id of each user's latest session that is open and has a heartbeat in the last thirty minutes.
+     *
+     * @return Builder
+     */
+    private function latestOpenSessionIdsQuery(): Builder
+    {
+        return UserLoginDuration::query()
+            ->whereNull('duration_in_seconds')
+            ->whereNull('logged_out_at')
+            ->where('last_heart_beat', '>=', now()->subMinutes(30))
+            ->selectRaw('MAX(user_login_durations.id)')
+            ->groupBy('user_login_durations.user_id');
     }
 
     /**
