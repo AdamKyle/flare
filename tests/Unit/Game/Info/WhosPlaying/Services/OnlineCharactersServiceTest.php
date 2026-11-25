@@ -25,7 +25,7 @@ class OnlineCharactersServiceTest extends TestCase
             'last_activity' => '2026-01-01 11:55:00',
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::Now, 10, 1);
+        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1);
 
         $this->assertSame(1, $page->total());
         $this->assertSame($character->user_id, $page->items()[0]->user_id);
@@ -42,7 +42,7 @@ class OnlineCharactersServiceTest extends TestCase
             'last_activity' => '2026-01-01 11:29:00',
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::Now, 10, 1);
+        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1);
 
         $this->assertSame(0, $page->total());
     }
@@ -65,7 +65,7 @@ class OnlineCharactersServiceTest extends TestCase
             'last_activity' => '2026-01-01 11:55:00',
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::Now, 10, 1);
+        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1);
 
         $this->assertSame($longest->user_id, $page->items()[0]->user_id);
     }
@@ -91,7 +91,7 @@ class OnlineCharactersServiceTest extends TestCase
             'duration_in_seconds' => 900,
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LastSevenDays, 10, 1);
+        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
 
         $this->assertSame(1500, $page->items()[0]->total_duration);
     }
@@ -109,7 +109,7 @@ class OnlineCharactersServiceTest extends TestCase
             'duration_in_seconds' => 600,
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LastSevenDays, 10, 1);
+        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
 
         $this->assertSame(0, $page->total());
     }
@@ -127,7 +127,7 @@ class OnlineCharactersServiceTest extends TestCase
             'duration_in_seconds' => 3000,
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::Now, 10, 1);
+        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1);
 
         $this->assertSame(0, $page->total());
     }
@@ -143,7 +143,7 @@ class OnlineCharactersServiceTest extends TestCase
             'last_activity' => '2026-01-01 11:55:00',
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::Now, 10, 1);
+        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1);
 
         $this->assertSame(0, $page->total());
     }
@@ -159,7 +159,7 @@ class OnlineCharactersServiceTest extends TestCase
             'last_activity' => '2026-01-01 11:55:00',
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LastSevenDays, 10, 1);
+        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
 
         $this->assertSame(0, $page->total());
     }
@@ -186,7 +186,7 @@ class OnlineCharactersServiceTest extends TestCase
             'duration_in_seconds' => 900,
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LastSevenDays, 10, 1);
+        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
 
         $this->assertSame($most->user_id, $page->items()[0]->user_id);
     }
@@ -212,7 +212,7 @@ class OnlineCharactersServiceTest extends TestCase
             'duration_in_seconds' => 600,
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LastSevenDays, 10, 1);
+        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
 
         $this->assertSame('2026-01-01 09:15:00', $page->items()[0]->last_activity->toDateTimeString());
     }
@@ -230,7 +230,7 @@ class OnlineCharactersServiceTest extends TestCase
             'duration_in_seconds' => 600,
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LastSevenDays, 10, 1);
+        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
 
         $this->assertSame(0, $page->total());
     }
@@ -248,7 +248,7 @@ class OnlineCharactersServiceTest extends TestCase
             'duration_in_seconds' => 0,
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LastSevenDays, 10, 1);
+        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
 
         $this->assertSame(0, $page->total());
     }

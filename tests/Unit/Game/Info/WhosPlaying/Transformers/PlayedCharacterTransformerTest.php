@@ -26,7 +26,7 @@ class PlayedCharacterTransformerTest extends TestCase
             'last_activity' => '2026-01-01 08:25:00',
             'duration_in_seconds' => 1500,
         ]);
-        $played = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LastSevenDays, 10, 1)->items()[0];
+        $played = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1)->items()[0];
 
         $row = (new PlayedCharacterTransformer)->transform($played);
 
@@ -52,7 +52,7 @@ class PlayedCharacterTransformerTest extends TestCase
             'last_activity' => '2026-01-01 08:25:00',
             'duration_in_seconds' => 1500,
         ]);
-        $played = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LastSevenDays, 10, 1)->items()[0];
+        $played = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1)->items()[0];
 
         $row = (new PlayedCharacterTransformer)->transform($played);
 

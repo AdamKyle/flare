@@ -24,7 +24,7 @@ class OnlineCharacterTransformerTest extends TestCase
             'last_heart_beat' => '2026-01-01 11:58:00',
             'last_activity' => '2026-01-01 11:55:00',
         ]);
-        $session = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::Now, 10, 1)->items()[0];
+        $session = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1)->items()[0];
 
         $row = (new OnlineCharacterTransformer)->transform($session);
 
@@ -48,7 +48,7 @@ class OnlineCharacterTransformerTest extends TestCase
             'last_heart_beat' => '2026-01-01 11:55:00',
             'last_activity' => '2026-01-01 11:55:00',
         ]);
-        $session = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::Now, 10, 1)->items()[0];
+        $session = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1)->items()[0];
 
         $row = (new OnlineCharacterTransformer)->transform($session);
 
