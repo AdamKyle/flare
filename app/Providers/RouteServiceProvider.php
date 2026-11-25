@@ -70,7 +70,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function map()
+    public function map(): void
     {
 
         // Map Routes:
@@ -118,6 +118,7 @@ class RouteServiceProvider extends ServiceProvider
         $this->mapAdminPassiveSkillsApiRoutes();
         $this->mapAdminKingdomsApiRoutes();
         $this->mapInformationApiRoutes();
+        $this->mapWhosPlayingApiRoutes();
 
         // Game Core Api Routes:
         $this->mapGemRoutes();
@@ -777,6 +778,19 @@ class RouteServiceProvider extends ServiceProvider
             ->middleware(['web', 'update.player-activity'])
             ->namespace('App\Info\Controllers\Api')
             ->group(base_path('routes/information/api.php'));
+    }
+
+    /**
+     * Define the public, rate limited Who's Playing api routes.
+     *
+     * @return void
+     */
+    private function mapWhosPlayingApiRoutes(): void
+    {
+        Route::prefix('api/information/whos-playing')
+            ->middleware(['api', 'throttle:whos-playing'])
+            ->namespace('App\Game\Info\WhosPlaying\Controllers\Api')
+            ->group(base_path('routes/game/info/whos-playing/api.php'));
     }
 
     /**

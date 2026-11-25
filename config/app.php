@@ -327,6 +327,7 @@ return [
         App\Game\Raids\Providers\ServiceProvider::class,
         App\Game\Factions\FactionLoyalty\Providers\ServiceProvider::class,
         App\Game\Tops\Providers\ServiceProvider::class,
+        App\Game\Info\Providers\ServiceProvider::class,
 
         // App Main Router Provider
         //
