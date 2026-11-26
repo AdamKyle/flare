@@ -1,6 +1,7 @@
 import ApiErrorAlert from 'api-handler/components/api-error-alert';
 import React, { ReactNode } from 'react';
 
+import { WhosPlayingPeriod } from '../api/enums/whos-playing-period';
 import { useFetchWhosPlayingActivity } from '../api/hooks/use-fetch-whos-playing-activity';
 import { formatChartDay } from '../utils/format-chart-day';
 
@@ -13,7 +14,9 @@ import Dt from 'ui/dl/dt';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 
 const WhosPlayingActivity = (): ReactNode => {
-  const { data, loading, error } = useFetchWhosPlayingActivity();
+  const { data, loading, error } = useFetchWhosPlayingActivity(
+    WhosPlayingPeriod.LAST_SEVEN_DAYS
+  );
 
   if (loading) {
     return <InfiniteLoader />;
