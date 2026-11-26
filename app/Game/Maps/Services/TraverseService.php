@@ -11,6 +11,7 @@ use App\Flare\Models\Map;
 use App\Game\Battle\Events\UpdateCharacterStatus;
 use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilderWithDeductions;
 use App\Game\Character\Builders\AttackBuilders\Services\BuildCharacterAttackTypes;
+use App\Game\Character\CharacterSheet\Events\UpdateCharacterBaseDetailsEvent;
 use App\Game\Character\CharacterSheet\Transformers\CharacterSheetBaseInfoTransformer;
 use App\Game\Core\Chance\RandomNumberGenerator;
 use App\Game\Core\Events\UpdateBaseCharacterInformation;
@@ -364,7 +365,12 @@ class TraverseService
     }
 
     /**
-     * Update character map-actions.
+     * Rebuild the Character's attack data for the new plane and send the updated character sheet, map details and Monster list to the client.
+     *
+     * @param int $mapId
+     * @param Character $character
+     * @param GameMap $oldGameMap
+     * @return void
      */
     public function updateActions(int $mapId, Character $character, GameMap $oldGameMap): void
     {
@@ -380,6 +386,8 @@ class TraverseService
         $characterBaseStats = $this->manager->createData($characterBaseStats)->toArray();
 
         event(new UpdateBaseCharacterInformation($user, $characterBaseStats));
+
+        event(new UpdateCharacterBaseDetailsEvent($character));
 
         event(new UpdateMonsterList($monsters, $user));
     }
