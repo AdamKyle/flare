@@ -1,5 +1,6 @@
 import React, { ReactNode, useState } from 'react';
 
+import WhosPlayingActivity from './whos-playing-activity';
 import WhosPlayingCharacters from './whos-playing-characters';
 import WhosPlayingSessionLength from './whos-playing-session-length';
 import WhosPlayingSummary from './whos-playing-summary';
@@ -21,6 +22,7 @@ const WhosPlayingPage = (): ReactNode => {
         <WhosPlayingSummary />
         <WhosPlayingCharacters />
         <WhosPlayingSessionLength />
+        <WhosPlayingActivity />
       </div>
     </WhosPlayingRefreshContext.Provider>
   );
