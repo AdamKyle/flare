@@ -8,11 +8,18 @@ const CHARACTERS_PER_PAGE = 20;
 
 export const useFetchWhosPlayingCharacters =
   (): UseFetchWhosPlayingCharactersDefinition => {
-    const { data, loading, error, isLoadingMore, onEndReached } =
+    const { data, loading, error, canLoadMore, isLoadingMore, onEndReached } =
       UsePaginatedApiHandler<WhosPlayingCharacterDefinition>(
         { url: WhosPlayingApiUrls.CHARACTERS },
         CHARACTERS_PER_PAGE
       );
 
-    return { characters: data, loading, error, isLoadingMore, onEndReached };
+    return {
+      characters: data,
+      loading,
+      error,
+      canLoadMore,
+      isLoadingMore,
+      onEndReached,
+    };
   };

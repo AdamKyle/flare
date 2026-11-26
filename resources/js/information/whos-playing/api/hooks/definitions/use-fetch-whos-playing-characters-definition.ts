@@ -6,6 +6,7 @@ export default interface UseFetchWhosPlayingCharactersDefinition {
   characters: WhosPlayingCharacterDefinition[];
   loading: boolean;
   error: AxiosErrorDefinition | null;
+  canLoadMore: boolean;
   isLoadingMore: boolean;
   onEndReached: () => void;
 }

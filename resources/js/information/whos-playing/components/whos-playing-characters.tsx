@@ -9,8 +9,14 @@ import InfiniteScroll from 'ui/infinite-scroll/infinite-scroll';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 
 const WhosPlayingCharacters = (): ReactNode => {
-  const { characters, loading, error, isLoadingMore, onEndReached } =
-    useFetchWhosPlayingCharacters();
+  const {
+    characters,
+    loading,
+    error,
+    canLoadMore,
+    isLoadingMore,
+    onEndReached,
+  } = useFetchWhosPlayingCharacters();
 
   const handleScroll = (event: React.UIEvent<HTMLDivElement>): void => {
     const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
@@ -45,6 +51,7 @@ const WhosPlayingCharacters = (): ReactNode => {
             />
           ))}
         </ul>
+        {!canLoadMore && <p className="sr-only">End of the list.</p>}
         {isLoadingMore && <InfiniteLoader />}
       </InfiniteScroll>
     );

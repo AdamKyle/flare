@@ -1,6 +1,7 @@
 import React, { ReactNode } from 'react';
 
 import WhosPlayingCharacterRowProps from './types/whos-playing-character-row-props';
+import { formatPlayDuration } from '../utils/format-play-duration';
 
 import { formatNumberWithCommas } from 'game-utils/format-number';
 
@@ -13,6 +14,7 @@ const WhosPlayingCharacterRow = ({
       <span>Level {formatNumberWithCommas(character.level)}</span>
       <span>{character.map ?? 'Unknown map'}</span>
       {character.currently_exploring && <span>Exploring</span>}
+      <span>Online for {formatPlayDuration(character.duration)}</span>
     </li>
   );
 };
