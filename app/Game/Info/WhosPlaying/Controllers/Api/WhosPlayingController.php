@@ -59,4 +59,14 @@ class WhosPlayingController extends Controller
 
         return response()->json($this->pagination->transformLengthAwarePaginator($paginator, $transformer));
     }
+
+    /**
+     * Return the number of characters online on each map.
+     *
+     * @return JsonResponse
+     */
+    public function maps(): JsonResponse
+    {
+        return response()->json(['counts' => $this->onlineCharactersService->countOnlineByMap()]);
+    }
 }
