@@ -5,4 +5,5 @@ export default interface InfiniteScrollProps {
   children: ReactNode;
   additional_css?: string;
   height_class?: string;
+  aria_label?: string;
 }

@@ -8,11 +8,15 @@ const InfiniteRow = ({
   children,
   handle_scroll,
   additional_css,
+  height_class,
+  aria_label,
 }: InfiniteScrollProps) => {
   return (
     <InfiniteScroll
       handle_scroll={handle_scroll}
       additional_css={additional_css}
+      height_class={height_class}
+      aria_label={aria_label}
     >
       <ul
         role="list"
