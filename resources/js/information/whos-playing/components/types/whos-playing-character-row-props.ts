@@ -2,4 +2,5 @@ import WhosPlayingCharacterDefinition from '../../api/definitions/whos-playing-c
 
 export default interface WhosPlayingCharacterRowProps {
   character: WhosPlayingCharacterDefinition;
+  duration_label: string;
 }

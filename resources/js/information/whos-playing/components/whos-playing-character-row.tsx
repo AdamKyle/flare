@@ -7,6 +7,7 @@ import { formatNumberWithCommas } from 'game-utils/format-number';
 
 const WhosPlayingCharacterRow = ({
   character,
+  duration_label: durationLabel,
 }: WhosPlayingCharacterRowProps): ReactNode => {
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-gray-800 dark:text-gray-300">
@@ -14,7 +15,9 @@ const WhosPlayingCharacterRow = ({
       <span>Level {formatNumberWithCommas(character.level)}</span>
       <span>{character.map ?? 'Unknown map'}</span>
       {character.currently_exploring && <span>Exploring</span>}
-      <span>Online for {formatPlayDuration(character.duration)}</span>
+      <span>
+        {durationLabel} {formatPlayDuration(character.duration)}
+      </span>
     </li>
   );
 };
