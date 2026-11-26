@@ -22,6 +22,7 @@ use App\Game\Maps\Events\UpdateMap;
 use App\Game\Maps\Events\UpdateMonsterList;
 use App\Game\Maps\Jobs\UpdateMapLocationsJob;
 use App\Game\Maps\Services\Common\UpdateRaidMonstersForLocation;
+use App\Game\Maps\Values\MapName;
 use App\Game\Maps\Values\MapTileValue;
 use App\Game\Messages\Events\GlobalMessageEvent;
 use App\Game\Messages\Events\ServerMessageEvent;
@@ -40,20 +41,6 @@ class TraverseService
 {
     use UpdateRaidMonstersForLocation;
 
-    private Manager $manager;
-
-    private MonsterTransformer $monsterTransformer;
-
-    private LocationService $locationService;
-
-    private MapTileValue $mapTileValue;
-
-    private BuildCharacterAttackTypes $buildCharacterAttackTypes;
-
-    private CharacterSheetBaseInfoTransformer $characterSheetBaseInfoTransformer;
-
-    private MonsterListService $monsterListService;
-
     /**
      * @param Manager $manager
      * @param CharacterSheetBaseInfoTransformer $characterSheetBaseInfoTransformer
@@ -67,28 +54,24 @@ class TraverseService
      * @param BuildMonsterCacheService $buildMonsterCacheService
      */
     public function __construct(
-        Manager $manager,
-        CharacterSheetBaseInfoTransformer $characterSheetBaseInfoTransformer,
-        BuildCharacterAttackTypes $buildCharacterAttackTypes,
-        MonsterTransformer $monsterTransformer,
-        MonsterListService $monsterListService,
-        LocationService $locationService,
-        MapTileValue $mapTileValue,
+        private readonly Manager $manager,
+        private readonly CharacterSheetBaseInfoTransformer $characterSheetBaseInfoTransformer,
+        private readonly BuildCharacterAttackTypes $buildCharacterAttackTypes,
+        private readonly MonsterTransformer $monsterTransformer,
+        private readonly MonsterListService $monsterListService,
+        private readonly LocationService $locationService,
+        private readonly MapTileValue $mapTileValue,
         private readonly RandomNumberGenerator $randomNumberGenerator,
         private readonly CharacterAreaGemEffectService $characterAreaGemEffectService,
         private readonly BuildMonsterCacheService $buildMonsterCacheService,
-    ) {
-        $this->manager = $manager;
-        $this->characterSheetBaseInfoTransformer = $characterSheetBaseInfoTransformer;
-        $this->buildCharacterAttackTypes = $buildCharacterAttackTypes;
-        $this->monsterTransformer = $monsterTransformer;
-        $this->locationService = $locationService;
-        $this->mapTileValue = $mapTileValue;
-        $this->monsterListService = $monsterListService;
-    }
+    ) {}
 
     /**
-     * Can you travel to another plane?
+     * Determine whether the Character can travel to the given Game Map.
+     *
+     * @param int $mapId
+     * @param Character $character
+     * @return bool
      */
     public function canTravel(int $mapId, Character $character): bool
     {
@@ -102,67 +85,47 @@ class TraverseService
             return false;
         }
 
-        $mapType = $gameMap->mapType();
+        $requiredItemEffect = $this->resolveRequiredItemEffect($gameMap->mapType());
 
-        if ($mapType->isLabyrinth()) {
+        if (! is_null($requiredItemEffect)) {
             return $character->inventory->slots()
-                ->whereHas('item', function ($query) {
-                    $query->where('effect', ItemEffectType::LABYRINTH->value);
-                })
-                ->exists();
-        }
-
-        if ($mapType->isDungeons()) {
-            return $character->inventory->slots()
-                ->whereHas('item', function ($query) {
-                    $query->where('effect', ItemEffectType::DUNGEON->value);
-                })
-                ->exists();
-        }
-
-        if ($mapType->isShadowPlane()) {
-            return $character->inventory->slots()
-                ->whereHas('item', function ($query) {
-                    $query->where('effect', ItemEffectType::SHADOW_PLANE->value);
-                })
-                ->exists();
-        }
-
-        if ($mapType->isHell()) {
-            return $character->inventory->slots()
-                ->whereHas('item', function ($query) {
-                    $query->where('effect', ItemEffectType::HELL->value);
-                })
-                ->exists();
-        }
-
-        if ($mapType->isPurgatory()) {
-            return $character->inventory->slots()
-                ->whereHas('item', function ($query) {
-                    $query->where('effect', ItemEffectType::PURGATORY->value);
+                ->whereHas('item', function ($query) use ($requiredItemEffect) {
+                    $query->where('effect', $requiredItemEffect->value);
                 })
                 ->exists();
         }
 
         if (! is_null($gameMap->only_during_event_type)) {
-            $event = Event::where('type', $gameMap->only_during_event_type)->first();
-
-            if (is_null($event)) {
-                return false;
-            }
-
-            return true;
+            return Event::where('type', $gameMap->only_during_event_type)->exists();
         }
 
-        if ($gameMap->name === 'Surface') {
-            return true;
-        }
+        return $gameMap->name === 'Surface';
+    }
 
-        return false;
+    /**
+     * Resolve the quest item effect a Character needs to enter the given Map type, or null when none is required.
+     *
+     * @param MapName $mapName
+     * @return ItemEffectType|null
+     */
+    private function resolveRequiredItemEffect(MapName $mapName): ?ItemEffectType
+    {
+        return match (true) {
+            $mapName->isLabyrinth() => ItemEffectType::LABYRINTH,
+            $mapName->isDungeons() => ItemEffectType::DUNGEON,
+            $mapName->isShadowPlane() => ItemEffectType::SHADOW_PLANE,
+            $mapName->isHell() => ItemEffectType::HELL,
+            $mapName->isPurgatory() => ItemEffectType::PURGATORY,
+            default => null,
+        };
     }
 
     /**
      * Travel to another plane of existence.
+     *
+     * @param int $mapId
+     * @param Character $character
+     * @return void
      */
     public function travel(int $mapId, Character $character): void
     {
@@ -198,9 +161,11 @@ class TraverseService
     }
 
     /**
-     * Send the special parent-plane narrative/global messages for the closed set of narrative
-     * Game Map types (Shadow Plane, Hell, Purgatory, The Ice Plane, Twisted Memories, and
-     * Delusional Memories). Never called for a generated Gem Map destination.
+     * Send the narrative server message and global message for a Shadow Plane, Hell, Purgatory, The Ice Plane, Twisted Memories or Delusional Memories destination.
+     *
+     * @param Character $character
+     * @param GameMap $gameMap
+     * @return void
      */
     private function sendPlaneNarrativeMessages(Character $character, GameMap $gameMap): void
     {
@@ -257,11 +222,12 @@ class TraverseService
     }
 
     /**
-     * Returns the location at the coordinates the player wants to move too.
+     * Return the Location at the Character's current coordinates, or null when there is none.
      *
-     * - Location can be null.
+     * @param Character $character
+     * @return Location|null
      */
-    protected function getLocationForCoordinates(Character $character): ?Location
+    private function getLocationForCoordinates(Character $character): ?Location
     {
         $gameMapId = $character->map->game_map_id;
 
@@ -269,31 +235,30 @@ class TraverseService
     }
 
     /**
-     * Update the players kingdom at specified location.
+     * Update the last walked time of the Character's Kingdom at their current position.
+     *
+     * @param Character $character
+     * @return void
      */
-    protected function updateKingdomOwnedKingdom(Character $character): void
+    private function updateKingdomOwnedKingdom(Character $character): void
     {
-        $mapId = $character->map->game_map_id;
-
-        $x = $character->map->character_position_x;
-        $y = $character->map->character_position_y;
-
-        Kingdom::where('x_position', $x)
-            ->where('y_position', $y)
+        Kingdom::where('x_position', $character->map->character_position_x)
+            ->where('y_position', $character->map->character_position_y)
             ->where('character_id', $character->id)
-            ->where('game_map_id', $mapId)
+            ->where('game_map_id', $character->map->game_map_id)
             ->update([
                 'last_walked' => now(),
             ]);
     }
 
     /**
-     * Updates the position of the character on the map.
+     * Place the Character on a walkable, enterable tile of the destination Game Map.
      *
-     * If the character is on a map tile where they do not have access, such as water, we move them off it
-     * and keep doing this till we fnd land.
+     * @param Character $character
+     * @param int $mapId
+     * @return void
      */
-    protected function updateCharactersPosition(Character $character, int $mapId): void
+    private function updateCharactersPosition(Character $character, int $mapId): void
     {
         $destinationGameMap = GameMap::find($mapId);
 
@@ -316,18 +281,7 @@ class TraverseService
 
         $didReroll = false;
 
-        while (true) {
-            if ($this->mapTileValue->canWalk($candidateX, $candidateY)) {
-                $location = Location::where('x', $candidateX)
-                    ->where('y', $candidateY)
-                    ->where('game_map_id', $mapId)
-                    ->first();
-
-                if (is_null($location) || $location->can_players_enter) {
-                    break;
-                }
-            }
-
+        while (! $this->isEnterableTile($candidateX, $candidateY, $mapId)) {
             $didReroll = true;
 
             $candidateX = $xCoordinates[$this->randomNumberGenerator->numberBetween(0, $xMaxIndex)];
@@ -346,9 +300,34 @@ class TraverseService
     }
 
     /**
-     * Set the timeout for the character.
+     * Determine whether the Character can walk onto and enter the given tile of the destination Game Map.
+     *
+     * @param int $candidateX
+     * @param int $candidateY
+     * @param int $mapId
+     * @return bool
      */
-    protected function updateCharacterTimeOut(Character $character): Character
+    private function isEnterableTile(int $candidateX, int $candidateY, int $mapId): bool
+    {
+        if (! $this->mapTileValue->canWalk($candidateX, $candidateY)) {
+            return false;
+        }
+
+        $location = Location::where('x', $candidateX)
+            ->where('y', $candidateY)
+            ->where('game_map_id', $mapId)
+            ->first();
+
+        return is_null($location) || $location->can_players_enter;
+    }
+
+    /**
+     * Set the movement timeout for the Character and send the timeout to the client.
+     *
+     * @param Character $character
+     * @return void
+     */
+    private function updateCharacterTimeOut(Character $character): void
     {
         $character->update([
             'can_move' => false,
@@ -360,8 +339,6 @@ class TraverseService
         event(new UpdateCharacterStatus($character));
 
         event(new MoveTimeOutEvent($character, 10, false, true));
-
-        return $character;
     }
 
     /**
@@ -393,9 +370,14 @@ class TraverseService
     }
 
     /**
-     * Updates the character attack data based on map type.
+     * Queue an attack type cache rebuild with the new Game Map's reduction and the Character's gem reduction when either Game Map type applies a reduction or the gem reduction is positive.
+     *
+     * @param GameMap $gameMap
+     * @param GameMap $oldGameMap
+     * @param Character $character
+     * @return void
      */
-    protected function updateActionsForMap(GameMap $gameMap, GameMap $oldGameMap, Character $character): void
+    private function updateActionsForMap(GameMap $gameMap, GameMap $oldGameMap, Character $character): void
     {
         $gemReduction = $this->characterAreaGemEffectService->resolveForCharacter($character)->characterPowerReduction();
 
@@ -420,6 +402,9 @@ class TraverseService
      * Determine whether the given Game Map belongs to the closed set of Map types that apply a
      * Character attack reduction (Shadow Plane, Hell, Purgatory, The Ice Plane, Twisted Memories,
      * and Delusional Memories).
+     *
+     * @param GameMap $gameMap
+     * @return bool
      */
     private function isCharacterReductionMapType(GameMap $gameMap): bool
     {
@@ -438,7 +423,7 @@ class TraverseService
      * @param int $mapId
      * @return array
      */
-    protected function getMonstersForMap(Map $characterMap, int $mapId): array
+    private function getMonstersForMap(Map $characterMap, int $mapId): array
     {
         $canAccessPurgatory = $characterMap->character->inventory->slots->where('items.effect', ItemEffectType::PURGATORY->value)->count() > 0;
 
@@ -474,17 +459,24 @@ class TraverseService
     }
 
     /**
-     * Update the map-actions cache.
+     * Queue a rebuild of the Character's attack type cache with the given deduction.
+     *
+     * @param Character $character
+     * @param float $deduction
+     * @return void
      */
-    protected function updateActionTypeCache(Character $character, float $deduction): void
+    private function updateActionTypeCache(Character $character, float $deduction): void
     {
         CharacterAttackTypesCacheBuilderWithDeductions::dispatch($character, $deduction)->delay(now()->addSeconds(2));
     }
 
     /**
-     * Update the map to reflect the new plane.
+     * Queue the map location refresh and send the map update for the new plane.
+     *
+     * @param Character $character
+     * @return void
      */
-    protected function updateMap(Character $character): void
+    private function updateMap(Character $character): void
     {
         UpdateMapLocationsJob::dispatch($character->id)->delay(now()->addSecond());
 
