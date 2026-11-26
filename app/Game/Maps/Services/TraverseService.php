@@ -13,6 +13,7 @@ use App\Game\Character\CharacterSheet\Events\UpdateCharacterBaseDetailsEvent;
 use App\Game\Character\CharacterSheet\Transformers\CharacterSheetBaseInfoTransformer;
 use App\Game\Core\Chance\RandomNumberGenerator;
 use App\Game\Core\Events\UpdateBaseCharacterInformation;
+use App\Game\Core\Events\WhosPlayingStatisticsUpdated;
 use App\Game\Core\Items\Values\ItemEffectType;
 use App\Game\Gems\Progression\Services\CharacterAreaGemEffectService;
 use App\Game\Maps\Events\MoveTimeOutEvent;
@@ -328,7 +329,7 @@ class TraverseService
     }
 
     /**
-     * Rebuild the Character's attack data for the new plane and send the updated character sheet, map details and Monster list to the client.
+     * Rebuild the Character's attack data for the new plane and send the updated character sheet, map details and Monster list to the client, then tell the public statistics channel the map population changed.
      *
      * @param int $mapId
      * @param Character $character
@@ -353,6 +354,8 @@ class TraverseService
         event(new UpdateCharacterBaseDetailsEvent($character));
 
         event(new UpdateMonsterList($monsters, $user));
+
+        broadcast(new WhosPlayingStatisticsUpdated);
     }
 
     /**
