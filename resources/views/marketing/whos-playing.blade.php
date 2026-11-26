@@ -9,10 +9,10 @@
     </div>
 
     <div class="container mx-auto mb-5 px-4 pb-10">
-        <div id="characters-online"></div>
+        <div id="whos-playing-app"></div>
     </div>
 @endsection
 
 @push('scripts')
-    @vite('resources/js/online-character-stats-component.ts')
+    @vite('resources/js/information/whos-playing/whos-playing-app.tsx')
 @endpush

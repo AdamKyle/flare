@@ -39,6 +39,7 @@ export default defineConfig({
             'resources/js/admin/kingdoms/units/units-app.tsx',
             'resources/js/information/quests/quests-info-app.tsx',
             'resources/js/information/monsters/monsters-info-app.tsx',
+            'resources/js/information/whos-playing/whos-playing-app.tsx',
         ]),
         tailwindcss(),
         react(),
