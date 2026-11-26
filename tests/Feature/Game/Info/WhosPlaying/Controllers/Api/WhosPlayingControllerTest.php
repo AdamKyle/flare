@@ -216,4 +216,21 @@ class WhosPlayingControllerTest extends TestCase
         $response->assertStatus(422);
         $response->assertJsonValidationErrors('period');
     }
+
+    public function test_counts_the_characters_online_on_each_map(): void
+    {
+        $this->travelTo('2026-01-01 12:00:00');
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+
+        $response = $this->getJson('/api/information/whos-playing/maps');
+
+        $response->assertOk();
+        $response->assertExactJson(['counts' => [$character->map->game_map_id => 1]]);
+    }
 }
