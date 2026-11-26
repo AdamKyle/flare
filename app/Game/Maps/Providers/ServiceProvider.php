@@ -7,13 +7,10 @@ use App\Flare\Transformers\Serializer\PlainDataSerializer;
 use App\Game\Battle\Services\ConjureService;
 use App\Game\Character\Builders\AttackBuilders\CharacterCacheData;
 use App\Game\Character\Builders\AttackBuilders\Handler\UpdateCharacterAttackTypesHandler;
-use App\Game\Character\Builders\AttackBuilders\Services\BuildCharacterAttackTypes;
 use App\Game\Character\CharacterSheet\Transformers\CharacterSheetBaseInfoTransformer;
 use App\Game\Core\Chance\ChanceCalculator;
-use App\Game\Core\Chance\RandomNumberGenerator;
 use App\Game\Core\Items\Transformers\QuestItemTransformer;
 use App\Game\Core\Services\GameTimerService;
-use App\Game\Gems\Progression\Services\CharacterAreaGemEffectService;
 use App\Game\Maps\Cache\CoordinatesCache;
 use App\Game\Maps\Calculations\DistanceCalculation;
 use App\Game\Maps\Console\Commands\UpdateMapCount;
@@ -33,7 +30,6 @@ use App\Game\Maps\Transformers\LocationTransformer;
 use App\Game\Maps\Values\MapTileValue;
 use App\Game\Monsters\Services\BuildMonsterCacheService;
 use App\Game\Monsters\Services\MonsterListService;
-use App\Game\Monsters\Transformers\MonsterTransformer;
 use Illuminate\Support\ServiceProvider as ApplicationServiceProvider;
 use League\Fractal\Manager;
 
@@ -117,21 +113,6 @@ class ServiceProvider extends ApplicationServiceProvider
 
         $this->app->bind(MapTileValue::class, function ($app) {
             return new MapTileValue;
-        });
-
-        $this->app->bind(TraverseService::class, function ($app) {
-            return new TraverseService(
-                $app->make(Manager::class),
-                $app->make(CharacterSheetBaseInfoTransformer::class),
-                $app->make(BuildCharacterAttackTypes::class),
-                $app->make(MonsterTransformer::class),
-                $app->make(MonsterListService::class),
-                $app->make(LocationService::class),
-                $app->make(MapTileValue::class),
-                $app->make(RandomNumberGenerator::class),
-                $app->make(CharacterAreaGemEffectService::class),
-                $app->make(BuildMonsterCacheService::class),
-            );
         });
 
         $this->app->bind(LocationService::class, function ($app) {

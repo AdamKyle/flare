@@ -7,10 +7,8 @@ use App\Flare\Models\Event;
 use App\Flare\Models\GameMap;
 use App\Flare\Models\Kingdom;
 use App\Flare\Models\Location;
-use App\Flare\Models\Map;
 use App\Game\Battle\Events\UpdateCharacterStatus;
 use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilderWithDeductions;
-use App\Game\Character\Builders\AttackBuilders\Services\BuildCharacterAttackTypes;
 use App\Game\Character\CharacterSheet\Events\UpdateCharacterBaseDetailsEvent;
 use App\Game\Character\CharacterSheet\Transformers\CharacterSheetBaseInfoTransformer;
 use App\Game\Core\Chance\RandomNumberGenerator;
@@ -27,13 +25,9 @@ use App\Game\Maps\Values\MapTileValue;
 use App\Game\Messages\Events\GlobalMessageEvent;
 use App\Game\Messages\Events\ServerMessageEvent;
 use App\Game\Messages\Types\MovementMessageTypes;
-use App\Game\Monsters\Services\BuildMonsterCacheService;
 use App\Game\Monsters\Services\MonsterListService;
-use App\Game\Monsters\Transformers\MonsterTransformer;
-use App\Game\Monsters\Values\MonsterCacheKey;
 use Facades\App\Game\Maps\Cache\CoordinatesCache;
 use Facades\App\Game\Messages\Handlers\ServerMessageHandler;
-use Illuminate\Support\Facades\Cache;
 use League\Fractal\Manager;
 use League\Fractal\Resource\Item;
 
@@ -44,26 +38,18 @@ class TraverseService
     /**
      * @param Manager $manager
      * @param CharacterSheetBaseInfoTransformer $characterSheetBaseInfoTransformer
-     * @param BuildCharacterAttackTypes $buildCharacterAttackTypes
-     * @param MonsterTransformer $monsterTransformer
      * @param MonsterListService $monsterListService
-     * @param LocationService $locationService
      * @param MapTileValue $mapTileValue
      * @param RandomNumberGenerator $randomNumberGenerator
      * @param CharacterAreaGemEffectService $characterAreaGemEffectService
-     * @param BuildMonsterCacheService $buildMonsterCacheService
      */
     public function __construct(
         private readonly Manager $manager,
         private readonly CharacterSheetBaseInfoTransformer $characterSheetBaseInfoTransformer,
-        private readonly BuildCharacterAttackTypes $buildCharacterAttackTypes,
-        private readonly MonsterTransformer $monsterTransformer,
         private readonly MonsterListService $monsterListService,
-        private readonly LocationService $locationService,
         private readonly MapTileValue $mapTileValue,
         private readonly RandomNumberGenerator $randomNumberGenerator,
         private readonly CharacterAreaGemEffectService $characterAreaGemEffectService,
-        private readonly BuildMonsterCacheService $buildMonsterCacheService,
     ) {}
 
     /**
@@ -414,48 +400,6 @@ class TraverseService
             || $gameMap->mapType()->isTheIcePlane()
             || $gameMap->mapType()->isTwistedMemories()
             || $gameMap->mapType()->isDelusionalMemories();
-    }
-
-    /**
-     * Resolve the effective Monster dataset for the destination Game Map after a traversal.
-     *
-     * @param Map $characterMap
-     * @param int $mapId
-     * @return array
-     */
-    private function getMonstersForMap(Map $characterMap, int $mapId): array
-    {
-        $canAccessPurgatory = $characterMap->character->inventory->slots->where('items.effect', ItemEffectType::PURGATORY->value)->count() > 0;
-
-        $monsters = $this->resolveMapMonsterDataset($mapId);
-
-        if ($characterMap->gameMap->only_during_event_type) {
-            if ($canAccessPurgatory) {
-                $monsters = $monsters['regular'];
-            } else {
-                $monsters = $monsters['easier'];
-            }
-        }
-
-        return $monsters;
-    }
-
-    /**
-     * Resolve the destination Game Map's canonical Monster dataset, repairing only
-     * that Map's cache entry on a miss rather than rebuilding every Map.
-     *
-     * @param int $mapId
-     * @return array
-     */
-    private function resolveMapMonsterDataset(int $mapId): array
-    {
-        $dataset = Cache::get(MonsterCacheKey::forGameMap($mapId));
-
-        if (! is_null($dataset)) {
-            return $dataset;
-        }
-
-        return $this->buildMonsterCacheService->rebuildMapCache(GameMap::find($mapId));
     }
 
     /**
