@@ -1,5 +1,6 @@
 import GemWorldActionsProps from './gem-world-actions-props';
 import { CharacterPosition } from '../../../../../map-section/api/hooks/definitions/base-map-api-definition';
+import MapPopulationBadgeProps from '../../../../../map-section/partials/types/map-population-badge-props';
 import { MapMovementTypes } from '../map-movement-types/map-movement-types';
 
 export default interface MapTabContentProps {
@@ -22,5 +23,6 @@ export default interface MapTabContentProps {
   on_open_kingdoms: () => void;
   on_open_factions: () => void;
   is_character_dead: boolean;
+  map_population_badge_props: MapPopulationBadgeProps;
   gem_world_actions_props: GemWorldActionsProps;
 }

@@ -7,6 +7,7 @@ import { MapMovementTypes } from './map-movement-types/map-movement-types';
 import MapTabContentProps from './types/map-tab-content-props';
 import { GuideTargets } from '../../../../guide-quests/walkthrough/registry/guide-targets';
 import Map from '../../../../map-section/map';
+import MapPopulationBadge from '../../../../map-section/partials/map-population-badge';
 
 import { Alert } from 'ui/alerts/alert';
 import { AlertVariant } from 'ui/alerts/enums/alert-variant';
@@ -34,6 +35,7 @@ const MapTabContent = ({
   on_open_kingdoms: onOpenKingdoms,
   on_open_factions: onOpenFactions,
   is_character_dead: isCharacterDead,
+  map_population_badge_props: mapPopulationBadgeProps,
   gem_world_actions_props: gemWorldActionsProps,
 }: MapTabContentProps): ReactNode => {
   const isMovementDisabled = !canMove;
@@ -92,6 +94,7 @@ const MapTabContent = ({
         Map Position (X/Y): {characterMapPosition.x_position}/
         {characterMapPosition.y_position}
       </div>
+      <MapPopulationBadge {...mapPopulationBadgeProps} />
       <div className="my-2 flex flex-col justify-center gap-2 p-2 md:flex-row">
         <Button
           on_click={handleMoveNorth}

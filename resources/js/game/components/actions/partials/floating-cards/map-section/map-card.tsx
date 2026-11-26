@@ -21,6 +21,7 @@ import { useFactionLoyaltyContext } from '../../../../factions/hooks/use-faction
 import { GuideTargets } from '../../../../guide-quests/walkthrough/registry/guide-targets';
 import { CharacterPosition } from '../../../../map-section/api/hooks/definitions/base-map-api-definition';
 import { useExitGemWorld } from '../../../../map-section/api/hooks/use-exit-gem-world';
+import { useFetchMapPopulation } from '../../../../map-section/api/hooks/use-fetch-map-population';
 import { useGemWorldContext } from '../../../../map-section/api/hooks/use-gem-world-context';
 import { useEmitCharacterPosition } from '../../../../map-section/hooks/use-emit-character-position';
 import { useOpenAllActiveGemScrollsSidePeek } from '../../../../map-section/hooks/use-open-all-active-gem-scrolls-side-peek';
@@ -114,6 +115,11 @@ const MapCard = () => {
     error: exitGemWorldError,
     action: exitGemWorld,
   } = useExitGemWorld(characterId);
+  const {
+    data: mapPopulation,
+    loading: mapPopulationLoading,
+    error: mapPopulationError,
+  } = useFetchMapPopulation(gemWorldGameMapId);
 
   useEffect(() => {
     if (activeScreen === MapCardScreen.MAP) {
@@ -244,6 +250,12 @@ const MapCard = () => {
     on_open_kingdoms: openPlayerKingdoms,
     on_open_factions: factionScreenNavigation.open_factions,
     is_character_dead: isCharacterDead,
+    map_population_badge_props: {
+      map_name: characterData.map_name,
+      online_count: mapPopulation?.counts[characterData.game_map_id] ?? 0,
+      loading: mapPopulationLoading,
+      error_message: mapPopulationError?.message ?? null,
+    },
     gem_world_actions_props: {
       status: gemWorldStatus,
       loading: gemWorldContextLoading,
