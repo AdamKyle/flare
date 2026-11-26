@@ -13,7 +13,6 @@ use App\Game\Core\Items\Transformers\QuestItemTransformer;
 use App\Game\Core\Services\GameTimerService;
 use App\Game\Maps\Cache\CoordinatesCache;
 use App\Game\Maps\Calculations\DistanceCalculation;
-use App\Game\Maps\Console\Commands\UpdateMapCount;
 use App\Game\Maps\Contracts\CoordinatesQuery;
 use App\Game\Maps\Services\CoordinatesQueryService;
 use App\Game\Maps\Services\LocationService;
@@ -26,7 +25,6 @@ use App\Game\Maps\Services\UpdateRaidMonsters;
 use App\Game\Maps\Services\WalkingService;
 use App\Game\Maps\Transformers\CondensedKingdomTransformer;
 use App\Game\Maps\Transformers\LocationsTransformer;
-use App\Game\Maps\Transformers\LocationTransformer;
 use App\Game\Maps\Values\MapTileValue;
 use App\Game\Monsters\Services\BuildMonsterCacheService;
 use App\Game\Monsters\Services\MonsterListService;
@@ -42,17 +40,8 @@ class ServiceProvider extends ApplicationServiceProvider
      */
     public function register()
     {
-
         $this->app->bind(CoordinatesQuery::class, function ($app) {
             return new CoordinatesQueryService($app->make(CoordinatesCache::class));
-        });
-
-        $this->app->bind(LocationTransformer::class, function () {
-            return new LocationTransformer();
-        });
-
-        $this->app->bind(DistanceCalculation::class, function ($app) {
-            return new DistanceCalculation;
         });
 
         $this->app->bind(PortService::class, function ($app) {
@@ -111,10 +100,6 @@ class ServiceProvider extends ApplicationServiceProvider
             );
         });
 
-        $this->app->bind(MapTileValue::class, function ($app) {
-            return new MapTileValue;
-        });
-
         $this->app->bind(LocationService::class, function ($app) {
             return new LocationService(
                 $app->make(CoordinatesCache::class),
@@ -143,18 +128,6 @@ class ServiceProvider extends ApplicationServiceProvider
                 $app->make(Manager::class),
             );
         });
-
-        $this->app->bind(CondensedKingdomTransformer::class, function () {
-            return new CondensedKingdomTransformer;
-        });
-
-        $this->app->bind(LocationsTransformer::class, function () {
-            return new LocationsTransformer;
-        });
-
-        $this->commands([
-            UpdateMapCount::class,
-        ]);
     }
 
     /**

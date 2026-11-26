@@ -32,11 +32,6 @@ Broadcast::channel('update-plane-{userId}', function ($user, $userId) {
     return $user->id === (int) $userId;
 });
 
-// When the plane count of characters changes.
-Broadcast::channel('global-character-count-plane', function ($user) {
-    return ['id' => $user->id];
-});
-
 // When a kingdom is settled.
 BroadCast::channel('global-map-update', function ($user) {
     return ['id' => $user->id];
