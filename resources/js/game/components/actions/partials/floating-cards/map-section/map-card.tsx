@@ -207,6 +207,8 @@ const MapCard = () => {
 
   const isSetSailDisabled = !isSetSailEnabled || !canMove;
   const insideGemWorld = gemWorldStatus?.inside_gem_world ?? false;
+  const mapPopulationErrorMessage =
+    mapPopulation === null ? (mapPopulationError?.message ?? null) : null;
 
   if (isNil(characterData)) {
     return (
@@ -254,7 +256,7 @@ const MapCard = () => {
       map_name: characterData.map_name,
       online_count: mapPopulation?.counts[characterData.game_map_id] ?? 0,
       loading: mapPopulationLoading,
-      error_message: mapPopulationError?.message ?? null,
+      error_message: mapPopulationErrorMessage,
     },
     gem_world_actions_props: {
       status: gemWorldStatus,

@@ -4,6 +4,7 @@ import axios from 'axios';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import UseFetchMapPopulationDefinition from './definitions/use-fetch-map-population-definition';
+import { useMapPopulationLiveRefresh } from '../../websockets/hooks/use-map-population-live-refresh';
 import MapPopulationDefinition from '../definitions/map-population-definition';
 import { MapApiUrls } from '../enums/map-api-urls';
 
@@ -16,6 +17,9 @@ export const useFetchMapPopulation = (
   const [loading, setLoading] = useState(true);
   const [error, setError] =
     useState<UseFetchMapPopulationDefinition['error']>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  useMapPopulationLiveRefresh(() => setRefreshKey((key) => key + 1));
 
   const requestGenerationRef = useRef(0);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -69,7 +73,7 @@ export const useFetchMapPopulation = (
     return () => {
       abortControllerRef.current?.abort();
     };
-  }, [fetchResource, gameMapId]);
+  }, [fetchResource, gameMapId, refreshKey]);
 
   return { data, loading, error };
 };
