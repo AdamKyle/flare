@@ -36,6 +36,16 @@ const MapTabContent = ({
   is_character_dead: isCharacterDead,
   gem_world_actions_props: gemWorldActionsProps,
 }: MapTabContentProps): ReactNode => {
+  const isMovementDisabled = !canMove;
+
+  const handleMoveNorth = (): void => onMove(-16, MapMovementTypes.NORTH);
+
+  const handleMoveSouth = (): void => onMove(16, MapMovementTypes.SOUTH);
+
+  const handleMoveWest = (): void => onMove(-16, MapMovementTypes.WEST);
+
+  const handleMoveEast = (): void => onMove(16, MapMovementTypes.EAST);
+
   const renderTimerBar = (): ReactNode => {
     if (!showTimerBar) {
       return null;
@@ -58,6 +68,18 @@ const MapTabContent = ({
     return <ApiErrorAlert apiError={errorMessage} on_close={onCloseAlert} />;
   };
 
+  const renderDeadCharacterAlert = (): ReactNode => {
+    if (!isCharacterDead) {
+      return null;
+    }
+
+    return (
+      <Alert variant={AlertVariant.DANGER}>
+        Revive your Character before performing Map actions.
+      </Alert>
+    );
+  };
+
   return (
     <>
       <div className="text-center">
@@ -65,39 +87,35 @@ const MapTabContent = ({
       </div>
       {renderTimerBar()}
       {renderMapError()}
-      {isCharacterDead && (
-        <Alert variant={AlertVariant.DANGER}>
-          Revive your Character before performing Map actions.
-        </Alert>
-      )}
+      {renderDeadCharacterAlert()}
       <div className="my-2 p-2">
         Map Position (X/Y): {characterMapPosition.x_position}/
-        {characterMapPosition.y_position})
+        {characterMapPosition.y_position}
       </div>
       <div className="my-2 flex flex-col justify-center gap-2 p-2 md:flex-row">
         <Button
-          on_click={() => onMove(-16, MapMovementTypes.NORTH)}
+          on_click={handleMoveNorth}
           label={'North'}
           variant={ButtonVariant.PRIMARY}
-          disabled={!canMove}
+          disabled={isMovementDisabled}
         />
         <Button
-          on_click={() => onMove(16, MapMovementTypes.SOUTH)}
+          on_click={handleMoveSouth}
           label={'South'}
           variant={ButtonVariant.PRIMARY}
-          disabled={!canMove}
+          disabled={isMovementDisabled}
         />
         <Button
-          on_click={() => onMove(-16, MapMovementTypes.WEST)}
+          on_click={handleMoveWest}
           label={'West'}
           variant={ButtonVariant.PRIMARY}
-          disabled={!canMove}
+          disabled={isMovementDisabled}
         />
         <Button
-          on_click={() => onMove(16, MapMovementTypes.EAST)}
+          on_click={handleMoveEast}
           label={'East'}
           variant={ButtonVariant.PRIMARY}
-          disabled={!canMove}
+          disabled={isMovementDisabled}
         />
       </div>
 
@@ -106,7 +124,7 @@ const MapTabContent = ({
           on_click={onTeleport}
           label={'Teleport'}
           variant={ButtonVariant.PRIMARY}
-          disabled={!canMove}
+          disabled={isMovementDisabled}
         />
         <Button
           on_click={onSetSail}
@@ -118,7 +136,7 @@ const MapTabContent = ({
           on_click={onTraverse}
           label={'Traverse'}
           variant={ButtonVariant.PRIMARY}
-          disabled={!canMove}
+          disabled={isMovementDisabled}
         />
         <Button
           on_click={onConjure}
