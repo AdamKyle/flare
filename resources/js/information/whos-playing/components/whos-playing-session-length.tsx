@@ -1,30 +1,29 @@
-import ApiErrorAlert from 'api-handler/components/api-error-alert';
 import React, { ReactNode } from 'react';
 
+import WhosPlayingSessionLengthChart from './whos-playing-session-length-chart';
 import { WhosPlayingPeriod } from '../api/enums/whos-playing-period';
-import { useFetchWhosPlayingSessionLength } from '../api/hooks/use-fetch-whos-playing-session-length';
-import { formatChartDay } from '../utils/format-chart-day';
-
-import { formatFloat } from 'game-utils/format-number';
 
 import Card from 'ui/cards/card';
-import Dd from 'ui/dl/dd';
-import Dl from 'ui/dl/dl';
-import Dt from 'ui/dl/dt';
-import InfiniteLoader from 'ui/loading-bar/infinite-loader';
+import PillTabs from 'ui/tabs/pill-tabs';
 
 const WhosPlayingSessionLength = (): ReactNode => {
-  const { data, loading, error } = useFetchWhosPlayingSessionLength(
-    WhosPlayingPeriod.LAST_SEVEN_DAYS
-  );
-
-  if (loading) {
-    return <InfiniteLoader />;
-  }
-
-  if (error || !data) {
-    return <ApiErrorAlert apiError="Unable to load the session length." />;
-  }
+  const tabs = [
+    {
+      label: 'Last 7 days',
+      component: WhosPlayingSessionLengthChart,
+      props: { period: WhosPlayingPeriod.LAST_SEVEN_DAYS },
+    },
+    {
+      label: 'Last 14 days',
+      component: WhosPlayingSessionLengthChart,
+      props: { period: WhosPlayingPeriod.LAST_FOURTEEN_DAYS },
+    },
+    {
+      label: 'Last month',
+      component: WhosPlayingSessionLengthChart,
+      props: { period: WhosPlayingPeriod.LAST_MONTH },
+    },
+  ] as const;
 
   return (
     <Card>
@@ -32,14 +31,7 @@ const WhosPlayingSessionLength = (): ReactNode => {
         Average session length
       </h2>
 
-      <Dl>
-        {data.labels.map((label, index) => (
-          <React.Fragment key={label}>
-            <Dt>{formatChartDay(Date.parse(label))}</Dt>
-            <Dd>{formatFloat(data.data[index])} minutes</Dd>
-          </React.Fragment>
-        ))}
-      </Dl>
+      <PillTabs tabs={tabs} ariaLabel="Average session length" />
     </Card>
   );
 };

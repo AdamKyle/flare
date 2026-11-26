@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import UseFetchWhosPlayingSessionLengthDefinition from './definitions/use-fetch-whos-playing-session-length-definition';
 import WhosPlayingSessionLengthDefinition from '../definitions/whos-playing-session-length-definition';
+import WhosPlayingSessionLengthRequestDefinition from '../definitions/whos-playing-session-length-request-definition';
 import { WhosPlayingApiUrls } from '../enums/whos-playing-api-urls';
 import { WhosPlayingPeriod } from '../enums/whos-playing-period';
 
@@ -36,7 +37,7 @@ export const useFetchWhosPlayingSessionLength = (
     try {
       const result = await apiHandler.get<
         WhosPlayingSessionLengthDefinition,
-        Record<string, unknown>
+        WhosPlayingSessionLengthRequestDefinition
       >(getUrl(WhosPlayingApiUrls.SESSION_LENGTH), {
         signal: controller.signal,
         params: { period },
