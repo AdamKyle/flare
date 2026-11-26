@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Contracts\View\View;
+
 class MarketingPagesController extends Controller
 {
-    public function features()
+    /**
+     * Show the public features page.
+     *
+     * @return View
+     */
+    public function features(): View
     {
         return view('marketing.features');
-    }
-
-    public function whosPlaying()
-    {
-        return view('marketing.whos-playing');
     }
 }

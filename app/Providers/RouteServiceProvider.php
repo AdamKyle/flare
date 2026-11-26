@@ -110,6 +110,7 @@ class RouteServiceProvider extends ServiceProvider
         $this->mapAdminKingdomsApiRoutes();
         $this->mapInformationApiRoutes();
         $this->mapWhosPlayingApiRoutes();
+        $this->mapWhosPlayingWebRoutes();
 
         $this->mapGemRoutes();
 
@@ -775,6 +776,18 @@ class RouteServiceProvider extends ServiceProvider
             ->middleware(['api', 'throttle:whos-playing'])
             ->namespace('App\Game\Info\WhosPlaying\Controllers\Api')
             ->group(base_path('routes/game/info/whos-playing/api.php'));
+    }
+
+    /**
+     * Define the public Who's Playing web routes.
+     *
+     * @return void
+     */
+    private function mapWhosPlayingWebRoutes(): void
+    {
+        Route::middleware(['web', 'update.player-activity'])
+            ->namespace('App\Game\Info\WhosPlaying\Controllers')
+            ->group(base_path('routes/game/info/whos-playing/web.php'));
     }
 
     /**
