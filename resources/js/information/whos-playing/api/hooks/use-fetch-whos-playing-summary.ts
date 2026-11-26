@@ -4,12 +4,14 @@ import axios from 'axios';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import UseFetchWhosPlayingSummaryDefinition from './definitions/use-fetch-whos-playing-summary-definition';
+import { useWhosPlayingRefreshKey } from '../../hooks/use-whos-playing-refresh-key';
 import WhosPlayingSummaryDefinition from '../definitions/whos-playing-summary-definition';
 import { WhosPlayingApiUrls } from '../enums/whos-playing-api-urls';
 
 export const useFetchWhosPlayingSummary =
   (): UseFetchWhosPlayingSummaryDefinition => {
     const { apiHandler, getUrl } = useApiHandler();
+    const refreshKey = useWhosPlayingRefreshKey();
 
     const [data, setData] = useState<WhosPlayingSummaryDefinition | null>(null);
     const [loading, setLoading] = useState(true);
@@ -27,7 +29,6 @@ export const useFetchWhosPlayingSummary =
       const controller = new AbortController();
       abortControllerRef.current = controller;
 
-      setLoading(true);
       setError(null);
 
       try {
@@ -69,7 +70,7 @@ export const useFetchWhosPlayingSummary =
       return () => {
         abortControllerRef.current?.abort();
       };
-    }, [fetchResource]);
+    }, [fetchResource, refreshKey]);
 
     return { data, loading, error };
   };

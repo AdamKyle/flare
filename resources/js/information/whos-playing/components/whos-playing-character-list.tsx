@@ -42,7 +42,7 @@ const WhosPlayingCharacterList = ({
     return <InfiniteLoader />;
   }
 
-  if (error) {
+  if (error && characters.length === 0) {
     return <ApiErrorAlert apiError="Unable to load the characters." />;
   }
 
@@ -51,23 +51,26 @@ const WhosPlayingCharacterList = ({
   }
 
   return (
-    <InfiniteScroll
-      height_class="h-auto max-h-96"
-      aria_label={listLabel}
-      handle_scroll={handleScroll}
-    >
-      <ul className="divide-y divide-gray-200 dark:divide-gray-700">
-        {characters.map((character) => (
-          <WhosPlayingCharacterRow
-            key={character.name}
-            character={character}
-            duration_label={durationLabel}
-          />
-        ))}
-      </ul>
-      {!canLoadMore && <p className="sr-only">End of the list.</p>}
-      {isLoadingMore && <InfiniteLoader />}
-    </InfiniteScroll>
+    <>
+      {error && <ApiErrorAlert apiError="Unable to load the characters." />}
+      <InfiniteScroll
+        height_class="h-auto max-h-96"
+        aria_label={listLabel}
+        handle_scroll={handleScroll}
+      >
+        <ul className="divide-y divide-gray-200 dark:divide-gray-700">
+          {characters.map((character) => (
+            <WhosPlayingCharacterRow
+              key={character.name}
+              character={character}
+              duration_label={durationLabel}
+            />
+          ))}
+        </ul>
+        {!canLoadMore && <p className="sr-only">End of the list.</p>}
+        {isLoadingMore && <InfiniteLoader />}
+      </InfiniteScroll>
+    </>
   );
 };
 
