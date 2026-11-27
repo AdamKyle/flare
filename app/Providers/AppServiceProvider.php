@@ -17,6 +17,7 @@ use App\Console\AfterDeployment\RemoveAllGuideQuestsForRebuild;
 use App\Console\AfterDeployment\RemoveRacialStatBonuses;
 use App\Console\AfterDeployment\RepairQuestFeatureRewards;
 use App\Console\AfterDeployment\RepairStuckExplorationLogs;
+use App\Console\AfterDeployment\ResetLoginStatistics;
 use App\Console\AfterDeployment\ResumeInterruptedRewardProcessing;
 use App\Console\DevelopmentCommands\AssignTopEndGearToPlayer;
 use App\Console\DevelopmentCommands\CompleteGuideQuestForCharacter;
@@ -64,6 +65,7 @@ class AppServiceProvider extends ServiceProvider
             RemoveAllGemsForRebuild::class,
             RemoveAllGuideQuestsForRebuild::class,
             CreateGemWorlds::class,
+            ResetLoginStatistics::class,
 
             CreateCharacter::class,
             CreateTestCharacters::class,
