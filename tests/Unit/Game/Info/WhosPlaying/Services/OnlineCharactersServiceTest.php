@@ -54,6 +54,54 @@ class OnlineCharactersServiceTest extends TestCase
         $this->assertSame(0, $page->total());
     }
 
+    public function test_lists_a_character_whose_heartbeat_is_exactly_one_session_lifetime_old(): void
+    {
+        config(['session.lifetime' => 60]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 10:00:00',
+            'last_heart_beat' => '2026-01-01 11:00:00',
+            'last_activity' => '2026-01-01 11:00:00',
+        ]);
+
+        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1);
+
+        $this->assertSame(1, $page->total());
+    }
+
+    public function test_counts_a_character_whose_heartbeat_is_exactly_one_session_lifetime_old_in_the_online_total(): void
+    {
+        config(['session.lifetime' => 60]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 10:00:00',
+            'last_heart_beat' => '2026-01-01 11:00:00',
+            'last_activity' => '2026-01-01 11:00:00',
+        ]);
+
+        $total = (new OnlineCharactersService)->countOnline();
+
+        $this->assertSame(1, $total);
+    }
+
+    public function test_counts_a_character_whose_heartbeat_is_exactly_one_session_lifetime_old_in_the_map_count(): void
+    {
+        config(['session.lifetime' => 60]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 10:00:00',
+            'last_heart_beat' => '2026-01-01 11:00:00',
+            'last_activity' => '2026-01-01 11:00:00',
+        ]);
+
+        $counts = (new OnlineCharactersService)->countOnlineByMap();
+
+        $this->assertSame([$character->map->game_map_id => 1], $counts);
+    }
+
     public function test_lists_the_longest_online_character_first(): void
     {
         $recent = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
