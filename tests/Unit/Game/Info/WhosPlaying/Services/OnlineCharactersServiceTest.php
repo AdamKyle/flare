@@ -15,9 +15,15 @@ class OnlineCharactersServiceTest extends TestCase
 {
     use CreateGameMap, CreateUser, CreateUserLoginDuration, RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->travelTo('2026-01-01 12:00:00');
+    }
+
     public function test_lists_a_character_with_an_open_session_and_a_fresh_heartbeat(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $this->createUserLoginDuration([
             'user_id' => $character->user_id,
@@ -32,9 +38,9 @@ class OnlineCharactersServiceTest extends TestCase
         $this->assertSame($character->user_id, $page->items()[0]->user_id);
     }
 
-    public function test_excludes_a_character_whose_heartbeat_is_older_than_thirty_minutes(): void
+    public function test_excludes_a_character_whose_heartbeat_is_older_than_the_session_lifetime(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
+        config(['session.lifetime' => 30]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $this->createUserLoginDuration([
             'user_id' => $character->user_id,
@@ -50,7 +56,6 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_lists_the_longest_online_character_first(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
         $recent = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $longest = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $this->createUserLoginDuration([
@@ -73,7 +78,6 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_sums_the_completed_sessions_of_a_character_over_the_period(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $this->createUserLoginDuration([
             'user_id' => $character->user_id,
@@ -99,7 +103,6 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_excludes_sessions_older_than_the_period(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $this->createUserLoginDuration([
             'user_id' => $character->user_id,
@@ -117,7 +120,6 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_excludes_a_closed_session_from_who_is_online(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $this->createUserLoginDuration([
             'user_id' => $character->user_id,
@@ -135,7 +137,6 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_excludes_a_user_without_a_character_from_who_is_online(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
         $user = $this->createUser();
         $this->createUserLoginDuration([
             'user_id' => $user->id,
@@ -151,7 +152,6 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_excludes_an_open_session_from_who_played(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $this->createUserLoginDuration([
             'user_id' => $character->user_id,
@@ -167,7 +167,6 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_ranks_the_character_with_the_most_time_played_first(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
         $lesser = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $most = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $this->createUserLoginDuration([
@@ -194,7 +193,6 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_reports_the_latest_activity_of_the_character_over_the_period(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $this->createUserLoginDuration([
             'user_id' => $character->user_id,
@@ -220,7 +218,6 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_excludes_a_user_without_a_character_from_who_played(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
         $user = $this->createUser();
         $this->createUserLoginDuration([
             'user_id' => $user->id,
@@ -238,7 +235,6 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_excludes_a_zero_length_session_from_who_played(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $this->createUserLoginDuration([
             'user_id' => $character->user_id,
@@ -256,7 +252,6 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_counts_the_online_characters_on_each_map(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
         $surface = $this->createGameMap(['default' => true]);
         $labyrinth = $this->createGameMap(['default' => false]);
         $first = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $surface)->getCharacter();
@@ -289,7 +284,6 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_counts_a_character_with_two_open_sessions_once(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
         $surface = $this->createGameMap(['default' => true]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $surface)->getCharacter();
         $this->createUserLoginDuration([
@@ -312,7 +306,7 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_leaves_an_offline_character_out_of_the_map_count(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
+        config(['session.lifetime' => 30]);
         $surface = $this->createGameMap(['default' => true]);
         $online = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $surface)->getCharacter();
         $offline = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $surface)->getCharacter();
@@ -336,7 +330,7 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_counts_a_character_with_two_open_sessions_once_in_the_online_total(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
+        config(['session.lifetime' => 30]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $this->createUserLoginDuration([
             'user_id' => $character->user_id,
@@ -358,7 +352,7 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_lists_a_character_with_two_open_sessions_once(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
+        config(['session.lifetime' => 30]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $this->createUserLoginDuration([
             'user_id' => $character->user_id,
@@ -380,7 +374,7 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_lists_the_latest_open_session_of_a_character_with_two(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
+        config(['session.lifetime' => 30]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $this->createUserLoginDuration([
             'user_id' => $character->user_id,
