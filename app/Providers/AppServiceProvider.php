@@ -41,7 +41,7 @@ use Illuminate\Support\ServiceProvider;
 class AppServiceProvider extends ServiceProvider
 {
     /**
-     * Register the after-deployment, after-development and development console commands.
+     * Register the after-deployment and development console commands.
      *
      * @return void
      */
