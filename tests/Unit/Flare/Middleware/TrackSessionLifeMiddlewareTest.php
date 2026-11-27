@@ -19,17 +19,18 @@ class TrackSessionLifeMiddlewareTest extends TestCase
 {
     use CreateRole, CreateUser, CreateUserLoginDuration, RefreshDatabase;
 
-    public function test_active_request_updates_heartbeat_and_activity_time(): void
+    public function test_active_request_updates_only_the_heartbeat_time(): void
     {
         Carbon::setTestNow('2026-07-19 12:00:00');
+        config(['session.lifetime' => 30]);
         $user = $this->createUser();
         $session = $this->createUserLoginDuration(['user_id' => $user->id, 'logged_in_at' => now()->subHour(), 'last_activity' => now()->subMinute(), 'last_heart_beat' => now()->subMinute()]);
         $this->actingAs($user);
 
         (new TrackSessionLifeMiddleware())->handle(Request::create('/game', 'GET'), fn () => response('ok'));
 
-        $this->assertTrue($session->refresh()->last_activity->equalTo(now()));
-        $this->assertTrue($session->last_heart_beat->equalTo(now()));
+        $this->assertTrue($session->refresh()->last_heart_beat->equalTo(now()));
+        $this->assertTrue($session->last_activity->equalTo(now()->subMinute()));
     }
 
     public function test_old_login_with_recent_activity_remains_authenticated(): void
