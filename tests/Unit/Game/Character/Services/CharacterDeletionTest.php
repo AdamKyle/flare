@@ -32,10 +32,12 @@ use App\Flare\Models\Skill;
 use App\Flare\Models\SmeltingProgress;
 use App\Game\Battle\Values\CelestialConjureType;
 use App\Game\Character\Services\CharacterDeletion;
+use App\Game\Core\Events\WhosPlayingStatisticsUpdated;
 use App\Game\Core\Items\Values\ItemSpecialtyType;
 use App\Game\Events\Values\EventType;
 use App\Game\Npcs\Values\NpcType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\Setup\FactionLoyalty\FactionLoyaltyFactory;
 use Tests\TestCase;
@@ -99,6 +101,55 @@ class CharacterDeletionTest extends TestCase
         $this->characterDeletion->deleteCharacterFromUser($character);
 
         $this->assertNull(Character::find($character->id));
+    }
+
+    public function test_deleting_a_character_tells_the_public_statistics_channel_the_map_population_changed(): void
+    {
+        Event::fake([WhosPlayingStatisticsUpdated::class]);
+
+        $this->characterDeletion->deleteCharacterFromUser($this->characterFactory->getCharacter());
+
+        Event::assertDispatchedTimes(WhosPlayingStatisticsUpdated::class, 1);
+    }
+
+    public function test_deleting_with_params_tells_the_public_statistics_channel_only_once(): void
+    {
+        Event::fake([WhosPlayingStatisticsUpdated::class]);
+
+        $character = $this->characterFactory->getCharacter();
+
+        $this->createItem(['type' => 'sword', 'skill_level_required' => 1]);
+
+        $this->characterDeletion->deleteCharacterFromUser($character, [
+            'race_id' => $character->race->id,
+            'class_id' => $character->class->id,
+            'name' => 'A Brand New Name',
+            'guide' => false,
+        ]);
+
+        Event::assertDispatchedTimes(WhosPlayingStatisticsUpdated::class, 1);
+    }
+
+    public function test_deleting_with_params_tells_the_public_statistics_channel_after_the_new_character_exists(): void
+    {
+        $character = $this->characterFactory->getCharacter();
+        $user = $character->user;
+        $newCharacterExisted = false;
+
+        $this->createItem(['type' => 'sword', 'skill_level_required' => 1]);
+
+        Event::listen(WhosPlayingStatisticsUpdated::class, function () use ($user, &$newCharacterExisted): void {
+            $newCharacterExisted = Character::where('user_id', $user->id)->where('name', 'A Brand New Name')->exists();
+        });
+
+        $this->characterDeletion->deleteCharacterFromUser($character, [
+            'race_id' => $character->race->id,
+            'class_id' => $character->class->id,
+            'name' => 'A Brand New Name',
+            'guide' => false,
+        ]);
+
+        $this->assertTrue($newCharacterExisted);
     }
 
     public function test_character_owned_rows_are_deleted(): void
