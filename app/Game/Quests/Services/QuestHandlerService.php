@@ -10,6 +10,8 @@ use App\Game\BattleRewardProcessing\Enums\BattleRewardRequestPriority;
 use App\Game\BattleRewardProcessing\Enums\BattleRewardRequestSourceType;
 use App\Game\BattleRewardProcessing\Services\BattleRewardProcessingQueueManager;
 use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilder;
+use App\Game\Character\CharacterSheet\Events\UpdateCharacterBaseDetailsEvent;
+use App\Game\Core\Events\WhosPlayingStatisticsUpdated;
 use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Events\Values\EventType;
 use App\Game\Maps\Events\UpdateMap;
@@ -221,6 +223,10 @@ class QuestHandlerService
 
         if ($mapChanged) {
             CharacterAttackTypesCacheBuilder::dispatch($character);
+
+            event(new UpdateCharacterBaseDetailsEvent($character));
+
+            broadcast(new WhosPlayingStatisticsUpdated);
         }
 
         $this->updateMapDetails($character);
