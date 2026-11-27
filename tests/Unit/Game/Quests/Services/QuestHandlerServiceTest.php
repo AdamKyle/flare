@@ -9,6 +9,8 @@ use App\Game\BattleRewardProcessing\Enums\BattleRewardRequestSourceType;
 use App\Game\BattleRewardProcessing\Services\BattleRewardProcessingQueueManager;
 use App\Game\BattleRewardProcessing\Values\BattleRewardEnqueueResult;
 use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilder;
+use App\Game\Character\CharacterSheet\Events\UpdateCharacterBaseDetailsBroadcastEvent;
+use App\Game\Core\Events\WhosPlayingStatisticsUpdated;
 use App\Game\Events\Values\EventType;
 use App\Game\Maps\Events\UpdateMap;
 use App\Game\Maps\Validation\CanTravelToMap;
@@ -26,6 +28,7 @@ use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use RuntimeException;
 use Tests\Setup\Character\CharacterFactory;
+use Tests\Setup\Quests\QuestHandlerServiceFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateEvent;
 use Tests\Traits\CreateFactionLoyalty;
@@ -726,5 +729,59 @@ class QuestHandlerServiceTest extends TestCase
         $service->moveCharacter($character, $npc);
 
         Queue::assertNotPushed(CharacterAttackTypesCacheBuilder::class);
+    }
+
+    public function test_move_character_sends_the_new_map_details_to_the_client_when_map_changes(): void
+    {
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
+        Event::fake([UpdateCharacterBaseDetailsBroadcastEvent::class]);
+
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+
+        $npcMap = $this->createGameMap(['name' => 'Labyrinth', 'default' => false]);
+        $npc = $this->createNpc(['game_map_id' => $npcMap->id, 'x_position' => 64, 'y_position' => 96]);
+
+        $this->createMonsterCache();
+
+        $canTravelToMap = Mockery::mock(CanTravelToMap::class);
+        $canTravelToMap->shouldReceive('canTravel')->andReturn(true);
+
+        $mapTileValue = Mockery::mock(MapTileValue::class);
+        $mapTileValue->shouldReceive('setUp')->andReturnSelf();
+        $mapTileValue->shouldReceive('canWalk')->andReturn(true);
+
+        $service = (new QuestHandlerServiceFactory)->build($canTravelToMap, $mapTileValue);
+
+        $service->moveCharacter($character, $npc);
+
+        Event::assertDispatched(UpdateCharacterBaseDetailsBroadcastEvent::class, function (UpdateCharacterBaseDetailsBroadcastEvent $event) use ($npcMap) {
+            return $event->character['game_map_id'] === $npcMap->id && $event->character['map_name'] === $npcMap->name;
+        });
+    }
+
+    public function test_move_character_tells_the_public_statistics_channel_the_map_population_changed_when_map_changes(): void
+    {
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
+        Event::fake([WhosPlayingStatisticsUpdated::class]);
+
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+
+        $npcMap = $this->createGameMap(['name' => 'Labyrinth', 'default' => false]);
+        $npc = $this->createNpc(['game_map_id' => $npcMap->id, 'x_position' => 64, 'y_position' => 96]);
+
+        $this->createMonsterCache();
+
+        $canTravelToMap = Mockery::mock(CanTravelToMap::class);
+        $canTravelToMap->shouldReceive('canTravel')->andReturn(true);
+
+        $mapTileValue = Mockery::mock(MapTileValue::class);
+        $mapTileValue->shouldReceive('setUp')->andReturnSelf();
+        $mapTileValue->shouldReceive('canWalk')->andReturn(true);
+
+        $service = (new QuestHandlerServiceFactory)->build($canTravelToMap, $mapTileValue);
+
+        $service->moveCharacter($character, $npc);
+
+        Event::assertDispatchedTimes(WhosPlayingStatisticsUpdated::class, 1);
     }
 }
