@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
 class TrackSessionLifeMiddleware
 {
     /**
-     * Close the player's open session once they have been inactive for the session lifetime, otherwise record the request as activity.
+     * Close the player's open session once they have been inactive for the session lifetime, otherwise record the heartbeat time.
      *
      * @param Request $request
      * @param Closure $next
@@ -45,7 +45,6 @@ class TrackSessionLifeMiddleware
         }
 
         $foundLoginDetails->update([
-            'last_activity' => $now,
             'last_heart_beat' => $now,
         ]);
 
@@ -61,10 +60,13 @@ class TrackSessionLifeMiddleware
      */
     private function resolveLastActivity(UserLoginDuration $loginDuration, Carbon $now): Carbon
     {
-        $lastActivity = collect([
+        $recordedActivities = collect([
             $loginDuration->last_activity,
             $loginDuration->last_heart_beat,
-        ])->filter()->sortByDesc(fn (Carbon $activity): int => $activity->getTimestamp())->first() ?? $loginDuration->logged_in_at;
+        ])->filter();
+
+        $latestRecordedActivity = $recordedActivities->sortByDesc(fn (Carbon $activity): int => $activity->getTimestamp())->first();
+        $lastActivity = $latestRecordedActivity ?? $loginDuration->logged_in_at;
 
         if ($lastActivity->lt($loginDuration->logged_in_at)) {
             $lastActivity = $loginDuration->logged_in_at;
