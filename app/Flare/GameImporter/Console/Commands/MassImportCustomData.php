@@ -58,6 +58,7 @@ class MassImportCustomData extends Command
             ['Create Character attack data', 'create:character-attack-data', []],
             ['Generate Monster cache', 'generate:monster-cache', []],
             ['Create Quest cache', 'create:quest-cache', []],
+            ['Reset login statistics', 'login-statistics:reset', []],
         ]);
     }
 
