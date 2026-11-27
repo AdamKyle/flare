@@ -112,6 +112,20 @@ class TrackSessionLifeMiddlewareTest extends TestCase
         Event::assertDispatchedTimes(WhosPlayingStatisticsUpdated::class, 1);
     }
 
+    public function test_active_session_does_not_tell_the_public_statistics_channel_anything(): void
+    {
+        Event::fake([WhosPlayingStatisticsUpdated::class]);
+        Carbon::setTestNow('2026-07-19 12:00:00');
+        config(['session.lifetime' => 30]);
+        $user = $this->createUser();
+        $this->createUserLoginDuration(['user_id' => $user->id, 'logged_in_at' => now()->subHour(), 'last_activity' => now()->subMinute(), 'last_heart_beat' => now()->subMinute()]);
+        $this->actingAs($user);
+
+        (new TrackSessionLifeMiddleware())->handle(Request::create('/game', 'GET'), fn () => response('ok'));
+
+        Event::assertNotDispatched(WhosPlayingStatisticsUpdated::class);
+    }
+
     public function test_no_open_session_exits_without_creating_a_record(): void
     {
         $user = $this->createUser();
