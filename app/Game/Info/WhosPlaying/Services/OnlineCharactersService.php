@@ -19,15 +19,13 @@ class OnlineCharactersService
      */
     public function paginate(WhosPlayingPeriod $period, int $perPage, int $page): LengthAwarePaginator
     {
-        if ($period->isNow()) {
-            return $this->onlineQuery()->paginate($perPage, ['*'], 'page', $page);
-        }
+        $query = $period->isNow() ? $this->onlineQuery() : $this->playedQuery($period);
 
-        return $this->playedQuery($period)->paginate($perPage, ['*'], 'page', $page);
+        return $query->paginate($perPage, ['*'], 'page', $page);
     }
 
     /**
-     * Count the characters with an open session and a heartbeat in the last thirty minutes.
+     * Count the characters with an open session and a heartbeat within the session lifetime.
      *
      * @return int
      */
@@ -68,7 +66,7 @@ class OnlineCharactersService
     }
 
     /**
-     * Build the query for the id of each user's latest session that is open and has a heartbeat in the last thirty minutes.
+     * Build the query for the id of each user's latest session that is open and has a heartbeat within the session lifetime.
      *
      * @return Builder
      */
@@ -77,7 +75,7 @@ class OnlineCharactersService
         return UserLoginDuration::query()
             ->whereNull('duration_in_seconds')
             ->whereNull('logged_out_at')
-            ->where('last_heart_beat', '>=', now()->subMinutes(30))
+            ->where('last_heart_beat', '>=', now()->subMinutes(config('session.lifetime')))
             ->selectRaw('MAX(user_login_durations.id)')
             ->groupBy('user_login_durations.user_id');
     }
