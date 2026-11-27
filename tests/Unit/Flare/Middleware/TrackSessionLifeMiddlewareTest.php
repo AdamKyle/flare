@@ -4,10 +4,12 @@ namespace Tests\Unit\Flare\Middleware;
 
 use App\Flare\Middleware\TrackSessionLifeMiddleware;
 use App\Flare\Models\UserLoginDuration;
+use App\Game\Core\Events\WhosPlayingStatisticsUpdated;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 use Tests\Traits\CreateRole;
 use Tests\Traits\CreateUser;
@@ -94,6 +96,20 @@ class TrackSessionLifeMiddlewareTest extends TestCase
         (new TrackSessionLifeMiddleware())->handle(Request::create('/game', 'GET'), fn () => response('ok'));
 
         $this->assertTrue($session->refresh()->logged_out_at->equalTo($session->logged_in_at));
+    }
+
+    public function test_expired_session_tells_the_public_statistics_channel_the_player_left(): void
+    {
+        Event::fake([WhosPlayingStatisticsUpdated::class]);
+        Carbon::setTestNow('2026-07-19 12:00:00');
+        config(['session.lifetime' => 30]);
+        $user = $this->createUser();
+        $this->createUserLoginDuration(['user_id' => $user->id, 'logged_in_at' => now()->subHours(3), 'last_activity' => now()->subHour(), 'last_heart_beat' => now()->subHour()]);
+        $this->actingAs($user);
+
+        (new TrackSessionLifeMiddleware())->handle(Request::create('/game', 'GET'), fn () => response('ok'));
+
+        Event::assertDispatchedTimes(WhosPlayingStatisticsUpdated::class, 1);
     }
 
     public function test_no_open_session_exits_without_creating_a_record(): void
