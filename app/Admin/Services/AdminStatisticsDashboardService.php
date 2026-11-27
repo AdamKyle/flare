@@ -214,7 +214,7 @@ class AdminStatisticsDashboardService
             ->whereNull('duration_in_seconds')
             ->whereNull('logged_out_at')
             ->whereNotNull('last_heart_beat')
-            ->where('last_heart_beat', '>=', Carbon::now()->subMinutes(30))
+            ->where('last_heart_beat', '>=', Carbon::now()->subMinutes(config('session.lifetime')))
             ->latest('logged_in_at')
             ->get()
             ->filter(fn (UserLoginDuration $duration) => ! is_null($duration->user?->character))
@@ -349,7 +349,7 @@ class AdminStatisticsDashboardService
             'average_login_duration' => 'Raw database average from completed user_login_durations rows only; open sessions with null duration are excluded. Unit is minutes.',
             'login_participation' => 'Raw database percentage of distinct non-admin users with at least one user_login_durations.logged_in_at inside each window divided by the total non-admin user count.',
             'today_login_count' => 'Raw database count of distinct users with user_login_durations.logged_in_at grouped by hour for the current day.',
-            'online_characters' => 'Raw database list based on open user_login_durations rows where duration_in_seconds and logged_out_at are null and last_heart_beat is within the last 30 minutes.',
+            'online_characters' => 'Raw database list based on open user_login_durations rows where duration_in_seconds and logged_out_at are null and last_heart_beat is within the session lifetime.',
             'inactive_user_deletions' => 'Raw database count of users deleted by the inactive-user cleanup command, recorded in inactive_user_deletion_statistics.',
             'reincarnation_stats' => 'Raw database top character list ordered by characters.times_reincarnated.',
             'quest_completion_stats' => 'Raw database top quest completions using quests_completed.quest_id.',
