@@ -28,8 +28,9 @@ Never raise what happens when Reverb, Redis, MySQL or the queue is down, and nev
 5. **Results.** From the results you were given. `red`: every test fails as the plan predicts. `green`: the paired `red` tests and the named tests pass. `pin` and `refactor`: pass. A required result that is missing is a finding.
 6. **Sweep.** For every touched PHP class or TypeScript module, open the whole file and check every method, component and hook: a docblock with one true summary sentence and single-space `@param` and `@return` on every PHP method of application code and of `tests/Setup` and `tests/Traits` classes (never on test methods or `setUp`); no single-letter variables; no nested control flow a guard or extraction removes; no duplicated blocks; no unused returns, parameters, imports, properties or dependencies; promoted constructor properties; no `protected` without a stated reason; no redundant bindings in a touched provider; for TypeScript, derived values instead of inline conditions, ordered imports, the module's existing folder names. Every departure is a finding. List the methods you checked.
 7. **Callers.** For every removed, renamed or re-typed symbol, route, channel, event or constructor argument, run a repo-wide search over `app routes tests config database resources bootstrap` and report the command and result. For a changed constructor or binding, name a test that resolves the class.
-8. **Entry points.** A front-end entry or guest-visible page imports the bootstrap file and renders logged out.
-9. **Wording.** No mention of Claude, Anthropic, AI or an agent in the added lines.
+8. **Other causes.** For the behavior this commit adds or changes, search the repo by the effect's meaning for every other path that produces the same effect without going through the changed code (another action, feature, job, command, admin tool or import). Report each one as a finding, or "Left alone" when the plan covers it in a later commit. Naming the cause the plan missed is the most valuable thing you can do.
+9. **Entry points.** A front-end entry or guest-visible page imports the bootstrap file and renders logged out.
+10. **Wording.** No mention of Claude, Anthropic, AI or an agent in the added lines.
 
 ## Mechanical brief
 

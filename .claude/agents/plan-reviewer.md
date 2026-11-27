@@ -46,7 +46,7 @@ Rework prevention (each missing item is Not signed off):
 - Every existing passing test the change will break is retargeted first in a test-only `refactor` or `pin` commit. A `red` commit never contains a test that passes today. A `green` commit never edits a test.
 - Every test of a configurable rule uses two different configured values on opposite sides so a hardcoded constant fails one, pins the config values it depends on, and the exact boundary follows the framework's own rule.
 - Every guard condition has a test that fails if the condition is removed, or a planned `pin`.
-- The item table names every writer and reader of the changed state (run the repo-wide searches yourself).
+- Impact matrix: build your own list of causes (every action, feature, job, command, admin tool, import and event that can produce the changed state or effect), consumers (every page, API, cache, broadcast, statistic and dashboard that reads it) and entry points, with your own repo-wide searches, searching by the effect's meaning and in every write syntax. Compare with the plan. Any cause, consumer or entry point the plan neither covers with a named commit nor excludes with proof is Not signed off.
 - Throwaway commands under `app/Console/AfterDeployment` and `app/Console/DevelopmentCommands` have no tests and no `red` commit; the plan does not infrastructure-engineer (no try/catch or guard for a down server, no polling, no new casts).
 
 For every open unknown:
