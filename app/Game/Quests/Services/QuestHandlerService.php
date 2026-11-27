@@ -33,14 +33,6 @@ class QuestHandlerService
 
     private string $bailMessage = '';
 
-    private NpcQuestsHandler $npcQuestsHandler;
-
-    private CanTravelToMap $canTravelToMap;
-
-    private MapTileValue $mapTileValue;
-
-    private BuildQuestCacheService $buildQuestCacheService;
-
     /**
      * @param NpcQuestsHandler $npcQuestsHandler
      * @param CanTravelToMap $canTravelToMap
@@ -50,32 +42,16 @@ class QuestHandlerService
      * @param BuildMonsterCacheService $buildMonsterCacheService
      */
     public function __construct(
-        NpcQuestsHandler $npcQuestsHandler,
-        CanTravelToMap $canTravelToMap,
-        MapTileValue $mapTileValue,
-        BuildQuestCacheService $buildQuestCacheService,
+        private readonly NpcQuestsHandler $npcQuestsHandler,
+        private readonly CanTravelToMap $canTravelToMap,
+        private readonly MapTileValue $mapTileValue,
+        private readonly BuildQuestCacheService $buildQuestCacheService,
         private readonly BattleRewardProcessingQueueManager $battleRewardProcessingQueueManager,
         private readonly BuildMonsterCacheService $buildMonsterCacheService,
-    ) {
-
-        $this->npcQuestsHandler = $npcQuestsHandler;
-        $this->canTravelToMap = $canTravelToMap;
-        $this->mapTileValue = $mapTileValue;
-        $this->buildQuestCacheService = $buildQuestCacheService;
-    }
+    ) {}
 
     /**
-     * Fetch the npc quest handler instance.
-     *
-     * @return NpcQuestsHandler
-     */
-    public function npcQuestsHandler(): NpcQuestsHandler
-    {
-        return $this->npcQuestsHandler;
-    }
-
-    /**
-     * Should we bail on the quest?
+     * Decide whether the character must be refused the quest hand-in, recording the refusal message.
      *
      * @param Character $character
      * @param Quest $quest
@@ -235,7 +211,7 @@ class QuestHandlerService
     }
 
     /**
-     * Update the character map details after Quest movement.
+     * Send the character's current game map monster list and an empty raid monster list to the client.
      *
      * @param Character $character
      * @return void
@@ -275,7 +251,7 @@ class QuestHandlerService
      * @param Quest $quest
      * @return array
      */
-    public function handInQuest(Character $character, Quest $quest)
+    public function handInQuest(Character $character, Quest $quest): array
     {
         $this->npcQuestsHandler->consumeQuestRequirements($character, $quest);
         $this->npcQuestsHandler->questRewardHandler()->createquestQuestLog($character, $quest);
@@ -325,7 +301,7 @@ class QuestHandlerService
     }
 
     /**
-     * get the bail reason.
+     * Return the message explaining why the last quest check refused the hand-in.
      *
      * @return string
      */
