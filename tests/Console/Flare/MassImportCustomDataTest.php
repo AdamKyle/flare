@@ -10,7 +10,7 @@ use Tests\TestCase;
 
 class MassImportCustomDataTest extends TestCase
 {
-    public function test_monsters_are_imported_after_quests_and_before_every_cache_rebuild(): void
+    public function test_monsters_are_imported_after_quests_and_login_statistics_are_reset_after_every_cache_rebuild(): void
     {
         config(['app.env' => 'production']);
 
@@ -26,6 +26,7 @@ class MassImportCustomDataTest extends TestCase
         Artisan::shouldReceive('call')->once()->ordered()->with('create:character-attack-data', [])->andReturn(0);
         Artisan::shouldReceive('call')->once()->ordered()->with('generate:monster-cache', [])->andReturn(0);
         Artisan::shouldReceive('call')->once()->ordered()->with('create:quest-cache', [])->andReturn(0);
+        Artisan::shouldReceive('call')->once()->ordered()->with('login-statistics:reset', [])->andReturn(0);
 
         $command = new MassImportCustomData;
         $command->setLaravel($this->app);
