@@ -3,6 +3,7 @@
 namespace App\Flare\Middleware;
 
 use App\Flare\Models\UserLoginDuration;
+use App\Game\Core\Events\WhosPlayingStatisticsUpdated;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -57,6 +58,8 @@ class TrackSessionLifeMiddleware
             ]);
 
             Auth::logout();
+
+            broadcast(new WhosPlayingStatisticsUpdated);
 
             return $next($request);
         }
