@@ -16,6 +16,11 @@ use Illuminate\Support\Facades\DB;
 
 class AdminStatisticsDashboardService
 {
+    /**
+     * Build the full Admin statistics dashboard payload.
+     *
+     * @return array
+     */
     public function snapshot(): array
     {
         return [
@@ -39,6 +44,11 @@ class AdminStatisticsDashboardService
         ];
     }
 
+    /**
+     * Build the headline user, character, level, gold and quest completion figures for the dashboard.
+     *
+     * @return array
+     */
     private function summary(): array
     {
         $richestCharacter = Character::orderByDesc('gold')->first();
@@ -64,6 +74,11 @@ class AdminStatisticsDashboardService
         ];
     }
 
+    /**
+     * Build the user registration chart grouped by registration date.
+     *
+     * @return array
+     */
     private function registrationChart(): array
     {
         $chart = [
@@ -85,6 +100,12 @@ class AdminStatisticsDashboardService
         return $this->withSeries($chart, 'Registrations');
     }
 
+    /**
+     * Build the daily site access chart for the attribute, adding an inactive user deletion series for sign-in counts.
+     *
+     * @param string $attribute
+     * @return array
+     */
     private function siteAccessChart(string $attribute): array
     {
         $points = UserSiteAccessStatistics::query()
@@ -125,6 +146,11 @@ class AdminStatisticsDashboardService
         ];
     }
 
+    /**
+     * Build the daily average completed login duration chart in minutes.
+     *
+     * @return array
+     */
     private function loginDurationChart(): array
     {
         $chart = [
@@ -148,6 +174,11 @@ class AdminStatisticsDashboardService
         return $this->withSeries($chart, 'Average Login Duration');
     }
 
+    /**
+     * Build the share of non-admin users who logged in during each participation window.
+     *
+     * @return array
+     */
     private function loginParticipationSummary(): array
     {
         $totalUsers = $this->totalNonAdminUsers();
@@ -167,6 +198,11 @@ class AdminStatisticsDashboardService
             ->toArray();
     }
 
+    /**
+     * Build the login participation percentage chart from the participation summary.
+     *
+     * @return array
+     */
     private function loginParticipationChart(): array
     {
         $points = collect($this->loginParticipationSummary())
@@ -183,6 +219,11 @@ class AdminStatisticsDashboardService
         ], 'Login Participation');
     }
 
+    /**
+     * Build the hourly distinct user login count chart for the current day.
+     *
+     * @return array
+     */
     private function todayLoginCountChart(): array
     {
         $start = Carbon::today();
@@ -208,6 +249,11 @@ class AdminStatisticsDashboardService
         ], "Today's Login Count");
     }
 
+    /**
+     * Build the list of characters whose open login session has a heartbeat within the session lifetime.
+     *
+     * @return array
+     */
     private function onlineCharacters(): array
     {
         return UserLoginDuration::with(['user.character.map.gameMap'])
@@ -235,6 +281,11 @@ class AdminStatisticsDashboardService
             ->toArray();
     }
 
+    /**
+     * Build the chart of the ten most reincarnated characters.
+     *
+     * @return array
+     */
     private function reincarnationChart(): array
     {
         $chart = [
@@ -254,6 +305,11 @@ class AdminStatisticsDashboardService
         return $this->withSeries($chart, 'Reincarnations');
     }
 
+    /**
+     * Build the chart of the ten most completed quests.
+     *
+     * @return array
+     */
     private function questCompletionChart(): array
     {
         $chart = [
@@ -276,6 +332,11 @@ class AdminStatisticsDashboardService
         return $this->withSeries($chart, 'Quest Completions');
     }
 
+    /**
+     * Build the chart of the ten most completed guide quests.
+     *
+     * @return array
+     */
     private function guideQuestCompletionChart(): array
     {
         $chart = [
@@ -298,6 +359,11 @@ class AdminStatisticsDashboardService
         return $this->withSeries($chart, 'Guide Quest Completions');
     }
 
+    /**
+     * Build the chart of the ten characters holding the most gold.
+     *
+     * @return array
+     */
     private function goldChart(): array
     {
         $chart = [
@@ -317,6 +383,11 @@ class AdminStatisticsDashboardService
         return $this->withSeries($chart, 'Character Gold');
     }
 
+    /**
+     * Build the total, character-owned and NPC kingdom counts.
+     *
+     * @return array
+     */
     private function kingdomSummary(): array
     {
         return [
@@ -326,6 +397,11 @@ class AdminStatisticsDashboardService
         ];
     }
 
+    /**
+     * Build the list of the ten characters holding the most kingdoms.
+     *
+     * @return array
+     */
     private function topKingdomHolders(): array
     {
         return Character::withCount('kingdoms')
@@ -340,6 +416,11 @@ class AdminStatisticsDashboardService
             ->toArray();
     }
 
+    /**
+     * Return the description of how each dashboard metric is calculated.
+     *
+     * @return array
+     */
     private function metricDefinitions(): array
     {
         return [
@@ -361,6 +442,11 @@ class AdminStatisticsDashboardService
         ];
     }
 
+    /**
+     * Sum the inactive user deletions for today, the last 30 days and all time.
+     *
+     * @return array
+     */
     private function inactiveUserDeletionSummary(): array
     {
         return [
@@ -370,6 +456,11 @@ class AdminStatisticsDashboardService
         ];
     }
 
+    /**
+     * Build the daily inactive user deletion chart points.
+     *
+     * @return array
+     */
     private function inactiveUserDeletionPoints(): array
     {
         return InactiveUserDeletionStatistic::query()
@@ -385,6 +476,13 @@ class AdminStatisticsDashboardService
             ->toArray();
     }
 
+    /**
+     * Add a single labelled series built from the chart points to the chart.
+     *
+     * @param array $chart
+     * @param string $seriesLabel
+     * @return array
+     */
     private function withSeries(array $chart, string $seriesLabel): array
     {
         $chart['series'] = [
@@ -397,6 +495,11 @@ class AdminStatisticsDashboardService
         return $chart;
     }
 
+    /**
+     * Return the labelled start date for each login participation window.
+     *
+     * @return array
+     */
     private function loginParticipationWindows(): array
     {
         return [
@@ -409,6 +512,11 @@ class AdminStatisticsDashboardService
         ];
     }
 
+    /**
+     * Count the users who do not hold the Admin role.
+     *
+     * @return int
+     */
     private function totalNonAdminUsers(): int
     {
         return User::whereDoesntHave('roles', function ($query) {
@@ -416,6 +524,12 @@ class AdminStatisticsDashboardService
         })->count();
     }
 
+    /**
+     * Count the distinct non-admin users who logged in on or after the start date.
+     *
+     * @param Carbon $startDate
+     * @return int
+     */
     private function distinctNonAdminLoginUsersSince(Carbon $startDate): int
     {
         return UserLoginDuration::where('logged_in_at', '>=', $startDate)
