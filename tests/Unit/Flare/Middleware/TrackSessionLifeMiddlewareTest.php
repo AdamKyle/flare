@@ -145,6 +145,8 @@ class TrackSessionLifeMiddlewareTest extends TestCase
 
     public function test_admin_requests_pass_through_without_tracking(): void
     {
+        Carbon::setTestNow('2026-07-19 12:00:00');
+        config(['session.lifetime' => 30]);
         $user = $this->createUser();
         $this->createAdminRole();
         $user->assignRole('Admin');
@@ -154,7 +156,7 @@ class TrackSessionLifeMiddlewareTest extends TestCase
 
         (new TrackSessionLifeMiddleware())->handle(Request::create('/game', 'GET'), fn () => response('ok'));
 
-        $this->assertFalse($session->refresh()->last_activity->equalTo(now()));
+        $this->assertTrue($session->refresh()->last_heart_beat->equalTo(now()->subMinute()));
     }
 
     public function test_future_dated_activity_does_not_expire_the_session_and_the_heartbeat_time_is_now(): void
