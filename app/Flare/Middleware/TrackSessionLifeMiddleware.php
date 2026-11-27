@@ -6,17 +6,20 @@ use App\Flare\Models\UserLoginDuration;
 use App\Game\Core\Events\WhosPlayingStatisticsUpdated;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpFoundation\Response;
 
 class TrackSessionLifeMiddleware
 {
     /**
-     * Handle an incoming request.
+     * Close the player's open session once they have been inactive for the session lifetime, otherwise record the request as activity.
      *
      * @param Request $request
-     * @return mixed
+     * @param Closure $next
+     * @return Response
      */
-    public function handle($request, Closure $next)
+    public function handle(Request $request, Closure $next): Response
     {
         if (! Auth::check() || Auth::user()->hasRole('Admin')) {
             return $next($request);
@@ -33,33 +36,10 @@ class TrackSessionLifeMiddleware
         }
 
         $now = now();
-        $lastActivity = collect([
-            $foundLoginDetails->last_activity,
-            $foundLoginDetails->last_heart_beat,
-        ])->filter()->sortByDesc(fn ($activity) => $activity->getTimestamp())->first() ?? $foundLoginDetails->logged_in_at;
+        $lastActivity = $this->resolveLastActivity($foundLoginDetails, $now);
 
-        if ($lastActivity->lt($foundLoginDetails->logged_in_at)) {
-            $lastActivity = $foundLoginDetails->logged_in_at;
-        }
-
-        if ($lastActivity->gt($now)) {
-            $lastActivity = $now;
-        }
-
-        $minutesSinceConfirmed = $lastActivity->diffInMinutes($now);
-        $sessionLifeTime = (int) config('session.lifetime');
-
-        if ($minutesSinceConfirmed >= $sessionLifeTime) {
-            $loggedOutAt = $lastActivity;
-
-            $foundLoginDetails->update([
-                'logged_out_at' => $loggedOutAt,
-                'duration_in_seconds' => $foundLoginDetails->logged_in_at->diffInSeconds($loggedOutAt),
-            ]);
-
-            Auth::logout();
-
-            broadcast(new WhosPlayingStatisticsUpdated);
+        if ($lastActivity->diffInMinutes($now) >= (int) config('session.lifetime')) {
+            $this->endExpiredSession($foundLoginDetails, $lastActivity);
 
             return $next($request);
         }
@@ -70,5 +50,49 @@ class TrackSessionLifeMiddleware
         ]);
 
         return $next($request);
+    }
+
+    /**
+     * Resolve the player's latest confirmed activity, kept between the login time and now.
+     *
+     * @param UserLoginDuration $loginDuration
+     * @param Carbon $now
+     * @return Carbon
+     */
+    private function resolveLastActivity(UserLoginDuration $loginDuration, Carbon $now): Carbon
+    {
+        $lastActivity = collect([
+            $loginDuration->last_activity,
+            $loginDuration->last_heart_beat,
+        ])->filter()->sortByDesc(fn (Carbon $activity): int => $activity->getTimestamp())->first() ?? $loginDuration->logged_in_at;
+
+        if ($lastActivity->lt($loginDuration->logged_in_at)) {
+            $lastActivity = $loginDuration->logged_in_at;
+        }
+
+        if ($lastActivity->gt($now)) {
+            $lastActivity = $now;
+        }
+
+        return $lastActivity;
+    }
+
+    /**
+     * End the player's expired session at their last confirmed activity, log them out and tell the statistics channel.
+     *
+     * @param UserLoginDuration $loginDuration
+     * @param Carbon $loggedOutAt
+     * @return void
+     */
+    private function endExpiredSession(UserLoginDuration $loginDuration, Carbon $loggedOutAt): void
+    {
+        $loginDuration->update([
+            'logged_out_at' => $loggedOutAt,
+            'duration_in_seconds' => $loginDuration->logged_in_at->diffInSeconds($loggedOutAt),
+        ]);
+
+        Auth::logout();
+
+        broadcast(new WhosPlayingStatisticsUpdated);
     }
 }
