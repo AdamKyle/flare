@@ -28,6 +28,7 @@ use App\Flare\Models\SmeltingProgress;
 use App\Flare\Models\User;
 use App\Game\Character\CharacterCreation\Pipeline\CharacterCreationPipeline;
 use App\Game\Character\CharacterCreation\State\CharacterBuildState;
+use App\Game\Core\Events\WhosPlayingStatisticsUpdated;
 use App\Game\Kingdoms\Handlers\GiveKingdomsToNpcHandler;
 use Illuminate\Support\Collection;
 
@@ -39,7 +40,14 @@ class CharacterDeletion
         private readonly CharacterBuildState $characterBuildState,
     ) {}
 
-    public function deleteCharacterFromUser(Character $character, array $params = [])
+    /**
+     * Delete the character and everything it owns, recreate it for the same user when parameters are given, and tell the Who's Playing statistics channel.
+     *
+     * @param Character $character
+     * @param array $params
+     * @return void
+     */
+    public function deleteCharacterFromUser(Character $character, array $params = []): void
     {
         $user = $character->user;
 
@@ -70,6 +78,8 @@ class CharacterDeletion
         if (! empty($params)) {
             $this->createCharacter($user->refresh(), $params);
         }
+
+        broadcast(new WhosPlayingStatisticsUpdated);
     }
 
     protected function createCharacter(User $user, array $params): void
