@@ -157,7 +157,7 @@ class TrackSessionLifeMiddlewareTest extends TestCase
         $this->assertFalse($session->refresh()->last_activity->equalTo(now()));
     }
 
-    public function test_last_activity_in_the_future_is_clamped_to_now(): void
+    public function test_future_dated_activity_does_not_expire_the_session_and_the_heartbeat_time_is_now(): void
     {
         Carbon::setTestNow('2026-07-19 12:00:00');
         config(['session.lifetime' => 30]);
@@ -167,7 +167,7 @@ class TrackSessionLifeMiddlewareTest extends TestCase
 
         (new TrackSessionLifeMiddleware())->handle(Request::create('/game', 'GET'), fn () => response('ok'));
 
-        $this->assertTrue($session->refresh()->last_activity->equalTo(now()));
+        $this->assertTrue($session->refresh()->last_heart_beat->equalTo(now()));
     }
 
     public function test_closed_session_is_not_rewritten(): void
