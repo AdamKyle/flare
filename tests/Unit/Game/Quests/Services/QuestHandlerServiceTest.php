@@ -784,4 +784,31 @@ class QuestHandlerServiceTest extends TestCase
 
         Event::assertDispatchedTimes(WhosPlayingStatisticsUpdated::class, 1);
     }
+
+    public function test_move_character_does_not_update_the_client_or_statistics_when_npc_is_on_same_map(): void
+    {
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
+        Event::fake([UpdateCharacterBaseDetailsBroadcastEvent::class, WhosPlayingStatisticsUpdated::class]);
+
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+
+        $npc = $this->createNpc([
+            'game_map_id' => $character->map->game_map_id,
+            'x_position' => 64,
+            'y_position' => 96,
+        ]);
+
+        $this->createMonsterCache();
+
+        $mapTileValue = Mockery::mock(MapTileValue::class);
+        $mapTileValue->shouldReceive('setUp')->once()->andReturnSelf();
+        $mapTileValue->shouldReceive('canWalk')->once()->andReturn(true);
+
+        $service = (new QuestHandlerServiceFactory)->build(Mockery::mock(CanTravelToMap::class), $mapTileValue);
+
+        $service->moveCharacter($character, $npc);
+
+        Event::assertNotDispatched(UpdateCharacterBaseDetailsBroadcastEvent::class);
+        Event::assertNotDispatched(WhosPlayingStatisticsUpdated::class);
+    }
 }
