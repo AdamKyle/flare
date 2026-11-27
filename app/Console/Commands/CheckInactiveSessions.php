@@ -24,13 +24,13 @@ class CheckInactiveSessions extends Command
     protected $description = 'Checks for and updates - inactive sessions';
 
     /**
-     * Close every open session that has been inactive for longer than the threshold and announce the change.
+     * Close every open session last seen longer ago than the session lifetime and announce the change.
      *
      * @return void
      */
     public function handle(): void
     {
-        $threshold = now()->subMinutes(30);
+        $threshold = now()->subMinutes(config('session.lifetime'));
 
         $inactiveSessions = UserLoginDuration::whereNull('logged_out_at')
             ->whereNull('duration_in_seconds')
@@ -62,14 +62,14 @@ class CheckInactiveSessions extends Command
     }
 
     /**
-     * Close the session at the moment it was last seen and record how long it lasted.
+     * Close the session one session lifetime after it was last seen, when Laravel expired it, and record how long it lasted.
      *
      * @param UserLoginDuration $session
      * @return void
      */
     private function closeSession(UserLoginDuration $session): void
     {
-        $loggedOutAt = $this->lastSeenAt($session);
+        $loggedOutAt = $this->lastSeenAt($session)->addMinutes(config('session.lifetime'));
 
         $session->update([
             'logged_out_at' => $loggedOutAt,
