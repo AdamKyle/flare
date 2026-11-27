@@ -66,7 +66,32 @@ Examples include:
 
 Do not preserve a violation because it predates the task.
 
+### Touched-file sweep
+
+The cleanup boundary for a touched PHP class or TypeScript module is the whole file. Every one of these is checked on every method, component or hook in the file, and every violation is fixed (or planned as the next `refactor` commit when it does not fit the 150-line cap), never left:
+
+- PHP docblock on every method of application code and of test support classes (`tests/Setup/**`, `tests/Traits/**`), including constructors, but never on PHPUnit test methods or `setUp()`; exactly one true summary sentence; single-space `@param` and `@return` on every method; no generics or shapes;
+- no single-letter variables;
+- no nested control flow where a guard clause or an extracted method removes it, and no `while (true)`;
+- no duplicated blocks (the same query or branch repeated per case becomes one `match` or one method);
+- no unused return values, parameters, imports, properties or constructor dependencies, and no methods nothing calls (prove with a repo-wide search);
+- constructor dependencies promoted as `private readonly`;
+- no `protected` member without a documented reason; no subclass means `private`;
+- no binding in a touched provider that the container resolves on its own;
+- TypeScript: derived values instead of inline ternaries or nested `??` in props; import order; files in the module's existing folder names;
+- tests: no repeated fixture baseline across tests of one class (move it to `setUp()`), no `resolve()` or `app()` to build a subject.
+
+A sweep that finds nothing is stated in the review as "sweep clean" with the methods checked; a sweep never skipped because the commit is small.
+
 Do not expand a local cleanup into an unrelated repository-wide rewrite. The cleanup boundary is the code being changed plus directly related code that must change to make that path compliant and coherent.
+
+## Prohibited designs
+
+- **No polling.** Live data uses a Reverb event that carries the data or triggers one refetch. No timer that makes a request. A local display clock that only re-renders from held timestamps is allowed.
+- **No outage engineering.** Reverb, Redis, MySQL or the queue being down takes the whole game down, and that is investigated, not coded around. No try/catch, fallback, guard, retry, timeout or reordering for it, and no test for it.
+- **No speculative abstractions** and no new manual scalar casts. A pre-existing cast is left as it is unless the user says otherwise.
+- **Empty folders.** When you delete files, check the parent with `find <folder> -empty` and remove an empty folder with `rmdir` when the user has authorized the deletion. Report every empty folder at the end of a run.
+- **Throwaway commands** in `app/Console/AfterDeployment` and `app/Console/DevelopmentCommands` get no tests.
 
 ## Prohibited PHP patterns
 

@@ -39,4 +39,8 @@ For tests:
 - Each proposed test must exercise the code path the item concerns and assert an effect that only exists when the proposal works. A test whose assertion would already pass without the change is a Disagree.
 - Work is built tests first. For a bug, check that each symptom has a replication test that runs through the production path where the bug happens and fails on today's code for the stated reason. A bug symptom with no such test is a Disagree.
 
+Writers and readers: independently run the repo-wide searches for every piece of state the proposals read or change, covering every write syntax, and compare with the investigation's list. Any writer or reader it missed, or that bypasses the proposed path, is Not signed off. A search of yours that errors or prints a shell warning is re-run before you use it.
+
+Runtime values and gates: re-read the real `.env` values and config defaults every claim depends on (a claim built on an unread default is Cannot verify), and `.husky/pre-push` plus `.github/workflows/*`; report any gate the hook runs that CI does not. List every existing test that asserts today's behavior and would fail under the proposal. Never raise a down-server concern; never expect tests for throwaway commands in `app/Console/AfterDeployment` or `app/Console/DevelopmentCommands`.
+
 Never guess. If you cannot establish something from the source, say Cannot verify and name the check that would settle it. Do not soften a disagreement. Be concise.

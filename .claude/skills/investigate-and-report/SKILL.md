@@ -74,6 +74,16 @@ Forbidden: "probably", "should be fine", "I think", "likely", "we should investi
 
 Say plainly when the evidence does not show what a proposal targets, and never claim the absence of an event the logs cannot rule out.
 
+## Investigation rules that prevent rework
+
+- **Runtime values, not defaults.** For every setting the work depends on (session lifetime, drivers, queue, cache, broadcast), read the real value in `.env` and the config default, and state both. A claim built on an unread default is Unknown.
+- **Real gates.** Read `.husky/pre-push` and `.github/workflows/*` and list which checks run where. A check that the hook runs and CI does not is a finding.
+- **Wording against the repo.** When the request names a folder, command, file or table, confirm it exists before reasoning from it. If the repo contradicts the wording, report what the repo has.
+- **Every writer and reader.** Search the whole repo for every place that writes and reads the state, in every write syntax, and report the searches and counts. One traced path is never enough.
+- **Search hygiene.** A search that errors or prints a shell warning is not evidence. Quote globs and search directories without `--include`; run it again.
+- **Existing tests that the change will break.** List every existing test that asserts today's behavior and will fail under the proposal, so the plan can retarget it first.
+- **Throwaway commands.** Commands under `app/Console/AfterDeployment` and `app/Console/DevelopmentCommands` are throwaway and have no tests.
+
 ## Phase 1: Investigate
 
 1. Load skills as above.
@@ -83,11 +93,16 @@ Say plainly when the evidence does not show what a proposal targets, and never c
 5. When behavior depends on a framework or vendor package, read the vendor source in `vendor/` or `node_modules/` and cite it.
 6. Check history with read-only git when the reason a design exists matters.
 7. Impact map: for each place a change would touch, list every caller, listener, consumer and dependent, and every other feature that shares the code.
+   - Writers and readers of the data: for every piece of state the work reads, shows or changes (a column, a cache key, a channel, an event, a route), find EVERY place in `app`, `routes`, `resources`, `database` and `tests` that writes it and every place that reads it, with repo-wide searches covering each write syntax (`->update(`, `::create(`, `->save()`, `fill`, `DB::table`, `relation()->update`, imports, seeders, commands, jobs, listeners, admin tools, and Blade or JS that sends it). List each writer as `file:line` with: what it does, whether it reaches the code the work changes, and the result (covered, not covered, not applicable and why). A writer that bypasses the traced path is a finding. The report states the searches run and the count of writers found. Tracing one path is never enough.
+   - A search that errors, returns nothing unexpectedly, or prints a shell warning (for example `no matches found`) is not evidence. Fix the command and run it again before using or reporting its result.
 8. Test inventory: for each touched behavior, list the tests that cover it, the tests that would break, and the behavior with no test. Read the tests, not only their names. Work is always built tests first (see `.claude/skills/plan-commits/SKILL.md`), so describe the first tests now:
    - Bug: for each symptom, the test that replicates it through the production code path where it happens, and the exact failure it produces on today's code. A bug with no replication test is not ready to plan.
    - Feature or change: for each back-end item, the test that proves it and the failure it produces before the item exists.
    - Refactor or chore: the tests that pin today's behavior, existing or new.
    - Front end: there is no front-end test command; name the checks that prove it instead.
+   - Untested logic: list every touched method with no direct test (grep `tests` for the class and method names) and state which proposals would rewrite it; each needs a `pin` test first.
+   - Cleanup inventory: for every file the work touches, run the touched-file sweep from the loaded skills (docblocks and tags on every method, single-letter variables, nested control flow, duplicated or dead code, unused return values and constructor dependencies, redundant provider bindings, `protected` without reason) and list each violation with `file:line`, so the plan can size the cleanup commits.
+   - Contexts: for every page, route, channel and entry file, state who can reach it (guest, logged-in, admin), what providers and bootstrap it needs, and what each context sees. A page a guest can open is traced as a guest.
 9. Framework and repository fit: for every proposal, name the mechanism Laravel, React, or an installed package already provides (config key, contract, trait, hook, component, helper) and cite its source. Name the repository's existing component, hook, service or convention for the same concern, and say whether the proposal reuses it. A proposal that hand-rolls what already exists needs a stated reason.
 10. Propose the smallest change that delivers each item. Each proposal names the proof it rests on. Nothing the items do not require.
 11. Item coverage: for each numbered item, name the cause (bug) or the existing code it builds on (feature), and the proposal that delivers it. An item with no proposal is stated as not covered, with the reason and the check that would close it.

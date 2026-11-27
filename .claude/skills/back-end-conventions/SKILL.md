@@ -208,11 +208,17 @@ Controllers, requests, services, values, events, tests, factories, imports, and 
 * Dependencies must be injected through the constructor using constructor property promotion.
 * Constructor dependencies must use `private readonly ClassName $className` whenever possible.
 * Concrete classes with resolvable concrete dependencies use Laravel's zero-configuration container resolution; do not add service-provider bindings solely because a concrete dependency was added.
+* A binding that exists only to construct a class whose dependencies the container can already resolve is redundant and is removed in any commit that touches it, including when a dependency is added or removed; the touched provider's other redundant bindings (concrete classes with no constructor or only resolvable dependencies) are removed in the same cleanup. Removal satisfies both this rule and the rule below.
 * If a class/interface is already manually bound, or the dependency requires an interface binding, contextual binding, lifecycle choice, primitive/config value, or other explicit container configuration, update the owning module provider or use an appropriate Laravel attribute only when that is the clearer established pattern.
 * Do not configure the same binding redundantly in both a provider and an attribute.
 * Controllers must use constructor injection.
 * A final touched-path audit must find zero `resolve()` or `app()` service lookups in application classes. Framework-owned boundary declarations are exceptions only when constructor injection is factually unavailable; document the exact boundary.
 * Do not hide service location inside Blade directives, generated PHP strings, traits, static helpers, callbacks, events, or value objects.
+
+## Config Values
+
+* A value read from `.env` through `config()` is a string when it is set (`SESSION_LIFETIME=60` gives `"60"`), even when the config file's default is an integer. Never reason from the default alone: read the real `.env` value.
+* Pass a numeric config value straight to an API that accepts a numeric string (for example Carbon's `addMinutes` and `subMinutes`), after confirming in `vendor/` that it does. Do not add a manual cast. `config()->integer()` throws on a string, so do not use it for env-backed values.
 
 ## Providers
 
@@ -246,11 +252,13 @@ Controllers, requests, services, values, events, tests, factories, imports, and 
 
 ## Commands
 
-* After-development repair/cleanup/import-prep commands live under `app/Console/AfterDevelopment`.
-* After-development commands must be registered the same way existing AfterDevelopment commands are registered.
-* If an AfterDevelopment command must be run by the import flow, call it from `app/Flare/GameImporter/Console/Commands/MassImportCustomData.php` above the `importInformationSection()` call.
-* Do not otherwise modify `MassImportCustomData.php` unless explicitly required for registering/calling an AfterDevelopment command.
-* Module commands that are not AfterDevelopment commands must live in the owning module’s console/command area, such as `app/Game/<Module>/Console`.
+* Every post-deployment repair, cleanup, reset and import-prep console command lives under `app/Console/AfterDeployment` (there is no `AfterDevelopment` folder).
+* Developer-only helper commands live under `app/Console/DevelopmentCommands`.
+* Commands in `app/Console/AfterDeployment` and `app/Console/DevelopmentCommands` are throwaway scripts: never write tests for them. Tests that exist for such commands are deleted when the user says so.
+* Those commands are registered in `App\Providers\AppServiceProvider::register()`, in the same `$this->commands([...])` list as the existing ones.
+* If an AfterDeployment command must run as part of the import, add it as a stage `['Label', 'command:signature', []]` in a `runStages` list in `app/Flare/GameImporter/Console/Commands/MassImportCustomData.php`, and update its ordered expectations in `tests/Console/Flare/MassImportCustomDataTest.php` first (that importer is not throwaway and keeps its test).
+* Do not otherwise modify `MassImportCustomData.php` unless explicitly required for registering/calling an AfterDeployment command.
+* Module commands that are not AfterDeployment commands must live in the owning module’s console/command area, such as `app/Game/<Module>/Console`.
 * Module commands must be registered in the owning module’s service provider following that module’s existing command registration pattern.
 * If a module command is scheduled, register it in `app/Console/Kernel.php` as a scheduled command.
 * Do not place module-specific commands in `app/Console/Commands`.

@@ -9,7 +9,7 @@ description: Use for every PHP application-code change to enforce the repository
 
 Use this skill for PHP application code under `app/**`, route/provider classes, commands, jobs, events, listeners, controllers, requests, services, handlers, factories, registries, value objects, traits, and Eloquent models.
 
-This skill does not require docblocks on PHPUnit test methods; PHPUnit documentation rules remain owned by the PHPUnit skills.
+PHPUnit test methods (including `setUp()` and `tearDown()`) never get docblocks; PHPUnit documentation rules remain owned by the PHPUnit skills. This skill DOES apply, with the exact same format, to the test support classes we create: the setup factories and helper classes under `tests/Setup/**` (for example `CharacterFactory`, `TraverseServiceFactory`) and the traits under `tests/Traits/**`. Every method in a touched support class has a docblock; a support class method without one is a finding.
 
 ## Every touched application method is documented
 
@@ -18,6 +18,8 @@ Every method in a touched PHP application class must have a docblock immediately
 This includes public, private, permitted protected, static, framework/magic methods, and constructors.
 
 Do not leave undocumented methods in a touched application class. Clean existing missing method documentation in the touched class as part of clean-as-you-go.
+
+"Touched" means any line of the class changes in the commit. Every method in that class is checked, not only the changed ones: a missing docblock, missing `@param` or `@return` tag, a two-sentence summary, a stale summary, or generic PHPDoc anywhere in the class is a finding. If completing this does not fit the commit's size cap, the plan puts a documentation cleanup commit immediately after; it is never skipped.
 
 ## Constructors use the exact simple format
 
@@ -49,7 +51,7 @@ If a constructor has no parameters, do not add a parameterless constructor merel
 
 ## Non-constructor methods use simple native/project types
 
-Every non-constructor method docblock starts with one concise sentence describing WHAT the method does in domain/application terms.
+Every non-constructor method docblock starts with exactly one concise sentence describing WHAT the method does in domain/application terms. Two sentences, a bullet list, or prose that explains how the method works is a defect; split the method or shorten the sentence. The sentence must be true of the code: re-read the method body and confirm every verb in the summary (for example a summary that says "update" must update, not queue) before accepting it.
 
 After the summary:
 
@@ -59,14 +61,14 @@ After the summary:
 - use the simple declared/native/project type in PHPDoc;
 - do not document array shapes or generic collection element types.
 
-Use the repository's non-constructor tag spacing:
+Use exactly one ASCII space between tag, type and variable, the same as constructors. Never pad, align or double-space tags, and never add prose after the type or variable:
 
 ```php
 /**
  * Paginate the Map Gems list for the validated Admin index request.
  *
- * @param  MapGemIndexRequest  $request
- * @return LengthAwarePaginator Paginated
+ * @param MapGemIndexRequest $request
+ * @return LengthAwarePaginator
  */
 public function paginate(MapGemIndexRequest $request): LengthAwarePaginator
 ```

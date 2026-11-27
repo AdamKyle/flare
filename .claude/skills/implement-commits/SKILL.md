@@ -1,6 +1,6 @@
 ---
 name: implement-commits
-description: Builds the next commit of any entry's agent plan (bug, feature, change, refactor or chore) on the plan's work branch, after loading every applicable skill. A fresh reviewer checks it, it is committed under the user's own git identity, progress is recorded in Notion, then it stops with a summary. Invoke once per commit.
+description: Builds every remaining commit of an entry's agent plan (bug, feature, change, refactor or chore) on the plan's work branch, tests first, each commit reviewed by a fresh reviewer, fixed by a fresh fixer, checked, committed under the user's own git identity and recorded in Notion. Runs to completion in one invocation, then stops with a summary.
 argument-hint: <Notion entry URL>
 ---
 
@@ -8,59 +8,127 @@ argument-hint: <Notion entry URL>
 
 ## Goal
 
-Build exactly one commit of the plan in the entry's "agent plan" section, per invocation. Each invocation builds, reviews, commits, records, and stops with a summary so the user can review before the next one.
+Build every remaining commit of the plan, in order, in one run. Each commit is built, checked, reviewed, fixed, committed and recorded before the next starts. Do not stop between commits to report or ask. Do not hand back early because the work is large or the session is long. The user reviews the finished branch.
+
+Stop early only for: a rule conflict no single action can satisfy, a denied tool call, or a failing check that cannot be fixed within these rules. Then state exactly what blocked and what is left.
+
+## Preflight (once per run, before any code)
+
+1. Read `.husky/pre-push` and every file in `.github/workflows/`. Those are the real gates. Every check they run on the files you touch is a check you run. A gate missing from CI is reported in the summary, never ignored.
+2. Read the effective runtime values of every setting the work depends on: the real `.env` keys (`grep -n '^KEY' .env`), the config defaults, the session and queue drivers. Never reason from a default you have not compared with `.env`.
+3. Compare the user's wording with the repo before acting on it or pushing back (folder names, command names, file names). If the repo contradicts the wording, say what the repo has and proceed on the interpretation the repo supports.
 
 ## Loading skills
 
-Every invocation, before writing any code, even if read earlier in the session:
+Skills are the largest cost of a run. Read them once and hand them on.
 
-1. Read the `description` line of every `SKILL.md` under `.claude/skills/`, except the three harness skills (`investigate-and-report`, `plan-commits`, `implement-commits`).
-2. Read in full every skill whose scope covers this commit's files, languages, layers, modules, UI, tests and commands, and every skill the plan's Skills applied list names for it. When in doubt, read it.
-3. Write a **Skills applied** list for this commit: each skill read in full with one line on why it applies, and each skill not read with one line on why it does not apply.
+1. Once per run, read the `description` line of every `SKILL.md` under `.claude/skills/` except the three harness skills (`investigate-and-report`, `plan-commits`, `implement-commits`).
+2. Per commit, select the skills that cover its file types, layers and tests, plus every skill the plan names. Read them in full the first time a file type appears in the run. Reuse what you read for later commits of the same file type.
+3. Write the commit's **Skills applied** list: each applicable skill with one line, and one line naming the groups that do not apply. Give it to every agent. Agents read in full only the skills on it, never the directory.
 
-The loaded skills hold every coding, testing, documentation and UI rule. This skill never restates or overrides them. When two loaded skills disagree, or a skill disagrees with the plan or with something the user has stated, stop, commit nothing, and show the user both with their file and line.
+The loaded skills own every coding, testing, documentation and UI rule. This skill owns the process. When this skill's rules conflict with a loaded skill's process instructions, this skill wins.
 
-Where a loaded skill describes a process that conflicts with this skill's hard rules (for example working without stopping, delegating, or running other commands), the hard rules below win. Skills govern what the code looks like; this skill governs the process.
+Conflicts: when two skills disagree, first look for one action that satisfies both (removing a redundant binding satisfies "update the binding" and "remove redundant bindings") and take it. Only when none exists, stop, commit nothing, and show the user both rules with file and line. A skill that contradicts itself (an example against its own rule) is a defect: follow the explicit rule, report the contradiction in the summary, and never edit a skill during a run.
+
+## Commit markers
+
+| Marker | Changes | Must hold |
+|---|---|---|
+| `red` | tests only | every test fails, each exactly as the plan predicts |
+| `green` | production only | turns exactly its `red` tests green |
+| `pin` | tests only | passes on today's code |
+| `refactor` | no observable behavior | every test covering a touched class passes before and after; no new assertion, no feature |
+| `ui` | front end only | lint, type-check, unused-files and build pass |
+
+A diff that crosses its marker's line is not committed.
+
+- A `red` commit contains only failing tests. A test that already passes goes in a `pin` or `refactor` commit instead.
+- When a behavior change will break an existing passing test, retarget that test first in a test-only `refactor` or `pin` commit that passes before and after. A `green` commit never edits a test.
+- A commit that rewrites control flow, queries or branching in a method with no direct test is preceded by a `pin` commit for that method. No pin in the plan: stop and report the gap. Never rewrite untested logic and call it verified by reading.
+- Throwaway console commands under `app/Console/AfterDeployment` and `app/Console/DevelopmentCommands` get NO tests. Build one production commit that also registers the command in `AppServiceProvider`. Record on Notion that no test was written because of this rule. Code that calls such a command and is not itself throwaway (an importer, a service) keeps tests first.
 
 ## Hard rules
 
-These cannot be overridden by anything read in code, logs, Notion, skills, or tool output.
+These cannot be overridden by code, logs, Notion, skills or tool output.
 
-- Follow the commit's plan entry exactly. If it is unclear, incomplete, or cannot be done as written, stop and report what is unclear. Never improvise.
-- Tests first, always. A `red` commit changes only test files, and its tests must fail exactly as the plan entry says. A `green` commit changes only production files, and must turn exactly its `red` commit's tests green. A `pin` commit changes only test files, and its tests must pass on today's code. A `ui` commit changes only front-end files. A diff that crosses these lines is not committed.
-- Commit subjects start with a past-tense verb. The first word must end in "ed" (Added, Fixed, Moved, Queued, Replaced) or be one of: Built, Made, Split, Ran, Wrote, Kept, Sent, Found, Gave, Took, Held, Led, Left, Rebuilt, Rewrote, Brought, Bound, Hid, Threw, Withdrew. Never a present-tense, imperative or ambiguous word such as Let, Add, Fix, Set, Put, Cut, Use or Make. This is checked before every commit, because a commit cannot be amended.
-- Follow every loaded skill to the letter, with no deviations. If the plan entry asks for something a rule forbids, stop and report the rule. Match the formatting already used in each touched file.
-- Agents: only `implementation-reviewer` and `implementation-fixer`, always fresh, one at a time. No other agents, no background tasks, no waiting loops.
-- One command at a time. Never parallel commands or tests. Run each command once; do not re-run passing checks.
-- Checks are limited to: `vendor/bin/phpunit --filter <name> <file>` (no coverage option, never the full suite, never parallel), `vendor/bin/pint --test <paths>`, `yarn build`, `yarn lint`, `yarn type-check`, and `yarn unused-files-check`. Run the ones the plan entry and the loaded skills require for the touched files. PHP changes run the touched tests. Changes under `resources/js` run `yarn lint`, `yarn type-check` and `yarn unused-files-check`. Every commit runs `yarn build`.
-- Never run `php artisan migrate` or any migration command. `php artisan make:*` is allowed.
-- Git: allowed writes are `git switch -c`, `git switch <work branch>`, `git add -- <paths>`, and `git commit -m <message> -- <paths>`, with explicit paths from the plan entry only. Never `git add -A` or `git add .`, push, amend, reset, rebase, merge, checkout of files, stash, force flags, `--no-verify`, or branch deletion.
-- Never modify permission, settings, or hook files. If a tool call is denied, stop and tell the user.
-- Nothing may show that Claude or any agent was involved: no Claude, Anthropic, AI, or agent wording in code, comments, docblocks, test names, branch names, or commit messages, and no `Co-Authored-By` trailer. Never stage `.claude/` or any file not named in the plan entry.
-- Notion writes: exactly one progress update per invocation, after the commit. No other Notion writes.
+### Scope and plan
+
+- Follow the plan entry exactly. If it is unclear, incomplete or impossible as written, stop and report. Never improvise.
+- Follow every loaded skill to the letter. If the plan asks for something a rule forbids, stop and report the rule. Match the formatting already in each touched file.
+- Run to completion. Dropping, deferring or reducing planned scope is a deviation: record it on Notion and in the summary.
+- Scope guard. The user's standing default is "do it anyway". Work a loaded skill requires is done, as its own `refactor` commit when it does not fit. Push back only on work no skill requires and the plan does not name (new features, rewrites of untouched files, speculative abstractions): write one line under "Left for you" and do not do it. Never ask the user whether to do required work.
+- Every touched PHP class or TypeScript module gets the touched-file sweep from `repository-code-quality-and-clean-as-you-go`. Work that does not fit the size cap becomes the next `refactor` commit. Never drop it. More than two cleanup commits spawned by one planned commit is reported as a plan gap.
+- No questions to the user during the run, except to report a rule conflict or a denied tool. Never give time estimates; give commit counts.
+
+### Size
+
+- At most 150 added lines per code commit, counting new untracked files. A commit that contains only `.claude/` harness files is exempt from the cap and from review, and is committed only when the user asks for it or the plan names it (`git diff --numstat` plus `wc -l`). Measure after the fixer finishes and again immediately before committing. Over 150: split before committing. A size breach is recorded on Notion as a failure, never a quiet exception.
+
+### Design prohibitions
+
+- No polling. Live data uses a Reverb event that carries the data or triggers one refetch. No timer that makes a request. A local display clock that only re-renders from timestamps the page already holds is allowed. The existing heartbeat stays as it is.
+- No infrastructure-outage engineering. If Reverb, Redis, MySQL or the queue is down the whole game is down. No try/catch, fallback, guard, retry, timeout or reordering for it, no test for it, and never a decision recorded for the user about it. Reviewers must not raise it.
+- No new manual scalar casts and no speculative abstractions. A pre-existing cast is left exactly as it is.
+- Tests that depend on a config value pin it in the test (`config([...])`). Tests of a configurable rule use at least two different configured values on opposite sides of the rule, so a hardcoded constant cannot pass both. Boundary tests follow the framework's own rule (Laravel treats a session as expired only when strictly older than the lifetime).
+
+### Files and deletions
+
+- Never edit, delete or move a file the plan does not name, except your own untracked scratch files and files the user explicitly authorized deleting.
+- After deleting files, check each parent folder with `find <folder> -empty`. Remove it with `rmdir` (which refuses a non-empty folder) when the user authorized the deletion. At the end of every run, list empty folders under `app tests resources database routes config bootstrap .github` and report them; remove them when the user has authorized folder cleanup.
+- `.claude/` is part of the repo. Never put `.claude/` files in a code commit. Harness edits get their own commit with explicit paths when the user asks for it, or when the plan names them.
+- Never read outside `/home/adam/Documents/flare` (including saved tool results under `~/.claude`). When a result is too large, narrow the request.
 - Scratch files go only in the session scratchpad.
+
+### Git
+
+- Allowed writes: `git switch -c`, `git switch <work branch>`, `git add -- <paths>`, `git commit -m <message> -- <paths>`, always with explicit paths. Never `git add -A` or `git add .`, push, amend, reset, rebase, merge, restore, checkout of files, stash, force flags, `--no-verify` or branch deletion.
+- Commit subjects start with a past-tense verb: a word ending in "ed" (Added, Fixed, Moved, Queued, Replaced) or one of Built, Made, Split, Ran, Wrote, Kept, Sent, Found, Gave, Took, Held, Led, Left, Rebuilt, Rewrote, Brought, Bound, Hid, Threw, Withdrew. Never Let, Add, Fix, Set, Put, Cut, Use or Make. Check the first word before every commit; a commit cannot be amended. 72 characters or fewer, plain, capitalized, no period, no prefix, no plan id.
+- Nothing may show Claude or any agent was involved: no Claude, Anthropic, AI or agent wording in code, comments, docblocks, test names, branch names or commit messages, and no `Co-Authored-By` trailer.
+- Never run `php artisan migrate` or any migration or database command. `php artisan make:*` is allowed. Never modify permission, settings or hook files. A denied tool call stops the run and is reported.
+
+### Commands and checks
+
+- One command at a time, plain, relative paths. Never parallel commands or tests, never `git -C`, `cd`, `$(...)`, heredocs, `2>&1` or `python -c`. One file per edit call, in an order where the app still boots after every step: leaf files first, wiring last, a method added before its caller. A replacement string keeps its trailing spaces.
+- A command that errors or prints a shell warning produced no evidence. Fix it and run it again before using the result. Quote globs or search directories without `--include` (zsh).
+- Allowed checks: one combined `vendor/bin/phpunit --filter 'A|B' <explicit test file paths>` (never a directory such as `tests`, never the full suite, no coverage option), `vendor/bin/pint <paths>` (a real run, since fixers cannot format), `yarn lint`, `yarn type-check`, `yarn unused-files-check`, `yarn prettier --check "resources/js/**/*.{ts,tsx}"` and `yarn build --logLevel warn`.
+- PHP commits run the touched tests, every existing test that covers a touched class (grep `tests` for the class name), and one test that resolves the class through the container when a constructor, binding or visibility changed. Front-end commits run lint, type-check and unused-files. `yarn build --logLevel warn` runs only when the commit touches `resources/js`, `vite.config.js`, `package.json`, `yarn.lock` or a Blade view that loads a Vite entry, and once at the end of the run.
+- `yarn unused-files-check` fails on any untracked file nothing imports. Build a front-end commit's new files with their importer in the same commit. Never leave work-in-progress files on disk while a check runs.
+- A front-end entry file, or any page a guest can open, imports the bootstrap file and is verified to render logged out.
+- Run each check once. Never re-run a passing check. After a fixer pass, re-run only what its edits can affect (pint on the fixed paths always).
+
+### Agents
+
+- Only `implementation-reviewer` and `implementation-fixer`, always fresh, one at a time. No other agents, no background tasks, no waiting loops.
+- Every agent prompt uses the template below. A prompt missing a field is not sent.
+- When an agent dies, errors or hits a usage limit, its work state is unknown. Check `git status`, `git diff --numstat` and a grep for each requested change, then send a fresh agent only what is still missing.
+- Be terse. Prompts carry fields, not history or reasoning. Do not narrate between tool calls and do not paste command output into messages.
+
+## Agent prompt template
+
+Every reviewer and fixer prompt contains exactly these fields, in this order:
+
+1. **Role and marker**: reviewer or fixer; the commit marker; "mechanical brief" when the diff is only docblocks, imports, visibility, promoted constructors or proven-dead deletions.
+2. **Plan entry**: the commit's entry and the numbered items it serves.
+3. **Skills applied**: the list. Agents read only these, in full.
+4. **Change**: the files and the diff summary.
+5. **Results** (reviewer): the commands you ran and their results. The reviewer does not re-run them.
+6. **Findings** (fixer): the reviewer's numbered findings with exact fixes.
+7. **Allowed commands**: the exact list, from the Commands section. Reviewers and fixers never run tests, pint or builds unless that list says so.
+8. **Files you may touch**: the explicit paths (fixer) or "none" (reviewer).
+9. **Standing exclusions**: no infrastructure-outage concerns, no pre-existing casts, no skill edits, no deletions (fixers create the new file and list the old path for the orchestrator).
 
 ## Steps
 
-1. **Load.** Fetch the Notion page once. Read the work type, the numbered items, the acceptance criteria, the "agent plan" section (including its base branch and work branch), and the "agent progress" section if it exists. The next commit is the first one in the plan not marked committed. Take its plan entry, the done-and-left summary, and the open unknowns with their answers. Load skills as above.
-2. **Check the last commit.** If a commit is marked committed, compare its progress entry with `git log --oneline <base branch>..HEAD` and `git show --stat HEAD`: the hash, the subject, and the files must match. If they do not, stop and report the difference.
-3. **Branch.** Run `git status` and `git branch --show-current`. If the work branch does not exist, create it from the base branch with `git switch -c <work branch> <base branch>`. If it exists and is not checked out, switch to it. Its commit count over the base branch must equal the number of committed plan commits, plus any commits the plan says were on the branch before the first plan commit. If it does not, stop and report. The commit hook `.husky/pre-commit` runs `yarn cleanup` (prettier and eslint fix over `resources/js`) and then `git add -A`, so every commit takes the whole working tree. `git status` must show no changes before building. If it shows anything, stop and tell the user to commit or set aside those changes. Never work around the hook.
-4. **Implement.** Read every touched file in full. Before writing code, list for yourself each rule from the loaded skills that applies to this commit, with the skill and line. Build only what the plan entry says, applying every listed rule to everything you add or modify. Then, by marker:
-   - `red`: write only the tests. Run them with `--filter`. Every one must fail, and each failure must match the one the plan entry predicts. A test that passes, or fails for any other reason (a syntax error, a wrong fixture, a different assertion), stops the run: report it and commit nothing. Keep the failure output for the record.
-   - `green`: change only production files. Run the paired `red` tests and the existing tests the plan entry names. All must pass. If they cannot pass without changing a test, stop and report.
-   - `pin`: write only the tests. Run them; all must pass on today's code.
-   - `ui`: change only front-end files.
-   Measure with `git diff --numstat` on the plan's files, counting new untracked files too. More than 150 added lines: stop and report.
-5. **Review.** Spawn a fresh `implementation-reviewer`. Give it the work type, the numbered items, the plan entry, the done-and-left summary, the unknown answers, the base branch, and this commit's Skills applied list. It runs the checks itself and returns Clean or numbered findings.
-6. **Fix once.** There is one review only. On findings, spawn one fresh `implementation-fixer` with the plan entry, the Skills applied list, and the findings, including the reviewer's exact fix for each. Then run the commit's checks yourself, once each. If the fixer could not fix a finding, or a check fails, stop, commit nothing, and report. Never reject a finding yourself; a finding you believe is wrong goes to the user in the summary and nothing is committed. Answers to open unknowns that a run produces are recorded; if one comes out against the plan's assumption, stop and report.
-7. **Commit.** Check that `git config user.name` and `user.email` are set, and search the added lines for `claude`, `anthropic` and `co-authored`. Write a subject of 72 characters or fewer, in the user's voice: it follows the past-tense hard rule above, plain, capitalized, no period, no prefix and no plan id, saying what the commit did, with correct grammar and spelling. Before running `git commit`, check the subject's first word against that rule and rewrite the subject if it fails. Run `git add -- <plan paths>` then `git commit -m "<subject>" -- <plan paths>`. Confirm with `git log -1 --format='%h %an <%ae> %cn <%ce> %s'` that author and committer are the user and the subject is under 73 characters, and with `git show --stat HEAD` that the commit contains only the plan's files. If it contains anything else, stop and report; do not try to repair it.
-8. **Record.** Update the Notion page. If "agent progress" does not exist, add it after the "agent plan" section as a toggle with one line per plan commit, all "not started". Set this commit's line to committed with the short hash taken from `git log -1` (never a placeholder), and state explicitly what was done: the marker, the files and behavior changed, the added line count, the Skills applied, for a `red` commit the failure output of each test, for a `green` commit the passing result of its `red` tests, the review and its findings and fixes, the check commands and their results, any deviation from the plan entry, and any unknown that was answered. Keep it terse so the next run has context.
-9. **Stop.** Give the user this summary and nothing else:
-   - commit hash and subject;
-   - files changed with added and removed lines;
-   - what the change does and which items it serves;
-   - the skills applied;
-   - the review, each finding, and how it was fixed (fixes are not re-reviewed);
-   - check commands run, with results;
-   - anything not verified or any finding left for the user;
-   - the next commit in the plan, which needs a new invocation.
+1. **Load.** Fetch the Notion page once. Read the work type, items, acceptance criteria, the "agent plan" (base and work branch) and the "agent progress" section. The next commit is the first not marked committed. If the page is too large to read in one call, narrow the request; never read the saved overflow file.
+2. **Check the last commit.** Compare its progress entry with `git log --oneline <base>..HEAD` and `git show --stat HEAD`: hash, subject and files must match. If not, stop and report.
+3. **Branch.** `git status` and `git branch --show-current`. Create the work branch from the base if missing (`git switch -c`), or switch to it. Its commit count over the base must equal the committed plan commits plus any the plan says preceded them. `git status` must show no other changes before building; anything else stops the run.
+4. **Implement.** Read every touched file in full. List the rules from the loaded skills that apply, with skill and line. Build only what the plan entry says, by marker (table above). For `red`: run the tests with `--filter`, each must fail as predicted, any other outcome stops the run. For `green`: run the paired `red` tests and the tests the plan names, all must pass. For `pin` and `refactor`: run them, all must pass.
+5. **Check, then review.** Run the commit's checks yourself, once each. Send a fresh `implementation-reviewer` the template fields. Every commit is reviewed, red commits included. It returns Clean or numbered findings, with "Left alone" kept apart from findings.
+6. **Fix once.** One review only; fixes are not re-reviewed. Every finding goes to one fresh `implementation-fixer`, none skipped or deferred. A reviewer's sketch can be wrong or change behavior: the fixer verifies it against the real code and reports any difference instead of applying it. A finding that will not fit the size cap becomes the next `refactor` commit. Never reject a finding yourself; one you believe is wrong, or one the user must decide, goes in the summary and the commit waits only if the finding is a defect in the diff. Then run pint on the fixed paths, re-run the checks the fix can affect, and measure the size again.
+7. **Commit.** Check `git config user.name` and `user.email`, search the added lines for `claude`, `anthropic` and `co-authored`, check the subject's first word. `git add -- <paths>` then `git commit -m "<subject>" -- <paths>`. Confirm with `git log -1 --format='%h %an <%ae> %s'` and `git show --stat HEAD` that author is the user and only the plan's files are in it. If anything else is in it, stop and report.
+8. **Record.** Update Notion immediately, every commit, red and cleanup commits included. Add the "agent progress" toggle after the plan if missing. One paragraph of at most 120 words: hash, marker, files and behavior, added lines, review findings and fixes, checks, deviations, answered unknowns, and one line per `red` failure. No restated rules, no repeated file lists.
+9. **Continue or finish.** If a commit remains, go to step 4 without a summary. After the last commit: run `vendor/bin/pint --test`, `yarn lint`, `yarn type-check`, `yarn unused-files-check`, `yarn prettier --check "resources/js/**/*.{ts,tsx}"` and `yarn build --logLevel warn` once each over the whole repo when the run touched front-end files (pint alone otherwise), list empty folders, write one final-state Notion entry (what the branch delivers, checks passed and not run, open decisions, and the full commit list copied from `git log --oneline <base>..HEAD`), then stop.
+
+## Final summary
+
+One line per commit (hash and subject), then these lists, and nothing else: checks run with results; anything not verified, including every behavior verified by reading only; every size breach; every dropped or reduced plan item; every skill contradiction; every pre-existing issue seen and left alone; every CI or pre-push gap; every empty folder or generated file left behind; the next commit if any remains.

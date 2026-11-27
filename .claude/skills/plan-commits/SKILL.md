@@ -49,7 +49,7 @@ The plan names two branches at the top:
 ## Commit rules
 
 - At most 150 added lines per commit, tests included. The plan targets 120 or fewer estimated lines for margin. Estimates are estimates; the implement step measures real added lines with `git diff --numstat` and stops if a commit exceeds 150.
-- Tests first, always. Back-end work is planned as alternating pairs:
+- Tests first, always, except throwaway console commands under `app/Console/AfterDeployment` and `app/Console/DevelopmentCommands`: those get no tests and no `red` commit (back-end-conventions, Commands); plan them as a single production commit that also registers the command, and a separate `red`/`green` pair for any non-throwaway code that calls them (for example a stage in `MassImportCustomData`). Back-end work is otherwise planned as alternating pairs:
   - a `red` commit that adds or changes only tests, and those tests fail;
   - immediately followed by a `green` commit that changes only production code and turns exactly those tests green;
   - then the next `red` commit, and so on.
@@ -58,6 +58,11 @@ The plan names two branches at the top:
 - Bugs: the first `red` commit replicates each reported symptom through the production code path where it happens, so the bug is shown to exist before it is fixed. The `green` commit is the fix, and turning those tests green proves it cannot happen again.
 - Features and changes: each `red` commit tests the back-end behavior of the items its `green` commit delivers.
 - Refactors and chores with no behavior change: a failing test is impossible, so the first commit is a `pin` commit that adds tests describing today's behavior, which pass now. The following commits change code and keep them green. If existing tests already pin the behavior, name them instead of adding a `pin` commit.
+- Refactor commits are marked `refactor`: no observable change, every test covering a touched class passes before and after. A test-only move or removal is a `refactor` commit that names each test, where it goes and why.
+- Any commit that rewrites control flow, queries or branching in a method with no direct test is preceded by a `pin` commit covering that method's current behavior. Name the method, the test and the behavior pinned. A plan that rewrites untested logic with no `pin` is Not signed off.
+- Clean-as-you-go is planned, not discovered: for every production file the plan touches, run the touched-file sweep from the loaded skills during planning (docblocks and tags on every method of a touched PHP class, single-letter variables, nested control flow, duplicated or dead code, unused return values and constructor dependencies, redundant bindings in a touched provider, `protected` without reason, TypeScript derived values and folder names) and plan the cleanup as its own `refactor` commits sized under the cap, placed immediately after the commit that touches the file. Estimate their lines.
+- Planned removals state what is removed and the repo-wide search that proves nothing else references it.
+- A front-end page or entry that guests can open names how it renders for a logged-out visitor (bootstrap import, providers it needs) and the commit that proves it.
 - Front end: there is no front-end test command (see the loaded front-end skills). Front-end commits are single commits, marked `ui`, proven by `yarn lint`, `yarn type-check`, `yarn unused-files-check` and `yarn build`.
 - The repository works after every `green`, `pin` and `ui` commit. Only a `red` commit leaves failing tests, and the next commit is always its `green`.
 - A commit that cannot be divided and exceeds 150 is flagged to the user with the reason.
@@ -65,6 +70,18 @@ The plan names two branches at the top:
 - Tests prove the item. Each test runs through the production code path the item concerns, and asserts an effect that exists only when the paired `green` commit works. An assertion on state that already held before the change does not count.
 - Every item on the entry is either delivered by named commits or stated as not delivered by this plan, with the reason.
 - The plan never contradicts the investigation sections of the page. If planning shows the investigation text is wrong, the investigation is corrected first (through Phase 3), not overridden in the plan.
+
+## Planning rules that prevent rework
+
+- **Read the real gates.** Read `.husky/pre-push` and `.github/workflows/*` before planning. Every check they run on the touched files is part of each commit's proof. A gate CI lacks is listed as a gap in the plan.
+- **Read the real runtime values.** Read the effective `.env` values and config defaults for every setting the work depends on, and plan against those, never against a default. State the values in the plan.
+- **Prep commits come first.** When a behavior change will break an existing passing test, plan a test-only `refactor` or `pin` commit that retargets that test so it passes before and after, ahead of the `red` commit. A `green` commit never edits a test.
+- **Tests of a configurable rule use two values.** Plan at least one test that must include and one that must exclude, with different configured values, so a hardcoded constant cannot pass both. Plan the exact-boundary test using the framework's own rule. Plan config pins in every test that depends on a config value.
+- **Every guard has a test.** A condition such as "only when the map changed" or "only in the expired branch" needs a test that fails if the condition is removed. If it cannot be a `red` test, plan it as a `pin`.
+- **Every state writer is listed.** The item table names every place that writes or reads the changed state, with the commit that covers it or the reason it is out of scope.
+- **Throwaway commands get no commit pair.** Console commands under `app/Console/AfterDeployment` and `app/Console/DevelopmentCommands` are one production commit that also registers the command, never a `red` commit.
+- **Folders.** When a commit deletes files, it also names the empty folders to remove, and the run ends with an empty-folder sweep.
+- **Notion stays readable.** Progress entries are one short paragraph each. The plan states that the final entry is rebuilt from `git log`.
 
 ## Phase 1: Load
 
@@ -95,7 +112,7 @@ Plan header: work type, base branch, work branch, Skills applied.
 
 Plan format, per commit:
 
-- Id, title, and marker: `red`, `green`, `pin` or `ui`. A `green` entry names the `red` commit it turns green.
+- Id, title, and marker: `red`, `green`, `pin`, `refactor` or `ui`. A `green` entry names the `red` commit it turns green.
 - The items it serves.
 - Files touched and what changes, in words.
 - Tests and checks: for `red` and `pin`, the tests added or changed (described per the loaded testing skills, no test code) and, for `red`, the exact failure each one is expected to produce; for `green`, the `red` tests it turns green and the existing tests that stay green; for `ui`, the front-end checks; and the commands that prove the commit.

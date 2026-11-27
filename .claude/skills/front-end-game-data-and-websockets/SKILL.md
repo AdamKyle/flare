@@ -11,6 +11,8 @@ Use this skill when adding, changing, or reviewing global game state, game-data 
 
 Realtime game behavior must be explicit, typed, and isolated.
 
+Never poll. Anything that must stay current uses a websocket event, either carrying the data or triggering a single refetch. No `setInterval`, `setTimeout` loops, refetch intervals or repeated requests to "keep checking". On-screen countdown clocks and values derived from timestamps the page already holds are not polling; a request on a timer is. The server announces state changes. The existing heartbeat in the layouts is the only recurring request and is left as is.
+
 Do not initialize Echo manually inside feature components.
 
 Do not subscribe to websockets directly in UI components when a feature hook or wire component should own it.

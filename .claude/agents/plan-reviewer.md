@@ -20,8 +20,12 @@ For the plan as a whole:
 - Items: for each numbered item, name the commits that deliver it. An item no commit delivers must be stated in the plan as not delivered, with the reason. Name any that are neither delivered nor stated.
 - Coverage: every agreed proposal maps to at least one commit, and no commit does anything the agreed proposals do not require. Name anything missing or extra.
 - Consistency: the plan does not contradict the investigation text (fields, argument style, files, components, order). Name each contradiction with both locations.
-- Order: each commit's dependencies are real, and the repository works after every `green`, `pin` and `ui` commit. A `red` commit (failing tests only) must be immediately followed by the `green` commit that makes exactly those tests pass.
+- Order: each commit's dependencies are real, and the repository works after every `green`, `pin`, `refactor` and `ui` commit. A `red` commit (failing tests only) must be immediately followed by the `green` commit that makes exactly those tests pass.
 - Tests first: every back-end change is a `red` then `green` pair; no back-end production change appears without a preceding `red` commit that tests it. A `red` commit touches only tests, a `green` commit touches no tests, a `pin` commit adds passing tests for no-behavior-change work, and a `ui` commit touches only front-end files. For a bug, the first `red` commit replicates each symptom through the production path where it happens. Name any commit that breaks these rules.
+- Untested rewrites: any commit that rewrites control flow, queries or branching in a method with no direct test (grep `tests` for the method and class names) must be preceded by a `pin` commit for that method. Name every one that is not.
+- Cleanup: for every production file the plan touches, open the whole file and run the touched-file sweep from the loaded skills (docblocks and tags on every PHP method, single-letter variables, nested control flow, duplicated or dead code, unused return values and constructor dependencies, redundant provider bindings, `protected` without reason). Every violation must be planned as a `refactor` commit under the cap, or the plan is Not signed off. List the file and line of each.
+- Removals: every planned removal names the repo-wide search proving nothing references it; run that search yourself and report the result.
+- Guest pages: for any front-end page a guest can open, check the plan names the bootstrap import and the logged-out render proof.
 - Subjects: each commit's planned subject is 72 characters or fewer and starts with a past-tense verb as defined in `.claude/skills/implement-commits/SKILL.md`.
 - Gaps: name any question the plan leaves unanswered, any assumption not tagged Verified, Inferred or Unknown, and any step that depends on something not yet established.
 
@@ -36,6 +40,14 @@ For every commit:
   - nothing else already covers it. Read the existing tests.
 - Check it against every loaded skill and cite the rule lines. Any departure from any rule is Not signed off. There are no approved deviations.
 - Framework and repository fit: look in `vendor/` and `node_modules/` for what Laravel, React or the installed package already provides, and for the repository's existing component, hook, service or convention for the same concern. Say whether the commit uses them.
+
+Rework prevention (each missing item is Not signed off):
+- The plan states the real `.env` values and config defaults for every setting the work depends on (check them yourself with `grep -n '^KEY' .env`), and lists the checks run by `.husky/pre-push` and `.github/workflows/*`, flagging any gate CI lacks.
+- Every existing passing test the change will break is retargeted first in a test-only `refactor` or `pin` commit. A `red` commit never contains a test that passes today. A `green` commit never edits a test.
+- Every test of a configurable rule uses two different configured values on opposite sides so a hardcoded constant fails one, pins the config values it depends on, and the exact boundary follows the framework's own rule.
+- Every guard condition has a test that fails if the condition is removed, or a planned `pin`.
+- The item table names every writer and reader of the changed state (run the repo-wide searches yourself).
+- Throwaway commands under `app/Console/AfterDeployment` and `app/Console/DevelopmentCommands` have no tests and no `red` commit; the plan does not infrastructure-engineer (no try/catch or guard for a down server, no polling, no new casts).
 
 For every open unknown:
 - Check it has all of: what it is, why read-only access cannot close it, the exact check and who runs it, affected commits, the plan's assumption, and how the plan changes under each answer.

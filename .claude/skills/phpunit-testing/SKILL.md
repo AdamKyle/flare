@@ -60,6 +60,15 @@ type structure.
 behavior genuinely selects/returns a type and that type selection is the observable project contract.
 Do not instantiate imports/exports merely to prove Maatwebsite concern/interface membership.
 
+## Configurable Rules And Boundaries
+
+- A test that depends on a config value pins it in the test with `config([...])`. Never rely on the developer's `.env`.
+- A rule driven by config is tested with at least two different configured values on opposite sides of the rule: one case that must be included and one that must be excluded. A hardcoded constant must fail one of them.
+- An exact-boundary test follows the framework's own rule. Laravel expires a session only when it is strictly older than the lifetime, so a session exactly one lifetime old is still live.
+- A guard such as "only when the map changed" has a test that fails when the guard is removed. If that test passes on today's code it is a `pin`, not part of a `red` commit.
+- Retarget an existing passing test that a behavior change would break in its own test-only commit first, so the failing `red` commit contains only new failing tests.
+- A strict Mockery mock already fails the test on any call that matches no expectation. Do not add a `never()` expectation for a call that no expectation allows.
+
 ## Shared Setup
 
 Scenario-specific setup belongs in the test method and must use traits or domain setup factories.

@@ -56,7 +56,7 @@ API hooks live in:
 <feature>/api/hooks/definitions
 ```
 
-Websocket feature hooks can live under feature `web-sockets/hooks` if the feature has a websocket submodule, or under the existing global game-data/websocket owner if global.
+Websocket feature hooks live under the feature's `websockets/hooks` folder (the folder is spelled `websockets`, never `web-sockets`), with event names in `websockets/enums` and event payload types in `websockets/event-data-definitions`. Before creating any folder, search the module for an existing folder with the same purpose (for example `find resources/js -type d -path '*websockets*'`) and use its name; a second folder with a different name for the same purpose is a defect. Global websocket hooks live under the existing global game-data/websocket owner.
 
 ## Hook definition files
 
