@@ -11,7 +11,10 @@ const PillTabs = <PTuple extends readonly object[]>({
   ariaLabel = 'Tabs',
   initialIndex = 0,
   activeIndex,
+  additional_css,
   additional_tab_css,
+  additional_panels_css,
+  additional_panel_css,
   onActiveIndexChange,
   alignment = PillTabsAlignment.CENTER,
   keep_panels_mounted = false,
@@ -63,7 +66,13 @@ const PillTabs = <PTuple extends readonly object[]>({
     }
 
     return (
-      <div className={clsx('flex w-full flex-col', alignmentClassName)}>
+      <div
+        className={clsx(
+          'flex w-full flex-col',
+          alignmentClassName,
+          additional_css
+        )}
+      >
         <TabsList
           tabs={tabs}
           ariaLabel={ariaLabel}
@@ -79,6 +88,8 @@ const PillTabs = <PTuple extends readonly object[]>({
           tabIds={tabIds}
           panelIds={panelIds}
           keep_panels_mounted={keep_panels_mounted}
+          additional_panels_css={additional_panels_css}
+          additional_panel_css={additional_panel_css}
         />
       </div>
     );

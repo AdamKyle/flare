@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import React, { createElement, Fragment } from 'react';
 
 import TabsPanelsProps from 'ui/tabs/types/tab-panel-props';
@@ -8,6 +9,8 @@ const TabsPanels = <PTuple extends readonly object[]>({
   tabIds,
   panelIds,
   keep_panels_mounted = false,
+  additional_panels_css,
+  additional_panel_css,
 }: TabsPanelsProps<PTuple>) => {
   const renderPanelContent = (tabIndex: number): React.ReactNode => {
     const tabItem = tabs[tabIndex];
@@ -28,7 +31,7 @@ const TabsPanels = <PTuple extends readonly object[]>({
         id={panelIds[tabIndex]}
         role="tabpanel"
         aria-labelledby={tabIds[tabIndex]}
-        className="mt-4 outline-none"
+        className={clsx('mt-4 outline-none', additional_panel_css)}
         tabIndex={panelTabIndex}
         hidden={!isActive}
       >
@@ -66,7 +69,11 @@ const TabsPanels = <PTuple extends readonly object[]>({
       return null;
     }
 
-    return <div className="w-full">{renderPanels()}</div>;
+    return (
+      <div className={clsx('w-full', additional_panels_css)}>
+        {renderPanels()}
+      </div>
+    );
   };
 
   return renderTabPanels();

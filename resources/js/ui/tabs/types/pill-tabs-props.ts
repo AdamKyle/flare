@@ -6,7 +6,10 @@ export default interface PillTabsProps<PTuple extends readonly object[]> {
   ariaLabel?: string;
   initialIndex?: number;
   activeIndex?: number;
+  additional_css?: string;
   additional_tab_css?: string;
+  additional_panels_css?: string;
+  additional_panel_css?: string;
   onActiveIndexChange?: (index: number) => void;
   alignment?: PillTabsAlignment;
   keep_panels_mounted?: boolean;

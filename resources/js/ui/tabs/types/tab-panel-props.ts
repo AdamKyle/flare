@@ -6,4 +6,6 @@ export default interface TabsPanelsProps<PTuple extends readonly object[]> {
   tabIds: string[];
   panelIds: string[];
   keep_panels_mounted?: boolean;
+  additional_panels_css?: string;
+  additional_panel_css?: string;
 }
