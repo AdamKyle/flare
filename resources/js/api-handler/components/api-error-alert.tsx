@@ -8,12 +8,14 @@ const ApiErrorAlert = ({
   apiError,
   on_close,
   closable,
+  additional_css,
 }: ApiErrorAlertProps) => {
   return (
     <Alert
       variant={AlertVariant.DANGER}
       closable={closable}
       on_close={on_close}
+      additional_css={additional_css}
     >
       {apiError}
     </Alert>

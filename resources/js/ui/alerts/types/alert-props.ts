@@ -8,4 +8,5 @@ export default interface AlertProps {
   closable?: boolean;
   on_close?: () => void;
   force_close?: boolean;
+  additional_css?: string;
 }

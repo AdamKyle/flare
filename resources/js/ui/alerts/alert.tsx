@@ -12,6 +12,7 @@ export const Alert = ({
   closable,
   on_close,
   force_close,
+  additional_css,
 }: AlertProps) => {
   const [visible, setVisible] = useState(true);
 
@@ -69,7 +70,8 @@ export const Alert = ({
         className={clsx(
           baseStyle(),
           variantStyle(variant),
-          'flex items-start justify-between'
+          'flex items-start justify-between',
+          additional_css
         )}
       >
         <div className="flex-1">{children}</div>

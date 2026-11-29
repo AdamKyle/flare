@@ -11,10 +11,14 @@ import { WhosPlayingPresenceStatus } from '../enums/whos-playing-presence-status
 import { useCurrentTime } from '../hooks/use-current-time';
 import { resolvePresenceStatus } from '../utils/resolve-presence-status';
 
+import { Alert } from 'ui/alerts/alert';
+import { AlertVariant } from 'ui/alerts/enums/alert-variant';
 import InfiniteScroll from 'ui/infinite-scroll/infinite-scroll';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 
 const UNABLE_TO_LOAD_CHARACTERS_MESSAGE = 'Unable to load the characters.';
+const PLAYED_PERIOD_NOTE =
+  "Showing each character's total time played in the selected period.";
 
 const WhosPlayingCharacterList = ({
   period,
@@ -72,23 +76,36 @@ const WhosPlayingCharacterList = ({
     <WhosPlayingCharacterRow key={rowProps.character.name} {...rowProps} />
   );
 
-  if (loading) {
-    return <InfiniteLoader />;
-  }
+  const renderPeriodNote = (): ReactNode => {
+    if (isOnlineNow) {
+      return null;
+    }
 
-  if (error && !hasCharacters) {
-    return <ApiErrorAlert apiError={UNABLE_TO_LOAD_CHARACTERS_MESSAGE} />;
-  }
+    return (
+      <Alert variant={AlertVariant.INFO} additional_css="lg:mt-0">
+        {PLAYED_PERIOD_NOTE}
+      </Alert>
+    );
+  };
 
-  if (!hasCharacters) {
-    return <p className="text-gray-700 dark:text-gray-300">{emptyMessage}</p>;
-  }
+  const renderLoadMoreError = (): ReactNode => {
+    if (!error) {
+      return null;
+    }
 
-  return (
-    <>
-      {error && <ApiErrorAlert apiError={UNABLE_TO_LOAD_CHARACTERS_MESSAGE} />}
+    return (
+      <ApiErrorAlert
+        apiError={UNABLE_TO_LOAD_CHARACTERS_MESSAGE}
+        additional_css="lg:mt-0"
+      />
+    );
+  };
+
+  const renderCharacterScroll = (): ReactNode => (
+    <div className="lg:relative lg:min-h-64 lg:flex-1">
       <InfiniteScroll
-        height_class="h-auto max-h-96"
+        height_class="h-auto max-h-80 lg:max-h-none"
+        additional_css="lg:absolute lg:inset-0"
         aria_label={listLabel}
         handle_scroll={handleScroll}
       >
@@ -98,6 +115,39 @@ const WhosPlayingCharacterList = ({
         {!canLoadMore && <p className="sr-only">End of the list.</p>}
         {isLoadingMore && <InfiniteLoader />}
       </InfiniteScroll>
+    </div>
+  );
+
+  const renderList = (): ReactNode => {
+    if (loading) {
+      return <InfiniteLoader />;
+    }
+
+    if (error && !hasCharacters) {
+      return (
+        <ApiErrorAlert
+          apiError={UNABLE_TO_LOAD_CHARACTERS_MESSAGE}
+          additional_css="lg:mt-0"
+        />
+      );
+    }
+
+    if (!hasCharacters) {
+      return <p className="text-gray-700 dark:text-gray-300">{emptyMessage}</p>;
+    }
+
+    return (
+      <>
+        {renderLoadMoreError()}
+        {renderCharacterScroll()}
+      </>
+    );
+  };
+
+  return (
+    <>
+      {renderPeriodNote()}
+      {renderList()}
     </>
   );
 };
