@@ -1,4 +1,5 @@
 import { PillTabsAlignment } from 'ui/tabs/enums/pill-tabs-alignment';
+import { PillTabsOverflow } from 'ui/tabs/enums/pill-tabs-overflow';
 import { TabTupleFromProps } from 'ui/tabs/types/tab-item';
 
 export default interface PillTabsProps<PTuple extends readonly object[]> {
@@ -12,5 +13,6 @@ export default interface PillTabsProps<PTuple extends readonly object[]> {
   additional_panel_css?: string;
   onActiveIndexChange?: (index: number) => void;
   alignment?: PillTabsAlignment;
+  overflow?: PillTabsOverflow;
   keep_panels_mounted?: boolean;
 }

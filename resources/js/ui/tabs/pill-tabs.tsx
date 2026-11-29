@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import React, { useId, useMemo, useState } from 'react';
 
 import { PillTabsAlignment } from 'ui/tabs/enums/pill-tabs-alignment';
+import { PillTabsOverflow } from 'ui/tabs/enums/pill-tabs-overflow';
 import TabsList from 'ui/tabs/tabs-list';
 import TabsPanels from 'ui/tabs/tabs-panels';
 import PillTabsProps from 'ui/tabs/types/pill-tabs-props';
@@ -17,6 +18,7 @@ const PillTabs = <PTuple extends readonly object[]>({
   additional_panel_css,
   onActiveIndexChange,
   alignment = PillTabsAlignment.CENTER,
+  overflow = PillTabsOverflow.WRAP,
   keep_panels_mounted = false,
 }: PillTabsProps<PTuple>) => {
   const [internalActiveIndex, setInternalActiveIndex] =
@@ -81,6 +83,7 @@ const PillTabs = <PTuple extends readonly object[]>({
           tabIds={tabIds}
           panelIds={panelIds}
           additional_tab_css={additional_tab_css}
+          overflow={overflow}
         />
         <TabsPanels
           tabs={tabs}

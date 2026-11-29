@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import React, { ReactNode } from 'react';
 
+import { PillTabsOverflow } from 'ui/tabs/enums/pill-tabs-overflow';
 import { TabItemPresentation } from 'ui/tabs/types/tab-item';
 import TabsListProps from 'ui/tabs/types/tab-list-props';
 
@@ -12,7 +13,25 @@ const TabsList = ({
   tabIds,
   panelIds,
   additional_tab_css,
+  overflow,
 }: TabsListProps) => {
+  const isScrollable = overflow === PillTabsOverflow.SCROLL;
+
+  const tabListOverflowClassName = clsx(
+    isScrollable && [
+      'w-full overflow-x-auto',
+      'scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-100',
+      'dark:scrollbar-thumb-gray-500 dark:scrollbar-track-gray-700',
+      'scrollbar-thumb-rounded-md',
+    ]
+  );
+  const tabFlexClassName = isScrollable
+    ? 'flex-auto shrink-0 whitespace-nowrap'
+    : 'flex-1';
+  const labelWhitespaceClassName = isScrollable
+    ? 'whitespace-nowrap'
+    : 'whitespace-normal';
+
   const handleTabListKeyDown = (
     event: React.KeyboardEvent<HTMLDivElement>
   ): void => {
@@ -71,7 +90,12 @@ const TabsList = ({
   const renderLabel = (tabItem: TabItemPresentation): ReactNode => (
     <span className="flex min-w-0 items-center justify-center gap-1 sm:gap-1.5">
       {renderActivityIcon(tabItem)}
-      <span className="min-w-0 flex-1 text-center leading-tight whitespace-normal">
+      <span
+        className={clsx(
+          'min-w-0 flex-1 text-center leading-tight',
+          labelWhitespaceClassName
+        )}
+      >
         {tabItem.label}
       </span>
       {renderIconSpacer()}
@@ -91,7 +115,9 @@ const TabsList = ({
         aria-controls={panelIds[tabIndex]}
         tabIndex={isSelected ? 0 : -1}
         className={clsx(
-          'focus-visible:ring-brand-600 dark:focus-visible:ring-brand-400 flex-1 rounded-md border border-transparent px-2 py-1 text-center text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 sm:px-3 sm:py-1.5 sm:text-sm',
+          'focus-visible:ring-brand-600 dark:focus-visible:ring-brand-400',
+          tabFlexClassName,
+          'rounded-md border border-transparent px-2 py-1 text-center text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 sm:px-3 sm:py-1.5 sm:text-sm',
           isSelected
             ? 'border-danube-500 text-danube-700 dark:border-danube-300 dark:text-danube-200 bg-gray-300 shadow-sm dark:bg-gray-500'
             : 'text-gray-800 dark:text-gray-200'
@@ -117,6 +143,7 @@ const TabsList = ({
       onKeyDown={handleTabListKeyDown}
       className={clsx(
         'flex rounded-md border border-gray-300 bg-gray-100 p-1 dark:border-gray-600 dark:bg-gray-700',
+        tabListOverflowClassName,
         additional_tab_css
       )}
     >

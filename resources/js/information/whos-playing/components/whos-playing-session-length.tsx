@@ -5,6 +5,7 @@ import WhosPlayingSessionLengthChart from './whos-playing-session-length-chart';
 import { buildWhosPlayingPeriodTabs } from '../utils/build-whos-playing-period-tabs';
 
 import Card from 'ui/cards/card';
+import { PillTabsOverflow } from 'ui/tabs/enums/pill-tabs-overflow';
 import PillTabs from 'ui/tabs/pill-tabs';
 
 const WHOS_PLAYING_SESSION_LENGTH_TABS = buildWhosPlayingPeriodTabs(
@@ -26,6 +27,7 @@ const WhosPlayingSessionLength = (): ReactNode => {
         <PillTabs
           tabs={WHOS_PLAYING_SESSION_LENGTH_TABS}
           ariaLabel="Session length period"
+          overflow={PillTabsOverflow.SCROLL}
         />
       </section>
     </Card>

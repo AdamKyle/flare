@@ -6,6 +6,7 @@ import { WhosPlayingPeriod } from '../api/enums/whos-playing-period';
 import { buildWhosPlayingPeriodTabs } from '../utils/build-whos-playing-period-tabs';
 
 import Card from 'ui/cards/card';
+import { PillTabsOverflow } from 'ui/tabs/enums/pill-tabs-overflow';
 import PillTabs from 'ui/tabs/pill-tabs';
 
 const STRETCHED_COLUMN_CSS = 'lg:flex lg:min-h-0 lg:flex-1 lg:flex-col';
@@ -37,6 +38,7 @@ const WhosPlayingCharacters = (): ReactNode => {
           tabs={WHOS_PLAYING_CHARACTER_TABS}
           ariaLabel="Who's online period"
           additional_css="lg:min-h-0 lg:flex-1"
+          overflow={PillTabsOverflow.SCROLL}
           additional_panels_css={STRETCHED_COLUMN_CSS}
           additional_panel_css={STRETCHED_COLUMN_CSS}
         />
