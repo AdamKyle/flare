@@ -13,9 +13,13 @@ import { resolvePresenceStatus } from '../utils/resolve-presence-status';
 import InfiniteScroll from 'ui/infinite-scroll/infinite-scroll';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 
+const UNABLE_TO_LOAD_CHARACTERS_MESSAGE = 'Unable to load the characters.';
+
 const WhosPlayingCharacterList = ({
   period,
 }: WhosPlayingCharacterListProps): ReactNode => {
+  const isOnlineNow = period === WhosPlayingPeriod.NOW;
+
   const {
     characters,
     loading,
@@ -24,14 +28,14 @@ const WhosPlayingCharacterList = ({
     isLoadingMore,
     onEndReached,
   } = useFetchWhosPlayingCharacters(period);
-  const now = useCurrentTime(period === WhosPlayingPeriod.NOW);
+  const now = useCurrentTime(isOnlineNow);
 
-  const isOnlineNow = period === WhosPlayingPeriod.NOW;
   const emptyMessage = isOnlineNow
     ? 'Nobody is online right now.'
     : 'Nobody played during this period.';
   const listLabel = isOnlineNow ? 'Characters online' : 'Characters who played';
   const durationLabel = isOnlineNow ? 'Online for' : 'Played for';
+  const hasCharacters = characters.length > 0;
 
   const handleScroll = (event: React.UIEvent<HTMLDivElement>): void => {
     const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
@@ -57,17 +61,17 @@ const WhosPlayingCharacterList = ({
     return <InfiniteLoader />;
   }
 
-  if (error && characters.length === 0) {
-    return <ApiErrorAlert apiError="Unable to load the characters." />;
+  if (error && !hasCharacters) {
+    return <ApiErrorAlert apiError={UNABLE_TO_LOAD_CHARACTERS_MESSAGE} />;
   }
 
-  if (characters.length === 0) {
+  if (!hasCharacters) {
     return <p className="text-gray-700 dark:text-gray-300">{emptyMessage}</p>;
   }
 
   return (
     <>
-      {error && <ApiErrorAlert apiError="Unable to load the characters." />}
+      {error && <ApiErrorAlert apiError={UNABLE_TO_LOAD_CHARACTERS_MESSAGE} />}
       <InfiniteScroll
         height_class="h-auto max-h-96"
         aria_label={listLabel}
