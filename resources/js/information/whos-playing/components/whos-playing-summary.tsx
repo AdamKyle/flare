@@ -2,9 +2,8 @@ import ApiErrorAlert from 'api-handler/components/api-error-alert';
 import React, { ReactNode } from 'react';
 
 import WhosPlayingCounts from './whos-playing-counts';
+import WhosPlayingOnlineNow from './whos-playing-online-now';
 import { useFetchWhosPlayingSummary } from '../api/hooks/use-fetch-whos-playing-summary';
-
-import { formatNumberWithCommas } from 'game-utils/format-number';
 
 import Card from 'ui/cards/card';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
@@ -28,9 +27,9 @@ const WhosPlayingSummary = (): ReactNode => {
     <>
       {error && <ApiErrorAlert apiError={error.message} />}
       <Card>
-        <p className="mb-4 text-center text-2xl text-gray-800 dark:text-gray-300">
-          {formatNumberWithCommas(data.online_now)} online now
-        </p>
+        <div className="mb-4 md:w-56">
+          <WhosPlayingOnlineNow online_now={data.online_now} />
+        </div>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <WhosPlayingCounts title="Sign-ups" counts={data.signup_summary} />
