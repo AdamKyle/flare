@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import React, { createElement, Fragment } from 'react';
 
-import TabsPanelsProps from 'ui/tabs/types/tab-panel-props';
+import TabsPanelsProps from 'ui/tabs/types/tabs-panels-props';
 
 const TabsPanels = <PTuple extends readonly object[]>({
   tabs,
