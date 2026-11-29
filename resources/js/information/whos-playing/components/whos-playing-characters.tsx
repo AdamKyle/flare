@@ -1,5 +1,6 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useId } from 'react';
 
+import WhosPlayingCardHeading from './whos-playing-card-heading';
 import WhosPlayingCharacterList from './whos-playing-character-list';
 import { WhosPlayingPeriod } from '../api/enums/whos-playing-period';
 
@@ -7,6 +8,8 @@ import Card from 'ui/cards/card';
 import PillTabs from 'ui/tabs/pill-tabs';
 
 const WhosPlayingCharacters = (): ReactNode => {
+  const headingId = useId();
+
   const tabs = [
     {
       label: 'Online now',
@@ -32,11 +35,11 @@ const WhosPlayingCharacters = (): ReactNode => {
 
   return (
     <Card>
-      <h2 className="mb-2 text-lg text-gray-800 dark:text-gray-300">
-        Characters
-      </h2>
+      <section aria-labelledby={headingId}>
+        <WhosPlayingCardHeading id={headingId} title="Who's online?" />
 
-      <PillTabs tabs={tabs} ariaLabel="Characters" />
+        <PillTabs tabs={tabs} ariaLabel="Who's online period" />
+      </section>
     </Card>
   );
 };

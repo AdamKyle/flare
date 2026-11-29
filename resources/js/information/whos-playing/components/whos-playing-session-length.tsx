@@ -1,5 +1,6 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useId } from 'react';
 
+import WhosPlayingCardHeading from './whos-playing-card-heading';
 import WhosPlayingSessionLengthChart from './whos-playing-session-length-chart';
 import { WhosPlayingPeriod } from '../api/enums/whos-playing-period';
 
@@ -7,6 +8,8 @@ import Card from 'ui/cards/card';
 import PillTabs from 'ui/tabs/pill-tabs';
 
 const WhosPlayingSessionLength = (): ReactNode => {
+  const headingId = useId();
+
   const tabs = [
     {
       label: 'Last 7 days',
@@ -27,11 +30,11 @@ const WhosPlayingSessionLength = (): ReactNode => {
 
   return (
     <Card>
-      <h2 className="mb-2 text-lg text-gray-800 dark:text-gray-300">
-        Average session length
-      </h2>
+      <section aria-labelledby={headingId}>
+        <WhosPlayingCardHeading id={headingId} title="Average session length" />
 
-      <PillTabs tabs={tabs} ariaLabel="Average session length" />
+        <PillTabs tabs={tabs} ariaLabel="Session length period" />
+      </section>
     </Card>
   );
 };

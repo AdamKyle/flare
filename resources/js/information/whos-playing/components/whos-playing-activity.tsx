@@ -1,12 +1,15 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useId } from 'react';
 
 import WhosPlayingActivityChart from './whos-playing-activity-chart';
+import WhosPlayingCardHeading from './whos-playing-card-heading';
 import { WhosPlayingPeriod } from '../api/enums/whos-playing-period';
 
 import Card from 'ui/cards/card';
 import PillTabs from 'ui/tabs/pill-tabs';
 
 const WhosPlayingActivity = (): ReactNode => {
+  const headingId = useId();
+
   const tabs = [
     {
       label: 'Last 7 days',
@@ -27,11 +30,11 @@ const WhosPlayingActivity = (): ReactNode => {
 
   return (
     <Card>
-      <h2 className="mb-2 text-lg text-gray-800 dark:text-gray-300">
-        Logins and sign-ups
-      </h2>
+      <section aria-labelledby={headingId}>
+        <WhosPlayingCardHeading id={headingId} title="Logins and sign-ups" />
 
-      <PillTabs tabs={tabs} ariaLabel="Logins and sign-ups" />
+        <PillTabs tabs={tabs} ariaLabel="Activity period" />
+      </section>
     </Card>
   );
 };
