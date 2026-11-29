@@ -1,15 +1,20 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="mb-5 text-center lg:mt-10">
-        <h1 class="mb-5 text-4xl font-thin text-gray-800 dark:text-gray-300">Who's Playing Tlessa?</h1>
-        <p class="mb-2 text-gray-800 italic dark:text-gray-300">
-            Sometimes we might be slow, sometimes we might be busy, who ever could be online?
-        </p>
-    </div>
+    <div class="px-4">
+        <div class="mx-auto mb-5 w-full pt-7 pb-10 lg:w-3/4">
+            <div class="px-2 lg:px-0">
+                <x-core.page.title title="Who's Playing Tlessa?" route="{{ route('welcome') }}" link="Home" />
+            </div>
 
-    <div class="container mx-auto mb-5 px-4 pb-10">
-        <div id="whos-playing-app"></div>
+            <x-core.separator.separator />
+
+            <p class="mb-5 text-center text-gray-800 italic dark:text-gray-300">
+                Sometimes we might be slow, sometimes we might be busy, who ever could be online?
+            </p>
+
+            <div id="whos-playing-app"></div>
+        </div>
     </div>
 @endsection
 
