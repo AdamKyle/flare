@@ -19,33 +19,17 @@ const TabsPanels = <PTuple extends readonly object[]>({
     );
   };
 
-  const renderActivePanel = () => {
-    return (
-      <div className="w-full">
-        <div
-          id={panelIds[activeIndex]}
-          role="tabpanel"
-          aria-labelledby={tabIds[activeIndex]}
-          className="mt-4 outline-none"
-          tabIndex={0}
-        >
-          {renderPanelContent(activeIndex)}
-        </div>
-      </div>
-    );
-  };
-
-  const renderMountedPanel = (tabIndex: number) => {
+  const renderPanel = (tabIndex: number) => {
     const isActive = tabIndex === activeIndex;
+    const panelTabIndex = isActive ? 0 : -1;
 
     return (
       <div
-        key={panelIds[tabIndex]}
         id={panelIds[tabIndex]}
         role="tabpanel"
         aria-labelledby={tabIds[tabIndex]}
         className="mt-4 outline-none"
-        tabIndex={isActive ? 0 : -1}
+        tabIndex={panelTabIndex}
         hidden={!isActive}
       >
         {renderPanelContent(tabIndex)}
@@ -53,12 +37,26 @@ const TabsPanels = <PTuple extends readonly object[]>({
     );
   };
 
-  const renderMountedPanels = () => {
+  const renderMountedPanel = (tabIndex: number) => {
     return (
-      <div className="w-full">
-        {Array.from(tabs.keys()).map(renderMountedPanel)}
-      </div>
+      <Fragment key={panelIds[tabIndex]}>{renderPanel(tabIndex)}</Fragment>
     );
+  };
+
+  const renderActivePanel = () => {
+    return renderPanel(activeIndex);
+  };
+
+  const renderMountedPanels = () => {
+    return Array.from(tabs.keys()).map(renderMountedPanel);
+  };
+
+  const renderPanels = () => {
+    if (keep_panels_mounted) {
+      return renderMountedPanels();
+    }
+
+    return renderActivePanel();
   };
 
   const renderTabPanels = () => {
@@ -68,11 +66,7 @@ const TabsPanels = <PTuple extends readonly object[]>({
       return null;
     }
 
-    if (keep_panels_mounted) {
-      return renderMountedPanels();
-    }
-
-    return renderActivePanel();
+    return <div className="w-full">{renderPanels()}</div>;
   };
 
   return renderTabPanels();

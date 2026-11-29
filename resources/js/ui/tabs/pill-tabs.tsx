@@ -19,10 +19,6 @@ const PillTabs = <PTuple extends readonly object[]>({
   const [internalActiveIndex, setInternalActiveIndex] =
     useState<number>(initialIndex);
 
-  const isControlled = activeIndex !== undefined;
-  const resolvedActiveIndex =
-    activeIndex !== undefined ? activeIndex : internalActiveIndex;
-
   const groupId = useId();
 
   const tabIds = useMemo(() => {
@@ -36,6 +32,12 @@ const PillTabs = <PTuple extends readonly object[]>({
       (tabIndex: number): string => `${groupId}-panel-${tabIndex}`
     );
   }, [groupId, tabs]);
+
+  const isControlled = activeIndex !== undefined;
+  const resolvedActiveIndex = isControlled ? activeIndex : internalActiveIndex;
+
+  const alignmentClassName =
+    alignment === PillTabsAlignment.START ? 'items-start' : 'items-center';
 
   const handleSelectTab = (index: number): void => {
     const isOutOfRange = index < 0 || index >= tabs.length;
@@ -61,12 +63,7 @@ const PillTabs = <PTuple extends readonly object[]>({
     }
 
     return (
-      <div
-        className={clsx(
-          'flex w-full flex-col',
-          alignment === PillTabsAlignment.START ? 'items-start' : 'items-center'
-        )}
-      >
+      <div className={clsx('flex w-full flex-col', alignmentClassName)}>
         <TabsList
           tabs={tabs}
           ariaLabel={ariaLabel}
