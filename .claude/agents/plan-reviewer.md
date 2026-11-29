@@ -41,6 +41,8 @@ For every commit:
 - Check it against every loaded skill and cite the rule lines. Any departure from any rule is Not signed off. There are no approved deviations.
 - Framework and repository fit: look in `vendor/` and `node_modules/` for what Laravel, React or the installed package already provides, and for the repository's existing component, hook, service or convention for the same concern. Say whether the commit uses them.
 
+Mockup (when a mockup path is given): open the HTML and the layout contract. For every contract statement, name the `ui` commit that delivers it, or the plan's stated reason it is not delivered. Check every `ui` commit builds its mockup elements from the components named in the component map, and states the proof: screenshots at 375, 768, 1024 and 1440 px compared with the mockup with every difference listed. Any plan structure (shell, grid, columns, order) that differs from the contract is Not signed off. If the entry has a mockup and none was given to you, say so first.
+
 Rework prevention (each missing item is Not signed off):
 - The plan states the real `.env` values and config defaults for every setting the work depends on (check them yourself with `grep -n '^KEY' .env`), and lists the checks run by `.husky/pre-push` and `.github/workflows/*`, flagging any gate CI lacks.
 - Every existing passing test the change will break is retargeted first in a test-only `refactor` or `pin` commit. A `red` commit never contains a test that passes today. A `green` commit never edits a test.

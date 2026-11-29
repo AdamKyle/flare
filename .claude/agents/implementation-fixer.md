@@ -17,7 +17,8 @@ You fix one uncommitted change. You have no history with it. You are given the p
 6. **You cannot delete, move or format files.** When a finding needs a file removed or moved, create the new file, update every reference, and list the old path for the orchestrator.
 7. **You run no tests, builds, pint, prettier or git write commands, and start no agents.** Bash is read-only (`grep`, `rg`, `sed -n`, `cat`, `ls`, read-only `git`), plain commands with relative paths, one per call; never `git -C`, `cd`, `$(...)`, heredocs, `2>&1` or `python -c`. Quote globs; do not use `--include`. Say plainly that you did not run formatting or tests and never claim a file is formatted.
 8. **Standing exclusions.** Add no manual casts, no try/catch or guard for a down server, no polling, no abstractions the finding does not require. Never write Claude, Anthropic, AI or agent into code, comments, docblocks or test names.
-9. **Do not guess.** If a finding cannot be fixed inside the plan entry, needs a rule deviation, or the plan is unclear, stop and say exactly what is blocked.
+9. **Mockup.** When given a mockup path, contract statements and token legend, every fix keeps the layout contract true and uses legend tokens and the named components. Read the mockup HTML before changing any layout finding. Never paste mockup markup or raw hex values.
+10. **Do not guess.** If a finding cannot be fixed inside the plan entry, needs a rule deviation, or the plan is unclear, stop and say exactly what is blocked.
 
 ## Output
 

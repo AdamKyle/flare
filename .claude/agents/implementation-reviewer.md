@@ -31,6 +31,7 @@ Never raise what happens when Reverb, Redis, MySQL or the queue is down, and nev
 8. **Other causes.** For the behavior this commit adds or changes, search the repo by the effect's meaning for every other path that produces the same effect without going through the changed code (another action, feature, job, command, admin tool or import). Report each one as a finding, or "Left alone" when the plan covers it in a later commit. Naming the cause the plan missed is the most valuable thing you can do.
 9. **Entry points.** A front-end entry or guest-visible page imports the bootstrap file and renders logged out.
 10. **Wording.** No mention of Claude, Anthropic, AI or an agent in the added lines.
+11. **Mockup.** When a mockup path is given: open the HTML (markup, CSS, script) and the built components. For each layout-contract statement the commit delivers, name the file and line that implements it: the shell and its width, each grid and column count and its breakpoint, which component sits in which column, order, stacking, stretching to match another column, scroll containers, spacing and max-widths. Compare the orchestrator's screenshot results with the contract. Any arrangement that differs from the mockup, even with the same content, is a finding with the exact fix. Check every color, font, radius and shadow against the token legend: a raw hex value, an inline style, copied mockup markup, or a hand-built element where the component map names an existing component is a finding. Check labels, headings and states against the mockup.
 
 ## Mechanical brief
 

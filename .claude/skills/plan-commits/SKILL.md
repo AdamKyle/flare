@@ -64,6 +64,7 @@ The plan names two branches at the top:
 - Planned removals state what is removed and the repo-wide search that proves nothing else references it.
 - A front-end page or entry that guests can open names how it renders for a logged-out visitor (bootstrap import, providers it needs) and the commit that proves it.
 - Front end: there is no front-end test command (see the loaded front-end skills). Front-end commits are single commits, marked `ui`, proven by `yarn lint`, `yarn type-check`, `yarn unused-files-check` and `yarn build`.
+- Mockups: when the entry has a mockup, it is part of the acceptance criteria. Every `ui` commit names the layout-contract statements it delivers (by number), the mockup elements it builds with the component each maps to, and the proof: screenshots of the built page at 375, 768, 1024 and 1440 px compared with the mockup, every difference listed. A contract statement no `ui` commit delivers is stated as not delivered, with the reason. A plan whose layout differs from the contract is Not signed off. Plan the wrapper or grid structure first (the shell), then the parts that fill it. When the entry has no mockup, none of this applies.
 - The repository works after every `green`, `pin` and `ui` commit. Only a `red` commit leaves failing tests, and the next commit is always its `green`.
 - A commit that cannot be divided and exceeds 150 is flagged to the user with the reason.
 - Every commit follows every loaded skill with no deviations. A commit that needs a rule departure is not planned; stop and show the user the rule.
@@ -135,7 +136,7 @@ A commit that depends on an open unknown is correct under every answer, or is ma
 
 Before the commit list, write an item table: each numbered item, the commits that deliver it, or "not delivered by this plan" with the reason.
 
-Package for the reviewer: the work type, base and work branch, the numbered items and acceptance criteria, the investigation's claims and agreed proposals with citations, the Skills applied list, the commit plan, and the location of any logs or mockups outside the repository. Not the reasoning.
+Package for the reviewer: the work type, base and work branch, the numbered items and acceptance criteria, the investigation's claims and agreed proposals with citations, the Skills applied list, the commit plan, and the location of any logs. For a mockup: the path `storage/app/mockups/<entry-slug>/mockup.html`, the layout contract, the token legend and the component map from the entry. A mockup on the entry and missing from the package is a defect in the package. Not the reasoning.
 
 The planner re-reads the source for every disagreement and cannot-verify, reads in full any skill the reviewer says was wrongly skipped, corrects the plan, and records what changed, marking those corrections "not re-reviewed". Reviewer alternatives are adopted or rejected with a reason. Conflicts between planner and reviewer go to the user. Anything the planner cannot settle from the source is shown to the user as unresolved.
 

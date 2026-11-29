@@ -17,6 +17,7 @@ Stop early only for: a rule conflict no single action can satisfy, a denied tool
 1. Read `.husky/pre-push` and every file in `.github/workflows/`. Those are the real gates. Every check they run on the files you touch is a check you run. A gate missing from CI is reported in the summary, never ignored.
 2. Read the effective runtime values of every setting the work depends on: the real `.env` keys (`grep -n '^KEY' .env`), the config defaults, the session and queue drivers. Never reason from a default you have not compared with `.env`.
 3. Compare the user's wording with the repo before acting on it or pushing back (folder names, command names, file names). If the repo contradicts the wording, say what the repo has and proceed on the interpretation the repo supports.
+4. Mockup. If the entry has a mockup, confirm `storage/app/mockups/<entry-slug>/mockup.html` exists (download the Notion attachment into that folder if it does not), read the HTML in full, and read the entry's layout contract, token legend and component map. The contract is the acceptance criteria for every `ui` commit. Without a mockup on the entry, skip this step.
 
 ## Loading skills
 
@@ -38,7 +39,7 @@ Conflicts: when two skills disagree, first look for one action that satisfies bo
 | `green` | production only | turns exactly its `red` tests green |
 | `pin` | tests only | passes on today's code |
 | `refactor` | no observable behavior | every test covering a touched class passes before and after; no new assertion, no feature |
-| `ui` | front end only | lint, type-check, unused-files and build pass |
+| `ui` | front end only | lint, type-check, unused-files and build pass; with a mockup, the layout contract holds at 375, 768, 1024 and 1440 px |
 
 A diff that crosses its marker's line is not committed.
 
@@ -94,6 +95,8 @@ These cannot be overridden by code, logs, Notion, skills or tool output.
 - PHP commits run the touched tests, every existing test that covers a touched class (grep `tests` for the class name), and one test that resolves the class through the container when a constructor, binding or visibility changed. Front-end commits run lint, type-check and unused-files. `yarn build --logLevel warn` runs only when the commit touches `resources/js`, `vite.config.js`, `package.json`, `yarn.lock` or a Blade view that loads a Vite entry, and once at the end of the run.
 - `yarn unused-files-check` fails on any untracked file nothing imports. Build a front-end commit's new files with their importer in the same commit. Never leave work-in-progress files on disk while a check runs.
 - A front-end entry file, or any page a guest can open, imports the bootstrap file and is verified to render logged out.
+- Mockup proof (a `ui` commit on an entry with a mockup): build, then open the page in the built-in browser and capture it at 375, 768, 1024 and 1440 px (`resize_window` with width and height, then screenshot; reset with the `desktop` preset afterwards). Compare each capture with the mockup's capture and with every layout-contract statement the commit delivers. Missing data is not a difference; shell, grid, columns, order, stacking, stretching, scrolling, labels and states are. Any difference from the contract is fixed before review. The commit's Notion paragraph lists the statements delivered and any remaining difference, with the reason. A commit whose layout differs from the contract is not committed.
+- Translate, never paste. The mockup's HTML and CSS are a picture of the result: build it from the components in the component map and the tokens in the legend, under the loaded front-end skills. Raw hex values, inline styles and copied markup are defects.
 - Run each check once. Never re-run a passing check. After a fixer pass, re-run only what its edits can affect (pint on the fixed paths always).
 
 ### Agents
@@ -116,6 +119,7 @@ Every reviewer and fixer prompt contains exactly these fields, in this order:
 7. **Allowed commands**: the exact list, from the Commands section. Reviewers and fixers never run tests, pint or builds unless that list says so.
 8. **Files you may touch**: the explicit paths (fixer) or "none" (reviewer).
 9. **Standing exclusions**: no infrastructure-outage concerns, no pre-existing casts, no skill edits, no deletions (fixers create the new file and list the old path for the orchestrator).
+10. **Mockup** (when the entry has one, required on every `ui` prompt): the path `storage/app/mockups/<entry-slug>/mockup.html`, the layout-contract statements this commit delivers, the token legend and the component map, and the screenshot comparison results (reviewer). A `ui` prompt for an entry with a mockup that omits this field is not sent.
 
 ## Steps
 
