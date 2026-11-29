@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useRef } from 'react';
 
 import { PillTabsOverflow } from 'ui/tabs/enums/pill-tabs-overflow';
 import { TabItemPresentation } from 'ui/tabs/types/tab-item';
@@ -15,6 +15,8 @@ const TabsList = ({
   additional_tab_css,
   overflow,
 }: TabsListProps) => {
+  const tabButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
   const isScrollable = overflow === PillTabsOverflow.SCROLL;
 
   const tabListOverflowClassName = clsx(
@@ -32,28 +34,42 @@ const TabsList = ({
     ? 'whitespace-nowrap'
     : 'whitespace-normal';
 
+  const selectAndFocusTab = (index: number): void => {
+    onSelect(index);
+    tabButtonRefs.current[index]?.focus();
+  };
+
+  const resolveKeyboardTargetIndex = (key: string): number | null => {
+    if (key === 'ArrowRight') {
+      return (activeIndex + 1) % tabs.length;
+    }
+
+    if (key === 'ArrowLeft') {
+      return (activeIndex - 1 + tabs.length) % tabs.length;
+    }
+
+    if (key === 'Home') {
+      return 0;
+    }
+
+    if (key === 'End') {
+      return tabs.length - 1;
+    }
+
+    return null;
+  };
+
   const handleTabListKeyDown = (
     event: React.KeyboardEvent<HTMLDivElement>
   ): void => {
-    if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      onSelect((activeIndex + 1) % tabs.length);
+    const targetIndex = resolveKeyboardTargetIndex(event.key);
+
+    if (targetIndex === null) {
+      return;
     }
 
-    if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      onSelect((activeIndex - 1 + tabs.length) % tabs.length);
-    }
-
-    if (event.key === 'Home') {
-      event.preventDefault();
-      onSelect(0);
-    }
-
-    if (event.key === 'End') {
-      event.preventDefault();
-      onSelect(tabs.length - 1);
-    }
+    event.preventDefault();
+    selectAndFocusTab(targetIndex);
   };
 
   const renderIconSpacer = (): ReactNode => (
@@ -110,6 +126,9 @@ const TabsList = ({
       <button
         key={tabIds[tabIndex]}
         id={tabIds[tabIndex]}
+        ref={(tabButton) => {
+          tabButtonRefs.current[tabIndex] = tabButton;
+        }}
         role="tab"
         aria-selected={isSelected}
         aria-controls={panelIds[tabIndex]}
