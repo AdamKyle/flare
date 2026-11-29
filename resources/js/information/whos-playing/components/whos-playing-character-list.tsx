@@ -2,6 +2,7 @@ import ApiErrorAlert from 'api-handler/components/api-error-alert';
 import React, { ReactNode } from 'react';
 
 import WhosPlayingCharacterListProps from './types/whos-playing-character-list-props';
+import WhosPlayingCharacterRowProps from './types/whos-playing-character-row-props';
 import WhosPlayingCharacterRow from './whos-playing-character-row';
 import WhosPlayingCharacterDefinition from '../api/definitions/whos-playing-character-definition';
 import { WhosPlayingPeriod } from '../api/enums/whos-playing-period';
@@ -37,6 +38,24 @@ const WhosPlayingCharacterList = ({
   const durationLabel = isOnlineNow ? 'Online for' : 'Played for';
   const hasCharacters = characters.length > 0;
 
+  const resolveCharacterPresenceStatus = (
+    character: WhosPlayingCharacterDefinition
+  ): WhosPlayingPresenceStatus | null => {
+    if (!isOnlineNow) {
+      return null;
+    }
+
+    return resolvePresenceStatus(character.last_activity, now);
+  };
+
+  const characterRows = characters.map(
+    (character): WhosPlayingCharacterRowProps => ({
+      character,
+      duration_label: durationLabel,
+      presence_status: resolveCharacterPresenceStatus(character),
+    })
+  );
+
   const handleScroll = (event: React.UIEvent<HTMLDivElement>): void => {
     const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
 
@@ -47,15 +66,11 @@ const WhosPlayingCharacterList = ({
     onEndReached();
   };
 
-  const resolveCharacterPresenceStatus = (
-    character: WhosPlayingCharacterDefinition
-  ): WhosPlayingPresenceStatus | null => {
-    if (!isOnlineNow) {
-      return null;
-    }
-
-    return resolvePresenceStatus(character.last_activity, now);
-  };
+  const renderCharacterRow = (
+    rowProps: WhosPlayingCharacterRowProps
+  ): ReactNode => (
+    <WhosPlayingCharacterRow key={rowProps.character.name} {...rowProps} />
+  );
 
   if (loading) {
     return <InfiniteLoader />;
@@ -78,14 +93,7 @@ const WhosPlayingCharacterList = ({
         handle_scroll={handleScroll}
       >
         <ul className="divide-y divide-gray-200 dark:divide-gray-700">
-          {characters.map((character) => (
-            <WhosPlayingCharacterRow
-              key={character.name}
-              character={character}
-              duration_label={durationLabel}
-              presence_status={resolveCharacterPresenceStatus(character)}
-            />
-          ))}
+          {characterRows.map(renderCharacterRow)}
         </ul>
         {!canLoadMore && <p className="sr-only">End of the list.</p>}
         {isLoadingMore && <InfiniteLoader />}
