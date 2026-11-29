@@ -31,7 +31,11 @@ const WhosPlayingSessionLength = (): ReactNode => {
   return (
     <Card>
       <section aria-labelledby={headingId}>
-        <WhosPlayingCardHeading id={headingId} title="Average session length" />
+        <WhosPlayingCardHeading
+          id={headingId}
+          title="Average session length"
+          subtitle="Minutes per completed session"
+        />
 
         <PillTabs tabs={tabs} ariaLabel="Session length period" />
       </section>

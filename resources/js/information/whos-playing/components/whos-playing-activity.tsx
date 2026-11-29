@@ -31,7 +31,11 @@ const WhosPlayingActivity = (): ReactNode => {
   return (
     <Card>
       <section aria-labelledby={headingId}>
-        <WhosPlayingCardHeading id={headingId} title="Logins and sign-ups" />
+        <WhosPlayingCardHeading
+          id={headingId}
+          title="Logins and sign-ups"
+          subtitle="Counted once per player per day"
+        />
 
         <PillTabs tabs={tabs} ariaLabel="Activity period" />
       </section>
