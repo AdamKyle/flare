@@ -3,6 +3,7 @@ import React, { ReactNode, useId } from 'react';
 import WhosPlayingCardHeading from './whos-playing-card-heading';
 import WhosPlayingCharacterList from './whos-playing-character-list';
 import { WhosPlayingPeriod } from '../api/enums/whos-playing-period';
+import { buildWhosPlayingPeriodTabs } from '../utils/build-whos-playing-period-tabs';
 
 import Card from 'ui/cards/card';
 import PillTabs from 'ui/tabs/pill-tabs';
@@ -15,21 +16,7 @@ const WHOS_PLAYING_CHARACTER_TABS = [
     component: WhosPlayingCharacterList,
     props: { period: WhosPlayingPeriod.NOW },
   },
-  {
-    label: 'Last 7 days',
-    component: WhosPlayingCharacterList,
-    props: { period: WhosPlayingPeriod.LAST_SEVEN_DAYS },
-  },
-  {
-    label: 'Last 14 days',
-    component: WhosPlayingCharacterList,
-    props: { period: WhosPlayingPeriod.LAST_FOURTEEN_DAYS },
-  },
-  {
-    label: 'Last month',
-    component: WhosPlayingCharacterList,
-    props: { period: WhosPlayingPeriod.LAST_MONTH },
-  },
+  ...buildWhosPlayingPeriodTabs(WhosPlayingCharacterList),
 ] as const;
 
 const WhosPlayingCharacters = (): ReactNode => {
