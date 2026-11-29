@@ -143,6 +143,6 @@ After any code change, the repository-wide mandatory gates from `repository-code
 yarn lint && yarn type-check && yarn cleanup && yarn unused-files-check && ./vendor/bin/pint
 ```
 
-For frontend implementation work, also run `yarn build:dev` unless the task explicitly forbids builds.
+For frontend implementation work, also run `yarn build` (the only build command; never `yarn build:dev`) unless the task explicitly forbids builds.
 
 All ESLint warnings/errors in changed code must be resolved. There is no frontend test script in `package.json`; do not claim frontend tests ran unless a real test command was added or explicitly provided.

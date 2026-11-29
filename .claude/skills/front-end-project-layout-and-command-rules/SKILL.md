@@ -117,7 +117,6 @@ yarn cleanup
 yarn lint
 yarn type-check
 yarn build
-yarn build:dev
 yarn unused-files-check
 ```
 
@@ -127,11 +126,7 @@ After code changes are complete, always run and require success from:
 yarn lint && yarn type-check && yarn cleanup && yarn unused-files-check && ./vendor/bin/pint
 ```
 
-For frontend implementation work, also run:
-
-```bash
-yarn build:dev
-```
+For frontend implementation work, also run `yarn build`. It is the only build command; never `yarn build:dev`.
 
 Treat ESLint warnings in changed code as violations even when the process exits zero. Do not add rule suppressions to make the output appear clean.
 

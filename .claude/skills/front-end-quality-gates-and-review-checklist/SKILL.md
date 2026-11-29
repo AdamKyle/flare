@@ -35,11 +35,7 @@ After code changes are complete, always run:
 yarn lint && yarn type-check && yarn cleanup && yarn unused-files-check && ./vendor/bin/pint
 ```
 
-For frontend implementation work, also run:
-
-```bash
-yarn build:dev
-```
+For frontend implementation work, also run `yarn build`. It is the only build command; never `yarn build:dev`.
 
 Every command must succeed. Resolve ESLint warnings/errors in changed code; do not treat warning-only output as acceptable compliance.
 
