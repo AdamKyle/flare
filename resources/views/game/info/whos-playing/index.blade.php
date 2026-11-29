@@ -9,11 +9,7 @@
 
             <x-core.separator.separator />
 
-            <p class="mb-5 text-center text-gray-800 italic dark:text-gray-300">
-                Sometimes we might be slow, sometimes we might be busy, who ever could be online?
-            </p>
-
-            <div id="whos-playing-app"></div>
+            <div id="whos-playing-app" class="mt-5"></div>
         </div>
     </div>
 @endsection
