@@ -21,6 +21,7 @@ export const useFetchWhosPlayingCharacters = (
     canLoadMore,
     isLoadingMore,
     onEndReached,
+    response,
     setPage,
     setRefresh,
   } = UsePaginatedApiHandler<WhosPlayingCharacterDefinition>(
@@ -47,6 +48,7 @@ export const useFetchWhosPlayingCharacters = (
 
   return {
     characters: data,
+    total: response?.meta.pagination.total ?? 0,
     loading: isInitialLoading,
     error,
     canLoadMore,

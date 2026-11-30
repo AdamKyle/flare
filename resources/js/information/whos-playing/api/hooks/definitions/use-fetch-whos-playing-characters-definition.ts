@@ -4,6 +4,7 @@ import WhosPlayingCharacterDefinition from '../../definitions/whos-playing-chara
 
 export default interface UseFetchWhosPlayingCharactersDefinition {
   characters: WhosPlayingCharacterDefinition[];
+  total: number;
   loading: boolean;
   error: AxiosErrorDefinition | null;
   canLoadMore: boolean;
