@@ -21,7 +21,7 @@ const DataTablePagination = ({
   return (
     <nav
       aria-label="Table pagination"
-      className="flex flex-col items-center justify-between gap-3 border-t border-gray-200 bg-gray-50 p-4 sm:flex-row dark:border-gray-700 dark:bg-gray-800"
+      className="flex flex-col items-center justify-between gap-3 border-t border-gray-200 bg-gray-100 p-4 sm:flex-row dark:border-gray-700 dark:bg-gray-800"
     >
       <p
         role="status"

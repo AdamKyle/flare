@@ -71,7 +71,7 @@ const DataTableFilters = ({
   };
 
   return (
-    <div className="flex flex-col gap-4 border-b border-gray-200 bg-gray-50 p-4 md:flex-row md:flex-wrap md:items-end dark:border-gray-700 dark:bg-gray-800">
+    <div className="flex flex-col gap-4 border-b border-gray-200 bg-gray-100 p-4 md:flex-row md:flex-wrap md:items-end dark:border-gray-700 dark:bg-gray-800">
       <div className={clsx('w-full', hasFilters ? 'md:w-80' : 'md:flex-1')}>
         <label
           htmlFor={searchId}

@@ -23,7 +23,12 @@ const DataTableTable = <TRow,>({
     const columnSortKey = column.sort_key ?? column.key;
 
     if (columnSortKey !== sort_key) {
-      return <i className="fas fa-sort text-gray-400" aria-hidden="true" />;
+      return (
+        <i
+          className="fas fa-sort text-gray-400 dark:text-gray-500"
+          aria-hidden="true"
+        />
+      );
     }
 
     if (sort_direction === 'desc') {
@@ -63,6 +68,10 @@ const DataTableTable = <TRow,>({
   const renderHeaderContent = (
     column: DataTableColumnDefinition<TRow>
   ): ReactNode => {
+    if (column.header_screen_reader_only) {
+      return <span className="sr-only">{column.header}</span>;
+    }
+
     if (!column.sortable || !on_sort_change) {
       return column.header;
     }
@@ -165,7 +174,7 @@ const DataTableTable = <TRow,>({
   const renderRow = (row: TRow) => (
     <tr
       key={row_id(row)}
-      className="border-b border-gray-200 last:border-0 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-700"
+      className="border-b border-gray-200 last:border-0 hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-700"
     >
       {columns.map((column, index) => renderCell(row, column, index))}
     </tr>
@@ -195,7 +204,7 @@ const DataTableTable = <TRow,>({
       <table className="w-full border-collapse">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
+          <tr className="border-b border-gray-200 bg-gray-100 dark:border-gray-700 dark:bg-gray-800">
             {renderHeaders()}
           </tr>
         </thead>

@@ -16,6 +16,7 @@ const TOTALS_COLUMNS: DataTableColumnDefinition<WhosPlayingTotalsRowDefinition>[
     {
       key: 'label',
       header: 'Activity',
+      header_screen_reader_only: true,
       class_name: 'font-bold',
       value: (row) => row.label,
     },
