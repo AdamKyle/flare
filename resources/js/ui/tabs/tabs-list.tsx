@@ -3,7 +3,7 @@ import React, { ReactNode, useRef } from 'react';
 
 import { PillTabsOverflow } from 'ui/tabs/enums/pill-tabs-overflow';
 import { TabItemPresentation } from 'ui/tabs/types/tab-item';
-import TabsListProps from 'ui/tabs/types/tab-list-props';
+import TabsListProps from 'ui/tabs/types/tabs-list-props';
 
 const TabsList = ({
   tabs,
