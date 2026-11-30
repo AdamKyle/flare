@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import React, { ReactNode } from 'react';
 
+import { DataTableAriaSort } from 'ui/data-table/enums/data-table-aria-sort';
 import DataTableActionDefinition from 'ui/data-table/types/data-table-action-definition';
 import DataTableColumnDefinition from 'ui/data-table/types/data-table-column-definition';
 import DataTableTableProps from 'ui/data-table/types/data-table-table-props';
@@ -17,12 +18,43 @@ const DataTableTable = <TRow,>({
   on_row_activate,
   row_actions,
 }: DataTableTableProps<TRow>): ReactNode => {
+  const resolveColumnSortKey = (
+    column: DataTableColumnDefinition<TRow>
+  ): string => column.sort_key ?? column.key;
+
+  const isIdentityColumnIndex = (index: number): boolean => index === 0;
+
+  const resolveColumnSortDirection = (
+    column: DataTableColumnDefinition<TRow>
+  ): DataTableAriaSort => {
+    if (resolveColumnSortKey(column) !== sort_key) {
+      return DataTableAriaSort.NONE;
+    }
+
+    return sort_direction === 'desc'
+      ? DataTableAriaSort.DESCENDING
+      : DataTableAriaSort.ASCENDING;
+  };
+
+  const resolveSortActionLabel = (
+    column: DataTableColumnDefinition<TRow>,
+    columnSortDirection: DataTableAriaSort
+  ): string => {
+    if (columnSortDirection === DataTableAriaSort.ASCENDING) {
+      return `Sort by ${column.header}, currently ascending. Activate to sort descending.`;
+    }
+
+    if (columnSortDirection === DataTableAriaSort.DESCENDING) {
+      return `Sort by ${column.header}, currently descending. Activate to sort ascending.`;
+    }
+
+    return `Sort by ${column.header}`;
+  };
+
   const renderSortIcon = (
     column: DataTableColumnDefinition<TRow>
   ): ReactNode => {
-    const columnSortKey = column.sort_key ?? column.key;
-
-    if (columnSortKey !== sort_key) {
+    if (resolveColumnSortKey(column) !== sort_key) {
       return (
         <i
           className="fas fa-sort text-gray-400 dark:text-gray-500"
@@ -36,33 +68,6 @@ const DataTableTable = <TRow,>({
     }
 
     return <i className="fas fa-sort-up" aria-hidden="true" />;
-  };
-
-  const resolveColumnSortDirection = (
-    column: DataTableColumnDefinition<TRow>
-  ): 'ascending' | 'descending' | 'none' => {
-    const columnSortKey = column.sort_key ?? column.key;
-
-    if (columnSortKey !== sort_key) {
-      return 'none';
-    }
-
-    return sort_direction === 'desc' ? 'descending' : 'ascending';
-  };
-
-  const resolveSortActionLabel = (
-    column: DataTableColumnDefinition<TRow>,
-    columnSortDirection: 'ascending' | 'descending' | 'none'
-  ): string => {
-    if (columnSortDirection === 'ascending') {
-      return `Sort by ${column.header}, currently ascending. Activate to sort descending.`;
-    }
-
-    if (columnSortDirection === 'descending') {
-      return `Sort by ${column.header}, currently descending. Activate to sort ascending.`;
-    }
-
-    return `Sort by ${column.header}`;
   };
 
   const renderHeaderContent = (
@@ -82,7 +87,7 @@ const DataTableTable = <TRow,>({
     return (
       <button
         type="button"
-        onClick={() => on_sort_change(column.sort_key ?? column.key)}
+        onClick={() => on_sort_change(resolveColumnSortKey(column))}
         aria-label={sortActionLabel}
         className="focus-visible:ring-brand-600 dark:focus-visible:ring-brand-400 inline-flex items-center gap-1 rounded-sm font-semibold focus:outline-none focus-visible:ring-2"
       >
@@ -92,51 +97,79 @@ const DataTableTable = <TRow,>({
     );
   };
 
-  const renderHeaders = () =>
-    columns.map((column, index) => (
+  const renderActivateLabel = (index: number): ReactNode => {
+    if (!isIdentityColumnIndex(index) || !on_row_activate) {
+      return null;
+    }
+
+    return <span className="sr-only">Activate</span>;
+  };
+
+  const renderHeader = (
+    column: DataTableColumnDefinition<TRow>,
+    index: number
+  ): ReactNode => {
+    const columnAriaSort = column.sortable
+      ? resolveColumnSortDirection(column)
+      : undefined;
+    const columnStyle = column.minimum_width
+      ? { minWidth: column.minimum_width }
+      : undefined;
+
+    return (
       <th
         key={column.key}
         scope="col"
-        aria-sort={
-          column.sortable ? resolveColumnSortDirection(column) : undefined
-        }
+        aria-sort={columnAriaSort}
         className={clsx(
           'px-3 py-2.5 text-left text-xs font-semibold tracking-wide text-gray-700 uppercase dark:text-gray-300',
           column.header_class_name
         )}
-        style={
-          column.minimum_width ? { minWidth: column.minimum_width } : undefined
-        }
+        style={columnStyle}
       >
-        {index === 0 && on_row_activate && (
-          <span className="sr-only">Activate</span>
-        )}
+        {renderActivateLabel(index)}
         {renderHeaderContent(column)}
       </th>
-    ));
+    );
+  };
 
-  const renderRowActions = (row: TRow) => {
-    if (!row_actions || row_actions.length === 0) {
-      return null;
-    }
+  const renderHeaders = (): ReactNode => columns.map(renderHeader);
 
-    return row_actions.map((action: DataTableActionDefinition<TRow>) => (
+  const renderRowAction = (
+    row: TRow,
+    action: DataTableActionDefinition<TRow>
+  ): ReactNode => {
+    const actionAriaLabel = action.aria_label
+      ? action.aria_label(row)
+      : action.label;
+
+    return (
       <button
         key={action.key}
         type="button"
         onClick={() => action.on_click(row)}
-        aria-label={action.aria_label ? action.aria_label(row) : action.label}
+        aria-label={actionAriaLabel}
         className="focus-visible:ring-brand-600 dark:focus-visible:ring-brand-400 ml-2 rounded-sm text-sm font-medium text-gray-700 hover:text-gray-900 hover:underline focus:outline-none focus-visible:ring-2 dark:text-gray-300 dark:hover:text-gray-100"
       >
         {action.label}
       </button>
-    ));
+    );
+  };
+
+  const renderRowActions = (row: TRow): ReactNode => {
+    if (!row_actions || row_actions.length === 0) {
+      return null;
+    }
+
+    return row_actions.map((action: DataTableActionDefinition<TRow>) =>
+      renderRowAction(row, action)
+    );
   };
 
   const renderIdentityCell = (
     row: TRow,
     column: DataTableColumnDefinition<TRow>
-  ) => {
+  ): ReactNode => {
     if (!on_row_activate) {
       return column.value(row);
     }
@@ -159,19 +192,26 @@ const DataTableTable = <TRow,>({
     row: TRow,
     column: DataTableColumnDefinition<TRow>,
     index: number
-  ) => (
-    <td
-      key={column.key}
-      className={clsx(
-        'px-3 py-2.5 align-top text-sm break-words text-gray-900 dark:text-gray-100',
-        column.class_name
-      )}
-    >
-      {index === 0 ? renderIdentityCell(row, column) : column.value(row)}
-    </td>
-  );
+  ): ReactNode => {
+    const isIdentityColumn = isIdentityColumnIndex(index);
+    const cellContent = isIdentityColumn
+      ? renderIdentityCell(row, column)
+      : column.value(row);
 
-  const renderRow = (row: TRow) => (
+    return (
+      <td
+        key={column.key}
+        className={clsx(
+          'px-3 py-2.5 align-top text-sm break-words text-gray-900 dark:text-gray-100',
+          column.class_name
+        )}
+      >
+        {cellContent}
+      </td>
+    );
+  };
+
+  const renderRow = (row: TRow): ReactNode => (
     <tr
       key={row_id(row)}
       className="border-b border-gray-200 last:border-0 hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-700"
@@ -180,7 +220,7 @@ const DataTableTable = <TRow,>({
     </tr>
   );
 
-  const renderEmptyRow = () => (
+  const renderEmptyRow = (): ReactNode => (
     <tr>
       <td
         colSpan={columns.length}

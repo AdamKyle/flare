@@ -119,8 +119,15 @@ const TabsList = ({
     </span>
   );
 
-  const renderTab = (tabItem: TabItemPresentation, tabIndex: number) => {
+  const renderTab = (
+    tabItem: TabItemPresentation,
+    tabIndex: number
+  ): ReactNode => {
     const isSelected = tabIndex === activeIndex;
+    const rovingTabIndex = isSelected ? 0 : -1;
+    const tabStateClassName = isSelected
+      ? 'border-danube-500 text-danube-700 dark:border-danube-300 dark:text-danube-200 bg-gray-300 shadow-sm dark:bg-gray-500'
+      : 'text-gray-800 dark:text-gray-200';
 
     return (
       <button
@@ -132,14 +139,12 @@ const TabsList = ({
         role="tab"
         aria-selected={isSelected}
         aria-controls={panelIds[tabIndex]}
-        tabIndex={isSelected ? 0 : -1}
+        tabIndex={rovingTabIndex}
         className={clsx(
           'focus-visible:ring-brand-600 dark:focus-visible:ring-brand-400',
           tabFlexClassName,
           'rounded-md border border-transparent px-2 py-1 text-center text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 sm:px-3 sm:py-1.5 sm:text-sm',
-          isSelected
-            ? 'border-danube-500 text-danube-700 dark:border-danube-300 dark:text-danube-200 bg-gray-300 shadow-sm dark:bg-gray-500'
-            : 'text-gray-800 dark:text-gray-200'
+          tabStateClassName
         )}
         onClick={() => onSelect(tabIndex)}
         type="button"
