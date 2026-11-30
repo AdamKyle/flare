@@ -6,6 +6,7 @@ const WhosPlayingCardHeading = ({
   id,
   title,
   subtitle,
+  accessory,
 }: WhosPlayingCardHeadingProps): ReactNode => {
   const renderSubtitle = (): ReactNode => {
     if (!subtitle) {
@@ -26,6 +27,7 @@ const WhosPlayingCardHeading = ({
         {title}
       </h2>
       {renderSubtitle()}
+      {accessory}
     </div>
   );
 };

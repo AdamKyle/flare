@@ -2,6 +2,7 @@ import ApiErrorAlert from 'api-handler/components/api-error-alert';
 import React, { ReactNode, useId } from 'react';
 
 import WhosPlayingCardHeading from './whos-playing-card-heading';
+import WhosPlayingLiveChip from './whos-playing-live-chip';
 import WhosPlayingOnlineNow from './whos-playing-online-now';
 import WhosPlayingTotalsTable from './whos-playing-totals-table';
 import { useFetchWhosPlayingSummary } from '../api/hooks/use-fetch-whos-playing-summary';
@@ -38,7 +39,11 @@ const WhosPlayingSummary = (): ReactNode => {
       {error && <ApiErrorAlert apiError={error.message} />}
       <Card>
         <section aria-labelledby={headingId}>
-          <WhosPlayingCardHeading id={headingId} title="At a glance" />
+          <WhosPlayingCardHeading
+            id={headingId}
+            title="At a glance"
+            accessory={<WhosPlayingLiveChip />}
+          />
 
           <p className="mb-3.5 text-gray-700 italic dark:text-gray-400">
             {WHOS_PLAYING_INTRO}
