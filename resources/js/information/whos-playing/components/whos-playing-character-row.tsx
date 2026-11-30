@@ -1,7 +1,9 @@
 import React, { ReactNode } from 'react';
 
 import WhosPlayingCharacterRowProps from './types/whos-playing-character-row-props';
+import WhosPlayingExploringPill from './whos-playing-exploring-pill';
 import WhosPlayingPresenceBadge from './whos-playing-presence-badge';
+import WhosPlayingPresenceDot from './whos-playing-presence-dot';
 import { formatPlayDuration } from '../utils/format-play-duration';
 
 import { formatNumberWithCommas } from 'game-utils/format-number';
@@ -10,19 +12,47 @@ const WhosPlayingCharacterRow = ({
   character,
   duration_label: durationLabel,
   presence_status: presenceStatus,
+  active_ago: activeAgo,
 }: WhosPlayingCharacterRowProps): ReactNode => {
+  const renderPresenceBadge = (): ReactNode => {
+    if (!presenceStatus) {
+      return null;
+    }
+
+    return <WhosPlayingPresenceBadge status={presenceStatus} />;
+  };
+
+  const renderExploringPill = (): ReactNode => {
+    if (!character.currently_exploring) {
+      return null;
+    }
+
+    return <WhosPlayingExploringPill />;
+  };
+
   return (
-    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-gray-800 dark:text-gray-300">
-      <span className="flex items-center gap-2">
-        <span className="font-medium">{character.name}</span>
-        {presenceStatus && <WhosPlayingPresenceBadge status={presenceStatus} />}
-      </span>
-      <span>Level {formatNumberWithCommas(character.level)}</span>
-      <span>{character.map ?? 'Unknown map'}</span>
-      {character.currently_exploring && <span>Exploring</span>}
-      <span>
-        {durationLabel} {formatPlayDuration(character.duration)}
-      </span>
+    <li className="flex flex-col gap-1 px-0.5 py-3 text-gray-700 sm:flex-row sm:items-start sm:justify-between sm:gap-4 dark:text-gray-300">
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <span className="flex min-w-0 items-center gap-2 font-bold wrap-anywhere text-gray-800 dark:text-gray-300">
+          <WhosPlayingPresenceDot status={presenceStatus} />
+          {character.name}
+          {renderPresenceBadge()}
+        </span>
+        <span className="text-sm">
+          Level {formatNumberWithCommas(character.level)} on{' '}
+          {character.map ?? 'Unknown map'}
+        </span>
+        {renderExploringPill()}
+      </div>
+      <div className="flex flex-wrap gap-x-2.5 gap-y-0.5 text-sm sm:shrink-0 sm:flex-col sm:items-end sm:text-right sm:whitespace-nowrap">
+        <span>
+          {durationLabel}{' '}
+          <strong className="text-base font-bold text-gray-800 tabular-nums dark:text-gray-300">
+            {formatPlayDuration(character.duration)}
+          </strong>
+        </span>
+        <span>Active {activeAgo}</span>
+      </div>
     </li>
   );
 };

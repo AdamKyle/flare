@@ -9,6 +9,7 @@ import { WhosPlayingPeriod } from '../api/enums/whos-playing-period';
 import { useFetchWhosPlayingCharacters } from '../api/hooks/use-fetch-whos-playing-characters';
 import { WhosPlayingPresenceStatus } from '../enums/whos-playing-presence-status';
 import { useCurrentTime } from '../hooks/use-current-time';
+import { formatActiveAgo } from '../utils/format-active-ago';
 import { resolvePresenceStatus } from '../utils/resolve-presence-status';
 
 import { formatNumberWithCommas } from 'game-utils/format-number';
@@ -38,7 +39,7 @@ const WhosPlayingCharacterList = ({
     isLoadingMore,
     onEndReached,
   } = useFetchWhosPlayingCharacters(period);
-  const now = useCurrentTime(isOnlineNow);
+  const now = useCurrentTime();
 
   const emptyMessage = isOnlineNow
     ? 'Nobody is online right now.'
@@ -63,6 +64,7 @@ const WhosPlayingCharacterList = ({
       character,
       duration_label: durationLabel,
       presence_status: resolveCharacterPresenceStatus(character),
+      active_ago: formatActiveAgo(character.last_activity, now),
     })
   );
 

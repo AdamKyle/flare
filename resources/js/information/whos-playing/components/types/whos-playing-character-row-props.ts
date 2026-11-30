@@ -5,4 +5,5 @@ export default interface WhosPlayingCharacterRowProps {
   character: WhosPlayingCharacterDefinition;
   duration_label: string;
   presence_status: WhosPlayingPresenceStatus | null;
+  active_ago: string;
 }
