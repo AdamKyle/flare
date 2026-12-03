@@ -85,6 +85,70 @@ class OnlineMapPlayersPagingTest extends TestCase
         $this->assertSame(3, $page->total);
     }
 
+    public function test_lists_ten_players_when_no_page_size_is_given(): void
+    {
+        $fourth = (new CharacterFactory)->createBaseCharacter()->updateCharacter(['name' => 'Hannah'])->givePlayerLocation(16, 16, $this->surface)->getCharacter();
+        $fifth = (new CharacterFactory)->createBaseCharacter()->updateCharacter(['name' => 'Irene'])->givePlayerLocation(16, 16, $this->surface)->getCharacter();
+        $sixth = (new CharacterFactory)->createBaseCharacter()->updateCharacter(['name' => 'Jasper'])->givePlayerLocation(16, 16, $this->surface)->getCharacter();
+        $seventh = (new CharacterFactory)->createBaseCharacter()->updateCharacter(['name' => 'Kevin'])->givePlayerLocation(16, 16, $this->surface)->getCharacter();
+        $eighth = (new CharacterFactory)->createBaseCharacter()->updateCharacter(['name' => 'Linda'])->givePlayerLocation(16, 16, $this->surface)->getCharacter();
+        $ninth = (new CharacterFactory)->createBaseCharacter()->updateCharacter(['name' => 'Marcus'])->givePlayerLocation(16, 16, $this->surface)->getCharacter();
+        $tenth = (new CharacterFactory)->createBaseCharacter()->updateCharacter(['name' => 'Nadia'])->givePlayerLocation(16, 16, $this->surface)->getCharacter();
+        $eleventh = (new CharacterFactory)->createBaseCharacter()->updateCharacter(['name' => 'Oscar'])->givePlayerLocation(16, 16, $this->surface)->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $fourth->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $fifth->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $sixth->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $seventh->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $eighth->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $ninth->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $tenth->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $eleventh->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+
+        $page = $this->query->players($this->surface->id, $this->viewer->id);
+
+        $this->assertCount(10, $page->players);
+    }
+
     public function test_lists_no_players_on_a_page_past_the_end(): void
     {
         $page = $this->query->players($this->surface->id, $this->viewer->id, null, 3, 2);
