@@ -23,7 +23,7 @@ class OnlineCharactersService implements OnlineMapPlayersQuery
      */
     public function paginate(WhosPlayingPeriod $period, int $perPage, int $page): LengthAwarePaginator
     {
-        $query = $period->isNow() ? $this->onlineQuery() : $this->playedQuery($period);
+        $query = $period->isNow() ? $this->onlinePageQuery() : $this->playedQuery($period);
 
         return $query->paginate($perPage, ['*'], 'page', $page);
     }
@@ -35,7 +35,7 @@ class OnlineCharactersService implements OnlineMapPlayersQuery
      */
     public function countOnline(): int
     {
-        return $this->onlineQuery()->count();
+        return $this->latestOpenSessionsQuery()->count();
     }
 
     /**
@@ -45,10 +45,7 @@ class OnlineCharactersService implements OnlineMapPlayersQuery
      */
     public function countOnlineByMap(): array
     {
-        return $this->onlineQuery()
-            ->reorder()
-            ->join('characters', 'characters.user_id', '=', 'user_login_durations.user_id')
-            ->join('maps', 'maps.character_id', '=', 'characters.id')
+        return $this->onlineOnMapsQuery()
             ->selectRaw('maps.game_map_id, COUNT(*) as total')
             ->groupBy('maps.game_map_id')
             ->pluck('total', 'game_map_id')
@@ -78,12 +75,9 @@ class OnlineCharactersService implements OnlineMapPlayersQuery
      */
     private function onlineMapPlayersQuery(int $gameMapId, int $excludedCharacterId): Builder
     {
-        return $this->onlineQuery()
-            ->setEagerLoads([])
-            ->reorder('user_login_durations.logged_in_at')
+        return $this->onlineOnMapsQuery()
+            ->orderBy('user_login_durations.logged_in_at')
             ->orderBy('user_login_durations.id')
-            ->join('characters', 'characters.user_id', '=', 'user_login_durations.user_id')
-            ->join('maps', 'maps.character_id', '=', 'characters.id')
             ->where('maps.game_map_id', $gameMapId)
             ->where('characters.id', '!=', $excludedCharacterId)
             ->select([
@@ -93,6 +87,18 @@ class OnlineCharactersService implements OnlineMapPlayersQuery
                 'maps.character_position_y as y',
                 'user_login_durations.last_activity',
             ]);
+    }
+
+    /**
+     * Build the query for the online sessions joined to their character and map.
+     *
+     * @return Builder
+     */
+    private function onlineOnMapsQuery(): Builder
+    {
+        return $this->latestOpenSessionsQuery()
+            ->join('characters', 'characters.user_id', '=', 'user_login_durations.user_id')
+            ->join('maps', 'maps.character_id', '=', 'characters.id');
     }
 
     /**
@@ -113,17 +119,28 @@ class OnlineCharactersService implements OnlineMapPlayersQuery
     }
 
     /**
+     * Build the query for the characters online right now, with their map, earliest login first.
+     *
+     * @return Builder
+     */
+    private function onlinePageQuery(): Builder
+    {
+        return $this->latestOpenSessionsQuery()
+            ->with(['user.character.map.gameMap'])
+            ->orderBy('logged_in_at')
+            ->orderBy('id');
+    }
+
+    /**
      * Build the query for the latest open session of each character online right now.
      *
      * @return Builder
      */
-    private function onlineQuery(): Builder
+    private function latestOpenSessionsQuery(): Builder
     {
-        return UserLoginDuration::with(['user.character.map.gameMap'])
+        return UserLoginDuration::query()
             ->whereIn('user_login_durations.id', $this->latestOpenSessionIdsQuery())
-            ->whereHas('user.character')
-            ->orderBy('logged_in_at')
-            ->orderBy('id');
+            ->whereHas('user.character');
     }
 
     /**
