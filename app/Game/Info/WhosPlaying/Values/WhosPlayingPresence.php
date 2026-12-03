@@ -7,12 +7,12 @@ use Illuminate\Support\Carbon;
 class WhosPlayingPresence
 {
     /**
-     * Resolve the moment before which a last activity makes an online character idle.
+     * Resolve the whole-second moment before which a last activity makes an online character idle.
      *
      * @return Carbon
      */
     public static function idleBefore(): Carbon
     {
-        return now()->subMinutes(config('whos_playing.idle_after_minutes'));
+        return now()->startOfSecond()->subMinutes(config('whos_playing.idle_after_minutes'));
     }
 }
