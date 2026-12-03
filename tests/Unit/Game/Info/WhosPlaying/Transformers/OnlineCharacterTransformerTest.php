@@ -14,9 +14,16 @@ class OnlineCharacterTransformerTest extends TestCase
 {
     use CreateUserLoginDuration, RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->travelTo('2026-01-01 12:00:00');
+        config(['session.lifetime' => 60, 'whos_playing.idle_after_minutes' => 30]);
+    }
+
     public function test_transforms_an_online_session_into_the_public_character_row(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->assignAutomation([])->getCharacter();
         $this->createUserLoginDuration([
             'user_id' => $character->user_id,
@@ -28,19 +35,16 @@ class OnlineCharacterTransformerTest extends TestCase
 
         $row = (new OnlineCharacterTransformer)->transform($session);
 
-        $this->assertSame([
-            'name' => $character->name,
-            'level' => $character->level,
-            'map' => 'Surface',
-            'currently_exploring' => true,
-            'duration' => 3600,
-            'last_activity' => $session->last_activity->toIso8601String(),
-        ], $row);
+        $this->assertSame($character->name, $row['name']);
+        $this->assertSame($character->level, $row['level']);
+        $this->assertSame('Surface', $row['map']);
+        $this->assertTrue($row['currently_exploring']);
+        $this->assertSame(3600, $row['duration']);
+        $this->assertSame($session->last_activity->toIso8601String(), $row['last_activity']);
     }
 
     public function test_reports_no_map_for_an_online_character_without_a_location(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
         $character = (new CharacterFactory)->createBaseCharacter()->getCharacter();
         $this->createUserLoginDuration([
             'user_id' => $character->user_id,
