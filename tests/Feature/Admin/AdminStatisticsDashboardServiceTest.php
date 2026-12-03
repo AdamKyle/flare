@@ -1,19 +1,23 @@
 <?php
 
-namespace Tests\Unit\Admin\Services;
+namespace Tests\Feature\Admin;
 
-use App\Admin\Services\AdminStatisticsDashboardService;
 use App\Flare\Models\Character;
+use App\Flare\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
+use Tests\Traits\CreateRole;
+use Tests\Traits\CreateUser;
 use Tests\Traits\CreateUserLoginDuration;
 
 class AdminStatisticsDashboardServiceTest extends TestCase
 {
-    use CreateUserLoginDuration, RefreshDatabase;
+    use CreateRole, CreateUser, CreateUserLoginDuration, RefreshDatabase;
 
-    private ?Character $character;
+    private ?Character $character = null;
+
+    private ?User $admin = null;
 
     protected function setUp(): void
     {
@@ -22,6 +26,7 @@ class AdminStatisticsDashboardServiceTest extends TestCase
         $this->travelTo('2026-01-01 12:00:00');
 
         $this->character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->admin = $this->createAdmin($this->createAdminRole());
     }
 
     protected function tearDown(): void
@@ -29,6 +34,7 @@ class AdminStatisticsDashboardServiceTest extends TestCase
         parent::tearDown();
 
         $this->character = null;
+        $this->admin = null;
     }
 
     public function test_omits_an_online_character_whose_heartbeat_is_older_than_a_session_lifetime_shorter_than_thirty_minutes(): void
@@ -41,9 +47,9 @@ class AdminStatisticsDashboardServiceTest extends TestCase
             'last_activity' => '2026-01-01 11:40:00',
         ]);
 
-        $onlineCharacters = (new AdminStatisticsDashboardService)->snapshot()['online_characters'];
+        $response = $this->actingAs($this->admin)->getJson('/api/admin/statistics/dashboard-data');
 
-        $this->assertSame([], $onlineCharacters);
+        $response->assertOk()->assertJsonCount(0, 'online_characters');
     }
 
     public function test_lists_an_online_character_whose_heartbeat_is_older_than_an_hour_when_the_session_lifetime_is_longer(): void
@@ -56,8 +62,8 @@ class AdminStatisticsDashboardServiceTest extends TestCase
             'last_activity' => '2026-01-01 10:20:00',
         ]);
 
-        $onlineCharacters = (new AdminStatisticsDashboardService)->snapshot()['online_characters'];
+        $response = $this->actingAs($this->admin)->getJson('/api/admin/statistics/dashboard-data');
 
-        $this->assertSame([$this->character->name], array_column($onlineCharacters, 'character_name'));
+        $response->assertOk()->assertJsonPath('online_characters.*.character_name', [$this->character->name]);
     }
 }
