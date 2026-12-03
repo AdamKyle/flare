@@ -58,4 +58,69 @@ class OnlineCharacterTransformerTest extends TestCase
 
         $this->assertNull($row['map']);
     }
+
+    public function test_exposes_only_the_public_online_row_keys(): void
+    {
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $session = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1)->items()[0];
+
+        $row = (new OnlineCharacterTransformer)->transform($session);
+
+        $this->assertEqualsCanonicalizing(['name', 'level', 'map', 'currently_exploring', 'duration', 'last_activity', 'is_idle'], array_keys($row));
+    }
+
+    public function test_keeps_a_character_active_when_the_last_activity_is_exactly_the_idle_threshold_old(): void
+    {
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:30:00',
+        ]);
+        $session = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1)->items()[0];
+
+        $row = (new OnlineCharacterTransformer)->transform($session);
+
+        $this->assertFalse($row['is_idle']);
+    }
+
+    public function test_marks_a_character_idle_when_the_last_activity_is_a_second_past_the_idle_threshold(): void
+    {
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:29:59',
+        ]);
+        $session = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1)->items()[0];
+
+        $row = (new OnlineCharacterTransformer)->transform($session);
+
+        $this->assertTrue($row['is_idle']);
+    }
+
+    public function test_marks_a_character_idle_when_the_last_activity_is_older_than_a_shorter_configured_threshold(): void
+    {
+        config(['whos_playing.idle_after_minutes' => 10]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:45:00',
+        ]);
+        $session = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1)->items()[0];
+
+        $row = (new OnlineCharacterTransformer)->transform($session);
+
+        $this->assertTrue($row['is_idle']);
+    }
 }
