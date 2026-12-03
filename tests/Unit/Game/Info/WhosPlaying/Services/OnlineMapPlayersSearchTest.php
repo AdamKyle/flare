@@ -144,4 +144,26 @@ class OnlineMapPlayersSearchTest extends TestCase
 
         $this->assertSame([], $page->players);
     }
+
+    public function test_does_not_match_the_search_text_against_the_player_level(): void
+    {
+        $match = (new CharacterFactory)->createBaseCharacter()->updateCharacter(['name' => 'Kaylan50', 'level' => 5])->givePlayerLocation(16, 16, $this->surface)->getCharacter();
+        $other = (new CharacterFactory)->createBaseCharacter()->updateCharacter(['name' => 'Bromwell', 'level' => 50])->givePlayerLocation(16, 16, $this->surface)->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $match->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $other->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+
+        $page = $this->query->players($this->surface->id, $this->viewer->id, '50');
+
+        $this->assertSame(['Kaylan50'], array_column($page->players, 'name'));
+    }
 }
