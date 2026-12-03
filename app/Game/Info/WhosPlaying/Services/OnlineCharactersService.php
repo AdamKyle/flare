@@ -3,11 +3,15 @@
 namespace App\Game\Info\WhosPlaying\Services;
 
 use App\Flare\Models\UserLoginDuration;
+use App\Game\Info\WhosPlaying\Contracts\OnlineMapPlayersQuery;
+use App\Game\Info\WhosPlaying\Values\OnlineMapPlayer;
+use App\Game\Info\WhosPlaying\Values\OnlineMapPlayersPage;
 use App\Game\Info\WhosPlaying\Values\WhosPlayingPeriod;
+use App\Game\Info\WhosPlaying\Values\WhosPlayingPresence;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class OnlineCharactersService
+class OnlineCharactersService implements OnlineMapPlayersQuery
 {
     /**
      * Paginate the characters online right now, or the characters ranked by time played over the period.
@@ -49,6 +53,63 @@ class OnlineCharactersService
             ->groupBy('maps.game_map_id')
             ->pluck('total', 'game_map_id')
             ->all();
+    }
+
+    /**
+     * Return the characters online on a game map, leaving the excluded character out.
+     *
+     * @param int $gameMapId
+     * @param int $excludedCharacterId
+     * @return OnlineMapPlayersPage
+     */
+    public function players(int $gameMapId, int $excludedCharacterId): OnlineMapPlayersPage
+    {
+        $logins = $this->onlineMapPlayersQuery($gameMapId, $excludedCharacterId)->get();
+
+        return new OnlineMapPlayersPage($logins->map($this->toPlayer(...))->all(), $logins->count());
+    }
+
+    /**
+     * Build the query for the online sessions of the characters on a game map other than the excluded one.
+     *
+     * @param int $gameMapId
+     * @param int $excludedCharacterId
+     * @return Builder
+     */
+    private function onlineMapPlayersQuery(int $gameMapId, int $excludedCharacterId): Builder
+    {
+        return $this->onlineQuery()
+            ->setEagerLoads([])
+            ->reorder('user_login_durations.logged_in_at')
+            ->orderBy('user_login_durations.id')
+            ->join('characters', 'characters.user_id', '=', 'user_login_durations.user_id')
+            ->join('maps', 'maps.character_id', '=', 'characters.id')
+            ->where('maps.game_map_id', $gameMapId)
+            ->where('characters.id', '!=', $excludedCharacterId)
+            ->select([
+                'characters.name',
+                'characters.level',
+                'maps.character_position_x as x',
+                'maps.character_position_y as y',
+                'user_login_durations.last_activity',
+            ]);
+    }
+
+    /**
+     * Turn an online session row into the public map player, idle when the last activity is older than the idle threshold.
+     *
+     * @param UserLoginDuration $login
+     * @return OnlineMapPlayer
+     */
+    private function toPlayer(UserLoginDuration $login): OnlineMapPlayer
+    {
+        return new OnlineMapPlayer(
+            $login->name,
+            $login->level,
+            $login->x,
+            $login->y,
+            $login->last_activity->lt(WhosPlayingPresence::idleBefore()),
+        );
     }
 
     /**

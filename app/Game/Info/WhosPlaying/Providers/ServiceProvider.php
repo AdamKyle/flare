@@ -2,6 +2,8 @@
 
 namespace App\Game\Info\WhosPlaying\Providers;
 
+use App\Game\Info\WhosPlaying\Contracts\OnlineMapPlayersQuery;
+use App\Game\Info\WhosPlaying\Services\OnlineCharactersService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -9,6 +11,16 @@ use Illuminate\Support\ServiceProvider as ApplicationServiceProvider;
 
 class ServiceProvider extends ApplicationServiceProvider
 {
+    /**
+     * Bind the online map players query to the online characters service.
+     *
+     * @return void
+     */
+    public function register(): void
+    {
+        $this->app->bind(OnlineMapPlayersQuery::class, OnlineCharactersService::class);
+    }
+
     /**
      * Limit the public Who's Playing api to sixty requests a minute for each visitor.
      *
