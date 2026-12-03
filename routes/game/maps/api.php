@@ -22,6 +22,8 @@ Route::middleware(['auth', 'is.player.banned', 'is.character.who.they.say.they.a
 
     Route::get('/map/details/{gameMap}', ['uses' => 'Api\MapController@gameMapDetails']);
 
+    Route::get('/map/players/{character}', ['uses' => 'Api\MapPlayersController@index']);
+
     Route::get('/map/gem-world/{character}', ['uses' => 'Api\GemWorldController@context']);
 
     Route::get('/map/gem-world/{character}/progress', ['uses' => 'Api\GemWorldProgressController@current']);
