@@ -132,7 +132,8 @@ class MapPlayersControllerTest extends TestCase
             ->assertJsonPath('data.0', ['name' => 'Aaron', 'level' => 7, 'x_position' => 3, 'y_position' => 4, 'is_idle' => false])
             ->assertJsonPath('data.1', ['name' => 'Bella', 'level' => 1, 'x_position' => 16, 'y_position' => 16, 'is_idle' => true])
             ->assertJsonPath('meta.can_load_more', true)
-            ->assertJsonPath('meta.pagination.total', 3);
+            ->assertJsonPath('meta.pagination.total', 3)
+            ->assertJsonPath('meta.pagination.links.next', url('/api/map/players/'.$this->character->id).'?per_page=2&page=2');
     }
 
     public function test_passes_the_search_text_to_the_online_map_players_query(): void
@@ -147,5 +148,21 @@ class MapPlayersControllerTest extends TestCase
         $response = $this->actingAs($this->character->user)->getJson('/api/map/players/'.$this->character->id.'?search_text=ayl');
 
         $response->assertOk();
+    }
+
+    public function test_passes_the_requested_page_and_page_size_to_the_online_map_players_query(): void
+    {
+        $this->mock(OnlineMapPlayersQuery::class, function (MockInterface $query) {
+            $query->shouldReceive('players')
+                ->once()
+                ->with($this->character->map->game_map_id, $this->character->id, 'ayl', 2, 3)
+                ->andReturn(new OnlineMapPlayersPage([], 4));
+        });
+
+        $response = $this->actingAs($this->character->user)->getJson('/api/map/players/'.$this->character->id.'?search_text=ayl&page=2&per_page=3');
+
+        $response->assertOk()
+            ->assertJsonPath('meta.pagination.current_page', 2)
+            ->assertJsonPath('meta.pagination.per_page', 3);
     }
 }
