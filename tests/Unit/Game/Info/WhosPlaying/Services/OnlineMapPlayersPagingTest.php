@@ -78,6 +78,13 @@ class OnlineMapPlayersPagingTest extends TestCase
         $this->assertSame(['Aaron'], array_column($page->players, 'name'));
     }
 
+    public function test_reports_the_total_of_every_player_regardless_of_the_page(): void
+    {
+        $page = $this->query->players($this->surface->id, $this->viewer->id, null, 1, 2);
+
+        $this->assertSame(3, $page->total);
+    }
+
     public function test_lists_no_players_on_a_page_past_the_end(): void
     {
         $page = $this->query->players($this->surface->id, $this->viewer->id, null, 3, 2);
