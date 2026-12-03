@@ -130,4 +130,26 @@ class OnlineMapPlayersOrderTest extends TestCase
 
         $this->assertSame(['Amy', 'Zed'], array_column($page->players, 'name'));
     }
+
+    public function test_orders_a_player_whose_last_activity_is_exactly_the_idle_threshold_old_with_the_active_players(): void
+    {
+        $active = (new CharacterFactory)->createBaseCharacter()->updateCharacter(['name' => 'Zed', 'level' => 5])->givePlayerLocation(16, 16, $this->surface)->getCharacter();
+        $atThreshold = (new CharacterFactory)->createBaseCharacter()->updateCharacter(['name' => 'Amy', 'level' => 50])->givePlayerLocation(16, 16, $this->surface)->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $active->user_id,
+            'logged_in_at' => '2026-01-01 10:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $atThreshold->user_id,
+            'logged_in_at' => '2026-01-01 10:30:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:30:00',
+        ]);
+
+        $page = $this->query->players($this->surface->id, $this->viewer->id);
+
+        $this->assertSame(['Amy', 'Zed'], array_column($page->players, 'name'));
+    }
 }

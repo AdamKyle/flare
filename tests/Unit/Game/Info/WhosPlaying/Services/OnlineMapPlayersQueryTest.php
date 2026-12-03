@@ -207,4 +207,21 @@ class OnlineMapPlayersQueryTest extends TestCase
         $this->assertSame([], $page->players);
         $this->assertSame(0, $page->total);
     }
+
+    public function test_keeps_a_player_active_when_the_idle_threshold_falls_within_the_second_of_the_last_activity(): void
+    {
+        $this->travelTo('2026-01-01 12:00:00.400000');
+        config(['whos_playing.idle_after_minutes' => 30]);
+        $other = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $this->surface)->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $other->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:30:00',
+        ]);
+
+        $page = $this->query->players($this->surface->id, $this->viewer->id);
+
+        $this->assertFalse($page->players[0]->isIdle);
+    }
 }
