@@ -91,6 +91,23 @@ class OnlineCharacterTransformerTest extends TestCase
         $this->assertFalse($row['is_idle']);
     }
 
+    public function test_keeps_a_character_active_at_the_idle_threshold_when_the_clock_is_part_way_through_a_second(): void
+    {
+        $this->travelTo('2026-01-01 12:00:00.400000');
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:30:00',
+        ]);
+        $session = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1)->items()[0];
+
+        $row = (new OnlineCharacterTransformer)->transform($session);
+
+        $this->assertFalse($row['is_idle']);
+    }
+
     public function test_marks_a_character_idle_when_the_last_activity_is_a_second_past_the_idle_threshold(): void
     {
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
