@@ -56,6 +56,22 @@ class MapPlayersControllerTest extends TestCase
         $response->assertJsonValidationErrors('per_page');
     }
 
+    public function test_rejects_a_page_size_below_one(): void
+    {
+        $response = $this->actingAs($this->character->user)->getJson('/api/map/players/'.$this->character->id.'?per_page=0');
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('per_page');
+    }
+
+    public function test_rejects_a_page_below_one(): void
+    {
+        $response = $this->actingAs($this->character->user)->getJson('/api/map/players/'.$this->character->id.'?page=0');
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('page');
+    }
+
     public function test_accepts_an_empty_search_text(): void
     {
         $response = $this->actingAs($this->character->user)->getJson('/api/map/players/'.$this->character->id.'?search_text=');
