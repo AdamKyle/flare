@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Flare\Models\Character;
 use App\Flare\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateRole;
@@ -65,5 +66,34 @@ class AdminStatisticsDashboardServiceTest extends TestCase
         $response = $this->actingAs($this->admin)->getJson('/api/admin/statistics/dashboard-data');
 
         $response->assertOk()->assertJsonPath('online_characters.*.character_name', [$this->character->name]);
+    }
+
+    public function test_lists_an_online_character_with_two_open_sessions_once_from_the_latest_session(): void
+    {
+        config(['session.lifetime' => 60]);
+        $this->createUserLoginDuration([
+            'user_id' => $this->character->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:50:00',
+            'last_activity' => '2026-01-01 11:50:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $this->character->user_id,
+            'logged_in_at' => '2026-01-01 11:30:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+
+        $response = $this->actingAs($this->admin)->getJson('/api/admin/statistics/dashboard-data');
+
+        $response->assertOk()->assertJsonPath('online_characters', [[
+            'character_name' => $this->character->name,
+            'user_name' => $this->character->user->email,
+            'level' => $this->character->level,
+            'map' => $this->character->map->gameMap->name,
+            'logged_in_at' => Carbon::parse('2026-01-01 11:30:00')->toIso8601String(),
+            'last_activity' => Carbon::parse('2026-01-01 11:55:00')->toIso8601String(),
+            'last_heart_beat' => Carbon::parse('2026-01-01 11:55:00')->toIso8601String(),
+        ]]);
     }
 }
