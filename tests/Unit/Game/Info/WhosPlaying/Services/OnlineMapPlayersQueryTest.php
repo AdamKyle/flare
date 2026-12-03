@@ -140,4 +140,71 @@ class OnlineMapPlayersQueryTest extends TestCase
 
         $this->assertFalse($page->players[0]->isIdle);
     }
+
+    public function test_keeps_a_player_active_when_the_last_activity_is_exactly_the_configured_threshold_old(): void
+    {
+        config(['whos_playing.idle_after_minutes' => 30]);
+        $other = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $this->surface)->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $other->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:30:00',
+        ]);
+
+        $page = $this->query->players($this->surface->id, $this->viewer->id);
+
+        $this->assertFalse($page->players[0]->isIdle);
+    }
+
+    public function test_leaves_out_a_player_whose_heartbeat_is_older_than_the_session_lifetime(): void
+    {
+        config(['session.lifetime' => 30]);
+        $offline = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $this->surface)->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $offline->user_id,
+            'logged_in_at' => '2026-01-01 10:00:00',
+            'last_heart_beat' => '2026-01-01 11:29:00',
+            'last_activity' => '2026-01-01 11:29:00',
+        ]);
+
+        $page = $this->query->players($this->surface->id, $this->viewer->id);
+
+        $this->assertSame([], $page->players);
+        $this->assertSame(0, $page->total);
+    }
+
+    public function test_lists_a_player_whose_heartbeat_is_exactly_the_session_lifetime_old(): void
+    {
+        config(['session.lifetime' => 31]);
+        $other = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $this->surface)->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $other->user_id,
+            'logged_in_at' => '2026-01-01 10:00:00',
+            'last_heart_beat' => '2026-01-01 11:29:00',
+            'last_activity' => '2026-01-01 11:29:00',
+        ]);
+
+        $page = $this->query->players($this->surface->id, $this->viewer->id);
+
+        $this->assertSame(1, $page->total);
+    }
+
+    public function test_leaves_out_a_player_whose_session_is_logged_out(): void
+    {
+        $other = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $this->surface)->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $other->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'logged_out_at' => '2026-01-01 11:55:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+            'duration_in_seconds' => 3300,
+        ]);
+
+        $page = $this->query->players($this->surface->id, $this->viewer->id);
+
+        $this->assertSame([], $page->players);
+        $this->assertSame(0, $page->total);
+    }
 }
