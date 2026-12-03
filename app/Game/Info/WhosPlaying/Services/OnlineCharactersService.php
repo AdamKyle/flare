@@ -54,21 +54,35 @@ class OnlineCharactersService implements OnlineMapPlayersQuery
     }
 
     /**
-     * Return the characters online on a game map, leaving the excluded character out.
+     * Return the characters online on a game map, leaving the excluded character out and, when a search text is given, keeping only names that contain it.
      *
      * @param int $gameMapId
      * @param int $excludedCharacterId
+     * @param string|null $search
      * @return OnlineMapPlayersPage
      */
-    public function players(int $gameMapId, int $excludedCharacterId): OnlineMapPlayersPage
+    public function players(int $gameMapId, int $excludedCharacterId, ?string $search = null): OnlineMapPlayersPage
     {
         $idleBefore = WhosPlayingPresence::idleBefore();
-        $logins = $this->onlineMapPlayersQuery($gameMapId, $excludedCharacterId, $idleBefore)->get();
+        $logins = $this->onlineMapPlayersQuery($gameMapId, $excludedCharacterId, $idleBefore)
+            ->when(filled($search), fn (Builder $query) => $query->where('characters.name', 'like', $this->nameContainsPattern($search)))
+            ->get();
 
         return new OnlineMapPlayersPage(
             $logins->map(fn (UserLoginDuration $login): OnlineMapPlayer => $this->toPlayer($login, $idleBefore))->all(),
             $logins->count(),
         );
+    }
+
+    /**
+     * Build the LIKE pattern that matches names containing the search text, with backslash, percent and underscore taken literally.
+     *
+     * @param string $search
+     * @return string
+     */
+    private function nameContainsPattern(string $search): string
+    {
+        return '%'.addcslashes($search, '\\%_').'%';
     }
 
     /**
