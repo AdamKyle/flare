@@ -170,22 +170,22 @@ export const surfaceVariantStyles = (variant: CardVariant): string =>
     .with(
       CardVariant.CLASS_RANK_CURRENT,
       () =>
-        'border-danube-300 bg-danube dark:border-danube-500 dark:bg-danube-100'
+        'border-danube-300 bg-danube dark:border-danube-500 dark:bg-danube-900'
     )
     .with(
       CardVariant.CLASS_RANK_MASTERED,
       () =>
-        'border-de-york-300 bg-de-york-50 dark:border-de-york-500 dark:bg-de-york-100'
+        'border-de-york-300 bg-de-york-50 dark:border-de-york-500 dark:bg-de-york-900'
     )
     .with(
       CardVariant.CLASS_RANK_UNLOCKED,
       () =>
-        'border-glacier-300 bg-glacier-50 dark:border-glacier-500 dark:bg-glacier-100'
+        'border-glacier-300 bg-glacier-50 dark:border-glacier-500 dark:bg-glacier-900'
     )
     .with(
       CardVariant.CLASS_RANK_LOCKED,
       () =>
-        'border-mango-tango-300 bg-mango-tango dark:border-mango-tango-500 dark:bg-mango-tango-100'
+        'border-mango-tango-300 bg-mango-tango dark:border-mango-tango-500 dark:bg-mango-tango-900'
     )
     .otherwise(() => '');
 
