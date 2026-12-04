@@ -1,14 +1,10 @@
 import React, { ReactNode } from 'react';
 
-import {
-  locationCardBaseStyles,
-  locationCardFocusRingStyles,
-  locationCardIconStyles,
-  locationCardPrimaryTextStyles,
-  locationCardSecondaryTextStyles,
-  locationCardThemeStyles,
-} from '../styles/location-card-styles';
 import LocationCardProps from '../types/location-card-props';
+
+import { CardVariant } from 'ui/cards/enums/variant-card-variant';
+import { secondaryTextVariantStyles } from 'ui/cards/styles/variant-card/variant-styles';
+import VariantCard from 'ui/cards/variant-card';
 
 const LocationCard = ({
   location_id: locationId,
@@ -19,68 +15,46 @@ const LocationCard = ({
   game_map_name: gameMapName,
   on_open_location: onOpenLocation,
 }: LocationCardProps): ReactNode => {
+  const ariaLabel = onOpenLocation ? `Open Location details for ${name}` : name;
+  const secondaryTextStyles = secondaryTextVariantStyles(CardVariant.LOCATION);
+
   const hasCoordinates = typeof x === 'number' && typeof y === 'number';
+  const coordinatesLabel = `X ${x}, Y ${y}`;
+  const hasMeta = Boolean(typeLabel) || hasCoordinates || Boolean(gameMapName);
+
+  const handleOpenLocation = onOpenLocation
+    ? () => onOpenLocation(locationId)
+    : undefined;
 
   const renderMeta = (): ReactNode => {
-    const hasMeta =
-      Boolean(typeLabel) || hasCoordinates || Boolean(gameMapName);
-
     if (!hasMeta) {
       return null;
     }
 
     return (
-      <div
-        className={`flex flex-col gap-0.5 text-xs ${locationCardSecondaryTextStyles()}`}
-      >
+      <div className={`flex flex-col gap-0.5 text-xs ${secondaryTextStyles}`}>
         {typeLabel && <span>{typeLabel}</span>}
-        {hasCoordinates && (
-          <span>
-            X {x}, Y {y}
-          </span>
-        )}
+        {hasCoordinates && <span>{coordinatesLabel}</span>}
         {gameMapName && <span>Map: {gameMapName}</span>}
       </div>
     );
   };
 
-  const renderCardContent = (): ReactNode => (
-    <>
+  return (
+    <VariantCard
+      variant={CardVariant.LOCATION}
+      aria_label={ariaLabel}
+      on_click={handleOpenLocation}
+    >
       <i
-        className={`fas fa-map-marker-alt text-2xl ${locationCardIconStyles()}`}
+        className={`fas fa-map-marker-alt text-2xl ${secondaryTextStyles}`}
         aria-hidden="true"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span
-          className={`text-sm font-semibold break-words ${locationCardPrimaryTextStyles()}`}
-        >
-          {name}
-        </span>
+        <span className="text-sm font-semibold break-words">{name}</span>
         {renderMeta()}
       </div>
-    </>
-  );
-
-  if (onOpenLocation) {
-    return (
-      <button
-        type="button"
-        onClick={() => onOpenLocation(locationId)}
-        aria-label={`Open Location details for ${name}`}
-        className={`${locationCardBaseStyles()} ${locationCardThemeStyles()} ${locationCardFocusRingStyles()}`}
-      >
-        {renderCardContent()}
-      </button>
-    );
-  }
-
-  return (
-    <article
-      aria-label={name}
-      className={`${locationCardBaseStyles()} ${locationCardThemeStyles()}`}
-    >
-      {renderCardContent()}
-    </article>
+    </VariantCard>
   );
 };
 
