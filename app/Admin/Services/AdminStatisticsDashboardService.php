@@ -64,17 +64,17 @@ class AdminStatisticsDashboardService
         return [
             'total_registered_users' => User::count(),
             'total_characters' => Character::count(),
-            'average_character_level' => round((float) Character::avg('level'), 2),
-            'average_character_gold' => round((float) Character::avg('gold'), 2),
+            'average_character_level' => round(Character::query()->toBase()->numericAggregate('avg', ['level']), 2),
+            'average_character_gold' => round(Character::query()->toBase()->numericAggregate('avg', ['gold']), 2),
             'richest_character' => $richestCharacter ? [
                 'id' => $richestCharacter->id,
                 'name' => $richestCharacter->name,
-                'gold' => (int) $richestCharacter->gold,
+                'gold' => $richestCharacter->gold ?? 0,
             ] : null,
             'highest_level_character' => $highestLevelCharacter ? [
                 'id' => $highestLevelCharacter->id,
                 'name' => $highestLevelCharacter->name,
-                'level' => (int) $highestLevelCharacter->level,
+                'level' => $highestLevelCharacter->level ?? 0,
             ] : null,
             'completed_quests' => QuestsCompleted::whereNotNull('quest_id')->count(),
             'completed_guide_quests' => QuestsCompleted::whereNotNull('guide_quest_id')->count(),
@@ -99,7 +99,7 @@ class AdminStatisticsDashboardService
                 ->get()
                 ->map(fn (User $user) => [
                     'label' => (string) $user->label,
-                    'value' => (float) $user->value,
+                    'value' => $user->value,
                 ])
                 ->toArray(),
         ];
@@ -124,7 +124,7 @@ class AdminStatisticsDashboardService
             ->get()
             ->map(fn (UserSiteAccessStatistics $statistic) => [
                 'label' => (string) $statistic->label,
-                'value' => (float) $statistic->value,
+                'value' => $statistic->value,
             ])
             ->toArray();
 
@@ -242,7 +242,7 @@ class AdminStatisticsDashboardService
 
             $points[] = [
                 'label' => $hourStart->format('g A'),
-                'value' => (float) UserLoginDuration::where('logged_in_at', '>=', $hourStart)
+                'value' => UserLoginDuration::where('logged_in_at', '>=', $hourStart)
                     ->where('logged_in_at', '<', $hourEnd)
                     ->distinct('user_id')
                     ->count('user_id'),
