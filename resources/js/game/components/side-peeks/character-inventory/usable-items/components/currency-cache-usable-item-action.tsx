@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import React, { ReactNode } from 'react';
 
 import CurrencyCacheUsableItemActionProps from './types/currency-cache-usable-item-action-props';
@@ -7,6 +8,8 @@ import { formatNumberWithCommas } from 'game-utils/format-number';
 
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
 import LoadingButton from 'ui/buttons/loading-button';
+import { CardVariant } from 'ui/cards/enums/variant-card-variant';
+import { surfaceVariantStyles } from 'ui/cards/styles/variant-card/variant-styles';
 
 const CurrencyCacheUsableItemAction = ({
   currency_cache_type: currencyCacheType,
@@ -17,7 +20,12 @@ const CurrencyCacheUsableItemAction = ({
   const currencyLabel = CURRENCY_CACHE_TYPE_LABELS[currencyCacheType];
 
   return (
-    <div className="border-ferra-300 bg-ferra-50 text-ferra-900 dark:border-ferra-700 dark:bg-ferra-950 dark:text-ferra-100 flex flex-col gap-2 rounded-md border p-3">
+    <div
+      className={clsx(
+        'flex flex-col gap-2 rounded-md border p-3',
+        surfaceVariantStyles(CardVariant.CURRENCY_CACHE)
+      )}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span>
           <strong>Currency</strong>: {currencyLabel}

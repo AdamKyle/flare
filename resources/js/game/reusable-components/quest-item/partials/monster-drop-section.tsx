@@ -1,12 +1,14 @@
+import clsx from 'clsx';
 import React from 'react';
 
 import FactualLink from './factual-link';
 import RelationshipGroup from './relationship-group';
-import { relationshipRowClassName } from './relationship-row-styles';
 import MonsterDropsSectionProps from '../types/partials/monster-drop-section-props';
 
 import { Alert } from 'ui/alerts/alert';
 import { AlertVariant } from 'ui/alerts/enums/alert-variant';
+import { CardVariant } from 'ui/cards/enums/variant-card-variant';
+import { surfaceVariantStyles } from 'ui/cards/styles/variant-card/variant-styles';
 
 const MonsterDropsSection = ({
   item,
@@ -20,25 +22,30 @@ const MonsterDropsSection = ({
   }
 
   const isPlural = monsters.length !== 1;
+  const relationshipGroupTitle = isPlural
+    ? 'Monsters That Drop It'
+    : 'Monster That Drops It';
+  const leadText = isPlural
+    ? 'The following monsters have a chance to drop this quest item when defeated in manual fights or during automated exploration.'
+    : `The monster ${monsters[0].name} has a chance to drop this quest item when defeated in manual fights or during automated exploration.`;
 
-  const lead = (
-    <Alert variant={AlertVariant.INFO}>
-      {isPlural
-        ? 'The following monsters have a chance to drop this quest item when defeated in manual fights or during automated exploration.'
-        : `The monster ${monsters[0].name} has a chance to drop this quest item when defeated in manual fights or during automated exploration.`}
-    </Alert>
+  const relationshipRowStyles = clsx(
+    'rounded-md border px-3 py-2',
+    surfaceVariantStyles(CardVariant.QUEST_ITEM_RELATIONSHIP)
   );
+
+  const lead = <Alert variant={AlertVariant.INFO}>{leadText}</Alert>;
 
   return (
     <RelationshipGroup
-      title={isPlural ? 'Monsters That Drop It' : 'Monster That Drops It'}
+      title={relationshipGroupTitle}
       show_separator={showSeparator}
       lead={lead}
     >
       {monsters.map((monster) => (
         <div
           key={`required-monster-${monster.id}`}
-          className={relationshipRowClassName}
+          className={relationshipRowStyles}
         >
           <p className="text-glacier-900 dark:text-glacier-100 font-medium">
             <FactualLink

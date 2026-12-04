@@ -331,6 +331,16 @@ export const interactiveVariantStyles = (variant: CardVariant): string =>
 export const surfaceVariantStyles = (variant: CardVariant): string =>
   match(variant)
     .with(
+      CardVariant.QUEST_ITEM_RELATIONSHIP,
+      () =>
+        'border-glacier-200 bg-glacier-50 dark:border-glacier-800 dark:bg-glacier-900'
+    )
+    .with(
+      CardVariant.CURRENCY_CACHE,
+      () =>
+        'border-ferra-300 bg-ferra-50 text-ferra-900 dark:border-ferra-700 dark:bg-ferra-950 dark:text-ferra-100'
+    )
+    .with(
       CardVariant.CLASS_RANK_CURRENT,
       () =>
         'border-danube-300 bg-danube dark:border-danube-500 dark:bg-danube-900'
