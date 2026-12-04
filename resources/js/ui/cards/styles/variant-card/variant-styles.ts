@@ -341,6 +341,11 @@ export const surfaceVariantStyles = (variant: CardVariant): string =>
         'border-ferra-300 bg-ferra-50 text-ferra-900 dark:border-ferra-700 dark:bg-ferra-950 dark:text-ferra-100'
     )
     .with(
+      CardVariant.ADMIN_ROLLED_GEM,
+      () =>
+        'border-mulled-wine-300 bg-mulled-wine-50 dark:border-mulled-wine-700 dark:bg-mulled-wine-950'
+    )
+    .with(
       CardVariant.CLASS_RANK_CURRENT,
       () =>
         'border-danube-300 bg-danube dark:border-danube-500 dark:bg-danube-900'
