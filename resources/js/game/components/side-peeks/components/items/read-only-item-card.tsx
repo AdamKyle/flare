@@ -3,7 +3,6 @@ import React, { ReactNode } from 'react';
 
 import QuestItemOwnershipState from './enums/quest-item-ownership-state';
 import ReadOnlyItemCardDensity from './enums/read-only-item-card-density';
-import { readOnlyItemCardCompactBaseStyles } from './styles/read-only-item-card-styles';
 import ReadOnlyItemCardProps from './types/read-only-item-card-props';
 import { BaseItemDetails } from '../../../../api-definitions/items/base-item-details';
 import { InventoryItemTypes } from '../../../character-sheet/partials/character-inventory/enums/inventory-item-types';
@@ -15,18 +14,10 @@ import {
   backpackItemTextColors,
 } from '../../../character-sheet/partials/character-inventory/styles/backpack-item-styles';
 
-/**
- * Canonical read-only, non-selectable Quest Item card. Renders the exact
- * established inventory Item appearance (icon, name, description, effect)
- * for factual/relationship contexts such as Location drops, NPC rewards,
- * and Quest/Monster requirements where no inventory slot, checkbox, or
- * selection state exists. `GenericItem` reuses this presentation for its
- * Quest Item branch instead of duplicating the visual treatment. The
- * optional `ownership_state` renders a truthful `Has Item`/`Had Item`
- * status when an authoritative Character adapter supplies one; no badge
- * renders when ownership_state is absent, since absence never implies a
- * negative ownership claim.
- */
+import { CardVariant } from 'ui/cards/enums/variant-card-variant';
+import VariantCard from 'ui/cards/variant-card';
+
+/** No ownership badge renders when ownership_state is absent; absence never implies a negative ownership claim. */
 const ReadOnlyItemCard = ({
   item_id: itemId,
   name,
@@ -61,6 +52,32 @@ const ReadOnlyItemCard = ({
 
   const itemColor = backpackItemTextColors(styleShape);
 
+  const nameClassName = clsx(
+    isCompact ? 'text-sm font-semibold' : 'text-lg font-semibold',
+    itemColor
+  );
+
+  const descriptionClassName = clsx(
+    isCompact ? 'mt-1 text-xs' : 'my-2',
+    itemColor
+  );
+
+  const detailsClassName = clsx(
+    isCompact ? 'mt-1 text-xs' : 'text-sm',
+    itemColor
+  );
+
+  const contentClassName = clsx('text-left', isCompact && 'min-w-0 flex-1');
+
+  const cardClassName = clsx(
+    backpackBaseItemStyles(),
+    backpackFocusRingStyles(styleShape),
+    backpackBorderStyles(styleShape),
+    backpackButtonBackground(styleShape)
+  );
+
+  const handleOpenItem = onClick ? () => onClick(itemId) : undefined;
+
   const renderEffect = (): ReactNode => {
     if (!effect) {
       return null;
@@ -80,7 +97,7 @@ const ReadOnlyItemCard = ({
 
     if (ownershipState === QuestItemOwnershipState.HAS) {
       return (
-        <span className="bg-marigold-700 text-marigold-50 dark:bg-marigold-600 dark:text-marigold-50 mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold">
+        <span className="bg-marigold-700 text-marigold dark:bg-marigold-600 dark:text-marigold mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold">
           <i className="fas fa-check" aria-hidden="true" />
           Has Item
         </span>
@@ -95,36 +112,13 @@ const ReadOnlyItemCard = ({
     );
   };
 
-  const baseStyles = isCompact
-    ? readOnlyItemCardCompactBaseStyles()
-    : backpackBaseItemStyles();
-
-  const nameClassName = clsx(
-    isCompact ? 'text-sm font-semibold' : 'text-lg font-semibold',
-    itemColor
-  );
-
-  const descriptionClassName = clsx(
-    isCompact ? 'mt-1 text-xs' : 'my-2',
-    itemColor
-  );
-
-  const detailsClassName = clsx(
-    isCompact ? 'mt-1 text-xs' : 'text-sm',
-    itemColor
-  );
-
-  const cardClassName = clsx(
-    baseStyles,
-    backpackFocusRingStyles(styleShape),
-    backpackBorderStyles(styleShape),
-    backpackButtonBackground(styleShape)
-  );
-
   const cardContent = (
     <>
-      <i className="ra ra-bone-knife text-2xl text-gray-800 dark:text-gray-600" />
-      <div className={clsx('text-left', isCompact && 'min-w-0 flex-1')}>
+      <i
+        className="ra ra-bone-knife text-2xl text-gray-800 dark:text-gray-600"
+        aria-hidden="true"
+      />
+      <div className={contentClassName}>
         <div id={titleId} className={nameClassName}>
           {name}
         </div>
@@ -136,6 +130,19 @@ const ReadOnlyItemCard = ({
       </div>
     </>
   );
+
+  if (isCompact) {
+    return (
+      <VariantCard
+        variant={CardVariant.QUEST_ITEM}
+        aria_label={name}
+        aria_describedby={detailsId}
+        on_click={handleOpenItem}
+      >
+        {cardContent}
+      </VariantCard>
+    );
+  }
 
   if (!onClick) {
     return (
@@ -153,7 +160,7 @@ const ReadOnlyItemCard = ({
     <button
       type="button"
       className={cardClassName}
-      onClick={() => onClick(itemId)}
+      onClick={handleOpenItem}
       aria-labelledby={titleId}
       aria-describedby={detailsId}
     >

@@ -15,4 +15,5 @@ export enum CardVariant {
   CLASS_RANK_MASTERED,
   CLASS_RANK_UNLOCKED,
   CLASS_RANK_LOCKED,
+  QUEST_ITEM,
 }

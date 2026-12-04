@@ -7,7 +7,12 @@ const glacierThemeStyles =
 
 export const sizeVariantStyles = (variant: CardVariant): string =>
   match(variant)
-    .with(CardVariant.NPC, CardVariant.MONSTER, () => 'p-3 shadow-sm')
+    .with(
+      CardVariant.NPC,
+      CardVariant.MONSTER,
+      CardVariant.QUEST_ITEM,
+      () => 'p-3 shadow-sm'
+    )
     .with(
       CardVariant.CLASS_PREREQUISITE,
       CardVariant.CLASS_RANK_CURRENT,
@@ -94,6 +99,11 @@ export const variantStyles = (variant: CardVariant): string =>
       () =>
         'border-mango-tango-400 bg-mango-tango-100 text-mango-tango-900 hover:bg-mango-tango-200 dark:border-mango-tango-500 dark:bg-mango-tango-900 dark:text-mango-tango-100 dark:hover:bg-mango-tango-800'
     )
+    .with(
+      CardVariant.QUEST_ITEM,
+      () =>
+        'border-marigold-800 bg-marigold-100 text-marigold-900 hover:bg-marigold-200 dark:border-marigold-500 dark:bg-marigold-100 dark:text-marigold-900 dark:hover:bg-marigold-200'
+    )
     .otherwise(() => '');
 
 export const interactiveVariantStyles = (variant: CardVariant): string =>
@@ -147,6 +157,11 @@ export const interactiveVariantStyles = (variant: CardVariant): string =>
       CardVariant.CLASS_RANK_LOCKED,
       () =>
         'cursor-pointer focus-visible:ring-danube-500 dark:focus-visible:ring-danube-300'
+    )
+    .with(
+      CardVariant.QUEST_ITEM,
+      () =>
+        'focus-visible:ring-marigold-800 dark:focus-visible:ring-marigold-800'
     )
     .otherwise(() => '');
 

@@ -15,6 +15,7 @@ import VariantCardProps from './types/variant-card-props';
 const VariantCard = ({
   variant,
   aria_label: ariaLabel,
+  aria_describedby: ariaDescribedBy,
   children,
   on_click: onClick,
 }: VariantCardProps): ReactNode => {
@@ -30,6 +31,7 @@ const VariantCard = ({
         type="button"
         onClick={onClick}
         aria-label={ariaLabel}
+        aria-describedby={ariaDescribedBy}
         className={clsx(
           cardStyles,
           interactiveBaseStyles(),
@@ -42,7 +44,11 @@ const VariantCard = ({
   }
 
   return (
-    <article aria-label={ariaLabel} className={cardStyles}>
+    <article
+      aria-label={ariaLabel}
+      aria-describedby={ariaDescribedBy}
+      className={cardStyles}
+    >
       {children}
     </article>
   );
