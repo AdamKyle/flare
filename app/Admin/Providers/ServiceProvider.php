@@ -6,95 +6,29 @@ use App\Admin\Console\Commands\CreateAdminAccount;
 use App\Admin\Console\Commands\GenerateGemMaps;
 use App\Admin\Console\Commands\GiveKingdomsToNpcs;
 use App\Admin\Middleware\IsAdminMiddleware;
-use App\Admin\Services\AdminLogsDashboardService;
-use App\Admin\Services\AdminMonitoringService;
-use App\Admin\Services\AssignSkillService;
-use App\Admin\Services\FeedbackService;
-use App\Admin\Services\GiveToPlayerService;
-use App\Admin\Services\GuideQuestService;
-use App\Admin\Services\ImageHandlerService;
-use App\Admin\Services\InfoPageService;
-use App\Admin\Services\ItemAffixService;
-use App\Admin\Services\LogReader;
-use App\Admin\Services\MonitoredBugReportService;
-use App\Admin\Services\QuestService;
-use App\Admin\Services\SuggestionAndBugsService;
-use App\Admin\Services\UserService;
+use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider as ApplicationServiceProvider;
 
 class ServiceProvider extends ApplicationServiceProvider
 {
     /**
-     * Register the admin module's container bindings and console commands.
+     * Register the admin console commands.
      *
      * @return void
      */
     public function register(): void
     {
-        $this->app->bind(ItemAffixService::class, function ($app) {
-            return new ItemAffixService;
-        });
-
-        $this->app->bind(AssignSkillService::class, function ($app) {
-            return new AssignSkillService;
-        });
-
-        $this->app->bind(UserService::class, function ($app) {
-            return new UserService;
-        });
-
-        $this->app->bind(QuestService::class, function () {
-            return new QuestService;
-        });
-
-        $this->app->bind(InfoPageService::class, function () {
-            return new InfoPageService;
-        });
-
-        $this->app->bind(GuideQuestService::class, function ($app) {
-            return new GuideQuestService($app->make(ImageHandlerService::class));
-        });
-
-        $this->app->bind(GiveToPlayerService::class, function () {
-            return new GiveToPlayerService;
-        });
-
-        $this->app->bind(SuggestionAndBugsService::class, function () {
-            return new SuggestionAndBugsService;
-        });
-
-        $this->app->bind(FeedbackService::class, function () {
-            return new FeedbackService;
-        });
-
-        $this->app->bind(AdminMonitoringService::class, function () {
-            return new AdminMonitoringService;
-        });
-
-        $this->app->bind(MonitoredBugReportService::class, function () {
-            return new MonitoredBugReportService;
-        });
-
-        $this->app->bind(AdminLogsDashboardService::class, function ($app) {
-            return new AdminLogsDashboardService(
-                $app->make(MonitoredBugReportService::class),
-                $app->make(LogReader::class),
-            );
-        });
-
         $this->commands([CreateAdminAccount::class, GenerateGemMaps::class, GiveKingdomsToNpcs::class]);
     }
 
     /**
      * Register the admin middleware alias.
      *
+     * @param Router $router
      * @return void
      */
-    public function boot(): void
+    public function boot(Router $router): void
     {
-
-        $router = $this->app['router'];
-
         $router->aliasMiddleware('is.admin', IsAdminMiddleware::class);
     }
 }
