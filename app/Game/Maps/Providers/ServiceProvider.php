@@ -2,20 +2,14 @@
 
 namespace App\Game\Maps\Providers;
 
-use App\Flare\Pagination\Pagination;
-use App\Flare\Transformers\Serializer\PlainDataSerializer;
 use App\Game\Battle\Services\ConjureService;
-use App\Game\Character\Builders\AttackBuilders\CharacterCacheData;
-use App\Game\Character\Builders\AttackBuilders\Handler\UpdateCharacterAttackTypesHandler;
 use App\Game\Character\CharacterSheet\Transformers\CharacterSheetBaseInfoTransformer;
 use App\Game\Core\Chance\ChanceCalculator;
-use App\Game\Core\Items\Transformers\QuestItemTransformer;
 use App\Game\Core\Services\GameTimerService;
 use App\Game\Maps\Cache\CoordinatesCache;
 use App\Game\Maps\Calculations\DistanceCalculation;
 use App\Game\Maps\Contracts\CoordinatesQuery;
 use App\Game\Maps\Services\CoordinatesQueryService;
-use App\Game\Maps\Services\LocationService;
 use App\Game\Maps\Services\MovementService;
 use App\Game\Maps\Services\PortService;
 use App\Game\Maps\Services\SetSailService;
@@ -23,8 +17,6 @@ use App\Game\Maps\Services\TeleportService;
 use App\Game\Maps\Services\TraverseService;
 use App\Game\Maps\Services\UpdateRaidMonsters;
 use App\Game\Maps\Services\WalkingService;
-use App\Game\Maps\Transformers\CondensedKingdomTransformer;
-use App\Game\Maps\Transformers\LocationsTransformer;
 use App\Game\Maps\Values\MapTileValue;
 use App\Game\Monsters\Services\MonsterListService;
 use Illuminate\Support\ServiceProvider as ApplicationServiceProvider;
@@ -96,21 +88,6 @@ class ServiceProvider extends ApplicationServiceProvider
                 $app->make(TraverseService::class),
                 $app->make(MonsterListService::class),
                 $app->make(ChanceCalculator::class),
-            );
-        });
-
-        $this->app->bind(LocationService::class, function ($app) {
-            return new LocationService(
-                $app->make(CoordinatesCache::class),
-                $app->make(CharacterCacheData::class),
-                $app->make(UpdateCharacterAttackTypesHandler::class),
-                $app->make(QuestItemTransformer::class),
-                $app->make(LocationsTransformer::class),
-                $app->make(CondensedKingdomTransformer::class),
-                $app->make(PlainDataSerializer::class),
-                $app->make(Pagination::class),
-                $app->make(Manager::class),
-                $app->make(MonsterListService::class),
             );
         });
     }

@@ -14,19 +14,17 @@ use App\Flare\Models\Raid;
 use App\Flare\Pagination\Pagination;
 use App\Flare\Transformers\Serializer\PlainDataSerializer;
 use App\Game\Battle\Events\UpdateCharacterStatus;
-use App\Game\Character\Builders\AttackBuilders\CharacterCacheData;
-use App\Game\Character\Builders\AttackBuilders\Handler\UpdateCharacterAttackTypesHandler;
 use App\Game\Core\Items\Transformers\QuestItemTransformer;
 use App\Game\Core\Traits\KingdomCache;
 use App\Game\Maps\Cache\CoordinatesCache;
 use App\Game\Maps\Events\UpdateLocationBasedCraftingOptions;
 use App\Game\Maps\Events\UpdateLocationBasedEventGoals;
-use App\Game\Maps\Services\Common\CanPlayerMassEmbezzle;
-use App\Game\Maps\Services\Common\LiveCharacterCount;
 use App\Game\Maps\Services\Common\UpdateRaidMonstersForLocation;
 use App\Game\Maps\Transformers\CondensedKingdomTransformer;
 use App\Game\Maps\Transformers\LocationsTransformer;
 use App\Game\Monsters\Services\MonsterListService;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\Storage;
 use League\Fractal\Manager;
@@ -34,18 +32,14 @@ use League\Fractal\Resource\Collection as LeagueCollection;
 
 class LocationService
 {
-    use CanPlayerMassEmbezzle, KingdomCache, LiveCharacterCount, UpdateRaidMonstersForLocation;
+    use KingdomCache, UpdateRaidMonstersForLocation;
 
     private bool $canSettle = false;
-
-    private bool $isEventBasedUpdate = false;
 
     private ?Location $location = null;
 
     /**
      * @param CoordinatesCache $coordinatesCache
-     * @param CharacterCacheData $characterCacheData
-     * @param UpdateCharacterAttackTypesHandler $updateCharacterAttackTypes
      * @param QuestItemTransformer $questItemTransformer
      * @param LocationsTransformer $locationTransformer
      * @param CondensedKingdomTransformer $condensedKingdomTransformer
@@ -56,8 +50,6 @@ class LocationService
      */
     public function __construct(
         private readonly CoordinatesCache $coordinatesCache,
-        private readonly CharacterCacheData $characterCacheData,
-        private readonly UpdateCharacterAttackTypesHandler $updateCharacterAttackTypes,
         private readonly QuestItemTransformer $questItemTransformer,
         private readonly LocationsTransformer $locationTransformer,
         private readonly CondensedKingdomTransformer $condensedKingdomTransformer,
@@ -71,10 +63,9 @@ class LocationService
      * Build the Character's current map tiles, position, movement timeout, locations, and kingdoms.
      *
      * @param Character $character
-     * @param Raid|null $raid
      * @return array
      */
-    public function getMapData(Character $character, ?Raid $raid = null): array
+    public function getMapData(Character $character): array
     {
         $this->locationBasedEvents($character);
 
@@ -107,11 +98,11 @@ class LocationService
     {
         $this->locationBasedEvents($character);
 
-        $this->kingdomManagement($character->map->gameMap);
+        $map = $character->map->gameMap;
+
+        $this->kingdomManagement($map);
 
         $lockedLocation = $this->getLockedLocation($character);
-
-        $map = $character->map->gameMap;
 
         $locationData = [
             'map_url' => Storage::disk('maps')->url($character->map_url),
@@ -123,11 +114,10 @@ class LocationService
             'celestial_id' => $this->getCelestialEntityId($character),
             'can_settle_kingdom' => $this->canSettle,
             'my_kingdoms' => $this->getKingdoms($character),
-            'npc_kingdoms' => Kingdom::select('id', 'x_position', 'y_position', 'npc_owned', 'name')->whereNull('character_id')->where('game_map_id', $character->map->game_map_id)->where('npc_owned', true)->get(),
+            'npc_kingdoms' => $this->npcOwnedKingdomsQuery($character)->select('id', 'x_position', 'y_position', 'npc_owned', 'name')->get(),
             'other_kingdoms' => $this->getEnemyKingdoms($character),
-            'characters_on_map' => $this->getActiveUsersCountForMap($character),
             'lockedLocationType' => $lockedLocation?->type,
-            'is_event_based' => $this->isEventBasedUpdate,
+            'is_event_based' => false,
             'can_access_hell_forged_shop' => $map->mapType()->isHell(),
             'can_access_purgatory_chains_shop' => $map->mapType()->isPurgatory(),
             'can_access_twisted_earth_shop' => $map->mapType()->isTwistedMemories(),
@@ -263,15 +253,7 @@ class LocationService
      */
     public function fetchLocationData(Character $character): array
     {
-        $gameMap = $character->map->gameMap;
-
-        $locations = Location::where('game_map_id', $gameMap->id)->get();
-
-        $this->manager->setSerializer($this->plainArraySerializer);
-
-        $locationData = new LeagueCollection($locations, $this->locationTransformer);
-
-        return $this->manager->createData($locationData)->toArray();
+        return $this->transformLocations(Location::where('game_map_id', $character->map->game_map_id)->get());
     }
 
     /**
@@ -286,13 +268,33 @@ class LocationService
             return [];
         }
 
-        $locations = Location::where('is_corrupted', true)->whereIn('id', $raid->corrupted_location_ids)->get();
+        return $this->transformLocations(Location::where('is_corrupted', true)->whereIn('id', $raid->corrupted_location_ids)->get());
+    }
 
+    /**
+     * Transform the Locations into plain map location rows.
+     *
+     * @param Collection $locations
+     * @return array
+     */
+    private function transformLocations(Collection $locations): array
+    {
         $this->manager->setSerializer($this->plainArraySerializer);
 
-        $locationData = new LeagueCollection($locations, $this->locationTransformer);
+        return $this->manager->createData(new LeagueCollection($locations, $this->locationTransformer))->toArray();
+    }
 
-        return $this->manager->createData($locationData)->toArray();
+    /**
+     * Build the query for the NPC-owned kingdoms on the Character's map.
+     *
+     * @param Character $character
+     * @return Builder
+     */
+    private function npcOwnedKingdomsQuery(Character $character): Builder
+    {
+        return Kingdom::whereNull('character_id')
+            ->where('game_map_id', $character->map->game_map_id)
+            ->where('npc_owned', true);
     }
 
     /**
@@ -318,10 +320,7 @@ class LocationService
      */
     private function getNpcKingdoms(Character $character): array
     {
-        $kingdoms = Kingdom::whereNull('character_id')
-            ->where('game_map_id', $character->map->game_map_id)
-            ->where('npc_owned', true)
-            ->get();
+        $kingdoms = $this->npcOwnedKingdomsQuery($character)->get();
 
         return $kingdoms->map(fn (Kingdom $kingdom): array => $this->condensedKingdomTransformer->transform($kingdom))->all();
     }
@@ -352,7 +351,7 @@ class LocationService
     private function getMapTimeOutDetails(Character $character): array
     {
         $canMoveAgainAt = $character->can_move_again_at;
-        $timeLeft = is_null($canMoveAgainAt) ? 0 : max(0, now()->diffInSeconds($character->can_move_again_at));
+        $timeLeft = is_null($canMoveAgainAt) ? 0 : max(0, now()->diffInSeconds($canMoveAgainAt));
 
         return [
             'can_move' => $character->can_move,
@@ -374,7 +373,7 @@ class LocationService
             ->join('monsters', fn (JoinClause $join): JoinClause => $join->on('monsters.id', 'celestial_fights.monster_id')
                 ->where('celestial_fights.x_position', $character->map->character_position_x)
                 ->where('celestial_fights.y_position', $character->map->character_position_y)
-                ->where('monsters.game_map_id', $character->map->gameMap->id))
+                ->where('monsters.game_map_id', $character->map->game_map_id))
             ->select('celestial_fights.id')
             ->first()
             ?->id;
