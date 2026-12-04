@@ -1,0 +1,46 @@
+import clsx from 'clsx';
+import React, { ReactNode } from 'react';
+
+import {
+  baseStyles,
+  interactiveBaseStyles,
+} from './styles/variant-card/base-styles';
+import {
+  interactiveVariantStyles,
+  variantStyles,
+} from './styles/variant-card/variant-styles';
+import VariantCardProps from './types/variant-card-props';
+
+const VariantCard = ({
+  variant,
+  aria_label: ariaLabel,
+  children,
+  on_click: onClick,
+}: VariantCardProps): ReactNode => {
+  const cardStyles = clsx(baseStyles(), variantStyles(variant));
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={ariaLabel}
+        className={clsx(
+          cardStyles,
+          interactiveBaseStyles(),
+          interactiveVariantStyles(variant)
+        )}
+      >
+        {children}
+      </button>
+    );
+  }
+
+  return (
+    <article aria-label={ariaLabel} className={cardStyles}>
+      {children}
+    </article>
+  );
+};
+
+export default VariantCard;
