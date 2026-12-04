@@ -2,14 +2,14 @@ import clsx from 'clsx';
 import React, { ReactNode } from 'react';
 
 import CompactWeaponMasteryProps from './types/compact-weapon-mastery-props';
+import { resolveClassRankCardVariant } from '../../../../reusable-components/class-mastery/utils/resolve-class-rank-card-variant';
 
+import {
+  secondaryTextVariantStyles,
+  variantStyles,
+} from 'ui/cards/styles/variant-card/variant-styles';
 import { ProgressBarSize } from 'ui/progress/enums/progress-bar-size';
 import ProgressBar from 'ui/progress/progress-bar';
-import {
-  cardMutedTextVariantStyles,
-  cardSurfaceVariantStyles,
-  cardTextVariantStyles,
-} from 'ui/progress/styles/progress-bar/card-variant-styles';
 
 const formatWeaponType = (weaponType: string): string =>
   weaponType
@@ -21,6 +21,8 @@ const CompactWeaponMastery = ({
   weapon_mastery: weaponMastery,
   progress_variant: progressVariant,
 }: CompactWeaponMasteryProps): ReactNode => {
+  const cardVariant = resolveClassRankCardVariant(progressVariant);
+
   const renderProgress = (): ReactNode => {
     if (weaponMastery.is_mastered) {
       return (
@@ -51,23 +53,15 @@ const CompactWeaponMastery = ({
     <div
       className={clsx(
         'rounded-md border px-3 py-2',
-        cardSurfaceVariantStyles(progressVariant)
+        variantStyles(cardVariant)
       )}
     >
       <div className="mb-1 flex flex-wrap items-baseline justify-between gap-1">
-        <span
-          className={clsx(
-            'text-sm font-semibold',
-            cardTextVariantStyles(progressVariant)
-          )}
-        >
+        <span className="text-sm font-semibold">
           {weaponMastery.mastery_name}
         </span>
         <span
-          className={clsx(
-            'text-xs',
-            cardMutedTextVariantStyles(progressVariant)
-          )}
+          className={clsx('text-xs', secondaryTextVariantStyles(cardVariant))}
         >
           {formatWeaponType(weaponMastery.weapon_type)}
         </span>

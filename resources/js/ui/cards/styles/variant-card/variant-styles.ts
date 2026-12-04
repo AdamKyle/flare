@@ -8,7 +8,14 @@ const glacierThemeStyles =
 export const sizeVariantStyles = (variant: CardVariant): string =>
   match(variant)
     .with(CardVariant.NPC, CardVariant.MONSTER, () => 'p-3 shadow-sm')
-    .with(CardVariant.CLASS_PREREQUISITE, () => 'p-3')
+    .with(
+      CardVariant.CLASS_PREREQUISITE,
+      CardVariant.CLASS_RANK_CURRENT,
+      CardVariant.CLASS_RANK_MASTERED,
+      CardVariant.CLASS_RANK_UNLOCKED,
+      CardVariant.CLASS_RANK_LOCKED,
+      () => 'p-3'
+    )
     .otherwise(() => 'p-4 shadow-md');
 
 export const variantStyles = (variant: CardVariant): string =>
@@ -67,6 +74,26 @@ export const variantStyles = (variant: CardVariant): string =>
       () =>
         'border-danube-400 bg-danube-100 text-danube-900 dark:border-danube-500 dark:bg-danube-900 dark:text-danube-100'
     )
+    .with(
+      CardVariant.CLASS_RANK_CURRENT,
+      () =>
+        'border-danube-300 bg-danube text-danube-900 hover:bg-danube-100 dark:border-danube-500 dark:bg-danube-900 dark:text-danube-100 dark:hover:bg-danube-800'
+    )
+    .with(
+      CardVariant.CLASS_RANK_MASTERED,
+      () =>
+        'border-de-york-400 bg-de-york-100 text-de-york-900 hover:bg-de-york-200 dark:border-de-york-500 dark:bg-de-york-900 dark:text-de-york-100 dark:hover:bg-de-york-800'
+    )
+    .with(
+      CardVariant.CLASS_RANK_UNLOCKED,
+      () =>
+        'border-glacier-400 bg-glacier-100 text-glacier-900 hover:bg-glacier-200 dark:border-glacier-500 dark:bg-glacier-900 dark:text-glacier-100 dark:hover:bg-glacier-800'
+    )
+    .with(
+      CardVariant.CLASS_RANK_LOCKED,
+      () =>
+        'border-mango-tango-400 bg-mango-tango-100 text-mango-tango-900 hover:bg-mango-tango-200 dark:border-mango-tango-500 dark:bg-mango-tango-900 dark:text-mango-tango-100 dark:hover:bg-mango-tango-800'
+    )
     .otherwise(() => '');
 
 export const interactiveVariantStyles = (variant: CardVariant): string =>
@@ -113,6 +140,14 @@ export const interactiveVariantStyles = (variant: CardVariant): string =>
       () =>
         'cursor-pointer hover:bg-danube-200 focus-visible:ring-danube-500 dark:hover:bg-danube-800 dark:focus-visible:ring-danube-300'
     )
+    .with(
+      CardVariant.CLASS_RANK_CURRENT,
+      CardVariant.CLASS_RANK_MASTERED,
+      CardVariant.CLASS_RANK_UNLOCKED,
+      CardVariant.CLASS_RANK_LOCKED,
+      () =>
+        'cursor-pointer focus-visible:ring-danube-500 dark:focus-visible:ring-danube-300'
+    )
     .otherwise(() => '');
 
 export const secondaryTextVariantStyles = (variant: CardVariant): string =>
@@ -137,5 +172,21 @@ export const secondaryTextVariantStyles = (variant: CardVariant): string =>
     .with(
       CardVariant.CLASS_PREREQUISITE,
       () => 'text-danube-700 dark:text-danube-200'
+    )
+    .with(
+      CardVariant.CLASS_RANK_CURRENT,
+      () => 'text-danube-800 dark:text-danube-200'
+    )
+    .with(
+      CardVariant.CLASS_RANK_MASTERED,
+      () => 'text-de-york-800 dark:text-de-york-200'
+    )
+    .with(
+      CardVariant.CLASS_RANK_UNLOCKED,
+      () => 'text-glacier-800 dark:text-glacier-200'
+    )
+    .with(
+      CardVariant.CLASS_RANK_LOCKED,
+      () => 'text-mango-tango-800 dark:text-mango-tango-200'
     )
     .otherwise(() => '');
