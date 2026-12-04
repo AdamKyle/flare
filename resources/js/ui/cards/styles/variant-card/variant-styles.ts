@@ -8,6 +8,7 @@ const glacierThemeStyles =
 export const sizeVariantStyles = (variant: CardVariant): string =>
   match(variant)
     .with(CardVariant.NPC, CardVariant.MONSTER, () => 'p-3 shadow-sm')
+    .with(CardVariant.CLASS_PREREQUISITE, () => 'p-3')
     .otherwise(() => 'p-4 shadow-md');
 
 export const variantStyles = (variant: CardVariant): string =>
@@ -61,6 +62,11 @@ export const variantStyles = (variant: CardVariant): string =>
       CardVariant.MONSTER,
       () => `border-glacier-300 dark:border-glacier-300 ${glacierThemeStyles}`
     )
+    .with(
+      CardVariant.CLASS_PREREQUISITE,
+      () =>
+        'border-danube-400 bg-danube-100 text-danube-900 dark:border-danube-500 dark:bg-danube-900 dark:text-danube-100'
+    )
     .otherwise(() => '');
 
 export const interactiveVariantStyles = (variant: CardVariant): string =>
@@ -102,6 +108,11 @@ export const interactiveVariantStyles = (variant: CardVariant): string =>
       CardVariant.MONSTER,
       () => 'focus-visible:ring-glacier-500 dark:focus-visible:ring-glacier-500'
     )
+    .with(
+      CardVariant.CLASS_PREREQUISITE,
+      () =>
+        'cursor-pointer hover:bg-danube-200 focus-visible:ring-danube-500 dark:hover:bg-danube-800 dark:focus-visible:ring-danube-300'
+    )
     .otherwise(() => '');
 
 export const secondaryTextVariantStyles = (variant: CardVariant): string =>
@@ -123,4 +134,8 @@ export const secondaryTextVariantStyles = (variant: CardVariant): string =>
       () => 'text-glacier-700 dark:text-glacier-700'
     )
     .with(CardVariant.NPC, () => 'text-terracotta-700 dark:text-terracotta-900')
+    .with(
+      CardVariant.CLASS_PREREQUISITE,
+      () => 'text-danube-700 dark:text-danube-200'
+    )
     .otherwise(() => '');

@@ -10,4 +10,5 @@ export enum CardVariant {
   QUEST_AVAILABLE,
   NPC,
   MONSTER,
+  CLASS_PREREQUISITE,
 }
