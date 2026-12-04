@@ -8,4 +8,5 @@ export enum CardVariant {
   QUEST_PARENT_LOCKED,
   QUEST_PREREQUISITE_LOCKED,
   QUEST_AVAILABLE,
+  NPC,
 }

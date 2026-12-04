@@ -7,6 +7,7 @@ import {
 } from './styles/variant-card/base-styles';
 import {
   interactiveVariantStyles,
+  sizeVariantStyles,
   variantStyles,
 } from './styles/variant-card/variant-styles';
 import VariantCardProps from './types/variant-card-props';
@@ -17,7 +18,11 @@ const VariantCard = ({
   children,
   on_click: onClick,
 }: VariantCardProps): ReactNode => {
-  const cardStyles = clsx(baseStyles(), variantStyles(variant));
+  const cardStyles = clsx(
+    baseStyles(),
+    sizeVariantStyles(variant),
+    variantStyles(variant)
+  );
 
   if (onClick) {
     return (

@@ -5,6 +5,11 @@ import { CardVariant } from '../../enums/variant-card-variant';
 const questThemeStyles =
   'bg-glacier-100 text-glacier-900 hover:bg-glacier-200 dark:bg-glacier-100 dark:text-glacier-900 dark:hover:bg-glacier-200';
 
+export const sizeVariantStyles = (variant: CardVariant): string =>
+  match(variant)
+    .with(CardVariant.NPC, () => 'p-3 shadow-sm')
+    .otherwise(() => 'p-4 shadow-md');
+
 export const variantStyles = (variant: CardVariant): string =>
   match(variant)
     .with(
@@ -47,6 +52,11 @@ export const variantStyles = (variant: CardVariant): string =>
       CardVariant.QUEST_AVAILABLE,
       () => `border-danube-800 dark:border-danube-500 ${questThemeStyles}`
     )
+    .with(
+      CardVariant.NPC,
+      () =>
+        'border-terracotta-600 bg-terracotta-50 text-terracotta-900 hover:bg-terracotta-100 dark:border-terracotta-500 dark:bg-terracotta-100 dark:text-terracotta-900 dark:hover:bg-terracotta-200'
+    )
     .otherwise(() => '');
 
 export const interactiveVariantStyles = (variant: CardVariant): string =>
@@ -79,6 +89,11 @@ export const interactiveVariantStyles = (variant: CardVariant): string =>
       () =>
         'rounded-sm focus-visible:ring-glacier-500 dark:focus-visible:ring-glacier-500'
     )
+    .with(
+      CardVariant.NPC,
+      () =>
+        'focus-visible:ring-terracotta-500 dark:focus-visible:ring-terracotta-300'
+    )
     .otherwise(() => '');
 
 export const secondaryTextVariantStyles = (variant: CardVariant): string =>
@@ -98,4 +113,5 @@ export const secondaryTextVariantStyles = (variant: CardVariant): string =>
       CardVariant.QUEST_AVAILABLE,
       () => 'text-glacier-700 dark:text-glacier-700'
     )
+    .with(CardVariant.NPC, () => 'text-terracotta-700 dark:text-terracotta-900')
     .otherwise(() => '');

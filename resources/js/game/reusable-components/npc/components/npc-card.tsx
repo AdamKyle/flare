@@ -1,14 +1,10 @@
 import React, { ReactNode } from 'react';
 
-import {
-  npcCardBaseStyles,
-  npcCardFocusRingStyles,
-  npcCardIconStyles,
-  npcCardPrimaryTextStyles,
-  npcCardSecondaryTextStyles,
-  npcCardThemeStyles,
-} from '../styles/npc-card-styles';
 import NpcCardProps from '../types/npc-card-props';
+
+import { CardVariant } from 'ui/cards/enums/variant-card-variant';
+import { secondaryTextVariantStyles } from 'ui/cards/styles/variant-card/variant-styles';
+import VariantCard from 'ui/cards/variant-card';
 
 const NpcCard = ({
   npc_id: npcId,
@@ -19,68 +15,44 @@ const NpcCard = ({
   game_map_name: gameMapName,
   on_open_npc: onOpenNpc,
 }: NpcCardProps): ReactNode => {
+  const ariaLabel = onOpenNpc ? `Open NPC details for ${name}` : name;
+  const secondaryTextStyles = secondaryTextVariantStyles(CardVariant.NPC);
+
   const hasCoordinates = typeof x === 'number' && typeof y === 'number';
+  const coordinatesLabel = `X ${x}, Y ${y}`;
+  const hasMeta = Boolean(typeLabel) || hasCoordinates || Boolean(gameMapName);
+
+  const handleOpenNpc = onOpenNpc ? () => onOpenNpc(npcId) : undefined;
 
   const renderMeta = (): ReactNode => {
-    const hasMeta =
-      Boolean(typeLabel) || hasCoordinates || Boolean(gameMapName);
-
     if (!hasMeta) {
       return null;
     }
 
     return (
-      <div
-        className={`flex flex-col gap-0.5 text-xs ${npcCardSecondaryTextStyles()}`}
-      >
+      <div className={`flex flex-col gap-0.5 text-xs ${secondaryTextStyles}`}>
         {typeLabel && <span>{typeLabel}</span>}
-        {hasCoordinates && (
-          <span>
-            X {x}, Y {y}
-          </span>
-        )}
+        {hasCoordinates && <span>{coordinatesLabel}</span>}
         {gameMapName && <span>Map: {gameMapName}</span>}
       </div>
     );
   };
 
-  const renderCardContent = (): ReactNode => (
-    <>
+  return (
+    <VariantCard
+      variant={CardVariant.NPC}
+      aria_label={ariaLabel}
+      on_click={handleOpenNpc}
+    >
       <i
-        className={`fas fa-user text-2xl ${npcCardIconStyles()}`}
+        className={`fas fa-user text-2xl ${secondaryTextStyles}`}
         aria-hidden="true"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span
-          className={`text-sm font-semibold break-words ${npcCardPrimaryTextStyles()}`}
-        >
-          {name}
-        </span>
+        <span className="text-sm font-semibold break-words">{name}</span>
         {renderMeta()}
       </div>
-    </>
-  );
-
-  if (onOpenNpc) {
-    return (
-      <button
-        type="button"
-        onClick={() => onOpenNpc(npcId)}
-        aria-label={`Open NPC details for ${name}`}
-        className={`${npcCardBaseStyles()} ${npcCardThemeStyles()} ${npcCardFocusRingStyles()}`}
-      >
-        {renderCardContent()}
-      </button>
-    );
-  }
-
-  return (
-    <article
-      aria-label={name}
-      className={`${npcCardBaseStyles()} ${npcCardThemeStyles()}`}
-    >
-      {renderCardContent()}
-    </article>
+    </VariantCard>
   );
 };
 
