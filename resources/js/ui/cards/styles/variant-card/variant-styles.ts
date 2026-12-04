@@ -150,6 +150,30 @@ export const interactiveVariantStyles = (variant: CardVariant): string =>
     )
     .otherwise(() => '');
 
+export const surfaceVariantStyles = (variant: CardVariant): string =>
+  match(variant)
+    .with(
+      CardVariant.CLASS_RANK_CURRENT,
+      () =>
+        'border-danube-300 bg-danube dark:border-danube-500 dark:bg-danube-100'
+    )
+    .with(
+      CardVariant.CLASS_RANK_MASTERED,
+      () =>
+        'border-de-york-300 bg-de-york-50 dark:border-de-york-500 dark:bg-de-york-100'
+    )
+    .with(
+      CardVariant.CLASS_RANK_UNLOCKED,
+      () =>
+        'border-glacier-300 bg-glacier-50 dark:border-glacier-500 dark:bg-glacier-100'
+    )
+    .with(
+      CardVariant.CLASS_RANK_LOCKED,
+      () =>
+        'border-mango-tango-300 bg-mango-tango dark:border-mango-tango-500 dark:bg-mango-tango-100'
+    )
+    .otherwise(() => '');
+
 export const secondaryTextVariantStyles = (variant: CardVariant): string =>
   match(variant)
     .with(CardVariant.UNIT, () => 'text-daintree-700 dark:text-daintree-300')

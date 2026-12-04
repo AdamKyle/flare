@@ -2,33 +2,23 @@ import React, { ReactNode } from 'react';
 
 import CompactWeaponMastery from './compact-weapon-mastery';
 import { CLASS_RANK_INFINITE_SCROLL_BATCH_SIZE } from '../constants/class-rank-list-constants';
-import { ClassRankVisualState } from '../enums/class-rank-visual-state';
 import { resolveClassRankProgressVariant } from '../utils/resolve-class-rank-progress-variant';
 import { resolveClassRankVisualState } from '../utils/resolve-class-rank-visual-state';
 import ClassRankDetailContentProps from './types/class-rank-detail-content-props';
 import ClassDetail from '../../../../reusable-components/class/components/class-detail';
 import ClassSpecialtySummaryCard from '../../../../reusable-components/class-mastery/components/class-specialty-summary-card';
+import { resolveClassRankCardVariant } from '../../../../reusable-components/class-mastery/utils/resolve-class-rank-card-variant';
 
 import { Alert } from 'ui/alerts/alert';
 import { AlertVariant } from 'ui/alerts/enums/alert-variant';
 import Button from 'ui/buttons/button';
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
+import { surfaceVariantStyles } from 'ui/cards/styles/variant-card/variant-styles';
 import { useProgressiveList } from 'ui/infinite-scroll/hooks/use-progressive-list';
 import InfiniteScroll from 'ui/infinite-scroll/infinite-scroll';
 import { ProgressBarSize } from 'ui/progress/enums/progress-bar-size';
 import ProgressBar from 'ui/progress/progress-bar';
 import Separator from 'ui/separator/separator';
-
-const stateSurfaceStyles: Record<ClassRankVisualState, string> = {
-  [ClassRankVisualState.CURRENT]:
-    'border-danube-300 bg-danube-50 dark:border-danube-500 dark:bg-danube-100',
-  [ClassRankVisualState.MASTERED]:
-    'border-de-york-300 bg-de-york-50 dark:border-de-york-500 dark:bg-de-york-100',
-  [ClassRankVisualState.UNLOCKED]:
-    'border-glacier-300 bg-glacier-50 dark:border-glacier-500 dark:bg-glacier-100',
-  [ClassRankVisualState.LOCKED]:
-    'border-mango-tango-300 bg-mango-tango-50 dark:border-mango-tango-500 dark:bg-mango-tango-100',
-};
 
 const ClassRankDetailContent = ({
   selected_rank: selectedRank,
@@ -43,12 +33,30 @@ const ClassRankDetailContent = ({
 }: ClassRankDetailContentProps): ReactNode => {
   const visualState = resolveClassRankVisualState(selectedRank);
   const progressVariant = resolveClassRankProgressVariant(visualState);
+  const surfaceStyles = surfaceVariantStyles(
+    resolveClassRankCardVariant(progressVariant)
+  );
 
   const belongingSpecialties = classSpecialties.filter(
     (specialty) => specialty.game_class_id === selectedRank.game_class_id
   );
 
   const isSwitching = switchingClassId === selectedRank.game_class_id;
+  const hasWeaponMasteries = selectedRank.weapon_masteries.length > 0;
+  const hasSpecialties = belongingSpecialties.length > 0;
+  const hasSwitchClass = switchClassActionInFooter
+    ? !selectedRank.is_active && Boolean(switchError)
+    : !selectedRank.is_active;
+
+  const levelProgressValue = selectedRank.is_mastered
+    ? 1
+    : selectedRank.current_xp;
+  const levelProgressMax = selectedRank.is_mastered
+    ? 1
+    : selectedRank.required_xp;
+  const levelProgressLabel = selectedRank.is_mastered
+    ? 'Mastered'
+    : `${selectedRank.current_xp} / ${selectedRank.required_xp} XP`;
 
   const weaponMasteries = useProgressiveList({
     total_items: selectedRank.weapon_masteries.length,
@@ -72,34 +80,8 @@ const ClassRankDetailContent = ({
     specialties.visible_count
   );
 
-  const renderLevelProgress = (): ReactNode => {
-    if (selectedRank.is_mastered) {
-      return (
-        <ProgressBar
-          value={1}
-          max={1}
-          size={ProgressBarSize.THIN}
-          label={`Level: ${selectedRank.level}`}
-          value_label="Mastered"
-          variant={progressVariant}
-        />
-      );
-    }
-
-    return (
-      <ProgressBar
-        value={selectedRank.current_xp}
-        max={selectedRank.required_xp}
-        size={ProgressBarSize.THIN}
-        label={`Level: ${selectedRank.level}`}
-        value_label={`${selectedRank.current_xp} / ${selectedRank.required_xp} XP`}
-        variant={progressVariant}
-      />
-    );
-  };
-
   const renderWeaponMasteries = (): ReactNode => {
-    if (selectedRank.weapon_masteries.length === 0) {
+    if (!hasWeaponMasteries) {
       return null;
     }
 
@@ -128,7 +110,7 @@ const ClassRankDetailContent = ({
   };
 
   const renderSpecialties = (): ReactNode => {
-    if (belongingSpecialties.length === 0) {
+    if (!hasSpecialties) {
       return null;
     }
 
@@ -157,22 +139,26 @@ const ClassRankDetailContent = ({
     );
   };
 
+  const renderSwitchError = (): ReactNode => {
+    if (!switchError) {
+      return null;
+    }
+
+    return <Alert variant={AlertVariant.DANGER}>{switchError}</Alert>;
+  };
+
   const renderSwitchClass = (): ReactNode => {
     if (selectedRank.is_active) {
       return null;
     }
 
     if (switchClassActionInFooter) {
-      return switchError ? (
-        <Alert variant={AlertVariant.DANGER}>{switchError}</Alert>
-      ) : null;
+      return renderSwitchError();
     }
 
     return (
       <div className="flex flex-col gap-2">
-        {switchError && (
-          <Alert variant={AlertVariant.DANGER}>{switchError}</Alert>
-        )}
+        {renderSwitchError()}
         <Button
           label="Switch Class"
           variant={ButtonVariant.PRIMARY}
@@ -185,12 +171,6 @@ const ClassRankDetailContent = ({
       </div>
     );
   };
-
-  const hasWeaponMasteries = selectedRank.weapon_masteries.length > 0;
-  const hasSpecialties = belongingSpecialties.length > 0;
-  const hasSwitchClass = switchClassActionInFooter
-    ? !selectedRank.is_active && Boolean(switchError)
-    : !selectedRank.is_active;
 
   return (
     <div className="flex flex-col">
@@ -207,9 +187,16 @@ const ClassRankDetailContent = ({
       <Separator additional_css="my-0" />
 
       <div
-        className={`flex flex-col gap-2 rounded-lg border p-3 ${stateSurfaceStyles[visualState]}`}
+        className={`flex flex-col gap-2 rounded-lg border p-3 ${surfaceStyles}`}
       >
-        {renderLevelProgress()}
+        <ProgressBar
+          value={levelProgressValue}
+          max={levelProgressMax}
+          size={ProgressBarSize.THIN}
+          label={`Level: ${selectedRank.level}`}
+          value_label={levelProgressLabel}
+          variant={progressVariant}
+        />
       </div>
 
       {hasWeaponMasteries && <Separator additional_css="my-0" />}
