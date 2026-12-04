@@ -1,6 +1,17 @@
 import { QuestTreeState } from '../enums/quest-tree-state';
 
+import { CardVariant } from 'ui/cards/enums/variant-card-variant';
 import TreeColor from 'ui/tree/enums/tree-color';
+
+export const QUEST_TREE_STATE_CARD_VARIANT: Record<
+  QuestTreeState,
+  CardVariant
+> = {
+  [QuestTreeState.COMPLETED]: CardVariant.QUEST_COMPLETED,
+  [QuestTreeState.PARENT_LOCKED]: CardVariant.QUEST_PARENT_LOCKED,
+  [QuestTreeState.PREREQUISITE_LOCKED]: CardVariant.QUEST_PREREQUISITE_LOCKED,
+  [QuestTreeState.AVAILABLE]: CardVariant.QUEST_AVAILABLE,
+};
 
 export const QUEST_TREE_STATE_TREE_COLOR: Record<QuestTreeState, TreeColor> = {
   [QuestTreeState.COMPLETED]: TreeColor.EMERALD,

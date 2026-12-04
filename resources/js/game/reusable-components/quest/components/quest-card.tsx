@@ -5,15 +5,12 @@ import {
   QUEST_TREE_STATE_LABELS,
   QUEST_TREE_STATE_SHORT_LABELS,
 } from '../enums/quest-tree-state';
-import {
-  questCardBaseStyles,
-  questCardBorderStyles,
-  questCardFocusRingStyles,
-  questCardPrimaryTextStyles,
-  questCardSecondaryTextStyles,
-  questCardThemeStyles,
-} from '../styles/quest-card-styles';
+import { QUEST_TREE_STATE_CARD_VARIANT } from '../styles/quest-tree-state-styles';
 import QuestCardProps from '../types/quest-card-props';
+
+import { CardVariant } from 'ui/cards/enums/variant-card-variant';
+import { secondaryTextVariantStyles } from 'ui/cards/styles/variant-card/variant-styles';
+import VariantCard from 'ui/cards/variant-card';
 
 const QuestCard = ({
   quest_id: questId,
@@ -25,6 +22,18 @@ const QuestCard = ({
   context_label: contextLabel,
   on_open_quest: onOpenQuest,
 }: QuestCardProps): ReactNode => {
+  const variant = state
+    ? QUEST_TREE_STATE_CARD_VARIANT[state]
+    : CardVariant.QUEST;
+  const secondaryTextStyles = secondaryTextVariantStyles(variant);
+
+  const hasChildQuests = typeof childCount === 'number' && childCount > 0;
+
+  const canOpenQuest = Boolean(onOpenQuest);
+  const ariaLabel = canOpenQuest ? `Open Quest details for ${name}` : name;
+
+  const handleOpenQuest = onOpenQuest ? () => onOpenQuest(questId) : undefined;
+
   const renderState = (): ReactNode => {
     if (!state) {
       return null;
@@ -32,7 +41,7 @@ const QuestCard = ({
 
     return (
       <span
-        className={`flex items-center gap-1 text-xs font-medium ${questCardSecondaryTextStyles()}`}
+        className={`flex items-center gap-1 text-xs font-medium ${secondaryTextStyles}`}
       >
         <span aria-hidden="true">{QUEST_TREE_STATE_ICON[state]}</span>
         <span>{QUEST_TREE_STATE_SHORT_LABELS[state]}</span>
@@ -42,22 +51,17 @@ const QuestCard = ({
   };
 
   const renderMeta = (): ReactNode => {
-    const hasMeta =
-      Boolean(contextLabel) ||
-      Boolean(npcName) ||
-      (typeof childCount === 'number' && childCount > 0);
+    const hasMeta = Boolean(contextLabel) || Boolean(npcName) || hasChildQuests;
 
     if (!hasMeta) {
       return null;
     }
 
     return (
-      <div
-        className={`flex flex-col gap-0.5 text-xs ${questCardSecondaryTextStyles()}`}
-      >
+      <div className={`flex flex-col gap-0.5 text-xs ${secondaryTextStyles}`}>
         {contextLabel && <span>{contextLabel}</span>}
         {npcName && <span>Quest Giver: {npcName}</span>}
-        {typeof childCount === 'number' && childCount > 0 && (
+        {hasChildQuests && (
           <span>
             {childCount} {childCount === 1 ? 'child Quest' : 'child Quests'}
           </span>
@@ -66,49 +70,25 @@ const QuestCard = ({
     );
   };
 
-  const renderCardContent = (): ReactNode => (
-    <>
+  return (
+    <VariantCard
+      variant={variant}
+      aria_label={ariaLabel}
+      on_click={handleOpenQuest}
+    >
       <i
-        className={`ra ra-scroll-unfurled text-2xl ${questCardSecondaryTextStyles()}`}
+        className={`ra ra-scroll-unfurled text-2xl ${secondaryTextStyles}`}
         aria-hidden="true"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span
-          className={`text-sm font-semibold break-words ${questCardPrimaryTextStyles()}`}
-        >
-          {name}
-        </span>
+        <span className="text-sm font-semibold break-words">{name}</span>
         {kindLabel && (
-          <span className={`text-xs ${questCardSecondaryTextStyles()}`}>
-            {kindLabel}
-          </span>
+          <span className={`text-xs ${secondaryTextStyles}`}>{kindLabel}</span>
         )}
         {renderState()}
         {renderMeta()}
       </div>
-    </>
-  );
-
-  if (onOpenQuest) {
-    return (
-      <button
-        type="button"
-        onClick={() => onOpenQuest(questId)}
-        aria-label={`Open Quest details for ${name}`}
-        className={`${questCardBaseStyles()} ${questCardThemeStyles()} ${questCardBorderStyles(state)} ${questCardFocusRingStyles()}`}
-      >
-        {renderCardContent()}
-      </button>
-    );
-  }
-
-  return (
-    <article
-      aria-label={name}
-      className={`${questCardBaseStyles()} ${questCardThemeStyles()} ${questCardBorderStyles(state)}`}
-    >
-      {renderCardContent()}
-    </article>
+    </VariantCard>
   );
 };
 

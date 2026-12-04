@@ -2,6 +2,9 @@ import { match } from 'ts-pattern';
 
 import { CardVariant } from '../../enums/variant-card-variant';
 
+const questThemeStyles =
+  'bg-glacier-100 text-glacier-900 hover:bg-glacier-200 dark:bg-glacier-100 dark:text-glacier-900 dark:hover:bg-glacier-200';
+
 export const variantStyles = (variant: CardVariant): string =>
   match(variant)
     .with(
@@ -23,6 +26,26 @@ export const variantStyles = (variant: CardVariant): string =>
       CardVariant.LOCATION,
       () =>
         'border-emerald-700 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 dark:border-emerald-500 dark:bg-emerald-950 dark:text-emerald-100 dark:hover:bg-emerald-900'
+    )
+    .with(
+      CardVariant.QUEST,
+      () => `border-glacier-800 dark:border-glacier-500 ${questThemeStyles}`
+    )
+    .with(
+      CardVariant.QUEST_COMPLETED,
+      () => `border-emerald-700 dark:border-emerald-500 ${questThemeStyles}`
+    )
+    .with(
+      CardVariant.QUEST_PARENT_LOCKED,
+      () => `border-rose-700 dark:border-rose-500 ${questThemeStyles}`
+    )
+    .with(
+      CardVariant.QUEST_PREREQUISITE_LOCKED,
+      () => `border-marigold-800 dark:border-marigold-500 ${questThemeStyles}`
+    )
+    .with(
+      CardVariant.QUEST_AVAILABLE,
+      () => `border-danube-800 dark:border-danube-500 ${questThemeStyles}`
     )
     .otherwise(() => '');
 
@@ -47,6 +70,15 @@ export const interactiveVariantStyles = (variant: CardVariant): string =>
       CardVariant.LOCATION,
       () => 'focus-visible:ring-emerald-500 dark:focus-visible:ring-emerald-300'
     )
+    .with(
+      CardVariant.QUEST,
+      CardVariant.QUEST_COMPLETED,
+      CardVariant.QUEST_PARENT_LOCKED,
+      CardVariant.QUEST_PREREQUISITE_LOCKED,
+      CardVariant.QUEST_AVAILABLE,
+      () =>
+        'rounded-sm focus-visible:ring-glacier-500 dark:focus-visible:ring-glacier-500'
+    )
     .otherwise(() => '');
 
 export const secondaryTextVariantStyles = (variant: CardVariant): string =>
@@ -58,4 +90,12 @@ export const secondaryTextVariantStyles = (variant: CardVariant): string =>
       () => 'text-taupe-gray-700 dark:text-taupe-gray-300'
     )
     .with(CardVariant.LOCATION, () => 'text-emerald-700 dark:text-emerald-200')
+    .with(
+      CardVariant.QUEST,
+      CardVariant.QUEST_COMPLETED,
+      CardVariant.QUEST_PARENT_LOCKED,
+      CardVariant.QUEST_PREREQUISITE_LOCKED,
+      CardVariant.QUEST_AVAILABLE,
+      () => 'text-glacier-700 dark:text-glacier-700'
+    )
     .otherwise(() => '');

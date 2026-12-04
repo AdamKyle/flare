@@ -1,21 +1,20 @@
 import React, { ReactNode } from 'react';
 
 import NpcQuestRelationshipCardProps from './types/npc-quest-relationship-card-props';
-import {
-  questCardBaseStyles,
-  questCardBorderStyles,
-  questCardFocusRingStyles,
-  questCardPrimaryTextStyles,
-  questCardSecondaryTextStyles,
-  questCardThemeStyles,
-} from '../../../game/reusable-components/quest/styles/quest-card-styles';
+import { questCardFocusRingStyles } from '../../../game/reusable-components/quest/styles/quest-card-styles';
 import { NpcQuestRelatedItemDefinition } from '../api/definitions/npc-quest-definition';
+
+import { CardVariant } from 'ui/cards/enums/variant-card-variant';
+import { secondaryTextVariantStyles } from 'ui/cards/styles/variant-card/variant-styles';
+import VariantCard from 'ui/cards/variant-card';
 
 const NpcQuestRelationshipCard = ({
   quest,
   on_open_quest: onOpenQuest,
   on_open_item: onOpenItem,
 }: NpcQuestRelationshipCardProps): ReactNode => {
+  const secondaryTextStyles = secondaryTextVariantStyles(CardVariant.QUEST);
+
   const renderItemLink = (
     label: string,
     item: NpcQuestRelatedItemDefinition | null
@@ -30,7 +29,7 @@ const NpcQuestRelationshipCard = ({
         <button
           type="button"
           onClick={() => onOpenItem(item.id, item.name)}
-          className={`text-danube-700 hover:text-danube-600 decoration-danube-400 font-medium underline underline-offset-2 ${questCardFocusRingStyles()}`}
+          className={`text-danube-700 hover:text-danube-600 decoration-danube-400 dark:text-danube-700 dark:hover:text-danube-600 dark:decoration-danube-400 font-medium underline underline-offset-2 ${questCardFocusRingStyles()}`}
         >
           {item.name}
         </button>
@@ -42,14 +41,10 @@ const NpcQuestRelationshipCard = ({
     const content = (
       <>
         <i
-          className={`ra ra-scroll-unfurled text-2xl ${questCardSecondaryTextStyles()}`}
+          className={`ra ra-scroll-unfurled text-2xl ${secondaryTextStyles}`}
           aria-hidden="true"
         />
-        <span
-          className={`text-sm font-semibold break-words ${questCardPrimaryTextStyles()}`}
-        >
-          {quest.name}
-        </span>
+        <span className="text-sm font-semibold break-words">{quest.name}</span>
       </>
     );
 
@@ -70,21 +65,19 @@ const NpcQuestRelationshipCard = ({
   };
 
   return (
-    <article
-      className={`${questCardBaseStyles()} ${questCardThemeStyles()} ${questCardBorderStyles()}`}
-    >
+    <VariantCard variant={CardVariant.QUEST} aria_label={quest.name}>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {renderQuestAction()}
 
         <div
-          className={`flex flex-wrap gap-x-4 gap-y-1 text-xs ${questCardSecondaryTextStyles()}`}
+          className={`flex flex-wrap gap-x-4 gap-y-1 text-xs ${secondaryTextStyles}`}
         >
           {renderItemLink('Required', quest.required_item)}
           {renderItemLink('Secondary', quest.secondary_required_item)}
           {renderItemLink('Reward', quest.reward_item)}
         </div>
       </div>
-    </article>
+    </VariantCard>
   );
 };
 
