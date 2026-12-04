@@ -1,9 +1,7 @@
-import clsx from 'clsx';
 import { isEmpty } from 'lodash';
 import React, { ReactNode } from 'react';
 
-import BaseUsableItemDefinition from '../../../../api-definitions/items/usable-item-definitions/base-usable-item-definition';
-import { backpackItemTextColors } from '../../../character-sheet/partials/character-inventory/styles/backpack-item-styles';
+import UsableItemCardContentProps from './types/usable-item-card-content-props';
 
 const miscSkillModifierLabels = {
   increase_skill_bonus_by: 'Skill Bonus Increase',
@@ -21,63 +19,43 @@ const baseModifiersLabels = {
 type MiscSkillModKey = keyof typeof miscSkillModifierLabels;
 type BaseModKey = keyof typeof baseModifiersLabels;
 
-interface UsableItemCardContentProps {
-  item: BaseUsableItemDefinition;
-}
+const miscSkillModifierKeys: MiscSkillModKey[] = [
+  'increase_skill_bonus_by',
+  'increase_skill_training_bonus_by',
+  'fight_time_out_mod_bonus',
+  'move_time_out_mod_bonus',
+];
+
+const baseModifierKeys: BaseModKey[] = [
+  'base_ac_mod',
+  'base_damage_mod',
+  'base_healing_mod',
+];
 
 const UsableItemCardContent = ({
   item,
+  details_id,
 }: UsableItemCardContentProps): ReactNode => {
-  const itemColor = backpackItemTextColors(item);
-
   const joinWithPipes = (parts: ReactNode[]): ReactNode[] =>
     parts
       .filter(Boolean)
       .flatMap((part, index) => (index > 0 ? [' | ', part] : [part]));
 
-  const renderSkillDetails = (): ReactNode => {
-    const miscSkillModifiers = Object.keys(
-      miscSkillModifierLabels
-    ) as MiscSkillModKey[];
-    if (isEmpty(miscSkillModifiers)) return null;
-
-    const visible = miscSkillModifiers.filter(
-      (mod) => item[mod] != null && item[mod]! > 0
-    );
-    if (isEmpty(visible)) return null;
+  const renderModifierGroup = <Key extends MiscSkillModKey | BaseModKey>(
+    effectLabel: string,
+    modifierKeys: Key[],
+    labels: Record<Key, string>
+  ): ReactNode => {
+    const visibleKeys = modifierKeys.filter((mod) => (item[mod] ?? 0) > 0);
+    if (isEmpty(visibleKeys)) return null;
 
     const parts: ReactNode[] = [
-      <span key="label-effects-train">
-        <strong>Effects</strong>: Training Skills
+      <span key={'label-effects-' + effectLabel}>
+        <strong>Effects</strong>: {effectLabel}
       </span>,
-      ...visible.map((mod) => (
+      ...visibleKeys.map((mod) => (
         <span key={mod}>
-          <strong>{miscSkillModifierLabels[mod]}</strong>:{' '}
-          {((item[mod] ?? 0) * 100).toFixed(2)}%
-        </span>
-      )),
-    ];
-
-    return <>{joinWithPipes(parts)}</>;
-  };
-
-  const renderBaseModifierDetails = (): ReactNode => {
-    const baseMods = Object.keys(baseModifiersLabels) as BaseModKey[];
-    if (isEmpty(baseMods)) return null;
-
-    const visible = baseMods.filter(
-      (mod) => item[mod] != null && item[mod]! > 0
-    );
-    if (isEmpty(visible)) return null;
-
-    const parts: ReactNode[] = [
-      <span key="label-effects-base">
-        <strong>Effects</strong>: Base Modifiers
-      </span>,
-      ...visible.map((mod) => (
-        <span key={mod}>
-          <strong>{baseModifiersLabels[mod]}</strong>:{' '}
-          {((item[mod] ?? 0) * 100).toFixed(2)}%
+          <strong>{labels[mod]}</strong>: {((item[mod] ?? 0) * 100).toFixed(2)}%
         </span>
       )),
     ];
@@ -145,12 +123,21 @@ const UsableItemCardContent = ({
     if (!item.lasts_for) return null;
 
     const parts: ReactNode[] = [
-      renderSkillDetails(),
-      renderBaseModifierDetails(),
+      renderModifierGroup(
+        'Training Skills',
+        miscSkillModifierKeys,
+        miscSkillModifierLabels
+      ),
+      renderModifierGroup(
+        'Base Modifiers',
+        baseModifierKeys,
+        baseModifiersLabels
+      ),
       renderStatModifierDetails(),
-    ].filter(Boolean) as ReactNode[];
+    ];
 
-    if (isEmpty(parts)) return null;
+    const hasUsableDetails = parts.some(Boolean);
+    if (!hasUsableDetails) return null;
 
     return <>{joinWithPipes(parts)}</>;
   };
@@ -164,20 +151,23 @@ const UsableItemCardContent = ({
       renderUsableDetails(),
       renderHolyLevel(),
       renderDamagesKingdoms(),
-    ].filter(Boolean) as ReactNode[];
+    ];
 
     return <>{joinWithPipes(parts)}</>;
   };
 
   return (
     <>
-      <i className="ra ra-bone-knife text-2xl text-gray-800 dark:text-gray-600" />
-      <div className="text-left">
-        <div className={clsx('text-lg font-semibold', itemColor)}>
-          {item.name}
+      <i
+        className="ra ra-bone-knife text-2xl text-gray-800 dark:text-gray-600"
+        aria-hidden="true"
+      />
+      <div>
+        <div className="text-lg font-semibold">{item.name}</div>
+        <p className="my-2">{item.description}</p>
+        <div id={details_id} className="text-sm">
+          {renderItemDetails()}
         </div>
-        <p className={clsx('my-2', itemColor)}>{item.description}</p>
-        <div className={clsx('text-sm', itemColor)}>{renderItemDetails()}</div>
       </div>
     </>
   );

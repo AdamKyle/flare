@@ -1,32 +1,27 @@
-import clsx from 'clsx';
 import React from 'react';
 
 import UsableItemProps from './types/usable-item-props';
 import UsableItemCardContent from './usable-item-card-content';
-import {
-  backpackBaseItemStyles,
-  backpackBorderStyles,
-  backpackButtonBackground,
-  backpackFocusRingStyles,
-} from '../../../character-sheet/partials/character-inventory/styles/backpack-item-styles';
+import { resolveItemCardVariant } from './utils/resolve-item-card-variant';
+
+import VariantCard from 'ui/cards/variant-card';
 
 const UsableItem = ({ item, on_click }: UsableItemProps) => {
+  const detailsId = 'usable-item-details-' + item.item_id;
+
   const handleClickItem = () => {
     on_click(item.item_id);
   };
 
   return (
-    <button
-      className={clsx(
-        backpackBaseItemStyles(),
-        backpackFocusRingStyles(item),
-        backpackBorderStyles(item),
-        backpackButtonBackground(item)
-      )}
-      onClick={handleClickItem}
+    <VariantCard
+      variant={resolveItemCardVariant(item)}
+      aria_label={item.name}
+      aria_describedby={detailsId}
+      on_click={handleClickItem}
     >
-      <UsableItemCardContent item={item} />
-    </button>
+      <UsableItemCardContent item={item} details_id={detailsId} />
+    </VariantCard>
   );
 };
 
