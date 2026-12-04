@@ -36,4 +36,5 @@ export enum CardVariant {
   QUEST_ITEM_RELATIONSHIP,
   CURRENCY_CACHE,
   ADMIN_ROLLED_GEM,
+  PLAYER,
 }

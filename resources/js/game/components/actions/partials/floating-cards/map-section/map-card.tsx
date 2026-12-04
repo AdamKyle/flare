@@ -229,7 +229,7 @@ const MapCard = () => {
   }
 
   const handleOpenMapPlayersSidePeek = (): void => {
-    openMapPlayers(characterData.map_name);
+    openMapPlayers(characterData.map_name, characterPosition);
   };
 
   const mapTabContentProps = {

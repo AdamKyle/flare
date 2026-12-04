@@ -5,7 +5,9 @@ import { Map } from '../event-types/map';
 import UseEmitCharacterPosition from './definitions/use-emit-character-position';
 import CharacterMapPosition from '../types/character-map-position';
 
-export const useEmitCharacterPosition = (): UseEmitCharacterPosition => {
+export const useEmitCharacterPosition = (
+  initialPosition: CharacterMapPosition = { x: 0, y: 0 }
+): UseEmitCharacterPosition => {
   const eventSystem = useEventSystem();
 
   const characterPositionEmitter = eventSystem.fetchOrCreateEventEmitter<{
@@ -13,7 +15,7 @@ export const useEmitCharacterPosition = (): UseEmitCharacterPosition => {
   }>(Map.CHARACTER_POSITION);
 
   const [characterPosition, setCharacterPosition] =
-    useState<CharacterMapPosition>({ x: 0, y: 0 });
+    useState<CharacterMapPosition>(initialPosition);
 
   useEffect(() => {
     const updateCharacterPosition = (characterPosition: CharacterMapPosition) =>
