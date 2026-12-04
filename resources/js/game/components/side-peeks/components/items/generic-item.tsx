@@ -4,16 +4,12 @@ import React, { ReactNode } from 'react';
 import ReadOnlyItemCard from './read-only-item-card';
 import GenericItemComponentProps from './types/generic-item-component-props';
 import { isQuestItem } from './utils/is-quest-item';
+import { resolveItemCardVariant } from './utils/resolve-item-card-variant';
 import { EquippableItemWithBase } from '../../../../api-definitions/items/equippable-item-definitions/base-equippable-item-definition';
 import BaseQuestItemDefinition from '../../../../api-definitions/items/quest-item-definitions/base-quest-item-definition';
 import { InventoryItemTypes } from '../../../character-sheet/partials/character-inventory/enums/inventory-item-types';
-import {
-  backpackBaseItemStyles,
-  backpackBorderStyles,
-  backpackButtonBackground,
-  backpackFocusRingStyles,
-  backpackItemTextColors,
-} from '../../../character-sheet/partials/character-inventory/styles/backpack-item-styles';
+
+import VariantCard from 'ui/cards/variant-card';
 
 const GenericItem = ({
   item,
@@ -24,9 +20,7 @@ const GenericItem = ({
   is_selectable = true,
   quest_item_ownership_state: questItemOwnershipState,
 }: GenericItemComponentProps): ReactNode => {
-  const itemColor = backpackItemTextColors(item);
   const checkboxId = 'select-' + item.slot_id;
-  const titleId = 'item-title-' + item.slot_id;
   const detailsId = 'item-details-' + item.slot_id;
 
   const handleViewItem = () => {
@@ -114,7 +108,7 @@ const GenericItem = ({
       item_id={questItem.item_id}
       name={questItem.name}
       description={questItem.description}
-      effect={questItem.effect ? questItem.effect : null}
+      effect={questItem.effect}
       usable={questItem.usable}
       ownership_state={questItemOwnershipState}
       on_click={handleViewItem}
@@ -138,36 +132,24 @@ const GenericItem = ({
     >
       {renderCheckbox()}
 
-      <button
-        type="button"
-        className={clsx(
-          backpackBaseItemStyles(),
-          backpackFocusRingStyles(item),
-          backpackBorderStyles(item),
-          backpackButtonBackground(item),
-          'w-full'
-        )}
-        onClick={handleViewItem}
-        aria-labelledby={titleId}
-        aria-describedby={detailsId}
+      <VariantCard
+        variant={resolveItemCardVariant(item)}
+        aria_label={item.name}
+        aria_describedby={detailsId}
+        on_click={handleViewItem}
       >
         <i
           className="ra ra-bone-knife text-2xl text-gray-800 dark:text-gray-600"
           aria-hidden="true"
         />
-        <div className="text-left">
-          <div
-            id={titleId}
-            className={clsx('text-lg font-semibold', itemColor)}
-          >
-            {item.name}
-          </div>
-          <p className={clsx('my-2', itemColor)}>{item.description}</p>
-          <div id={detailsId} className={clsx('text-sm', itemColor)}>
+        <div>
+          <div className="text-lg font-semibold">{item.name}</div>
+          <p className="my-2">{item.description}</p>
+          <div id={detailsId} className="text-sm">
             {renderEquippableDetails(item)}
           </div>
         </div>
-      </button>
+      </VariantCard>
     </div>
   );
 };
