@@ -1,12 +1,14 @@
 import ApiErrorAlert from 'api-handler/components/api-error-alert';
 import React, { ReactNode, useEffect, useState } from 'react';
 
+import MapPlayersChangedBanner from './map-players-changed-banner';
 import MapPlayersListItem from './map-players-list-item';
 import MapPlayersListProps from './types/map-players-list-props';
 import { useDebouncedValue } from '../../../../../../utils/hooks/use-debounced-value';
 import { useInfiniteScroll } from '../../../../../../utils/hooks/use-infinite-scroll';
 import MapPlayerDefinition from '../../../../map-section/api/definitions/map-player-definition';
 import { useFetchMapPlayers } from '../../../../map-section/api/hooks/use-fetch-map-players';
+import { useMapPlayersChanged } from '../hooks/use-map-players-changed';
 import { removeDuplicateMapPlayers } from '../utils/remove-duplicate-map-players';
 
 import { formatNumberWithCommas } from 'game-utils/format-number';
@@ -21,9 +23,11 @@ const UNABLE_TO_LOAD_MORE_PLAYERS_MESSAGE =
   'Unable to load more players on this map.';
 const NOBODY_ELSE_MESSAGE = 'Nobody else is on this map right now.';
 const NO_MATCHING_PLAYERS_MESSAGE = 'No players match your search.';
+const LIST_CHANGED_MESSAGE = 'The player list has changed.';
 
 const MapPlayersList = ({
   character_id: characterId,
+  game_map_id: gameMapId,
 }: MapPlayersListProps): ReactNode => {
   const {
     data,
@@ -33,8 +37,13 @@ const MapPlayersList = ({
     response,
     searchText,
     onEndReached,
+    setPage,
+    setRefresh,
     setSearchText,
   } = useFetchMapPlayers(characterId);
+  const { hasChanged, resetBaseline } = useMapPlayersChanged({
+    game_map_id: gameMapId,
+  });
   const { handleScroll } = useInfiniteScroll({ on_end_reached: onEndReached });
   const [searchInput, setSearchInput] = useState('');
   const debouncedSearchInput = useDebouncedValue(searchInput);
@@ -57,7 +66,18 @@ const MapPlayersList = ({
   const announcement = hasNoPlayers
     ? ''
     : `${formatNumberWithCommas(playerCount)} ${playerNoun} shown`;
-  const statusAnnouncement = showEmptyState ? emptyStateMessage : announcement;
+  const loadStatusAnnouncement = showEmptyState
+    ? emptyStateMessage
+    : announcement;
+  const statusAnnouncement = hasChanged
+    ? LIST_CHANGED_MESSAGE
+    : loadStatusAnnouncement;
+
+  const handleRefreshPlayers = (): void => {
+    resetBaseline();
+    setPage(1);
+    setRefresh((previous) => !previous);
+  };
 
   useEffect(() => {
     setSearchText(debouncedSearchInput.trim());
@@ -66,6 +86,14 @@ const MapPlayersList = ({
   const renderPlayer = (player: MapPlayerDefinition): ReactNode => (
     <MapPlayersListItem key={player.name} player={player} />
   );
+
+  const renderChangedBanner = (): ReactNode => {
+    if (!hasChanged) {
+      return null;
+    }
+
+    return <MapPlayersChangedBanner on_refresh={handleRefreshPlayers} />;
+  };
 
   const renderSearch = (): ReactNode => {
     if (!showSearch) {
@@ -128,6 +156,7 @@ const MapPlayersList = ({
       <p className="sr-only" aria-live="polite">
         {statusAnnouncement}
       </p>
+      {renderChangedBanner()}
       {renderSearch()}
       {renderBody()}
     </div>

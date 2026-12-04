@@ -34,7 +34,11 @@ const MapPlayersSidePeek = ({
         y_position={characterPosition.y}
       />
       <Separator />
-      <MapPlayersList character_id={character.id} />
+      <MapPlayersList
+        key={character.game_map_id}
+        character_id={character.id}
+        game_map_id={character.game_map_id}
+      />
     </div>
   );
 };
