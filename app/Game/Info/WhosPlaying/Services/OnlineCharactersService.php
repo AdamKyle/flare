@@ -3,7 +3,9 @@
 namespace App\Game\Info\WhosPlaying\Services;
 
 use App\Flare\Models\UserLoginDuration;
+use App\Game\Info\WhosPlaying\Contracts\OnlineCharactersQuery;
 use App\Game\Info\WhosPlaying\Contracts\OnlineMapPlayersQuery;
+use App\Game\Info\WhosPlaying\Values\OnlineCharacterRow;
 use App\Game\Info\WhosPlaying\Values\OnlineMapPlayer;
 use App\Game\Info\WhosPlaying\Values\OnlineMapPlayersPage;
 use App\Game\Info\WhosPlaying\Values\WhosPlayingPeriod;
@@ -12,7 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 
-class OnlineCharactersService implements OnlineMapPlayersQuery
+class OnlineCharactersService implements OnlineCharactersQuery, OnlineMapPlayersQuery
 {
     /**
      * Paginate the characters online right now, or the characters ranked by time played over the period.
@@ -50,6 +52,22 @@ class OnlineCharactersService implements OnlineMapPlayersQuery
             ->selectRaw('maps.game_map_id, COUNT(*) as total')
             ->groupBy('maps.game_map_id')
             ->pluck('total', 'game_map_id')
+            ->all();
+    }
+
+    /**
+     * Return every character online right now from its latest open session, the most recent login first.
+     *
+     * @return array
+     */
+    public function characters(): array
+    {
+        return $this->latestOpenSessionsQuery()
+            ->with(['user.character.map.gameMap'])
+            ->orderByDesc('user_login_durations.logged_in_at')
+            ->orderByDesc('user_login_durations.id')
+            ->get()
+            ->map(fn (UserLoginDuration $login): OnlineCharacterRow => $this->toRow($login))
             ->all();
     }
 
@@ -123,6 +141,27 @@ class OnlineCharactersService implements OnlineMapPlayersQuery
         return $this->latestOpenSessionsQuery()
             ->join('characters', 'characters.user_id', '=', 'user_login_durations.user_id')
             ->join('maps', 'maps.character_id', '=', 'characters.id');
+    }
+
+    /**
+     * Turn an open session into the row describing the character who is online.
+     *
+     * @param UserLoginDuration $login
+     * @return OnlineCharacterRow
+     */
+    private function toRow(UserLoginDuration $login): OnlineCharacterRow
+    {
+        $character = $login->user->character;
+
+        return new OnlineCharacterRow(
+            $login->user->email,
+            $character->name,
+            $character->level,
+            $character->map?->gameMap?->name,
+            $login->logged_in_at->toImmutable(),
+            $login->last_activity->toImmutable(),
+            $login->last_heart_beat->toImmutable(),
+        );
     }
 
     /**

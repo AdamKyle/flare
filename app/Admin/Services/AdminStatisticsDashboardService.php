@@ -11,11 +11,18 @@ use App\Flare\Models\QuestsCompleted;
 use App\Flare\Models\User;
 use App\Flare\Models\UserLoginDuration;
 use App\Flare\Models\UserSiteAccessStatistics;
+use App\Game\Info\WhosPlaying\Contracts\OnlineCharactersQuery;
+use App\Game\Info\WhosPlaying\Values\OnlineCharacterRow;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class AdminStatisticsDashboardService
 {
+    /**
+     * @param OnlineCharactersQuery $onlineCharactersQuery
+     */
+    public function __construct(private readonly OnlineCharactersQuery $onlineCharactersQuery) {}
+
     /**
      * Build the full Admin statistics dashboard payload.
      *
@@ -250,35 +257,21 @@ class AdminStatisticsDashboardService
     }
 
     /**
-     * Build the list of characters whose open login session has a heartbeat within the session lifetime.
+     * Build the list of characters online right now from the shared online characters query.
      *
      * @return array
      */
     private function onlineCharacters(): array
     {
-        return UserLoginDuration::with(['user.character.map.gameMap'])
-            ->whereNull('duration_in_seconds')
-            ->whereNull('logged_out_at')
-            ->whereNotNull('last_heart_beat')
-            ->where('last_heart_beat', '>=', Carbon::now()->subMinutes(config('session.lifetime')))
-            ->latest('logged_in_at')
-            ->get()
-            ->filter(fn (UserLoginDuration $duration) => ! is_null($duration->user?->character))
-            ->map(function (UserLoginDuration $duration) {
-                $character = $duration->user->character;
-
-                return [
-                    'character_name' => $character->name,
-                    'user_name' => $duration->user->email,
-                    'level' => (int) $character->level,
-                    'map' => $character->map?->gameMap?->name,
-                    'logged_in_at' => $duration->logged_in_at?->toIso8601String(),
-                    'last_activity' => $duration->last_activity?->toIso8601String(),
-                    'last_heart_beat' => $duration->last_heart_beat?->toIso8601String(),
-                ];
-            })
-            ->values()
-            ->toArray();
+        return array_map(fn (OnlineCharacterRow $row): array => [
+            'character_name' => $row->characterName,
+            'user_name' => $row->email,
+            'level' => $row->level,
+            'map' => $row->map,
+            'logged_in_at' => $row->loggedInAt->toIso8601String(),
+            'last_activity' => $row->lastActivity->toIso8601String(),
+            'last_heart_beat' => $row->lastHeartBeat->toIso8601String(),
+        ], $this->onlineCharactersQuery->characters());
     }
 
     /**
@@ -430,7 +423,7 @@ class AdminStatisticsDashboardService
             'average_login_duration' => 'Raw database average from completed user_login_durations rows only; open sessions with null duration are excluded. Unit is minutes.',
             'login_participation' => 'Raw database percentage of distinct non-admin users with at least one user_login_durations.logged_in_at inside each window divided by the total non-admin user count.',
             'today_login_count' => 'Raw database count of distinct users with user_login_durations.logged_in_at grouped by hour for the current day.',
-            'online_characters' => 'Raw database list based on open user_login_durations rows where duration_in_seconds and logged_out_at are null and last_heart_beat is within the session lifetime.',
+            'online_characters' => 'Characters online right now from the shared online characters query: the latest open user_login_durations session of each user who has a character, where duration_in_seconds and logged_out_at are null and last_heart_beat is within the session lifetime, most recent login first.',
             'inactive_user_deletions' => 'Raw database count of users deleted by the inactive-user cleanup command, recorded in inactive_user_deletion_statistics.',
             'reincarnation_stats' => 'Raw database top character list ordered by characters.times_reincarnated.',
             'quest_completion_stats' => 'Raw database top quest completions using quests_completed.quest_id.',
