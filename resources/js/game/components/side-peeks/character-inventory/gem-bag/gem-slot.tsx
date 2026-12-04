@@ -1,15 +1,15 @@
 import clsx from 'clsx';
 import React, { ReactNode } from 'react';
 
+import { resolveGemSlotCardVariant } from './utils/resolve-gem-slot-card-variant';
 import CharacterGemCompactSummary from '../../../../reusable-components/character-gem/character-gem-compact-summary';
-import { backpackBaseItemStyles } from '../../../character-sheet/partials/character-inventory/styles/backpack-item-styles';
 import {
-  gemSlotBorderStyles,
-  gemSlotButtonBackgroundColor,
   gemSlotFocusRingStyles,
   gemSlotTextColor,
 } from '../../../character-sheet/partials/character-inventory/styles/gem-slot-styles';
 import GemSlotProps from '../../../character-sheet/partials/character-inventory/types/gem-slot-props';
+
+import VariantCard from 'ui/cards/variant-card';
 
 const GemSlot = ({ gem_slot, on_view_gem }: GemSlotProps): ReactNode => {
   const itemColor = gemSlotTextColor(gem_slot);
@@ -19,13 +19,9 @@ const GemSlot = ({ gem_slot, on_view_gem }: GemSlotProps): ReactNode => {
   };
 
   return (
-    <div
-      className={clsx(
-        backpackBaseItemStyles(),
-        'relative',
-        gemSlotBorderStyles(gem_slot),
-        gemSlotButtonBackgroundColor(gem_slot)
-      )}
+    <VariantCard
+      variant={resolveGemSlotCardVariant(gem_slot)}
+      aria_label={gem_slot.name}
     >
       <button
         type="button"
@@ -48,7 +44,7 @@ const GemSlot = ({ gem_slot, on_view_gem }: GemSlotProps): ReactNode => {
           <CharacterGemCompactSummary modifiers={gem_slot.modifiers} />
         </div>
       </div>
-    </div>
+    </VariantCard>
   );
 };
 

@@ -8,6 +8,8 @@ const marigoldItemStyles =
 const glacierThemeStyles =
   'bg-glacier-100 text-glacier-900 hover:bg-glacier-200 dark:bg-glacier-100 dark:text-glacier-900 dark:hover:bg-glacier-200';
 
+const itemRowLayoutStyles = 'items-center space-x-4 my-4';
+
 export const layoutVariantStyles = (variant: CardVariant): string =>
   match(variant)
     .with(
@@ -23,7 +25,14 @@ export const layoutVariantStyles = (variant: CardVariant): string =>
       CardVariant.ITEM_CURRENCY_CACHE,
       CardVariant.ITEM_USABLE,
       CardVariant.ITEM_DEFAULT,
-      () => 'items-center space-x-4 my-4'
+      () => itemRowLayoutStyles
+    )
+    .with(
+      CardVariant.GEM_SLOT_TIER_TWO,
+      CardVariant.GEM_SLOT_TIER_THREE,
+      CardVariant.GEM_SLOT_TIER_FOUR,
+      CardVariant.GEM_SLOT_DEFAULT,
+      () => `relative ${itemRowLayoutStyles}`
     )
     .otherwise(() => 'items-start gap-3 transition-colors');
 
@@ -180,6 +189,26 @@ export const variantStyles = (variant: CardVariant): string =>
       CardVariant.ITEM_DEFAULT,
       () =>
         'border-gray-800 bg-gray-100 text-gray-900 hover:bg-gray-200 dark:border-gray-500 dark:bg-gray-200 dark:text-gray-900 dark:hover:bg-gray-300'
+    )
+    .with(
+      CardVariant.GEM_SLOT_TIER_TWO,
+      () =>
+        'border-green-800 bg-green-200 hover:bg-green-300 dark:border-green-500 dark:bg-green-100 dark:hover:bg-green-200'
+    )
+    .with(
+      CardVariant.GEM_SLOT_TIER_THREE,
+      () =>
+        'border-amber-800 bg-amber-200 hover:bg-amber-300 dark:border-amber-500 dark:bg-amber-100 dark:hover:bg-amber-200'
+    )
+    .with(
+      CardVariant.GEM_SLOT_TIER_FOUR,
+      () =>
+        'border-marigold-800 bg-marigold-200 hover:bg-marigold-300 dark:border-marigold-500 dark:bg-marigold-100 dark:hover:bg-marigold-200'
+    )
+    .with(
+      CardVariant.GEM_SLOT_DEFAULT,
+      () =>
+        'border-gray-800 bg-gray-200 hover:bg-gray-300 dark:border-gray-500 dark:bg-gray-200 dark:hover:bg-gray-300'
     )
     .otherwise(() => '');
 
