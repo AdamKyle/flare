@@ -8,14 +8,6 @@ Route::middleware(['auth', 'is.admin'])->group(function () {
     Route::put('/admin/guide-quests/{guideQuest}/walkthrough', ['uses' => 'Api\GuideQuests\GuideQuestsController@storeWalkthrough']);
     Route::get('/admin/chat-messages', ['uses' => 'Api\AdminMessagesController@index']);
 
-    Route::get('/admin/site-statistics/all-time-sign-in', ['uses' => 'Api\SiteAccessStatisticsController@fetchLoggedInAllTime']);
-    Route::get('/admin/site-statistics/all-time-register', ['uses' => 'Api\SiteAccessStatisticsController@fetchRegisteredAllTime']);
-    Route::get('/admin/site-statistics/quest-completion', ['uses' => 'Api\SiteAccessStatisticsController@fetchCompletedQuests']);
-    Route::get('/admin/site-statistics/other-stats', ['uses' => 'Api\SiteAccessStatisticsController@otherDetails']);
-    Route::get('/admin/site-statistics/reincarnation', ['uses' => 'Api\SiteAccessStatisticsController@fetchReincarnationChart']);
-    Route::get('/admin/site-statistics/character-total-gold', ['uses' => 'Api\SiteAccessStatisticsController@getTotalGoldIncludingKingdomsForCharacters']);
-    Route::get('/admin/site-statistics/login-duration', ['uses' => 'Api\SiteAccessStatisticsController@getLoginDurationDetails']);
-    Route::get('/admin/site-statistics/characters-online', ['uses' => 'Api\SiteAccessStatisticsController@getUsersCurrentlyOnline']);
     Route::get('/admin/statistics/dashboard-data', ['uses' => 'StatisticsController@dashboardData']);
 
     Route::get('/admin/info-section/page', ['uses' => 'Api\InformationController@getPage']);

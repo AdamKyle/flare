@@ -18,7 +18,6 @@ use App\Admin\Services\ItemAffixService;
 use App\Admin\Services\LogReader;
 use App\Admin\Services\MonitoredBugReportService;
 use App\Admin\Services\QuestService;
-use App\Admin\Services\SiteStatisticsService;
 use App\Admin\Services\SuggestionAndBugsService;
 use App\Admin\Services\UserService;
 use Illuminate\Support\ServiceProvider as ApplicationServiceProvider;
@@ -26,7 +25,9 @@ use Illuminate\Support\ServiceProvider as ApplicationServiceProvider;
 class ServiceProvider extends ApplicationServiceProvider
 {
     /**
-     * Register any application services.
+     * Register the admin module's container bindings and console commands.
+     *
+     * @return void
      */
     public function register(): void
     {
@@ -66,10 +67,6 @@ class ServiceProvider extends ApplicationServiceProvider
             return new FeedbackService;
         });
 
-        $this->app->bind(SiteStatisticsService::class, function () {
-            return new SiteStatisticsService;
-        });
-
         $this->app->bind(AdminMonitoringService::class, function () {
             return new AdminMonitoringService;
         });
@@ -89,7 +86,9 @@ class ServiceProvider extends ApplicationServiceProvider
     }
 
     /**
-     * Bootstrap any application services.
+     * Register the admin middleware alias.
+     *
+     * @return void
      */
     public function boot(): void
     {
