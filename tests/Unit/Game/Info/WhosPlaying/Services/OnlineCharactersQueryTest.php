@@ -7,11 +7,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateGameMap;
+use Tests\Traits\CreateUser;
 use Tests\Traits\CreateUserLoginDuration;
 
 class OnlineCharactersQueryTest extends TestCase
 {
-    use CreateGameMap, CreateUserLoginDuration, RefreshDatabase;
+    use CreateGameMap, CreateUser, CreateUserLoginDuration, RefreshDatabase;
 
     private ?OnlineCharactersQuery $query = null;
 
@@ -99,5 +100,91 @@ class OnlineCharactersQueryTest extends TestCase
         $rows = $this->query->characters();
 
         $this->assertSame(['Bella', 'Cora', 'Aaron'], array_column($rows, 'characterName'));
+    }
+
+    public function test_lists_characters_who_logged_in_at_the_same_time_with_the_newest_session_first(): void
+    {
+        $aaron = (new CharacterFactory)->createBaseCharacter()->updateCharacter(['name' => 'Aaron'])->givePlayerLocation()->getCharacter();
+        $bella = (new CharacterFactory)->createBaseCharacter()->updateCharacter(['name' => 'Bella'])->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $aaron->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $bella->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+
+        $rows = $this->query->characters();
+
+        $this->assertSame(['Bella', 'Aaron'], array_column($rows, 'characterName'));
+    }
+
+    public function test_leaves_out_a_character_whose_heartbeat_is_older_than_the_session_lifetime(): void
+    {
+        config(['session.lifetime' => 30]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 10:00:00',
+            'last_heart_beat' => '2026-01-01 11:29:00',
+            'last_activity' => '2026-01-01 11:29:00',
+        ]);
+
+        $rows = $this->query->characters();
+
+        $this->assertSame([], $rows);
+    }
+
+    public function test_lists_a_character_whose_heartbeat_is_exactly_the_session_lifetime_old(): void
+    {
+        config(['session.lifetime' => 31]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 10:00:00',
+            'last_heart_beat' => '2026-01-01 11:29:00',
+            'last_activity' => '2026-01-01 11:29:00',
+        ]);
+
+        $rows = $this->query->characters();
+
+        $this->assertCount(1, $rows);
+    }
+
+    public function test_leaves_out_a_character_whose_session_is_logged_out(): void
+    {
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'logged_out_at' => '2026-01-01 11:55:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+            'duration_in_seconds' => 3300,
+        ]);
+
+        $rows = $this->query->characters();
+
+        $this->assertSame([], $rows);
+    }
+
+    public function test_leaves_out_a_user_without_a_character(): void
+    {
+        $user = $this->createUser();
+        $this->createUserLoginDuration([
+            'user_id' => $user->id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+
+        $rows = $this->query->characters();
+
+        $this->assertSame([], $rows);
     }
 }
