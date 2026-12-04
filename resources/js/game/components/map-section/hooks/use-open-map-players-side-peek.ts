@@ -8,17 +8,13 @@ export const useOpenMapPlayersSidePeek =
   (): UseOpenMapPlayersSidePeekDefinition => {
     const sidePeekEmitter = useSidePeekEmitter();
 
-    const openMapPlayers = (
-      mapName: string,
-      characterPosition: CharacterMapPosition
-    ) => {
+    const openMapPlayers = (characterPosition: CharacterMapPosition) => {
       sidePeekEmitter.emit(
         SidePeek.SIDE_PEEK,
         SidePeekComponentRegistrationEnum.MAP_ACTIONS_MAP_PLAYERS,
         {
           is_open: true,
           title: 'Players on this map',
-          map_name: mapName,
           x_position: characterPosition.x,
           y_position: characterPosition.y,
         }
