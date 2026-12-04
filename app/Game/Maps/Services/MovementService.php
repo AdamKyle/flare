@@ -13,6 +13,7 @@ use App\Game\Core\Traits\CanHaveQuestItem;
 use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Messages\Events\GlobalMessageEvent;
 use App\Game\Messages\Events\ServerMessageEvent as GameServerMessageEvent;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 class MovementService
@@ -29,7 +30,9 @@ class MovementService
     ) {}
 
     /**
-     * Access the location service.
+     * Return the location service the movement services use to build the character's position data.
+     *
+     * @return LocationService
      */
     public function accessLocationService(): LocationService
     {
@@ -38,23 +41,24 @@ class MovementService
 
     /**
      * Get traversable maps for the player.
+     *
+     * @param Character $character
+     * @return array
      */
     public function getMapsToTraverse(Character $character): array
     {
-
         $gameMaps = GameMap::select('id', 'required_location_id', 'only_during_event_type', 'name', 'can_traverse')->get();
-        $xPosition = $character->map->character_position_x;
-        $yPosition = $character->map->character_position_y;
-        $location = Location::where('game_map_id', $character->map->game_map_id)
-            ->where('x', $xPosition)
-            ->where('y', $yPosition)
-            ->first();
+        $location = $this->locationAtCharacterPosition($character)->first();
 
         return $this->filterTraversableMaps($character, $gameMaps, $location);
     }
 
     /**
-     * Lets the players traverse from one plane to another.
+     * Traverse the character to another plane, giving the quest reward of the location they arrive at.
+     *
+     * @param int $mapId
+     * @param Character $character
+     * @return array
      */
     public function updateCharacterPlane(int $mapId, Character $character): array
     {
@@ -72,11 +76,7 @@ class MovementService
 
         $character = $character->refresh();
 
-        $location = Location::where('game_map_id', $character->map->game_map_id)
-            ->where('x', $character->map->character_position_x)
-            ->where('y', $character->map->character_position_y)
-            ->whereNotNull('quest_reward_item_id')
-            ->first();
+        $location = $this->locationAtCharacterPosition($character)->whereNotNull('quest_reward_item_id')->first();
 
         if (! is_null($location)) {
             $this->giveLocationReward($character, $location);
@@ -103,30 +103,41 @@ class MovementService
      */
     public function giveLocationReward(Character $character, Location $location): void
     {
-        if (! is_null($location->questRewardItem)) {
-            $item = $location->questRewardItem;
+        $item = $location->questRewardItem;
 
-            if (! $this->canHaveItem($character, $item)) {
-                return;
-            }
-
-            $slot = $character->inventory->slots()->create([
-                'inventory_id' => $character->inventory->id,
-                'item_id' => $location->questRewardItem->id,
-            ]);
-
-            $questItem = $location->questRewardItem;
-
-            if (! is_null($questItem->effect)) {
-                $message = $character->name.' has found: '.$questItem->affix_name;
-
-                broadcast(new GlobalMessageEvent($message));
-            }
-
-            event(new GameServerMessageEvent($character->user, 'You found: '.$questItem->affix_name, $slot->id));
-
-            event(new UpdateCharacterStatus($character));
+        if (is_null($item)) {
+            return;
         }
+
+        if (! $this->canHaveItem($character, $item)) {
+            return;
+        }
+
+        $slot = $character->inventory->slots()->create([
+            'inventory_id' => $character->inventory->id,
+            'item_id' => $item->id,
+        ]);
+
+        if (! is_null($item->effect)) {
+            broadcast(new GlobalMessageEvent($character->name.' has found: '.$item->affix_name));
+        }
+
+        event(new GameServerMessageEvent($character->user, 'You found: '.$item->affix_name, $slot->id));
+
+        event(new UpdateCharacterStatus($character));
+    }
+
+    /**
+     * Build the query for the location at the character's current map position.
+     *
+     * @param Character $character
+     * @return Builder
+     */
+    private function locationAtCharacterPosition(Character $character): Builder
+    {
+        return Location::where('game_map_id', $character->map->game_map_id)
+            ->where('x', $character->map->character_position_x)
+            ->where('y', $character->map->character_position_y);
     }
 
     /**
@@ -137,7 +148,7 @@ class MovementService
      * @param Location|null $location
      * @return array
      */
-    protected function filterTraversableMaps(Character $character, Collection $gameMaps, ?Location $location = null): array
+    private function filterTraversableMaps(Character $character, Collection $gameMaps, ?Location $location = null): array
     {
         return $gameMaps->reject(function (GameMap $gameMap) use ($character, $location) {
             return $this->requiresUnvisitedLocation($character, $gameMap, $location) || $this->isOutsideItsEvent($gameMap) || ! $gameMap->can_traverse;
