@@ -5,11 +5,15 @@ import MapPopulationBadgeProps from './types/map-population-badge-props';
 
 import { formatNumberWithCommas } from 'game-utils/format-number';
 
+import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
+import LinkButton from 'ui/buttons/link-button';
+
 const MapPopulationBadge = ({
   map_name: mapName,
   online_count: onlineCount,
   loading,
   error_message: errorMessage,
+  on_open_map_players: onOpenMapPlayers,
 }: MapPopulationBadgeProps): ReactNode => {
   if (loading) {
     return (
@@ -27,8 +31,12 @@ const MapPopulationBadge = ({
   }
 
   return (
-    <p className="my-2 p-2 text-center text-gray-700 dark:text-gray-300">
-      Online on {mapName}: {formatNumberWithCommas(onlineCount)}
+    <p className="my-2 p-2 text-center">
+      <LinkButton
+        label={`Players on this map: ${formatNumberWithCommas(onlineCount)}`}
+        variant={ButtonVariant.PRIMARY}
+        on_click={onOpenMapPlayers}
+      />
     </p>
   );
 };

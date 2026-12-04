@@ -134,6 +134,8 @@ import CharacterKingdomDetails from '../../map-actions/kingdom-details/character
 import CharacterKingdomDetailsProps from '../../map-actions/kingdom-details/types/character-kingdom-details-props';
 import LocationDetails from '../../map-actions/location-details/location-details';
 import LocationDetailsProps from '../../map-actions/location-details/types/location-details-props';
+import MapPlayersSidePeek from '../../map-actions/map-players/map-players-side-peek';
+import MapPlayersSidePeekProps from '../../map-actions/map-players/types/map-players-side-peek-props';
 import SetSail from '../../map-actions/set-sail/set-sail';
 import SetSailProps from '../../map-actions/set-sail/types/set-sail-props';
 import Teleport from '../../map-actions/teleport/teleport';
@@ -226,6 +228,11 @@ export const SidePeekComponentRegistry: {
   [SidePeekComponentRegistrationEnum.MAP_ACTIONS_ALL_ACTIVE_GEM_SCROLLS]: {
     component: AllActiveGemScrollsSidePeek,
     props: {} as AllActiveGemScrollsSidePeekProps,
+    content_scroll_mode: SidePeekContentScrollMode.COMPONENT,
+  },
+  [SidePeekComponentRegistrationEnum.MAP_ACTIONS_MAP_PLAYERS]: {
+    component: MapPlayersSidePeek,
+    props: {} as MapPlayersSidePeekProps,
     content_scroll_mode: SidePeekContentScrollMode.COMPONENT,
   },
   [SidePeekComponentRegistrationEnum.SERVER_CHAT_ITEM]: {

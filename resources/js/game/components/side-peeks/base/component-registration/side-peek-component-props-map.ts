@@ -68,6 +68,7 @@ import GemWorldProps from '../../map-actions/gem-world/types/gem-world-props';
 import GemWorldIntroductionSidePeekProps from '../../map-actions/gem-world-introduction/types/gem-world-introduction-side-peek-props';
 import CharacterKingdomDetailsProps from '../../map-actions/kingdom-details/types/character-kingdom-details-props';
 import LocationDetailsProps from '../../map-actions/location-details/types/location-details-props';
+import MapPlayersSidePeekProps from '../../map-actions/map-players/types/map-players-side-peek-props';
 import SetSailProps from '../../map-actions/set-sail/types/set-sail-props';
 import TeleportProps from '../../map-actions/teleport/types/teleport-props';
 import TraversePropsDefinition from '../../map-actions/traverse/definitions/traverse-props-definition';
@@ -91,6 +92,7 @@ export type SidePeekComponentPropsMap = {
   [Registration.MAP_ACTIONS_GEM_WORLD_INTRODUCTION]: GemWorldIntroductionSidePeekProps;
   [Registration.MAP_ACTIONS_GEM_PROGRESS_HISTORY]: GemProgressHistorySidePeekProps;
   [Registration.MAP_ACTIONS_ALL_ACTIVE_GEM_SCROLLS]: AllActiveGemScrollsSidePeekProps;
+  [Registration.MAP_ACTIONS_MAP_PLAYERS]: MapPlayersSidePeekProps;
   [SidePeekComponentRegistrationEnum.SERVER_CHAT_ITEM]: ServerChatItemProps;
   [SidePeekComponentRegistrationEnum.SERVER_CHAT_QUEST_ITEM]: ServerChatItemProps;
   [SidePeekComponentRegistrationEnum.CRAFTED_ITEM]: CraftedItemProps;

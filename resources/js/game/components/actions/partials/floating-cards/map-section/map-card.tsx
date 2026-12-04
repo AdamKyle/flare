@@ -30,6 +30,7 @@ import { useOpenGemProgressHistorySidePeek } from '../../../../map-section/hooks
 import { useOpenGemWorldIntroductionSidePeek } from '../../../../map-section/hooks/use-open-gem-world-introduction-side-peek';
 import { useOpenGemWorldSidePeek } from '../../../../map-section/hooks/use-open-gem-world-side-peek';
 import { useOpenLocationInfoSidePeek } from '../../../../map-section/hooks/use-open-location-info-side-peek';
+import { useOpenMapPlayersSidePeek } from '../../../../map-section/hooks/use-open-map-players-side-peek';
 import { useOpenSetSailSidePeek } from '../../../../map-section/hooks/use-open-set-sail-side-peek';
 import { UseOpenTeleportSidePeek } from '../../../../map-section/hooks/use-open-teleport-side-peek';
 import { UseOpenTraverseSidePeek } from '../../../../map-section/hooks/use-open-traverse-side-peek';
@@ -79,6 +80,7 @@ const MapCard = () => {
   const { openGemWorldIntroduction } = useOpenGemWorldIntroductionSidePeek();
   const { openGemProgressHistory } = useOpenGemProgressHistorySidePeek();
   const { openAllActiveGemScrolls } = useOpenAllActiveGemScrollsSidePeek();
+  const { openMapPlayers } = useOpenMapPlayersSidePeek();
   const { emitShouldRefreshMap } = useEmitMapRefresh();
   const { info: factionLoyaltyInfo } = useFactionLoyaltyContext();
 
@@ -205,6 +207,14 @@ const MapCard = () => {
     emitShouldRefreshMap(true);
   };
 
+  const handleOpenGemProgressHistorySidePeek = (): void => {
+    openGemProgressHistory(characterId);
+  };
+
+  const handleOpenAllActiveGemScrollsSidePeek = (): void => {
+    openAllActiveGemScrolls(characterId);
+  };
+
   const isSetSailDisabled = !isSetSailEnabled || !canMove;
   const insideGemWorld = gemWorldStatus?.inside_gem_world ?? false;
   const mapPopulationErrorMessage =
@@ -217,6 +227,10 @@ const MapCard = () => {
       </FloatingCard>
     );
   }
+
+  const handleOpenMapPlayersSidePeek = (): void => {
+    openMapPlayers(characterData.map_name);
+  };
 
   const mapTabContentProps = {
     character_map_position: characterMapPosition,
@@ -257,6 +271,7 @@ const MapCard = () => {
       online_count: mapPopulation?.counts[characterData.game_map_id] ?? 0,
       loading: mapPopulationLoading,
       error_message: mapPopulationErrorMessage,
+      on_open_map_players: handleOpenMapPlayersSidePeek,
     },
     gem_world_actions_props: {
       status: gemWorldStatus,
@@ -268,9 +283,8 @@ const MapCard = () => {
       on_enter: handleOpenGemWorldEntrySidePeek,
       on_view_effects: handleViewCurrentGemEffects,
       on_exit: () => void handleExitGemWorld(),
-      on_open_gem_progress_history: () => openGemProgressHistory(characterId),
-      on_open_all_active_gem_scrolls: () =>
-        openAllActiveGemScrolls(characterId),
+      on_open_gem_progress_history: handleOpenGemProgressHistorySidePeek,
+      on_open_all_active_gem_scrolls: handleOpenAllActiveGemScrollsSidePeek,
     },
   };
 
@@ -293,17 +307,17 @@ const MapCard = () => {
     selected_faction_map_name: selectedFaction?.map_name ?? null,
     selected_npc_real_name: selectedNpc?.npc.real_name ?? null,
   });
+  const backAction =
+    activeScreen === MapCardScreen.MAP
+      ? undefined
+      : factionScreenNavigation.go_back;
 
   return (
     <FloatingCard
       title={screenTitle}
       close_action={closeMapCard}
       close_button_data_guide_target={GuideTargets.MAP_CLOSE}
-      back_action={
-        activeScreen === MapCardScreen.MAP
-          ? undefined
-          : factionScreenNavigation.go_back
-      }
+      back_action={backAction}
     >
       <ScreenTransition
         screenKey={activeScreen}
