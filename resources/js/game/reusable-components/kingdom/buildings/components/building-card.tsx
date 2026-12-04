@@ -1,12 +1,11 @@
 import React, { ReactNode } from 'react';
 
 import { isPositiveShowNumber } from '../../utils/show-detail-value';
-import {
-  buildingCardBaseStyles,
-  buildingCardInteractiveStyles,
-  buildingCardSecondaryTextStyles,
-} from '../styles/building-card-styles';
 import BuildingCardProps from '../types/building-card-props';
+
+import { CardVariant } from 'ui/cards/enums/variant-card-variant';
+import { secondaryTextVariantStyles } from 'ui/cards/styles/variant-card/variant-styles';
+import VariantCard from 'ui/cards/variant-card';
 
 const BuildingCard = ({
   building_id: buildingId,
@@ -15,42 +14,50 @@ const BuildingCard = ({
   description,
   on_open_building: onOpenBuilding,
 }: BuildingCardProps): ReactNode => {
-  const renderContent = (): ReactNode => (
-    <>
+  const handleOpenBuilding = onOpenBuilding
+    ? () => onOpenBuilding(buildingId)
+    : undefined;
+  const ariaLabel = onOpenBuilding ? `Open Building details for ${name}` : name;
+  const secondaryTextStyles = secondaryTextVariantStyles(CardVariant.BUILDING);
+
+  const hasDescription = typeof description === 'string' && description !== '';
+  const hasRequiredLevel = isPositiveShowNumber(requiredLevel);
+
+  const renderDescription = (): ReactNode => {
+    if (!hasDescription) {
+      return null;
+    }
+
+    return (
+      <span className={`text-xs ${secondaryTextStyles}`}>{description}</span>
+    );
+  };
+
+  const renderRequiredLevel = (): ReactNode => {
+    if (!hasRequiredLevel) {
+      return null;
+    }
+
+    return (
+      <span className={`text-xs ${secondaryTextStyles}`}>
+        Required Building Level: {requiredLevel}
+      </span>
+    );
+  };
+
+  return (
+    <VariantCard
+      variant={CardVariant.BUILDING}
+      aria_label={ariaLabel}
+      on_click={handleOpenBuilding}
+    >
       <i className="ra ra-tower text-2xl" aria-hidden="true" />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="text-sm font-semibold break-words">{name}</span>
-        {description && (
-          <span className={`text-xs ${buildingCardSecondaryTextStyles()}`}>
-            {description}
-          </span>
-        )}
-        {isPositiveShowNumber(requiredLevel) && (
-          <span className={`text-xs ${buildingCardSecondaryTextStyles()}`}>
-            Required Building Level: {requiredLevel}
-          </span>
-        )}
+        {renderDescription()}
+        {renderRequiredLevel()}
       </span>
-    </>
-  );
-
-  if (onOpenBuilding) {
-    return (
-      <button
-        type="button"
-        onClick={() => onOpenBuilding(buildingId)}
-        aria-label={`Open Building details for ${name}`}
-        className={`${buildingCardBaseStyles()} ${buildingCardInteractiveStyles()}`}
-      >
-        {renderContent()}
-      </button>
-    );
-  }
-
-  return (
-    <article aria-label={name} className={buildingCardBaseStyles()}>
-      {renderContent()}
-    </article>
+    </VariantCard>
   );
 };
 

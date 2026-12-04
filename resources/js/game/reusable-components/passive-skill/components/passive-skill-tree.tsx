@@ -1,10 +1,15 @@
+import clsx from 'clsx';
 import React, { ReactNode, useMemo } from 'react';
 
-import { passiveSkillCardSecondaryTextStyles } from '../styles/passive-skill-card-styles';
 import PassiveSkillTreeNodeData from '../types/passive-skill-tree-node-data';
 import PassiveSkillTreeProps from '../types/passive-skill-tree-props';
 import { buildPassiveSkillTreeData } from '../utils/build-passive-skill-tree-data';
 
+import { CardVariant } from 'ui/cards/enums/variant-card-variant';
+import {
+  secondaryTextVariantStyles,
+  variantStyles,
+} from 'ui/cards/styles/variant-card/variant-styles';
 import TreeNodeDefinition from 'ui/tree/definitions/tree-node-definition';
 import TreeMobileMode from 'ui/tree/enums/tree-mobile-mode';
 import Tree from 'ui/tree/tree';
@@ -19,6 +24,10 @@ const PassiveSkillTree = ({
     [passiveSkills, effectLabel]
   );
 
+  const secondaryTextStyles = secondaryTextVariantStyles(
+    CardVariant.PASSIVE_SKILL
+  );
+
   const handleActivate = (
     node: TreeNodeDefinition<PassiveSkillTreeNodeData>
   ): void => {
@@ -31,19 +40,22 @@ const PassiveSkillTree = ({
     const passiveSkill = node.data.passive_skill;
 
     return (
-      <span className="bg-taupe-gray-100 text-taupe-gray-900 dark:bg-taupe-gray-950 dark:text-taupe-gray-100 flex h-full w-full items-start gap-3 p-4">
+      <span
+        className={clsx(
+          variantStyles(CardVariant.PASSIVE_SKILL),
+          'flex h-full w-full items-start gap-3 p-4'
+        )}
+      >
         <i className="ra ra-book text-2xl" aria-hidden="true" />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="text-sm font-semibold break-words">
             {passiveSkill.name}
           </span>
-          <span className={`text-xs ${passiveSkillCardSecondaryTextStyles()}`}>
+          <span className={`text-xs ${secondaryTextStyles}`}>
             {node.data.effect_label}
           </span>
           {passiveSkill.unlocks_at_level && (
-            <span
-              className={`text-xs ${passiveSkillCardSecondaryTextStyles()}`}
-            >
+            <span className={`text-xs ${secondaryTextStyles}`}>
               Unlocks At Level: {passiveSkill.unlocks_at_level}
             </span>
           )}
@@ -51,6 +63,12 @@ const PassiveSkillTree = ({
       </span>
     );
   };
+
+  const emptyState = (
+    <p className="text-sm text-gray-600 dark:text-gray-400">
+      No Passive Skills are available.
+    </p>
+  );
 
   return (
     <Tree<PassiveSkillTreeNodeData>
@@ -61,16 +79,8 @@ const PassiveSkillTree = ({
       on_node_activate={onActivate ? handleActivate : undefined}
       accessibility_label="Passive Skill tree"
       mobile_mode={TreeMobileMode.ONLY_WHATS_AVAILABLE}
-      empty_state={
-        <p className="text-sm text-gray-600 dark:text-gray-400">
-          No Passive Skills are available.
-        </p>
-      }
-      available_empty_state={
-        <p className="text-sm text-gray-600 dark:text-gray-400">
-          No Passive Skills are available.
-        </p>
-      }
+      empty_state={emptyState}
+      available_empty_state={emptyState}
       default_zoom={0.8}
     />
   );

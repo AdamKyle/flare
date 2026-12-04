@@ -1,11 +1,10 @@
 import React, { ReactNode } from 'react';
 
-import {
-  passiveSkillCardBaseStyles,
-  passiveSkillCardInteractiveStyles,
-  passiveSkillCardSecondaryTextStyles,
-} from '../styles/passive-skill-card-styles';
 import PassiveSkillCardProps from '../types/passive-skill-card-props';
+
+import { CardVariant } from 'ui/cards/enums/variant-card-variant';
+import { secondaryTextVariantStyles } from 'ui/cards/styles/variant-card/variant-styles';
+import VariantCard from 'ui/cards/variant-card';
 
 const PassiveSkillCard = ({
   passive_skill_id: passiveSkillId,
@@ -15,43 +14,38 @@ const PassiveSkillCard = ({
   max_level: maxLevel,
   on_open_passive_skill: onOpenPassiveSkill,
 }: PassiveSkillCardProps): ReactNode => {
-  const renderContent = (): ReactNode => (
-    <>
+  const handleOpenPassiveSkill = onOpenPassiveSkill
+    ? () => onOpenPassiveSkill(passiveSkillId)
+    : undefined;
+  const ariaLabel = onOpenPassiveSkill
+    ? `Open Passive Skill details for ${name}`
+    : name;
+  const secondaryTextStyles = secondaryTextVariantStyles(
+    CardVariant.PASSIVE_SKILL
+  );
+
+  const hasUnlocksAtLevel =
+    typeof unlocksAtLevel === 'number' && unlocksAtLevel > 0;
+  const hasMaxLevel = typeof maxLevel === 'number' && maxLevel > 0;
+
+  return (
+    <VariantCard
+      variant={CardVariant.PASSIVE_SKILL}
+      aria_label={ariaLabel}
+      on_click={handleOpenPassiveSkill}
+    >
       <i className="ra ra-book text-2xl" aria-hidden="true" />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="text-sm font-semibold break-words">{name}</span>
         <span
-          className={`flex flex-col gap-0.5 text-xs ${passiveSkillCardSecondaryTextStyles()}`}
+          className={`flex flex-col gap-0.5 text-xs ${secondaryTextStyles}`}
         >
           <span>{effectLabel}</span>
-          {typeof unlocksAtLevel === 'number' && unlocksAtLevel > 0 && (
-            <span>Unlocks At Level: {unlocksAtLevel}</span>
-          )}
-          {typeof maxLevel === 'number' && maxLevel > 0 && (
-            <span>Max Level: {maxLevel}</span>
-          )}
+          {hasUnlocksAtLevel && <span>Unlocks At Level: {unlocksAtLevel}</span>}
+          {hasMaxLevel && <span>Max Level: {maxLevel}</span>}
         </span>
       </span>
-    </>
-  );
-
-  if (onOpenPassiveSkill) {
-    return (
-      <button
-        type="button"
-        onClick={() => onOpenPassiveSkill(passiveSkillId)}
-        aria-label={`Open Passive Skill details for ${name}`}
-        className={`${passiveSkillCardBaseStyles()} ${passiveSkillCardInteractiveStyles()}`}
-      >
-        {renderContent()}
-      </button>
-    );
-  }
-
-  return (
-    <article aria-label={name} className={passiveSkillCardBaseStyles()}>
-      {renderContent()}
-    </article>
+    </VariantCard>
   );
 };
 
