@@ -4,13 +4,12 @@ import React, { ReactNode } from 'react';
 import WhosPlayingCharacterListProps from './types/whos-playing-character-list-props';
 import WhosPlayingCharacterRowProps from './types/whos-playing-character-row-props';
 import WhosPlayingCharacterRow from './whos-playing-character-row';
+import { PresenceStatus } from '../../../game/reusable-components/presence/enums/presence-status';
 import WhosPlayingCharacterDefinition from '../api/definitions/whos-playing-character-definition';
 import { WhosPlayingPeriod } from '../api/enums/whos-playing-period';
 import { useFetchWhosPlayingCharacters } from '../api/hooks/use-fetch-whos-playing-characters';
-import { WhosPlayingPresenceStatus } from '../enums/whos-playing-presence-status';
 import { useCurrentTime } from '../hooks/use-current-time';
 import { formatActiveAgo } from '../utils/format-active-ago';
-import { resolvePresenceStatus } from '../utils/resolve-presence-status';
 
 import { formatNumberWithCommas } from 'game-utils/format-number';
 
@@ -51,12 +50,12 @@ const WhosPlayingCharacterList = ({
 
   const resolveCharacterPresenceStatus = (
     character: WhosPlayingCharacterDefinition
-  ): WhosPlayingPresenceStatus | null => {
+  ): PresenceStatus | null => {
     if (!isOnlineNow) {
       return null;
     }
 
-    return resolvePresenceStatus(character.last_activity, now);
+    return character.is_idle ? PresenceStatus.IDLE : PresenceStatus.ONLINE;
   };
 
   const characterRows = characters.map(
@@ -96,17 +95,19 @@ const WhosPlayingCharacterList = ({
     );
   };
 
+  const renderErrorAlert = (): ReactNode => (
+    <ApiErrorAlert
+      apiError={UNABLE_TO_LOAD_CHARACTERS_MESSAGE}
+      additional_css="lg:mt-0"
+    />
+  );
+
   const renderLoadMoreError = (): ReactNode => {
     if (!error) {
       return null;
     }
 
-    return (
-      <ApiErrorAlert
-        apiError={UNABLE_TO_LOAD_CHARACTERS_MESSAGE}
-        additional_css="lg:mt-0"
-      />
-    );
+    return renderErrorAlert();
   };
 
   const renderEndNote = (): ReactNode => {
@@ -162,12 +163,7 @@ const WhosPlayingCharacterList = ({
     }
 
     if (error && !hasCharacters) {
-      return (
-        <ApiErrorAlert
-          apiError={UNABLE_TO_LOAD_CHARACTERS_MESSAGE}
-          additional_css="lg:mt-0"
-        />
-      );
+      return renderErrorAlert();
     }
 
     if (!hasCharacters) {

@@ -1,4 +1,4 @@
-export enum WhosPlayingPresenceStatus {
+export enum PresenceStatus {
   ONLINE = 'online',
   IDLE = 'idle',
 }

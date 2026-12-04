@@ -2,11 +2,13 @@ import React, { ReactNode } from 'react';
 
 import WhosPlayingCharacterRowProps from './types/whos-playing-character-row-props';
 import WhosPlayingExploringPill from './whos-playing-exploring-pill';
-import WhosPlayingPresenceBadge from './whos-playing-presence-badge';
-import WhosPlayingPresenceDot from './whos-playing-presence-dot';
+import PresenceBadge from '../../../game/reusable-components/presence/presence-badge';
+import PresenceDot from '../../../game/reusable-components/presence/presence-dot';
 import { formatPlayDuration } from '../utils/format-play-duration';
 
 import { formatNumberWithCommas } from 'game-utils/format-number';
+
+const PLAYED_DOT_COLOR_CLASS_NAME = 'bg-gray-600 dark:bg-gray-500';
 
 const WhosPlayingCharacterRow = ({
   character,
@@ -19,7 +21,7 @@ const WhosPlayingCharacterRow = ({
       return null;
     }
 
-    return <WhosPlayingPresenceBadge status={presenceStatus} />;
+    return <PresenceBadge status={presenceStatus} />;
   };
 
   const renderExploringPill = (): ReactNode => {
@@ -34,7 +36,10 @@ const WhosPlayingCharacterRow = ({
     <li className="flex flex-col gap-1 px-0.5 py-3 text-gray-700 sm:flex-row sm:items-start sm:justify-between sm:gap-4 dark:text-gray-300">
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="flex min-w-0 items-center gap-2 font-bold wrap-anywhere text-gray-800 dark:text-gray-300">
-          <WhosPlayingPresenceDot status={presenceStatus} />
+          <PresenceDot
+            status={presenceStatus}
+            fallback_color_class_name={PLAYED_DOT_COLOR_CLASS_NAME}
+          />
           {character.name}
           {renderPresenceBadge()}
         </span>

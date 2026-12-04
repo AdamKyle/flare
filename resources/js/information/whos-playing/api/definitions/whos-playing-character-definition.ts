@@ -5,4 +5,5 @@ export default interface WhosPlayingCharacterDefinition {
   currently_exploring: boolean;
   duration: number;
   last_activity: string;
+  is_idle?: boolean;
 }
