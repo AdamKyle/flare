@@ -2,12 +2,12 @@ import { match } from 'ts-pattern';
 
 import { CardVariant } from '../../enums/variant-card-variant';
 
-const questThemeStyles =
+const glacierThemeStyles =
   'bg-glacier-100 text-glacier-900 hover:bg-glacier-200 dark:bg-glacier-100 dark:text-glacier-900 dark:hover:bg-glacier-200';
 
 export const sizeVariantStyles = (variant: CardVariant): string =>
   match(variant)
-    .with(CardVariant.NPC, () => 'p-3 shadow-sm')
+    .with(CardVariant.NPC, CardVariant.MONSTER, () => 'p-3 shadow-sm')
     .otherwise(() => 'p-4 shadow-md');
 
 export const variantStyles = (variant: CardVariant): string =>
@@ -34,28 +34,32 @@ export const variantStyles = (variant: CardVariant): string =>
     )
     .with(
       CardVariant.QUEST,
-      () => `border-glacier-800 dark:border-glacier-500 ${questThemeStyles}`
+      () => `border-glacier-800 dark:border-glacier-500 ${glacierThemeStyles}`
     )
     .with(
       CardVariant.QUEST_COMPLETED,
-      () => `border-emerald-700 dark:border-emerald-500 ${questThemeStyles}`
+      () => `border-emerald-700 dark:border-emerald-500 ${glacierThemeStyles}`
     )
     .with(
       CardVariant.QUEST_PARENT_LOCKED,
-      () => `border-rose-700 dark:border-rose-500 ${questThemeStyles}`
+      () => `border-rose-700 dark:border-rose-500 ${glacierThemeStyles}`
     )
     .with(
       CardVariant.QUEST_PREREQUISITE_LOCKED,
-      () => `border-marigold-800 dark:border-marigold-500 ${questThemeStyles}`
+      () => `border-marigold-800 dark:border-marigold-500 ${glacierThemeStyles}`
     )
     .with(
       CardVariant.QUEST_AVAILABLE,
-      () => `border-danube-800 dark:border-danube-500 ${questThemeStyles}`
+      () => `border-danube-800 dark:border-danube-500 ${glacierThemeStyles}`
     )
     .with(
       CardVariant.NPC,
       () =>
         'border-terracotta-600 bg-terracotta-50 text-terracotta-900 hover:bg-terracotta-100 dark:border-terracotta-500 dark:bg-terracotta-100 dark:text-terracotta-900 dark:hover:bg-terracotta-200'
+    )
+    .with(
+      CardVariant.MONSTER,
+      () => `border-glacier-300 dark:border-glacier-300 ${glacierThemeStyles}`
     )
     .otherwise(() => '');
 
@@ -94,6 +98,10 @@ export const interactiveVariantStyles = (variant: CardVariant): string =>
       () =>
         'focus-visible:ring-terracotta-500 dark:focus-visible:ring-terracotta-300'
     )
+    .with(
+      CardVariant.MONSTER,
+      () => 'focus-visible:ring-glacier-500 dark:focus-visible:ring-glacier-500'
+    )
     .otherwise(() => '');
 
 export const secondaryTextVariantStyles = (variant: CardVariant): string =>
@@ -111,6 +119,7 @@ export const secondaryTextVariantStyles = (variant: CardVariant): string =>
       CardVariant.QUEST_PARENT_LOCKED,
       CardVariant.QUEST_PREREQUISITE_LOCKED,
       CardVariant.QUEST_AVAILABLE,
+      CardVariant.MONSTER,
       () => 'text-glacier-700 dark:text-glacier-700'
     )
     .with(CardVariant.NPC, () => 'text-terracotta-700 dark:text-terracotta-900')
