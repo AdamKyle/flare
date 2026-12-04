@@ -2,8 +2,30 @@ import { match } from 'ts-pattern';
 
 import { CardVariant } from '../../enums/variant-card-variant';
 
+const marigoldItemStyles =
+  'border-marigold-800 bg-marigold-100 text-marigold-900 hover:bg-marigold-200 dark:border-marigold-500 dark:bg-marigold-100 dark:text-marigold-900 dark:hover:bg-marigold-200';
+
 const glacierThemeStyles =
   'bg-glacier-100 text-glacier-900 hover:bg-glacier-200 dark:bg-glacier-100 dark:text-glacier-900 dark:hover:bg-glacier-200';
+
+export const layoutVariantStyles = (variant: CardVariant): string =>
+  match(variant)
+    .with(
+      CardVariant.ITEM_COSMIC,
+      CardVariant.ITEM_MYTHIC,
+      CardVariant.ITEM_UNIQUE,
+      CardVariant.ITEM_HOLY,
+      CardVariant.ITEM_AFFIX_ONE,
+      CardVariant.ITEM_AFFIX_TWO,
+      CardVariant.ITEM_TRINKET,
+      CardVariant.ITEM_ARTIFACT,
+      CardVariant.ITEM_QUEST,
+      CardVariant.ITEM_CURRENCY_CACHE,
+      CardVariant.ITEM_USABLE,
+      CardVariant.ITEM_DEFAULT,
+      () => 'items-center space-x-4 my-4'
+    )
+    .otherwise(() => 'items-start gap-3 transition-colors');
 
 export const sizeVariantStyles = (variant: CardVariant): string =>
   match(variant)
@@ -101,8 +123,63 @@ export const variantStyles = (variant: CardVariant): string =>
     )
     .with(
       CardVariant.QUEST_ITEM,
+      CardVariant.ITEM_QUEST,
+      () => marigoldItemStyles
+    )
+    .with(
+      CardVariant.ITEM_COSMIC,
       () =>
-        'border-marigold-800 bg-marigold-100 text-marigold-900 hover:bg-marigold-200 dark:border-marigold-500 dark:bg-marigold-100 dark:text-marigold-900 dark:hover:bg-marigold-200'
+        'border-cosmic-colors-800 bg-cosmic-colors-100 text-cosmic-colors-900 hover:bg-cosmic-colors-200 dark:border-cosmic-colors-500 dark:bg-cosmic-colors-100 dark:text-cosmic-colors-900 dark:hover:bg-cosmic-colors-200'
+    )
+    .with(
+      CardVariant.ITEM_MYTHIC,
+      () =>
+        'border-amber-800 bg-amber-100 text-amber-900 hover:bg-amber-200 dark:border-amber-500 dark:bg-amber-100 dark:text-amber-900 dark:hover:bg-amber-200'
+    )
+    .with(
+      CardVariant.ITEM_UNIQUE,
+      () =>
+        'border-green-800 bg-green-100 text-green-900 hover:bg-green-200 dark:border-green-500 dark:bg-green-100 dark:text-green-900 dark:hover:bg-green-200'
+    )
+    .with(
+      CardVariant.ITEM_HOLY,
+      () =>
+        'border-sky-800 bg-sky-100 text-sky-900 hover:bg-sky-200 dark:border-sky-500 dark:bg-sky-100 dark:text-sky-900 dark:hover:bg-sky-200'
+    )
+    .with(
+      CardVariant.ITEM_AFFIX_ONE,
+      () =>
+        'border-blue-500 bg-blue-100 text-blue-900 hover:bg-blue-200 dark:border-blue-500 dark:bg-blue-100 dark:text-blue-900 dark:hover:bg-blue-200'
+    )
+    .with(
+      CardVariant.ITEM_AFFIX_TWO,
+      () =>
+        'border-fuchsia-800 bg-fuchsia-100 text-fuchsia-900 hover:bg-fuchsia-200 dark:border-fuchsia-300 dark:bg-fuchsia-100 dark:text-fuchsia-900 dark:hover:bg-fuchsia-200'
+    )
+    .with(
+      CardVariant.ITEM_TRINKET,
+      () =>
+        'border-red-800 bg-red-100 text-red-900 hover:bg-red-200 dark:border-red-500 dark:bg-red-100 dark:text-red-900 dark:hover:bg-red-200'
+    )
+    .with(
+      CardVariant.ITEM_ARTIFACT,
+      () =>
+        'border-artifact-colors-800 bg-artifact-colors-100 text-artifact-colors-900 hover:bg-artifact-colors-200 dark:border-artifact-colors-500 dark:bg-artifact-colors-100 dark:text-artifact-colors-900 dark:hover:bg-artifact-colors-200'
+    )
+    .with(
+      CardVariant.ITEM_CURRENCY_CACHE,
+      () =>
+        'border-ferra-800 bg-ferra-100 text-ferra-900 hover:bg-ferra-200 dark:border-ferra-500 dark:bg-ferra-100 dark:text-ferra-900 dark:hover:bg-ferra-200'
+    )
+    .with(
+      CardVariant.ITEM_USABLE,
+      () =>
+        'border-wisp-pink-800 bg-wisp-pink-100 text-wisp-pink-900 hover:bg-wisp-pink-200 dark:border-wisp-pink-500 dark:bg-wisp-pink-100 dark:text-wisp-pink-900 dark:hover:bg-wisp-pink-200'
+    )
+    .with(
+      CardVariant.ITEM_DEFAULT,
+      () =>
+        'border-gray-800 bg-gray-100 text-gray-900 hover:bg-gray-200 dark:border-gray-500 dark:bg-gray-200 dark:text-gray-900 dark:hover:bg-gray-300'
     )
     .otherwise(() => '');
 
@@ -162,6 +239,57 @@ export const interactiveVariantStyles = (variant: CardVariant): string =>
       CardVariant.QUEST_ITEM,
       () =>
         'focus-visible:ring-marigold-800 dark:focus-visible:ring-marigold-800'
+    )
+    .with(
+      CardVariant.ITEM_COSMIC,
+      () =>
+        'focus:ring-2 focus:ring-cosmic-colors-800 dark:focus:ring-cosmic-colors-800'
+    )
+    .with(
+      CardVariant.ITEM_MYTHIC,
+      () => 'focus:ring-2 focus:ring-amber-800 dark:focus:ring-amber-800'
+    )
+    .with(
+      CardVariant.ITEM_UNIQUE,
+      () => 'focus:ring-2 focus:ring-green-800 dark:focus:ring-green-800'
+    )
+    .with(
+      CardVariant.ITEM_HOLY,
+      () => 'focus:ring-2 focus:ring-sky-800 dark:focus:ring-sky-800'
+    )
+    .with(
+      CardVariant.ITEM_AFFIX_ONE,
+      () => 'focus:ring-2 focus:ring-blue-800 dark:focus:ring-blue-800'
+    )
+    .with(
+      CardVariant.ITEM_AFFIX_TWO,
+      () => 'focus:ring-2 focus:ring-fuchsia-800 dark:focus:ring-fuchsia-800'
+    )
+    .with(
+      CardVariant.ITEM_TRINKET,
+      () => 'focus:ring-2 focus:ring-red-800 dark:focus:ring-red-800'
+    )
+    .with(
+      CardVariant.ITEM_ARTIFACT,
+      () =>
+        'focus:ring-2 focus:ring-artifact-colors-800 dark:focus:ring-artifact-colors-800'
+    )
+    .with(
+      CardVariant.ITEM_QUEST,
+      () => 'focus:ring-2 focus:ring-marigold-800 dark:focus:ring-marigold-800'
+    )
+    .with(
+      CardVariant.ITEM_CURRENCY_CACHE,
+      () => 'focus:ring-2 focus:ring-ferra-800 dark:focus:ring-ferra-800'
+    )
+    .with(
+      CardVariant.ITEM_USABLE,
+      () =>
+        'focus:ring-2 focus:ring-wisp-pink-800 dark:focus:ring-wisp-pink-800'
+    )
+    .with(
+      CardVariant.ITEM_DEFAULT,
+      () => 'focus:ring-2 focus:ring-gray-800 dark:focus:ring-gray-800'
     )
     .otherwise(() => '');
 

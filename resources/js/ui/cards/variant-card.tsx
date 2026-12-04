@@ -7,6 +7,7 @@ import {
 } from './styles/variant-card/base-styles';
 import {
   interactiveVariantStyles,
+  layoutVariantStyles,
   sizeVariantStyles,
   variantStyles,
 } from './styles/variant-card/variant-styles';
@@ -21,6 +22,7 @@ const VariantCard = ({
 }: VariantCardProps): ReactNode => {
   const cardStyles = clsx(
     baseStyles(),
+    layoutVariantStyles(variant),
     sizeVariantStyles(variant),
     variantStyles(variant)
   );
