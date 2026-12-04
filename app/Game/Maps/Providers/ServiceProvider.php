@@ -26,7 +26,6 @@ use App\Game\Maps\Services\WalkingService;
 use App\Game\Maps\Transformers\CondensedKingdomTransformer;
 use App\Game\Maps\Transformers\LocationsTransformer;
 use App\Game\Maps\Values\MapTileValue;
-use App\Game\Monsters\Services\BuildMonsterCacheService;
 use App\Game\Monsters\Services\MonsterListService;
 use Illuminate\Support\ServiceProvider as ApplicationServiceProvider;
 use League\Fractal\Manager;
@@ -112,20 +111,6 @@ class ServiceProvider extends ApplicationServiceProvider
                 $app->make(Pagination::class),
                 $app->make(Manager::class),
                 $app->make(MonsterListService::class),
-            );
-        });
-
-        $this->app->bind(MovementService::class, function ($app) {
-            return new MovementService(
-                $app->make(PortService::class),
-                $app->make(MapTileValue::class),
-                $app->make(CharacterSheetBaseInfoTransformer::class),
-                $app->make(CoordinatesCache::class),
-                $app->make(TraverseService::class),
-                $app->make(ConjureService::class),
-                $app->make(BuildMonsterCacheService::class),
-                $app->make(LocationService::class),
-                $app->make(Manager::class),
             );
         });
     }

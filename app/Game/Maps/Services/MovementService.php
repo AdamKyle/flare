@@ -9,93 +9,24 @@ use App\Flare\Models\Location;
 use App\Game\Automation\Concerns\ChecksAutomationRestrictions;
 use App\Game\Automation\Services\AutomationRestrictionService;
 use App\Game\Battle\Events\UpdateCharacterStatus;
-use App\Game\Battle\Services\ConjureService;
-use App\Game\Character\CharacterAttack\Transformers\CharacterAttackTransformer;
-use App\Game\Character\CharacterSheet\Transformers\CharacterSheetBaseInfoTransformer;
 use App\Game\Core\Traits\CanHaveQuestItem;
 use App\Game\Core\Traits\ResponseBuilder;
-use App\Game\Maps\Cache\CoordinatesCache;
-use App\Game\Maps\Services\Common\CanPlayerMassEmbezzle;
-use App\Game\Maps\Services\Common\LiveCharacterCount;
-use App\Game\Maps\Values\MapTileValue;
 use App\Game\Messages\Events\GlobalMessageEvent;
 use App\Game\Messages\Events\ServerMessageEvent as GameServerMessageEvent;
-use App\Game\Monsters\Services\BuildMonsterCacheService;
 use Illuminate\Database\Eloquent\Collection;
-use League\Fractal\Manager;
 
 class MovementService
 {
-    use CanHaveQuestItem, CanPlayerMassEmbezzle, ChecksAutomationRestrictions, LiveCharacterCount, ResponseBuilder;
+    use CanHaveQuestItem, ChecksAutomationRestrictions, ResponseBuilder;
 
     /**
-     * @var PortService
-     */
-    private $portService;
-
-    /**
-     * @var MapTileValue
-     */
-    private $mapTile;
-
-    /**
-     * @var CharacterAttackTransformer
-     */
-    private $characterAttackTransformer;
-
-    /**
-     * @var CoordinatesCache
-     */
-    private $coordinatesCache;
-
-    /**
-     * @var TraverseService
-     */
-    private $traverseService;
-
-    /**
-     * @var ConjureService
-     */
-    private $conjureService;
-
-    /**
-     * @var BuildMonsterCacheService
-     */
-    private $buildMonsterCacheService;
-
-    private $locationService;
-
-    /**
-     * @var Manager
-     */
-    private $manager;
-
-    private const CHANCE_FOR_CELESTIAL_TO_SPAWN = 1000;
-
-    /**
-     * Constructor
+     * @param TraverseService $traverseService
+     * @param LocationService $locationService
      */
     public function __construct(
-        PortService $portService,
-        MapTileValue $mapTile,
-        CharacterSheetBaseInfoTransformer $characterAttackTransformer,
-        CoordinatesCache $coordinatesCache,
-        TraverseService $traverseService,
-        ConjureService $conjureService,
-        BuildMonsterCacheService $buildMonsterCacheService,
-        LocationService $locationService,
-        Manager $manager
-    ) {
-        $this->portService = $portService;
-        $this->mapTile = $mapTile;
-        $this->characterAttackTransformer = $characterAttackTransformer;
-        $this->coordinatesCache = $coordinatesCache;
-        $this->traverseService = $traverseService;
-        $this->conjureService = $conjureService;
-        $this->buildMonsterCacheService = $buildMonsterCacheService;
-        $this->manager = $manager;
-        $this->locationService = $locationService;
-    }
+        private readonly TraverseService $traverseService,
+        private readonly LocationService $locationService,
+    ) {}
 
     /**
      * Access the location service.
@@ -151,31 +82,26 @@ class MovementService
             $this->giveLocationReward($character, $location);
         }
 
+        $mapType = $character->map->gameMap->mapType();
+
         return $this->successResult([
-            'can_access_hell_forged_shop' => $character->map->gameMap->mapType()->isHell(),
-            'can_access_purgatory_chains_shop' => $character->map->gameMap->mapType()->isPurgatory(),
-            'can_access_twisted_earth_shop' => $character->map->gameMap->mapType()->isTwistedMemories(),
-            'can_access_hell_forged' => $character->map->gameMap->mapType()->isHell(),
-            'can_access_purgatory_chains' => $character->map->gameMap->mapType()->isPurgatory(),
-            'can_access_twisted_earth' => $character->map->gameMap->mapType()->isTwistedMemories(),
+            'can_access_hell_forged_shop' => $mapType->isHell(),
+            'can_access_purgatory_chains_shop' => $mapType->isPurgatory(),
+            'can_access_twisted_earth_shop' => $mapType->isTwistedMemories(),
+            'can_access_hell_forged' => $mapType->isHell(),
+            'can_access_purgatory_chains' => $mapType->isPurgatory(),
+            'can_access_twisted_earth' => $mapType->isTwistedMemories(),
         ]);
     }
 
     /**
-     * Give the player the location quest reward.
+     * Give the player the location's quest reward item when they can still receive it.
+     *
+     * @param Character $character
+     * @param Location $location
+     * @return void
      */
     public function giveLocationReward(Character $character, Location $location): void
-    {
-        $this->giveQuestReward($character, $location);
-    }
-
-    /**
-     * Give the player the quest reward item.
-     *
-     * - Only if the location has a reward item
-     * - Only if the player has never had the item before.
-     */
-    protected function giveQuestReward(Character $character, Location $location): void
     {
         if (! is_null($location->questRewardItem)) {
             $item = $location->questRewardItem;
@@ -204,39 +130,48 @@ class MovementService
     }
 
     /**
-     * Filter out game maps that the player cannot traverse to.
+     * Filter out the game maps the player cannot traverse to and describe the rest with the item they need.
      *
-     * - Some maps are hidden from the list unless the player
-     *   is physically at the location or on the map.
-     *
-     * - Some maps are only available during specific events,
-     *   therefor we hide them when that event is not running.
-     *
-     * - Some maps cannot be traversed to through traditional means.
+     * @param Character $character
+     * @param Collection $gameMaps
+     * @param Location|null $location
+     * @return array
      */
     protected function filterTraversableMaps(Character $character, Collection $gameMaps, ?Location $location = null): array
     {
-        return $gameMaps->reject(function ($gameMap) use ($character, $location) {
-            if (
-                ! is_null($gameMap->required_location_id) &&
-                ! $character->map->gameMap->mapType()->isPurgatory() &&
-                (is_null($location) || $location->id !== $gameMap->required_location_id)
-            ) {
-                return true;
-            }
-
-            if (
-                ! is_null($gameMap->only_during_event_type) &&
-                is_null(Event::where('type', $gameMap->only_during_event_type)->first())
-            ) {
-                return true;
-            }
-
-            return ! $gameMap->can_traverse;
+        return $gameMaps->reject(function (GameMap $gameMap) use ($character, $location) {
+            return $this->requiresUnvisitedLocation($character, $gameMap, $location) || $this->isOutsideItsEvent($gameMap) || ! $gameMap->can_traverse;
         })->map(function (GameMap $gameMap) {
             return array_merge($gameMap->toArray(), [
                 'map_required_item' => $this->locationService->getMapRequiredItem($gameMap),
             ]);
         })->values()->toArray();
+    }
+
+    /**
+     * Determine whether the game map is hidden because the player is outside Purgatory and not standing at its required location.
+     *
+     * @param Character $character
+     * @param GameMap $gameMap
+     * @param Location|null $location
+     * @return bool
+     */
+    private function requiresUnvisitedLocation(Character $character, GameMap $gameMap, ?Location $location): bool
+    {
+        return ! is_null($gameMap->required_location_id) &&
+            ! $character->map->gameMap->mapType()->isPurgatory() &&
+            (is_null($location) || $location->id !== $gameMap->required_location_id);
+    }
+
+    /**
+     * Determine whether the game map is only open during an event that is not running.
+     *
+     * @param GameMap $gameMap
+     * @return bool
+     */
+    private function isOutsideItsEvent(GameMap $gameMap): bool
+    {
+        return ! is_null($gameMap->only_during_event_type) &&
+            is_null(Event::where('type', $gameMap->only_during_event_type)->first());
     }
 }
