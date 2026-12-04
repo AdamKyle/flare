@@ -2,9 +2,9 @@ import { BaseItemDetails } from '../../../../api-definitions/items/base-item-det
 import SkillItemContributionDefinition from '../api/definitions/skill-item-contribution-definition';
 
 /**
- * The canonical backpack item styles read `BaseItemDetails`; contributing
- * items only carry the rarity fields those styles need, so the remaining
- * fields take their neutral values.
+ * `resolveItemCardVariant` reads `BaseItemDetails`; contributing items only
+ * carry the rarity fields it needs, so the remaining fields take their
+ * neutral values.
  */
 export const buildSkillItemStyleShape = (
   item: SkillItemContributionDefinition

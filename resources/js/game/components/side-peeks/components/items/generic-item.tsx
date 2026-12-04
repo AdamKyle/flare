@@ -4,9 +4,9 @@ import React, { ReactNode } from 'react';
 import ReadOnlyItemCard from './read-only-item-card';
 import GenericItemComponentProps from './types/generic-item-component-props';
 import { isQuestItem } from './utils/is-quest-item';
-import { resolveItemCardVariant } from './utils/resolve-item-card-variant';
 import { EquippableItemWithBase } from '../../../../api-definitions/items/equippable-item-definitions/base-equippable-item-definition';
 import BaseQuestItemDefinition from '../../../../api-definitions/items/quest-item-definitions/base-quest-item-definition';
+import { resolveItemCardVariant } from '../../../../reusable-components/item/utils/resolve-item-card-variant';
 import { InventoryItemTypes } from '../../../character-sheet/partials/character-inventory/enums/inventory-item-types';
 
 import VariantCard from 'ui/cards/variant-card';

@@ -2,7 +2,7 @@ import React from 'react';
 
 import UsableItemProps from './types/usable-item-props';
 import UsableItemCardContent from './usable-item-card-content';
-import { resolveItemCardVariant } from './utils/resolve-item-card-variant';
+import { resolveItemCardVariant } from '../../../../reusable-components/item/utils/resolve-item-card-variant';
 
 import VariantCard from 'ui/cards/variant-card';
 

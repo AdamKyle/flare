@@ -1,33 +1,31 @@
-import clsx from 'clsx';
 import React, { ReactNode, useId } from 'react';
 
 import SkillContributingItemCardProps from './types/skill-contributing-item-card-props';
+import { resolveItemCardVariant } from '../../../../reusable-components/item/utils/resolve-item-card-variant';
 import {
   resolveItemPositionLabel,
   resolveItemTypeLabel,
 } from '../../../../reusable-components/item/utils/resolve-item-labels';
 import { GuideTargets } from '../../../guide-quests/walkthrough/registry/guide-targets';
-import {
-  backpackBaseItemStyles,
-  backpackBorderStyles,
-  backpackButtonBackground,
-  backpackFocusRingStyles,
-  backpackItemTextColors,
-} from '../../partials/character-inventory/styles/backpack-item-styles';
 import { SkillBonusItemSource } from '../enums/skill-bonus-item-source';
 import { buildSkillItemStyleShape } from '../utils/build-skill-item-style-shape';
 import { formatSkillPercentage } from '../utils/format-skill-percentage';
+
+import VariantCard from 'ui/cards/variant-card';
 
 const SkillContributingItemCard = ({
   item,
   on_open: onOpen,
 }: SkillContributingItemCardProps): ReactNode => {
-  const titleId = useId();
   const detailsId = useId();
 
   const styleShape = buildSkillItemStyleShape(item);
-  const itemColor = backpackItemTextColors(styleShape);
   const isQuestItem = item.source === SkillBonusItemSource.QUEST;
+  const dataGuideTarget = isQuestItem
+    ? GuideTargets.SKILL_QUEST_ITEM
+    : undefined;
+
+  const handleOpenItem = (): void => onOpen(item);
 
   const renderSource = (): ReactNode => {
     if (isQuestItem) {
@@ -72,33 +70,20 @@ const SkillContributingItemCard = ({
   };
 
   return (
-    <button
-      type="button"
-      className={clsx(
-        backpackBaseItemStyles(),
-        backpackFocusRingStyles(styleShape),
-        backpackBorderStyles(styleShape),
-        backpackButtonBackground(styleShape)
-      )}
-      onClick={() => onOpen(item)}
-      aria-labelledby={titleId}
-      aria-describedby={detailsId}
-      data-guide-target={
-        isQuestItem ? GuideTargets.SKILL_QUEST_ITEM : undefined
-      }
+    <VariantCard
+      variant={resolveItemCardVariant(styleShape)}
+      aria_label={item.name}
+      aria_describedby={detailsId}
+      data_guide_target={dataGuideTarget}
+      on_click={handleOpenItem}
     >
       <i
         className="ra ra-bone-knife text-2xl text-gray-800 dark:text-gray-600"
         aria-hidden="true"
       />
-      <span className="flex flex-col text-left">
-        <span id={titleId} className={clsx('text-lg font-semibold', itemColor)}>
-          {item.name}
-        </span>
-        <span
-          id={detailsId}
-          className={clsx('flex flex-col gap-1 text-sm', itemColor)}
-        >
+      <span className="flex flex-col">
+        <span className="text-lg font-semibold">{item.name}</span>
+        <span id={detailsId} className="flex flex-col gap-1 text-sm">
           <span>
             <strong>Type</strong>: {resolveItemTypeLabel(item.type)}
           </span>
@@ -107,7 +92,7 @@ const SkillContributingItemCard = ({
           {renderSkillXpBonus()}
         </span>
       </span>
-    </button>
+    </VariantCard>
   );
 };
 

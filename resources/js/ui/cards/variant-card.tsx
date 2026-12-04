@@ -17,6 +17,7 @@ const VariantCard = ({
   variant,
   aria_label: ariaLabel,
   aria_describedby: ariaDescribedBy,
+  data_guide_target: dataGuideTarget,
   children,
   on_click: onClick,
 }: VariantCardProps): ReactNode => {
@@ -34,6 +35,7 @@ const VariantCard = ({
         onClick={onClick}
         aria-label={ariaLabel}
         aria-describedby={ariaDescribedBy}
+        data-guide-target={dataGuideTarget}
         className={clsx(
           cardStyles,
           interactiveBaseStyles(),
@@ -49,6 +51,7 @@ const VariantCard = ({
     <article
       aria-label={ariaLabel}
       aria-describedby={ariaDescribedBy}
+      data-guide-target={dataGuideTarget}
       className={cardStyles}
     >
       {children}
