@@ -52,6 +52,7 @@ export const sizeVariantStyles = (variant: CardVariant): string =>
       CardVariant.CLASS_RANK_LOCKED,
       () => 'p-3'
     )
+    .with(CardVariant.GEM_PROGRESS, () => 'p-4')
     .otherwise(() => 'p-4 shadow-md');
 
 export const variantStyles = (variant: CardVariant): string =>
@@ -209,6 +210,11 @@ export const variantStyles = (variant: CardVariant): string =>
       CardVariant.GEM_SLOT_DEFAULT,
       () =>
         'border-gray-800 bg-gray-200 hover:bg-gray-300 dark:border-gray-500 dark:bg-gray-200 dark:hover:bg-gray-300'
+    )
+    .with(
+      CardVariant.GEM_PROGRESS,
+      () =>
+        'border-glacier-200 bg-glacier-50 text-glacier-900 dark:border-glacier-700 dark:bg-glacier-900 dark:text-glacier-100'
     )
     .otherwise(() => '');
 

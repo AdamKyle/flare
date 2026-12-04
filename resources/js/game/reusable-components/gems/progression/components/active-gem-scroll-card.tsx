@@ -1,5 +1,6 @@
 import React, { ReactNode, useState } from 'react';
 
+import GemProfileStatusBadge from './gem-profile-status-badge';
 import GemScrollPicker from './gem-scroll-picker';
 import ActiveGemScrollCardProps from './types/active-gem-scroll-card-props';
 import ActiveGemScrollRowDefinition from '../api/definitions/active-gem-scroll-row-definition';
@@ -10,6 +11,8 @@ import { formatPercent } from 'game-utils/format-number';
 
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
 import LoadingButton from 'ui/buttons/loading-button';
+import { CardVariant } from 'ui/cards/enums/variant-card-variant';
+import VariantCard from 'ui/cards/variant-card';
 import Dd from 'ui/dl/dd';
 import Dl from 'ui/dl/dl';
 import Dt from 'ui/dl/dt';
@@ -91,6 +94,12 @@ const ActiveGemScrollCard = ({
     Math.round((expiresAt - startedAt) / 1000),
     0
   );
+  const gemWorldName =
+    scroll.generated_game_map_name ?? scroll.profile_name ?? '—';
+
+  const handleFillUpClick = (): void => {
+    setFillMode(true);
+  };
 
   const handleFillSelect = (alchemyBagSlotId: number): void => {
     setFillMode(false);
@@ -114,60 +123,57 @@ const ActiveGemScrollCard = ({
   };
 
   return (
-    <article className="border-glacier-200 bg-glacier-50 text-glacier-900 dark:border-glacier-700 dark:bg-glacier-900 dark:text-glacier-100 w-full rounded-lg border-2 p-4">
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-base font-semibold">{scroll.item_name}</span>
-          {scroll.is_current_profile ? (
-            <span className="bg-de-york-100 text-de-york-800 dark:bg-de-york-900 dark:text-de-york-100 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap">
-              Currently Applied
-            </span>
-          ) : (
-            <span className="bg-glacier-100 text-glacier-800 dark:bg-glacier-800 dark:text-glacier-200 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap">
-              Not Current
-            </span>
-          )}
+    <VariantCard
+      variant={CardVariant.GEM_PROGRESS}
+      aria_label={scroll.item_name}
+    >
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-base font-semibold">{scroll.item_name}</span>
+            <GemProfileStatusBadge
+              is_current_profile={scroll.is_current_profile}
+            />
+          </div>
+
+          <Dl>
+            <Dt>Type</Dt>
+            <Dd>{scrollTypeLabel(scroll.gem_scroll_type)}</Dd>
+            {renderScrollEffectRows(scroll)}
+            <Dt>Gem World</Dt>
+            <Dd>{gemWorldName}</Dd>
+          </Dl>
+
+          <TimerBar
+            length={totalDurationSeconds}
+            complete_at={scroll.expires_at}
+            detailed_time
+            title="Time Remaining"
+          />
         </div>
 
-        <Dl>
-          <Dt>Type</Dt>
-          <Dd>{scrollTypeLabel(scroll.gem_scroll_type)}</Dd>
-          {renderScrollEffectRows(scroll)}
-          <Dt>Gem World</Dt>
-          <Dd>
-            {scroll.generated_game_map_name ?? scroll.profile_name ?? '—'}
-          </Dd>
-        </Dl>
+        <div className="mt-2 flex flex-wrap justify-end gap-2">
+          <LoadingButton
+            label="Fill Up"
+            loading_label="Filling Up..."
+            variant={ButtonVariant.ALCHEMY}
+            disabled={acting}
+            is_loading={acting}
+            on_click={handleFillUpClick}
+          />
+          <LoadingButton
+            label="Remove"
+            loading_label="Removing..."
+            variant={ButtonVariant.DANGER}
+            disabled={acting}
+            is_loading={acting}
+            on_click={onRemove}
+          />
+        </div>
 
-        <TimerBar
-          length={totalDurationSeconds}
-          complete_at={scroll.expires_at}
-          detailed_time
-          title="Time Remaining"
-        />
+        {renderFillControl()}
       </div>
-
-      <div className="mt-2 flex flex-wrap justify-end gap-2">
-        <LoadingButton
-          label="Fill Up"
-          loading_label="Filling Up..."
-          variant={ButtonVariant.ALCHEMY}
-          disabled={acting}
-          is_loading={acting}
-          on_click={() => setFillMode(true)}
-        />
-        <LoadingButton
-          label="Remove"
-          loading_label="Removing..."
-          variant={ButtonVariant.DANGER}
-          disabled={acting}
-          is_loading={acting}
-          on_click={onRemove}
-        />
-      </div>
-
-      {renderFillControl()}
-    </article>
+    </VariantCard>
   );
 };
 

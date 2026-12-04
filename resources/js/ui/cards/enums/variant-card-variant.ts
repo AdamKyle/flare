@@ -32,4 +32,5 @@ export enum CardVariant {
   GEM_SLOT_TIER_THREE,
   GEM_SLOT_TIER_FOUR,
   GEM_SLOT_DEFAULT,
+  GEM_PROGRESS,
 }
