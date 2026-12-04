@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import UseCraftItemsFlowDefinition from './definitions/use-craft-items-flow-definition';
 import UseCraftItemsFlowParams from './definitions/use-craft-items-flow-params';
-import { useInfiniteScroll } from '../../../../../../../character-sheet/partials/character-inventory/hooks/use-infinite-scroll';
+import { useInfiniteScroll } from '../../../../../../../../../utils/hooks/use-infinite-scroll';
 import { CraftingTypes } from '../../../enums/crafting-types';
 import { useCraftingTimeout } from '../../../shared/hooks/use-crafting-timeout';
 import CraftableItemDefinition from '../api/definitions/craftable-item-definition';

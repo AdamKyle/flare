@@ -3,8 +3,8 @@ import { AnimatePresence } from 'framer-motion';
 import { debounce } from 'lodash';
 import React, { ReactNode, useEffect, useMemo, useState } from 'react';
 
+import { useInfiniteScroll } from '../../../../../utils/hooks/use-infinite-scroll';
 import BaseQuestItemDefinition from '../../../../api-definitions/items/quest-item-definitions/base-quest-item-definition';
-import { useInfiniteScroll } from '../../../character-sheet/partials/character-inventory/hooks/use-infinite-scroll';
 import GenericItemList from '../../components/items/generic-item-list';
 import GenericItemProps from '../../components/items/types/generic-item-props';
 import { CharacterInventoryApiUrls } from '../api/enums/character-inventory-api-urls';

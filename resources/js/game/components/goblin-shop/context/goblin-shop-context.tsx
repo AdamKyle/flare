@@ -3,8 +3,8 @@ import React, { createContext, useMemo } from 'react';
 
 import GoblinShopContextDefinition from './definitions/goblin-shop-context-definition';
 import GoblinShopProviderProps from './types/goblin-shop-provider-props';
+import { useInfiniteScroll } from '../../../../utils/hooks/use-infinite-scroll';
 import BaseUsableItemDefinition from '../../../api-definitions/items/usable-item-definitions/base-usable-item-definition';
-import { useInfiniteScroll } from '../../character-sheet/partials/character-inventory/hooks/use-infinite-scroll';
 import { GoblinShopApiUrls } from '../api/enums/goblin-shop-api-urls';
 
 const GoblinShopContext = createContext<

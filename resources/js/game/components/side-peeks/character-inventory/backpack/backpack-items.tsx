@@ -7,18 +7,18 @@ import { match } from 'ts-pattern';
 
 import BackPackSelectionActions from './back-pack-selection-actions';
 import BackpackFilters from './components/backpack-filters';
+import { SelectedEquippableItemsOptions } from './enums/selected-equippable-items-options';
 import { useBackpackFilters } from './hooks/use-backpack-filters';
 import { useTargetedBackpackEquip } from './hooks/use-targeted-backpack-equip';
 import BackpackFilterDefinition from './types/backpack-filter-definition';
+import { useInfiniteScroll } from '../../../../../utils/hooks/use-infinite-scroll';
 import { EquippableItemWithBase } from '../../../../api-definitions/items/equippable-item-definitions/base-equippable-item-definition';
-import { useInfiniteScroll } from '../../../character-sheet/partials/character-inventory/hooks/use-infinite-scroll';
 import { GuideTargets } from '../../../guide-quests/walkthrough/registry/guide-targets';
 import GenericItemList from '../../components/items/generic-item-list';
 import { CharacterInventoryApiUrls } from '../api/enums/character-inventory-api-urls';
-import InventoryItemDetailStack from '../inventory-item/inventory-item-detail-stack';
-import { SelectedEquippableItemsOptions } from './enums/selected-equippable-items-options';
-import BackpackItemsProps from './types/backpack-items-props';
 import { useManageMultipleSelectedItemsApi } from '../api/hooks/use-manage-multiple-selected-items-api';
+import InventoryItemDetailStack from '../inventory-item/inventory-item-detail-stack';
+import BackpackItemsProps from './types/backpack-items-props';
 import { ItemSelectedType } from '../types/item-selected-type';
 
 import InventoryCountDefinition from 'game-data/api-data-definitions/character/inventory-counts-definition';

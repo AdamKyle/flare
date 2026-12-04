@@ -6,8 +6,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import GemDetails from './gem-details';
 import GemList from './gem-list';
 import GemBagProps from './types/gem-bag-props';
+import { useInfiniteScroll } from '../../../../../utils/hooks/use-infinite-scroll';
 import CharacterGemBagSlotDefinition from '../../../../api-definitions/gems/character-gem-bag-slot-definition';
-import { useInfiniteScroll } from '../../../character-sheet/partials/character-inventory/hooks/use-infinite-scroll';
 import { CharacterInventoryApiUrls } from '../api/enums/character-inventory-api-urls';
 import InventoryStackBody from '../components/inventory-stack-body';
 

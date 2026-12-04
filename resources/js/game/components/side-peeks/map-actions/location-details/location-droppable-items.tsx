@@ -4,8 +4,8 @@ import { debounce, isNil } from 'lodash';
 import React, { useMemo, useState } from 'react';
 
 import LocationDroppableItemProps from './types/location-droppable-items-props';
+import { useInfiniteScroll } from '../../../../../utils/hooks/use-infinite-scroll';
 import BaseQuestItemDefinition from '../../../../api-definitions/items/quest-item-definitions/base-quest-item-definition';
-import { useInfiniteScroll } from '../../../character-sheet/partials/character-inventory/hooks/use-infinite-scroll';
 import QuestItemDetailStack from '../../character-inventory/inventory-item/quest-item-detail-stack';
 import GenericItemList from '../../components/items/generic-item-list';
 import { LocationApiUrls } from '../api/enums/location-api-urls';

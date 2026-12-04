@@ -15,8 +15,8 @@ import {
   isSelfUseAlchemyBoonItem,
   resolveAlchemyLegalUseCount,
 } from './utils/resolve-alchemy-legal-use-count';
+import { useInfiniteScroll } from '../../../../../utils/hooks/use-infinite-scroll';
 import BaseUsableItemDefinition from '../../../../api-definitions/items/usable-item-definitions/base-usable-item-definition';
-import { useInfiniteScroll } from '../../../character-sheet/partials/character-inventory/hooks/use-infinite-scroll';
 import UsableItemsList from '../../components/items/usable-items-list';
 import { CharacterInventoryApiUrls } from '../api/enums/character-inventory-api-urls';
 import InventoryStackBody from '../components/inventory-stack-body';

@@ -6,7 +6,7 @@ import React, { ReactNode, useEffect, useMemo, useState } from 'react';
 import MarketComparison from './market-comparison';
 import MarketListingCard from './market-listing-card';
 import { useCustomContext } from '../../../../utils/hooks/use-custom-context';
-import { useInfiniteScroll } from '../../character-sheet/partials/character-inventory/hooks/use-infinite-scroll';
+import { useInfiniteScroll } from '../../../../utils/hooks/use-infinite-scroll';
 import MarketListingDefinition from '../api/definitions/market-listing-definition';
 import { useBuyMarketListing } from '../api/hooks/use-buy-market-listing';
 import { useMarketListings } from '../api/hooks/use-market-listings';

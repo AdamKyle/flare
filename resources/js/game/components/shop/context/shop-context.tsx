@@ -3,8 +3,8 @@ import React, { createContext, useState, useEffect, useMemo } from 'react';
 
 import ShopContextDefinition from './definitions/shop-context-definition';
 import ShopProviderProps from './types/shop-provider-props';
+import { useInfiniteScroll } from '../../../../utils/hooks/use-infinite-scroll';
 import { EquippableItemWithBase } from '../../../api-definitions/items/equippable-item-definitions/base-equippable-item-definition';
-import { useInfiniteScroll } from '../../character-sheet/partials/character-inventory/hooks/use-infinite-scroll';
 import { ShopApiUrls } from '../api/enums/shop-api-urls';
 import { usePurchaseItem } from '../api/hooks/use-purchase-item';
 

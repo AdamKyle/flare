@@ -7,8 +7,8 @@ import React, { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import ReplacementComparison from './replacement-comparison';
 import ReplacementPickerProps from './types/replacement-picker-props';
 import { isItemCompatibleWithPosition } from './utils/is-item-compatible-with-position';
+import { useInfiniteScroll } from '../../../../../utils/hooks/use-infinite-scroll';
 import { EquippableItemWithBase } from '../../../../api-definitions/items/equippable-item-definitions/base-equippable-item-definition';
-import { useInfiniteScroll } from '../../../character-sheet/partials/character-inventory/hooks/use-infinite-scroll';
 import GenericItemList from '../../components/items/generic-item-list';
 import { CharacterInventoryApiUrls } from '../api/enums/character-inventory-api-urls';
 

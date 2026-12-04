@@ -5,7 +5,7 @@ import React, { ReactNode, useState } from 'react';
 import EditMarketListing from './edit-market-listing';
 import MarketListingCard from './market-listing-card';
 import { useCustomContext } from '../../../../utils/hooks/use-custom-context';
-import { useInfiniteScroll } from '../../character-sheet/partials/character-inventory/hooks/use-infinite-scroll';
+import { useInfiniteScroll } from '../../../../utils/hooks/use-infinite-scroll';
 import MarketListingDefinition from '../api/definitions/market-listing-definition';
 import { useManageMarketListing } from '../api/hooks/use-manage-market-listing';
 import { useOwnedMarketListings } from '../api/hooks/use-owned-market-listings';
