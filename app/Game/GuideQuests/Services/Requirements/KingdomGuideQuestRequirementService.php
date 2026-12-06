@@ -74,11 +74,9 @@ class KingdomGuideQuestRequirementService
             return null;
         }
 
-        $complete = $character->kingdoms->contains(
-            fn ($kingdom): bool => $kingdom->sum('gold_bars') >= $quest->required_gold_bars,
-        );
-
-        return $complete ? 'required_gold_bars' : null;
+        return $character->kingdoms->sum('gold_bars') >= $quest->required_gold_bars
+            ? 'required_gold_bars'
+            : null;
     }
 
     /**
