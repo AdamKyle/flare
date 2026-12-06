@@ -13,6 +13,9 @@ import { GuideQuestContext } from '../context/guide-quest-context';
 import { ChannelType } from 'websockets/enums/channel-type';
 import { useWebsocket } from 'websockets/hooks/use-websocket';
 
+import { CoreWebSocketChannels } from 'game-data/components/event-enums/core-web-socket-channels';
+import { CoreWebSocketEventNames } from 'game-data/components/event-enums/core-web-socket-event-names';
+import UseBattleRewardProgressionUpdateStreamResponse from 'game-data/hooks/definitions/use-battle-reward-progression-update-stream-response';
 import { useGameData } from 'game-data/hooks/use-game-data';
 
 const GuideQuestProvider = ({ children }: GuideQuestProviderProps) => {
@@ -20,6 +23,7 @@ const GuideQuestProvider = ({ children }: GuideQuestProviderProps) => {
   const userId = gameData?.character?.user_id ?? 0;
   const guideQuestData = useGuideQuests(userId);
   const { data, fetchGuideQuests } = guideQuestData;
+  const hasUser = userId > 0;
   const hasSkillRequirement =
     data?.quests.some(
       (quest) =>
@@ -38,13 +42,23 @@ const GuideQuestProvider = ({ children }: GuideQuestProviderProps) => {
     [fetchGuideQuests, setGuideQuestAttention]
   );
 
+  const handleBattleRewardProgression = (
+    event: UseBattleRewardProgressionUpdateStreamResponse
+  ): void => {
+    if (event.level === null) {
+      return;
+    }
+
+    void fetchGuideQuests();
+  };
+
   useWebsocket<CharacterSkillsUpdateEventDefinition>({
     url: SkillsWebSocketChannels.UPDATE_SKILLS,
     params: { userId },
     type: ChannelType.PRIVATE,
     channelName: SkillsWebSocketEventNames.UPDATE_SKILLS,
     onEvent: handleSkillsUpdated,
-    enabled: userId > 0 && hasSkillRequirement,
+    enabled: hasUser && hasSkillRequirement,
   });
 
   useWebsocket<GuideQuestCompletedEventDefinition>({
@@ -53,7 +67,16 @@ const GuideQuestProvider = ({ children }: GuideQuestProviderProps) => {
     type: ChannelType.PRIVATE,
     channelName: GuideQuestWebSocketEventNames.COMPLETED,
     onEvent: handleGuideQuestCompleted,
-    enabled: userId > 0,
+    enabled: hasUser,
+  });
+
+  useWebsocket<UseBattleRewardProgressionUpdateStreamResponse>({
+    url: CoreWebSocketChannels.BATTLE_REWARD_PROGRESSION,
+    params: { userId },
+    type: ChannelType.PRIVATE,
+    channelName: CoreWebSocketEventNames.BATTLE_REWARD_PROGRESSION,
+    onEvent: handleBattleRewardProgression,
+    enabled: hasUser,
   });
 
   return (
