@@ -29,10 +29,18 @@ import {
   editor_outer_classes,
   placeholder_classes,
   preview_container_classes,
+  toolbar_button_classes,
 } from 'ui/mark-down-editor/styles/mark-down-editor-styles';
 import { mark_down_editor_theme } from 'ui/mark-down-editor/styles/mark-down-editor-theme';
 import ToolbarPlugin from 'ui/mark-down-editor/tool-bar';
 import MarkDownEditorProps from 'ui/mark-down-editor/types/mark-down-editor-props';
+
+const panel_motion_props = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  exit: { opacity: 0 },
+  transition: { duration: 0.2 },
+};
 
 function MarkDownEditor({
   id,
@@ -40,6 +48,9 @@ function MarkDownEditor({
   on_value_change,
   class_name,
   initial_markdown,
+  aria_label,
+  aria_described_by,
+  aria_invalid,
 }: MarkDownEditorProps) {
   const { transformers } = useMarkdownPaste();
 
@@ -60,7 +71,7 @@ function MarkDownEditor({
       ],
       editorState: initial_markdown
         ? (editor: LexicalEditor) => {
-            const sanitized = (initial_markdown ?? '')
+            const sanitized = initial_markdown
               .replace(/(^|\n)```[\s\S]*?```/g, '$1')
               .replace(/`([^`]+)`/g, '$1')
               .replace(/~~([^~]+)~~/g, '$1');
@@ -76,7 +87,7 @@ function MarkDownEditor({
     [initial_markdown, transformers]
   );
 
-  const handle_change = (editor_state: EditorState) => {
+  const handleEditorChange = (editor_state: EditorState) => {
     let markdown = '';
 
     editor_state.read(() => {
@@ -87,17 +98,15 @@ function MarkDownEditor({
     on_value_change?.(markdown);
   };
 
+  const handleTogglePreview = () => {
+    set_is_preview((value) => !value);
+  };
+
   const renderPreview = () => {
     return (
-      <motion.div
-        key="preview"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
-      >
+      <motion.div key="preview" {...panel_motion_props}>
         <div className={preview_container_classes}>
-          <ReactMarkdown>{markdown_value || ''}</ReactMarkdown>
+          <ReactMarkdown>{markdown_value}</ReactMarkdown>
         </div>
       </motion.div>
     );
@@ -105,16 +114,17 @@ function MarkDownEditor({
 
   const renderEditor = () => {
     return (
-      <motion.div
-        key="editor"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
-      >
+      <motion.div key="editor" {...panel_motion_props}>
         <RichTextPlugin
           contentEditable={
-            <ContentEditable id={id} className={content_editable_classes} />
+            <ContentEditable
+              id={id}
+              className={content_editable_classes}
+              aria-label={aria_label}
+              aria-describedby={aria_described_by}
+              aria-invalid={aria_invalid}
+              aria-multiline="true"
+            />
           }
           placeholder={<div className={placeholder_classes}>{placeholder}</div>}
           ErrorBoundary={LexicalErrorBoundary}
@@ -123,7 +133,7 @@ function MarkDownEditor({
         <ListPlugin />
         <LinkPlugin />
         <MarkdownShortcutPlugin transformers={transformers} />
-        <OnChangePlugin onChange={handle_change} />
+        <OnChangePlugin onChange={handleEditorChange} />
         <MarkdownPastePlugin />
       </motion.div>
     );
@@ -144,8 +154,8 @@ function MarkDownEditor({
           <div className="flex items-center justify-end px-2 py-2">
             <button
               type="button"
-              className="bg-danube-100 hover:bg-danube-200 active:bg-danube-300 dark:bg-danube-200 dark:hover:bg-danube-800 dark:active:bg-danube-700 rounded-md border border-gray-300 px-2 py-1 text-sm text-gray-800 dark:border-gray-700 dark:text-gray-900"
-              onClick={() => set_is_preview((value) => !value)}
+              className={toolbar_button_classes}
+              onClick={handleTogglePreview}
             >
               {is_preview ? 'Edit' : 'Preview'}
             </button>
