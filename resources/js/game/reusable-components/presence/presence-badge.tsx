@@ -1,16 +1,23 @@
 import React, { ReactNode } from 'react';
 
-import { PresenceStatus } from './enums/presence-status';
+import { PRESENCE_LABELS } from './enums/presence-status';
+import {
+  BADGE_COLOR_CLASS_NAMES,
+  LIGHT_SURFACE_BADGE_COLOR_CLASS_NAMES,
+} from './styles/presence-badge-styles';
 import PresenceBadgeProps from './types/presence-badge-props';
 
-const PresenceBadge = ({ status }: PresenceBadgeProps): ReactNode => {
-  if (status === PresenceStatus.IDLE) {
-    return (
-      <span className="text-marigold-700 dark:text-marigold-500">Idle</span>
-    );
-  }
+const PresenceBadge = ({
+  status,
+  is_on_light_surface: isOnLightSurface = false,
+}: PresenceBadgeProps): ReactNode => {
+  const colorClassNames = isOnLightSurface
+    ? LIGHT_SURFACE_BADGE_COLOR_CLASS_NAMES
+    : BADGE_COLOR_CLASS_NAMES;
 
-  return <span className="text-emerald-700 dark:text-emerald-400">Online</span>;
+  return (
+    <span className={colorClassNames[status]}>{PRESENCE_LABELS[status]}</span>
+  );
 };
 
 export default PresenceBadge;

@@ -59,9 +59,13 @@ export const variantStyles = (variant: CardVariant): string =>
   match(variant)
     .with(
       CardVariant.UNIT,
-      CardVariant.PLAYER,
       () =>
         'border-daintree-300 bg-daintree-100 text-daintree-900 dark:border-daintree-700 dark:bg-daintree-950 dark:text-daintree-100'
+    )
+    .with(
+      CardVariant.PLAYER,
+      () =>
+        'border-daintree-800 bg-daintree-100 text-daintree-900 dark:border-daintree-500 dark:bg-daintree-100 dark:text-daintree-900'
     )
     .with(
       CardVariant.BUILDING,
@@ -370,11 +374,8 @@ export const surfaceVariantStyles = (variant: CardVariant): string =>
 
 export const secondaryTextVariantStyles = (variant: CardVariant): string =>
   match(variant)
-    .with(
-      CardVariant.UNIT,
-      CardVariant.PLAYER,
-      () => 'text-daintree-700 dark:text-daintree-300'
-    )
+    .with(CardVariant.UNIT, () => 'text-daintree-700 dark:text-daintree-300')
+    .with(CardVariant.PLAYER, () => 'text-daintree-700 dark:text-daintree-700')
     .with(CardVariant.BUILDING, () => 'text-ferra-700 dark:text-ferra-300')
     .with(
       CardVariant.PASSIVE_SKILL,

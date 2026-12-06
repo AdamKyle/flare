@@ -1,15 +1,22 @@
 import clsx from 'clsx';
 import React, { ReactNode } from 'react';
 
-import { DOT_COLOR_CLASS_NAMES } from './styles/presence-dot-styles';
+import {
+  DOT_COLOR_CLASS_NAMES,
+  LIGHT_SURFACE_DOT_COLOR_CLASS_NAMES,
+} from './styles/presence-dot-styles';
 import PresenceDotProps from './types/presence-dot-props';
 
 const PresenceDot = ({
   status,
   fallback_color_class_name: fallbackColorClassName,
+  is_on_light_surface: isOnLightSurface = false,
 }: PresenceDotProps): ReactNode => {
+  const colorClassNames = isOnLightSurface
+    ? LIGHT_SURFACE_DOT_COLOR_CLASS_NAMES
+    : DOT_COLOR_CLASS_NAMES;
   const dotColorClassName = status
-    ? DOT_COLOR_CLASS_NAMES[status]
+    ? colorClassNames[status]
     : fallbackColorClassName;
 
   return (

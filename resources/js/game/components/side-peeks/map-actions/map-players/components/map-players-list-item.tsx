@@ -19,9 +19,9 @@ const MapPlayersListItem = ({ player }: MapPlayersListItemProps): ReactNode => {
       <VariantCard variant={CardVariant.PLAYER} aria_label={player.name}>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="flex min-w-0 items-center gap-2 text-sm font-semibold wrap-anywhere">
-            <PresenceDot status={presenceStatus} />
+            <PresenceDot status={presenceStatus} is_on_light_surface />
             {player.name}
-            <PresenceBadge status={presenceStatus} />
+            <PresenceBadge status={presenceStatus} is_on_light_surface />
           </span>
           <MapPlayerCardStats
             level={player.level}
