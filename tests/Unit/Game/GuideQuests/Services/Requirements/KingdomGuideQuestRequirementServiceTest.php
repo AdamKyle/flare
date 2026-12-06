@@ -47,21 +47,6 @@ class KingdomGuideQuestRequirementServiceTest extends TestCase
         $this->assertContains('required_kingdoms', $finishedRequirements);
     }
 
-    public function test_fetch_required_kingdom_gold_bars()
-    {
-        $character = $this->character->kingdomManagement()->assignKingdom([
-            'gold_bars' => 1000,
-        ])->getCharacter();
-
-        $guideQuest = $this->createGuideQuest([
-            'required_gold_bars' => 10,
-        ]);
-
-        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character->refresh(), $guideQuest);
-
-        $this->assertContains('required_gold_bars', $finishedRequirements);
-    }
-
     public function test_required_kingdom_gold_bars_are_not_met_by_another_players_kingdom()
     {
         (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->kingdomManagement()->assignKingdom([
@@ -74,6 +59,53 @@ class KingdomGuideQuestRequirementServiceTest extends TestCase
 
         $guideQuest = $this->createGuideQuest([
             'required_gold_bars' => 10,
+        ]);
+
+        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character->refresh(), $guideQuest);
+
+        $this->assertNotContains('required_gold_bars', $finishedRequirements);
+    }
+
+    public function test_required_kingdom_gold_bars_are_met_by_the_combined_bars_of_own_kingdoms()
+    {
+        $character = $this->character->kingdomManagement()->assignKingdom([
+            'gold_bars' => 6,
+        ])->assignKingdom([
+            'gold_bars' => 5,
+        ])->getCharacter();
+
+        $guideQuest = $this->createGuideQuest([
+            'required_gold_bars' => 10,
+        ]);
+
+        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character->refresh(), $guideQuest);
+
+        $this->assertContains('required_gold_bars', $finishedRequirements);
+    }
+
+    public function test_required_kingdom_gold_bars_are_met_at_the_exact_amount()
+    {
+        $character = $this->character->kingdomManagement()->assignKingdom([
+            'gold_bars' => 10,
+        ])->getCharacter();
+
+        $guideQuest = $this->createGuideQuest([
+            'required_gold_bars' => 10,
+        ]);
+
+        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character->refresh(), $guideQuest);
+
+        $this->assertContains('required_gold_bars', $finishedRequirements);
+    }
+
+    public function test_required_kingdom_gold_bars_are_not_met_one_bar_below_the_amount()
+    {
+        $character = $this->character->kingdomManagement()->assignKingdom([
+            'gold_bars' => 24,
+        ])->getCharacter();
+
+        $guideQuest = $this->createGuideQuest([
+            'required_gold_bars' => 25,
         ]);
 
         $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character->refresh(), $guideQuest);
