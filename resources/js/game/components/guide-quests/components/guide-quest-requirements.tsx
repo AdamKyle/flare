@@ -185,7 +185,7 @@ const GuideQuestRequirements = ({
   );
   addRequirement(
     quest.required_gold_bars !== null,
-    `Have a Kingdom with ${formatNumberWithCommas(quest.required_gold_bars ?? 0)} Gold Bars`,
+    `Have ${formatNumberWithCommas(quest.required_gold_bars ?? 0)} Gold Bars across your Kingdoms`,
     'required_gold_bars'
   );
   addRequirement(
