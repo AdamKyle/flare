@@ -44,7 +44,7 @@ Same as `.claude/skills/investigate-and-report/SKILL.md`: every statement is tag
 The plan names two branches at the top:
 
 - **Base branch:** the entry's target branch (for example `master` for a live-game bug, `2.0-phoniex` for 2.0 work). Plan against that branch's code.
-- **Work branch:** the branch the commits go on. If the user named one or it already exists, use it. Otherwise propose a short lowercase hyphenated name taken from the entry, with no Claude or agent wording.
+- **Work branch:** the branch currently checked out, unless the user names another in this request. Never create, propose as settled, or switch to a different branch on your own; the branch choice is the user's. If another branch seems better, say why in one plain line and let the user decide.
 
 ## Commit rules
 
