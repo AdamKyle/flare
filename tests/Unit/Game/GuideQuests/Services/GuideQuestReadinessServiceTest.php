@@ -79,6 +79,22 @@ class GuideQuestReadinessServiceTest extends TestCase
         $this->assertFalse($canHandIn);
     }
 
+    public function test_being_on_the_required_map_allows_hand_in(): void
+    {
+        $this->createGameMap(['name' => 'Surface', 'default' => true]);
+        $requiredMap = $this->createGameMap(['name' => 'RequiredMap'.uniqid(), 'default' => false]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(gameMap: $requiredMap)->getCharacter();
+        $quest = $this->createGuideQuest([
+            'required_level' => 1,
+            'be_on_game_map' => $requiredMap->id,
+        ]);
+
+        $canHandIn = (new GuideQuestReadinessService((new GuideQuestServiceFactory)->buildRequirements()))
+            ->canHandIn($character, $quest);
+
+        $this->assertTrue($canHandIn);
+    }
+
     public function test_all_requirements_complete_returns_true_and_missing_requirement_returns_false(): void
     {
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
