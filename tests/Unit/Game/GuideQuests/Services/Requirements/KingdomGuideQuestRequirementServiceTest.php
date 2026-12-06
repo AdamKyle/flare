@@ -4,6 +4,7 @@ namespace Tests\Unit\Game\GuideQuests\Services\Requirements;
 
 use App\Flare\Models\GameBuilding;
 use App\Game\GuideQuests\Services\Requirements\KingdomGuideQuestRequirementService;
+use App\Game\PassiveSkills\Values\PassiveSkillTypeValue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
@@ -21,7 +22,7 @@ class KingdomGuideQuestRequirementServiceTest extends TestCase
     {
         parent::setUp();
 
-        $this->character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->assignFactionSystem();
+        $this->character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation();
 
         $this->guideQuestRequirementsService = new KingdomGuideQuestRequirementService;
     }
@@ -42,7 +43,7 @@ class KingdomGuideQuestRequirementServiceTest extends TestCase
             'required_kingdoms' => 1,
         ]);
 
-        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character->refresh(), $guideQuest);
+        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character, $guideQuest);
 
         $this->assertContains('required_kingdoms', $finishedRequirements);
     }
@@ -61,7 +62,7 @@ class KingdomGuideQuestRequirementServiceTest extends TestCase
             'required_gold_bars' => 10,
         ]);
 
-        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character->refresh(), $guideQuest);
+        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character, $guideQuest);
 
         $this->assertNotContains('required_gold_bars', $finishedRequirements);
     }
@@ -78,7 +79,7 @@ class KingdomGuideQuestRequirementServiceTest extends TestCase
             'required_gold_bars' => 10,
         ]);
 
-        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character->refresh(), $guideQuest);
+        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character, $guideQuest);
 
         $this->assertContains('required_gold_bars', $finishedRequirements);
     }
@@ -93,7 +94,7 @@ class KingdomGuideQuestRequirementServiceTest extends TestCase
             'required_gold_bars' => 10,
         ]);
 
-        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character->refresh(), $guideQuest);
+        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character, $guideQuest);
 
         $this->assertContains('required_gold_bars', $finishedRequirements);
     }
@@ -108,7 +109,7 @@ class KingdomGuideQuestRequirementServiceTest extends TestCase
             'required_gold_bars' => 25,
         ]);
 
-        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character->refresh(), $guideQuest);
+        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character, $guideQuest);
 
         $this->assertNotContains('required_gold_bars', $finishedRequirements);
     }
@@ -123,7 +124,7 @@ class KingdomGuideQuestRequirementServiceTest extends TestCase
             'required_kingdom_level' => 2,
         ]);
 
-        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character->refresh(), $guideQuest);
+        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character, $guideQuest);
 
         $this->assertContains('required_kingdom_level', $finishedRequirements);
     }
@@ -140,7 +141,7 @@ class KingdomGuideQuestRequirementServiceTest extends TestCase
             'required_kingdom_building_level' => 2,
         ]);
 
-        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character->refresh(), $guideQuest);
+        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character, $guideQuest);
 
         $this->assertContains('required_kingdom_building_level', $finishedRequirements);
     }
@@ -156,7 +157,7 @@ class KingdomGuideQuestRequirementServiceTest extends TestCase
             'required_kingdom_building_level' => 2,
         ]);
 
-        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character->refresh(), $guideQuest);
+        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character, $guideQuest);
 
         $this->assertNotContains('required_kingdom_building_level', $finishedRequirements);
     }
@@ -169,36 +170,29 @@ class KingdomGuideQuestRequirementServiceTest extends TestCase
             'required_kingdom_units' => 100,
         ]);
 
-        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character->refresh(), $guideQuest);
+        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character, $guideQuest);
 
         $this->assertContains('required_kingdom_units', $finishedRequirements);
     }
 
-    public function test_fetch_required_k_ingdom_passive_skill_level()
+    public function test_fetch_required_kingdom_passive_skill_level()
     {
-        $character = $this->character->assignPassiveSkills()->getCharacter();
-
-        $passiveSkill = $character->passiveSkills()->first();
-
-        $passiveSkillId = $passiveSkill->passive_skill_id;
-
-        $passiveSkill->update([
-            'current_level' => 5,
-        ]);
-
-        $character = $character->refresh();
+        $character = $this->character->passiveSkillManagement()->assignPassiveSkill(
+            PassiveSkillTypeValue::KINGDOM_DEFENCE,
+            5,
+        )->getCharacter();
 
         $guideQuest = $this->createGuideQuest([
             'required_passive_level' => 2,
-            'required_passive_skill' => $passiveSkillId,
+            'required_passive_skill' => $character->passiveSkills()->latest('id')->first()->passive_skill_id,
         ]);
 
-        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character->refresh(), $guideQuest);
+        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character, $guideQuest);
 
         $this->assertContains('required_passive_level', $finishedRequirements);
     }
 
-    public function test_required_kingdom_passive_level_returns_false_when_character_does_not_have_passive_skill(): void
+    public function test_required_kingdom_passive_level_is_not_met_when_character_does_not_have_the_passive_skill()
     {
         $guideQuest = $this->createGuideQuest([
             'required_passive_level' => 1,
@@ -207,7 +201,7 @@ class KingdomGuideQuestRequirementServiceTest extends TestCase
 
         $character = $this->character->getCharacter();
 
-        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character->refresh(), $guideQuest);
+        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character, $guideQuest);
 
         $this->assertNotContains('required_passive_level', $finishedRequirements);
     }
