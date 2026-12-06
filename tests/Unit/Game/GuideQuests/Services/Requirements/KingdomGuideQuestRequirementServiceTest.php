@@ -192,6 +192,40 @@ class KingdomGuideQuestRequirementServiceTest extends TestCase
         $this->assertContains('required_passive_level', $finishedRequirements);
     }
 
+    public function test_required_kingdom_passive_level_is_met_at_the_exact_level()
+    {
+        $character = $this->character->passiveSkillManagement()->assignPassiveSkill(
+            PassiveSkillTypeValue::KINGDOM_DEFENCE,
+            7,
+        )->getCharacter();
+
+        $guideQuest = $this->createGuideQuest([
+            'required_passive_level' => 7,
+            'required_passive_skill' => $character->passiveSkills()->latest('id')->first()->passive_skill_id,
+        ]);
+
+        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character, $guideQuest);
+
+        $this->assertContains('required_passive_level', $finishedRequirements);
+    }
+
+    public function test_required_kingdom_passive_level_is_not_met_one_level_below_the_requirement()
+    {
+        $character = $this->character->passiveSkillManagement()->assignPassiveSkill(
+            PassiveSkillTypeValue::KINGDOM_DEFENCE,
+            7,
+        )->getCharacter();
+
+        $guideQuest = $this->createGuideQuest([
+            'required_passive_level' => 8,
+            'required_passive_skill' => $character->passiveSkills()->latest('id')->first()->passive_skill_id,
+        ]);
+
+        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character, $guideQuest);
+
+        $this->assertNotContains('required_passive_level', $finishedRequirements);
+    }
+
     public function test_required_kingdom_passive_level_is_not_met_when_character_does_not_have_the_passive_skill()
     {
         $guideQuest = $this->createGuideQuest([
