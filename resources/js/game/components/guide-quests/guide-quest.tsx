@@ -28,6 +28,9 @@ import Dt from 'ui/dl/dt';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 import Separator from 'ui/separator/separator';
 
+const GUIDE_TEXT_PROSE_CLASS_NAME =
+  'prose dark:prose-invert max-w-none break-words';
+
 const GuideQuest = ({ on_close }: GuideQuestProps) => {
   const { data, error, loading, handInGuideQuest } = useGuideQuestData();
   const walkthrough = useGuideWalkthrough();
@@ -91,7 +94,9 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
         >
           Information
         </h4>
-        <ReactMarkdown>{instructions}</ReactMarkdown>
+        <div className={GUIDE_TEXT_PROSE_CLASS_NAME}>
+          <ReactMarkdown>{instructions}</ReactMarkdown>
+        </div>
       </section>
     );
   };
@@ -203,7 +208,7 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
           >
             Story
           </h4>
-          <div className="prose dark:prose-invert max-w-none">
+          <div className={GUIDE_TEXT_PROSE_CLASS_NAME}>
             {renderBlocks(quest.intro_text)}
           </div>
         </section>
@@ -221,11 +226,13 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
           >
             Instructions
           </h4>
-          <div className="md:hidden">
-            {renderBlocks(quest.mobile_instructions)}
-          </div>
-          <div className="hidden md:block">
-            {renderBlocks(quest.desktop_instructions)}
+          <div className={GUIDE_TEXT_PROSE_CLASS_NAME}>
+            <div className="md:hidden">
+              {renderBlocks(quest.mobile_instructions)}
+            </div>
+            <div className="hidden md:block">
+              {renderBlocks(quest.desktop_instructions)}
+            </div>
           </div>
         </section>
 
