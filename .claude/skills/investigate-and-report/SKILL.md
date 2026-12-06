@@ -40,6 +40,23 @@ Not every piece of work has a mockup. When the user supplies one (an artifact li
 7. **Attach it.** The Notion entry stores the mockup HTML as an attached file (never only a URL, since a live artifact can change), the four screenshots, the contract and the legend. See Phase 4.
 8. **A mockup is built the way the app renders.** When the agent builds a mockup for the user, it first reads `resources/css/tailwind.css`, the `ui` components it will show (card, tabs, alert, infinite scroll, data table, charts, buttons) and an existing page of the same kind, and draws the mockup with the project's real token values and the same component structure and spacing. It never uses raw hex values that merely resemble a token, its own surface or dark-mode colours, its own padding, or hand-built look-alikes of existing components. Breakpoints are only the project's (2xsm 360, xsm 375, sm 640, md 768, lg 1024, xl 1280, 2xl 1536, 3xl 1920 from `resources/css/tailwind.css`), written mobile first; no other pixel widths and no max-width caps the app does not have. Light and dark mode follow the app's own mechanism (the `dark` class set by the site's theme toggle, with the `dark:` token pairs the real components use), never `prefers-color-scheme` or invented dark surfaces. The mockup must show both modes and a phone width. Every deviation from the real components is written on the mockup itself as "needs a new token/component" for the user to decide. A difference found later between a mockup and the real components is a mockup defect: report it to the user as that, never "fix" the app to match an approximation.
 
+## Exploration
+
+Work grows when its neighbours are not explored first. Before any proposal, follow every connection outward from the items until a search returns nothing new, and report the result as a **growth map**:
+
+- **Siblings:** for every visual element or behavior the work adds, the nearest existing siblings (cards, peeks, rows, endpoints, jobs) and how each handles the same concern, including light and dark values. New work follows its siblings. A scheme copied from one sibling is checked against the others before it is proposed.
+- **Shared code:** every component, service, hook and style the work would reuse or change, and every other consumer of it. A shared change that leaves other places inconsistent pulls those places in.
+- **Duplicates:** every second implementation of the same rule or definition (a second "online" list, a second idle rule, a second card style).
+- **Environment:** every page, route, command or service the work depends on that already fails or cannot render here, found by reading config, routes, layouts and the build setup.
+
+Each branch of the map gets a verdict: in scope because an item needs it, in scope by a ruling the user can make, or out of scope with the reason, plus a rough commit count. The user chooses growth knowingly. Growth is fine when chosen; it is never discovered mid-build.
+
+## Rulings and plain speak
+
+Before the Phase 3 draft, list every decision building will need that the loaded skills do not settle: file deletions, files outside the items, dead tokens or bugs found in reused code, "keep the current look or fix it", and the growth from the map. Each is one plain-speak question with one decision, the default the build takes if the user does not rule, and what that default costs. The entry stores them in a "Rulings" section.
+
+Everything shown to the user is plain: short sentences, a name instead of a path where a name will do, no jargon, one decision per question.
+
 ## Loading skills
 
 Every invocation, before Phase 1:
@@ -135,6 +152,7 @@ Run exactly one fresh `investigation-reviewer`. There is no second round.
 Package for the reviewer:
 
 - The work type, the target branch, and the user's numbered items in their own words, with any acceptance criteria.
+- The growth map and the rulings list.
 - The Skills applied list, including the skipped skills and their reasons.
 - The numbered claims, each with its citation, and the proposals. No reasoning and no conclusions from the investigation.
 - The location of any log files. For a mockup: the path `storage/app/mockups/<entry-slug>/mockup.html`, the layout contract, the token legend, the component map and the differences list. A mockup supplied by the user and missing from the package is a defect in the package.
@@ -162,11 +180,11 @@ After the round, anything the investigator could not settle by re-reading the so
 
 Show in chat, in this order:
 
-1. The report: work type, target branch, summary, Skills applied, item coverage, trace, impact map, test inventory, unknowns.
+1. The report: work type, target branch, summary, Skills applied, item coverage, trace, impact map, growth map, test inventory, unknowns, and the rulings list.
 2. The proposals. Cautions appear inline under the proposal or section they apply to, on a line starting `CAUTION:`.
 3. The tests: existing coverage, gaps, proposed tests.
 4. Review: what the one round changed, and anything left unresolved.
-5. The draft Notion entry, using only the final proposals (no rejected alternatives). The cautions carry over inline. The page body starts with the work type, the target branch, and the numbered items.
+5. The draft Notion entry, using only the final proposals (no rejected alternatives). The cautions carry over inline. The page body starts with the work type, the target branch, the numbered items and the Rulings.
 
 Where the entry goes:
 
