@@ -9,12 +9,13 @@ use Tests\Setup\GuideQuest\GuideQuestServiceFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateBatchCrafting;
 use Tests\Traits\CreateCharacterAutomation;
+use Tests\Traits\CreateGameMap;
 use Tests\Traits\CreateGuideQuest;
 use Tests\Traits\CreateQuestsCompleted;
 
 class GuideQuestReadinessServiceTest extends TestCase
 {
-    use CreateBatchCrafting, CreateCharacterAutomation, CreateGuideQuest, CreateQuestsCompleted, RefreshDatabase;
+    use CreateBatchCrafting, CreateCharacterAutomation, CreateGameMap, CreateGuideQuest, CreateQuestsCompleted, RefreshDatabase;
 
     public function test_completed_quest_cannot_be_handed_in(): void
     {
@@ -55,6 +56,21 @@ class GuideQuestReadinessServiceTest extends TestCase
             'user_id' => $character->user_id,
             'started_at' => now(),
             'completed_at' => null,
+        ]);
+
+        $canHandIn = (new GuideQuestReadinessService((new GuideQuestServiceFactory)->buildRequirements()))
+            ->canHandIn($character, $quest);
+
+        $this->assertFalse($canHandIn);
+    }
+
+    public function test_a_different_map_blocks_hand_in_when_every_other_requirement_is_met(): void
+    {
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $otherMap = $this->createGameMap(['name' => 'OtherMap'.uniqid(), 'default' => false]);
+        $quest = $this->createGuideQuest([
+            'required_level' => 1,
+            'be_on_game_map' => $otherMap->id,
         ]);
 
         $canHandIn = (new GuideQuestReadinessService((new GuideQuestServiceFactory)->buildRequirements()))
