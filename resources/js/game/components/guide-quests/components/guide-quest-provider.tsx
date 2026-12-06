@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 
 import GuideQuestProviderProps from './types/guide-quest-provider-props';
 import CharacterSkillsUpdateEventDefinition from '../../character-sheet/skills/api/definitions/character-skills-update-event-definition';
@@ -30,17 +30,18 @@ const GuideQuestProvider = ({ children }: GuideQuestProviderProps) => {
         quest.required_skill !== null || quest.required_training_skill !== null
     ) ?? false;
 
-  const handleSkillsUpdated = useCallback((): void => {
-    void fetchGuideQuests();
-  }, [fetchGuideQuests]);
+  const shouldListenForSkillUpdates = hasUser && hasSkillRequirement;
 
-  const handleGuideQuestCompleted = useCallback(
-    (event: GuideQuestCompletedEventDefinition): void => {
-      setGuideQuestAttention(event.showQuestCompleted);
-      void fetchGuideQuests();
-    },
-    [fetchGuideQuests, setGuideQuestAttention]
-  );
+  const handleSkillsUpdated = (): void => {
+    void fetchGuideQuests();
+  };
+
+  const handleGuideQuestCompleted = (
+    event: GuideQuestCompletedEventDefinition
+  ): void => {
+    setGuideQuestAttention(event.showQuestCompleted);
+    void fetchGuideQuests();
+  };
 
   const handleBattleRewardProgression = (
     event: UseBattleRewardProgressionUpdateStreamResponse
@@ -58,7 +59,7 @@ const GuideQuestProvider = ({ children }: GuideQuestProviderProps) => {
     type: ChannelType.PRIVATE,
     channelName: SkillsWebSocketEventNames.UPDATE_SKILLS,
     onEvent: handleSkillsUpdated,
-    enabled: hasUser && hasSkillRequirement,
+    enabled: shouldListenForSkillUpdates,
   });
 
   useWebsocket<GuideQuestCompletedEventDefinition>({
