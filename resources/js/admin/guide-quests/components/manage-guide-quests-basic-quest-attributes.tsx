@@ -11,8 +11,8 @@ import { AlertVariant } from 'ui/alerts/enums/alert-variant';
 import Dropdown from 'ui/drop-down/drop-down';
 import FieldWrapper from 'ui/forms/field-wrapper';
 import NumberField from 'ui/forms/number-field';
-import TextAreaField from 'ui/forms/text-area-field';
 import Input from 'ui/input/input';
+import MarkDownEditor from 'ui/mark-down-editor/mark-down-editor';
 
 const ManageGuideQuestsBasicQuestAttributes = ({
   state,
@@ -25,6 +25,8 @@ const ManageGuideQuestsBasicQuestAttributes = ({
     label,
   }));
   const parentItems = guideQuestDropdownItems(formOptions.guide_quests ?? {});
+
+  const informationLabel = 'General Information';
 
   return (
     <div className="space-y-4">
@@ -45,14 +47,22 @@ const ManageGuideQuestsBasicQuestAttributes = ({
           />
         )}
       </FieldWrapper>
-      <TextAreaField
+      <FieldWrapper
         id="guide-quest-information"
-        label="General Information"
-        value={state.instructions}
-        on_change={(value) => onChange('instructions', value)}
+        label={informationLabel}
         error={errors.instructions}
-        rows={8}
-      />
+      >
+        {(describedBy) => (
+          <MarkDownEditor
+            id="guide-quest-information"
+            initial_markdown={state.instructions}
+            on_value_change={(value) => onChange('instructions', value)}
+            aria_label={informationLabel}
+            aria_described_by={describedBy}
+            aria_invalid={!!errors.instructions}
+          />
+        )}
+      </FieldWrapper>
       <Alert variant={AlertVariant.INFO}>
         Special Guide Quests can replace the current Guide Quest during
         configured events or progression conditions.
