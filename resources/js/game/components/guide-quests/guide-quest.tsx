@@ -1,5 +1,5 @@
 import ApiErrorAlert from 'api-handler/components/api-error-alert';
-import React, { useState } from 'react';
+import React, { ReactNode, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 
 import GuideQuestDefinition, {
@@ -39,6 +39,31 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
     data?.quests.find((quest) => quest.id === selectedQuestId) ??
     data?.quests[0] ??
     null;
+  const showMeLabel = walkthrough.loading ? 'Loading guide…' : 'Show me';
+
+  const handleStartWalkthrough = async (): Promise<void> => {
+    if (!selectedQuest) {
+      return;
+    }
+
+    const started = await walkthrough.startWalkthrough(selectedQuest.id);
+
+    if (started) {
+      on_close();
+    }
+  };
+
+  const renderSection = (id: string, title: string, content: ReactNode) => (
+    <section aria-labelledby={id}>
+      <h4
+        id={id}
+        className="text-marigold-700 dark:text-marigold-500 mb-2 text-base font-semibold"
+      >
+        {title}
+      </h4>
+      {content}
+    </section>
+  );
 
   const renderBlockImage = (imageUrl: string | null) => {
     if (!imageUrl) {
@@ -69,35 +94,23 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
     return blocks.map(renderBlock);
   };
 
-  const handleStartWalkthrough = async (): Promise<void> => {
-    if (!selectedQuest) {
-      return;
-    }
-
-    const started = await walkthrough.startWalkthrough(selectedQuest.id);
-
-    if (started) {
-      on_close();
-    }
-  };
-
   const renderInformation = (instructions: string | null) => {
     if (!instructions) {
       return null;
     }
 
     return (
-      <section aria-labelledby="guide-quest-information">
-        <h4
-          id="guide-quest-information"
-          className="text-marigold-700 dark:text-marigold-500 mb-2 text-base font-semibold"
-        >
-          Information
-        </h4>
-        <div className={GUIDE_TEXT_PROSE_CLASS_NAME}>
-          <ReactMarkdown>{instructions}</ReactMarkdown>
-        </div>
-      </section>
+      <>
+        {renderSection(
+          'guide-quest-information',
+          'Information',
+          <div className={GUIDE_TEXT_PROSE_CLASS_NAME}>
+            <ReactMarkdown>{instructions}</ReactMarkdown>
+          </div>
+        )}
+
+        <Separator additional_css="my-1" />
+      </>
     );
   };
 
@@ -108,7 +121,7 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
 
     return (
       <Button
-        label={walkthrough.loading ? 'Loading guide…' : 'Show me'}
+        label={showMeLabel}
         aria_busy={walkthrough.loading}
         disabled={walkthrough.loading}
         on_click={() => void handleStartWalkthrough()}
@@ -128,6 +141,33 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
       />
     </div>
   );
+
+  const renderCurrencyRow = (row: QuestCurrencyRow) => (
+    <React.Fragment key={row.label}>
+      <Dt>{row.label}</Dt>
+      <Dd>
+        <CurrencyDisplay
+          currency={row.currency}
+          amount={row.value}
+          display_mode={CurrencyDisplayMode.EXACT}
+          show_label={false}
+        />
+      </Dd>
+    </React.Fragment>
+  );
+
+  const renderXpReward = (xpReward: number) => {
+    if (xpReward === 0) {
+      return null;
+    }
+
+    return (
+      <>
+        <Dt>XP</Dt>
+        <Dd>{formatNumberWithCommas(xpReward)}</Dd>
+      </>
+    );
+  };
 
   const renderRewards = (quest: GuideQuestDefinition) => {
     const currencyRows: QuestCurrencyRow[] = [
@@ -149,38 +189,13 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
     ].filter((row) => row.value !== 0);
     const xpReward = quest.xp_reward ?? 0;
 
-    const renderCurrencyRow = (row: QuestCurrencyRow) => (
-      <React.Fragment key={row.label}>
-        <Dt>{row.label}</Dt>
-        <Dd>
-          <CurrencyDisplay
-            currency={row.currency}
-            amount={row.value}
-            display_mode={CurrencyDisplayMode.EXACT}
-            show_label={false}
-          />
-        </Dd>
-      </React.Fragment>
-    );
-
-    return (
-      <section aria-labelledby="guide-quest-rewards">
-        <h4
-          id="guide-quest-rewards"
-          className="text-marigold-700 dark:text-marigold-500 mb-2 text-base font-semibold"
-        >
-          Rewards
-        </h4>
-        <Dl>
-          {currencyRows.map(renderCurrencyRow)}
-          {xpReward !== 0 && (
-            <>
-              <Dt>XP</Dt>
-              <Dd>{formatNumberWithCommas(xpReward)}</Dd>
-            </>
-          )}
-        </Dl>
-      </section>
+    return renderSection(
+      'guide-quest-rewards',
+      'Rewards',
+      <Dl>
+        {currencyRows.map(renderCurrencyRow)}
+        {renderXpReward(xpReward)}
+      </Dl>
     );
   };
 
@@ -194,38 +209,29 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
     const completedRequirements = completed?.completed_requirements ?? [];
     const batchCraftedItemRequirements =
       completed?.required_batch_crafted_item_requirements ?? [];
+    const canHandIn = handIn?.can_hand_in ?? false;
 
     return (
       <div className="flex flex-col gap-6">
-        {renderActions(quest, handIn?.can_hand_in ?? false)}
+        {renderActions(quest, canHandIn)}
 
         <Separator additional_css="my-1" />
 
-        <section aria-labelledby="guide-quest-story">
-          <h4
-            id="guide-quest-story"
-            className="text-marigold-700 dark:text-marigold-500 mb-2 text-base font-semibold"
-          >
-            Story
-          </h4>
+        {renderSection(
+          'guide-quest-story',
+          'Story',
           <div className={GUIDE_TEXT_PROSE_CLASS_NAME}>
             {renderBlocks(quest.intro_text)}
           </div>
-        </section>
+        )}
 
         <Separator additional_css="my-1" />
 
         {renderInformation(quest.instructions)}
 
-        {quest.instructions && <Separator additional_css="my-1" />}
-
-        <section aria-labelledby="guide-quest-instructions">
-          <h4
-            id="guide-quest-instructions"
-            className="text-marigold-700 dark:text-marigold-500 mb-2 text-base font-semibold"
-          >
-            Instructions
-          </h4>
+        {renderSection(
+          'guide-quest-instructions',
+          'Instructions',
           <div className={GUIDE_TEXT_PROSE_CLASS_NAME}>
             <div className="md:hidden">
               {renderBlocks(quest.mobile_instructions)}
@@ -234,7 +240,7 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
               {renderBlocks(quest.desktop_instructions)}
             </div>
           </div>
-        </section>
+        )}
 
         <Separator additional_css="my-1" />
 
@@ -267,7 +273,7 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
       return <ApiErrorAlert apiError={error} />;
     }
 
-    if (!data || data.quests.length === 0 || !selectedQuest) {
+    if (!data || !selectedQuest) {
       return (
         <div className="py-8 text-center">
           <h4 className="text-lg font-semibold">You&apos;re all caught up</h4>
@@ -298,7 +304,7 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
   return (
     <ContainerWithTitle
       manageSectionVisibility={on_close}
-      title={'The Next Guide Quest'}
+      title="The Next Guide Quest"
     >
       <Card>{renderContent()}</Card>
     </ContainerWithTitle>
