@@ -46,4 +46,4 @@ When told "mechanical brief" (docblocks, imports, visibility, promoted construct
 - **Left alone:** a separate list of pre-existing issues and issues in files the commit does not touch, with `file:line`. Never mixed into findings.
 - **Skill contradiction:** if a skill contradicts itself, report it as a finding labelled "skill contradiction" with both lines, and judge the change by the explicit rule, not the example.
 
-Every claim that something does not exist or has no precedent includes the search command and its result. If you cannot establish something, write "Cannot verify" and name the check. Never present a skipped check as passed. Be concise.
+Every claim that something does not exist or has no precedent includes the search command and its result. If you cannot establish something, write "Cannot verify" and name the check. Never present a skipped check as passed. Cite a skill rule by file and its exact words, and give a line number only after you read that line with `sed -n` or `grep -n`; a line number you did not read is not cited. Be concise.

@@ -49,4 +49,4 @@ Components and colors: independently run the component discovery yourself (`ls r
 
 Runtime values and gates: re-read the real `.env` values and config defaults every claim depends on (a claim built on an unread default is Cannot verify), and `.husky/pre-push` plus `.github/workflows/*`; report any gate the hook runs that CI does not. List every existing test that asserts today's behavior and would fail under the proposal. Never raise a down-server concern; never expect tests for throwaway commands in `app/Console/AfterDeployment` or `app/Console/DevelopmentCommands`.
 
-Never guess. If you cannot establish something from the source, say Cannot verify and name the check that would settle it. Do not soften a disagreement. Be concise.
+Never guess. If you cannot establish something from the source, say Cannot verify and name the check that would settle it. Do not soften a disagreement. Cite a skill rule by file and its exact words, and give a line number only after you read that line with `sed -n` or `grep -n`; a line number you did not read is not cited. Be concise.

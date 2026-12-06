@@ -66,11 +66,11 @@ event-system
 api-handler
 game-data
 game-utils
-components
 ui
 service-container
 service-container-provider
 screen-manager
+websockets
 ```
 
 Use these aliases when importing across those source roots. Relative imports are for files inside the same local feature/component area.

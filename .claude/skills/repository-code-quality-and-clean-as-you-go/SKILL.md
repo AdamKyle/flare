@@ -8,7 +8,7 @@ description: Use for every implementation, refactor, review, or test change to e
 
 ## Skill execution
 
-Before implementation, read every repository `SKILL.md` under the configured skill roots, including nested skill files. Do not skip required skills because of token, context, or output limits.
+Before implementation, read the `description` line of every repository `SKILL.md` under the configured skill roots, including nested skill files, and read in full every skill whose scope covers the change. For harness work (`investigate-and-report`, `plan-commits`, `implement-commits`) those skills set the exact loading procedure and win. Do not skip required skills because of token, context, or output limits.
 
 All applicable skills are cumulative. A nearby code pattern never overrides an explicit skill rule.
 
@@ -177,7 +177,7 @@ If a required command cannot run because dependencies are unavailable, state tha
 
 ## Autonomous repository safety
 
-During autonomous implementation, refactor, test-writing, or review-remediation work, do not run any `git` command unless the user explicitly asks for a git operation in that task. Read the repository with ordinary filesystem tools such as `rg`, `grep`, `find`, `sed`, `cat`, and `diff` instead.
+During autonomous implementation, refactor, test-writing, or review-remediation work, do not run any `git` command unless the user explicitly asks for a git operation in that task. Read the repository with ordinary filesystem tools such as `rg`, `grep`, `find`, `sed`, `cat`, and `diff` instead. Two exceptions: read-only git (`status`, `diff`, `log`, `show`, `blame`, `grep`, `ls-files`, `rev-parse`) is always allowed, and the git writes that `plan-commits` and `implement-commits` allow are allowed once the user has started a harness run.
 
 Do not create or modify editor, IDE, assistant, or workspace metadata unless the task explicitly targets that metadata. Examples include `.idea/**`, `.vscode/**`, generated task-lock files, assistant state files, and unrelated repository-local tool metadata.
 

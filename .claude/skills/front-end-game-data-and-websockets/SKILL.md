@@ -66,7 +66,7 @@ Rules:
 - use URL templates with params;
 - use `enabled` to avoid subscribing before IDs/data are available;
 - unsubscribe through the hook cleanup;
-- keep event handlers stable enough to avoid excessive re-subscribing.
+- keep event handlers stable enough to avoid excessive re-subscribing. `useWebsocket` already keeps the latest handler in a ref (`resources/js/websocket-handler/hooks/use-websocket.ts`), so pass a plain named handler; wrapping it in `useCallback` is not needed.
 
 ## Channel and event enums
 

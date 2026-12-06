@@ -162,7 +162,7 @@ Effects must:
 
 Do not disable `react-hooks/exhaustive-deps` to silence a dependency problem without explicit permission. Fix unstable dependencies, extract the effect concern, or use the correct project pattern.
 
-Do not add `useMemo` or `useCallback` by default. Use them only for a factual render/reference-stability requirement.
+Do not add `useMemo` or `useCallback` by default. Use them only for a factual render/reference-stability requirement. A handler passed to `useWebsocket` is not one: the hook keeps the latest handler in a ref.
 
 ## Hook/utility checklist
 
