@@ -85,11 +85,18 @@ class GuideQuestReadinessService
             ->keys()
             ->all();
 
-        if (! is_null($quest->be_on_game_map)) {
-            $names[] = 'required_to_be_on_game_map_name';
-        }
+        $unprefixedRequirements = [
+            'be_on_game_map' => 'required_to_be_on_game_map_name',
+            'secondary_quest_item_id' => 'secondary_quest_item_id',
+        ];
 
-        return $names;
+        $setUnprefixedRequirements = array_filter(
+            $unprefixedRequirements,
+            fn (string $column): bool => ! is_null($quest->getAttribute($column)),
+            ARRAY_FILTER_USE_KEY,
+        );
+
+        return array_merge($names, array_values($setUnprefixedRequirements));
     }
 
     /**
