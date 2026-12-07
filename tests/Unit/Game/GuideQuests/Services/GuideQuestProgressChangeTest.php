@@ -116,4 +116,57 @@ class GuideQuestProgressChangeTest extends TestCase
             Event::dispatched(ShowGuideQuestCompletedToast::class)->map(fn (array $arguments): string => $arguments[0]->broadcastOn()->name)->values()->all(),
         );
     }
+
+    public function test_a_change_in_the_second_current_quest_sends_a_toast(): void
+    {
+        $character = $this->characterFactory->getCharacter();
+        $this->createGuideQuest(['required_reincarnation_amount' => 99]);
+        $this->createGuideQuest(['unlock_at_level' => 1, 'required_level' => 5, 'required_reincarnation_amount' => 99]);
+
+        Event::fake([ShowGuideQuestCompletedToast::class]);
+
+        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+
+        $this->characterFactory->updateCharacter(['level' => 5]);
+
+        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+
+        $this->assertSame([false, false], Event::dispatched(ShowGuideQuestCompletedToast::class)->map(fn (array $arguments): bool => $arguments[0]->showQuestCompleted)->values()->all());
+    }
+
+    public function test_an_unchanged_state_is_reported_again_after_one_day(): void
+    {
+        $this->freezeTime();
+
+        $character = $this->characterFactory->getCharacter();
+        $this->createGuideQuest(['required_level' => 999]);
+
+        Event::fake([ShowGuideQuestCompletedToast::class]);
+
+        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+
+        $this->travel(1)->days();
+
+        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+
+        $this->assertSame([false, false], Event::dispatched(ShowGuideQuestCompletedToast::class)->map(fn (array $arguments): bool => $arguments[0]->showQuestCompleted)->values()->all());
+    }
+
+    public function test_an_unchanged_state_is_not_reported_again_within_one_day(): void
+    {
+        $this->freezeTime();
+
+        $character = $this->characterFactory->getCharacter();
+        $this->createGuideQuest(['required_level' => 999]);
+
+        Event::fake([ShowGuideQuestCompletedToast::class]);
+
+        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+
+        $this->travel(86399)->seconds();
+
+        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+
+        $this->assertSame([false], Event::dispatched(ShowGuideQuestCompletedToast::class)->map(fn (array $arguments): bool => $arguments[0]->showQuestCompleted)->values()->all());
+    }
 }
