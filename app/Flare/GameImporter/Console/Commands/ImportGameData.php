@@ -99,12 +99,8 @@ class ImportGameData extends Command
 
         $this->line('Importing map spefic data ...');
 
-        $this->import($excelMapper, $files['Locations'], 'Locations');
         $this->importWorldLocationGems();
         $this->import($excelMapper, $files['Npcs'], 'Npcs');
-
-        // // This stuff depends on maps existing.
-        $this->import($excelMapper, $files['.'], '.');
 
         // Update the game maps with specific modifiers and restrictions
         // based on the locations, imported above.
@@ -118,7 +114,6 @@ class ImportGameData extends Command
 
         // Finish Excel Imports
         $this->import($excelMapper, $files['Monsters'], 'Monsters');
-        $this->import($excelMapper, $files['Admin Section'], 'Admin Section');
         $this->import($excelMapper, $files['Raids'], 'Raids');
         $this->import($excelMapper, $files['Quests'], 'Quests');
 

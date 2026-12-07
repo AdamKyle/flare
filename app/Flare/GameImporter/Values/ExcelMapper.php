@@ -23,7 +23,6 @@ use Maatwebsite\Excel\Facades\Excel;
 class ExcelMapper
 {
     private array $map = [
-        'Admin Section' => GuideQuests::class,
         'Raids' => RaidsImport::class,
         'Affixes' => AffixesImport::class,
         'Core Imports' => [
@@ -46,7 +45,6 @@ class ExcelMapper
             QuestsImport::class,
         ],
         'Locations Give Items' => LocationsImport::class,
-        'Locations' => LocationsImport::class,
         'Location Templates' => LocationTemplatesImport::class,
         'Npcs' => NpcsImport::class,
     ];
