@@ -70,10 +70,11 @@ class GuideQuestReadinessServiceTest extends TestCase
 
     public function test_active_batch_crafting_blocks_a_batch_item_requirement(): void
     {
-        $character = $this->character->givePlayerLocation()->getCharacter();
+        $item = $this->createItem();
+        $character = $this->character->givePlayerLocation()->inventoryManagement()->giveItem($item)->getCharacter();
         $quest = $this->createGuideQuest([
             'required_batch_crafted_items' => [
-                ['source' => 'inventory', 'item_id' => 1, 'amount' => 1, 'must_be_enchanted' => false],
+                ['source' => 'inventory', 'item_id' => $item->id, 'amount' => 1, 'must_be_enchanted' => false],
             ],
         ]);
         $this->createBatchCrafting([
@@ -84,6 +85,39 @@ class GuideQuestReadinessServiceTest extends TestCase
         ]);
 
         $this->assertFalse($this->service->canHandIn($character, $quest));
+    }
+
+    public function test_finished_batch_crafting_allows_a_batch_item_requirement(): void
+    {
+        $item = $this->createItem();
+        $character = $this->character->givePlayerLocation()->inventoryManagement()->giveItem($item)->getCharacter();
+        $quest = $this->createGuideQuest([
+            'required_batch_crafted_items' => [
+                ['source' => 'inventory', 'item_id' => $item->id, 'amount' => 1, 'must_be_enchanted' => false],
+            ],
+        ]);
+        $this->createBatchCrafting([
+            'character_id' => $character->id,
+            'user_id' => $character->user_id,
+            'started_at' => now()->subHour(),
+            'completed_at' => now(),
+        ]);
+
+        $this->assertTrue($this->service->canHandIn($character, $quest));
+    }
+
+    public function test_active_batch_crafting_does_not_block_a_quest_without_a_batch_item_requirement(): void
+    {
+        $character = $this->character->givePlayerLocation()->getCharacter();
+        $quest = $this->createGuideQuest(['required_level' => 1]);
+        $this->createBatchCrafting([
+            'character_id' => $character->id,
+            'user_id' => $character->user_id,
+            'started_at' => now(),
+            'completed_at' => null,
+        ]);
+
+        $this->assertTrue($this->service->canHandIn($character, $quest));
     }
 
     public function test_a_different_map_blocks_hand_in_when_every_other_requirement_is_met(): void
