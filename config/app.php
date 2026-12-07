@@ -318,6 +318,7 @@ return [
         App\Game\Market\Providers\ServiceProvider::class,
         App\Game\Shop\Providers\EventsProvider::class,
         App\Game\Quests\Providers\ServiceProvider::class,
+        App\Game\GuideQuests\Providers\EventsProvider::class,
         App\Game\GuideQuests\Providers\ServiceProvider::class,
         App\Game\SpecialtyShops\Providers\ServiceProvider::class,
         App\Game\Gambler\Providers\ServiceProvider::class,
