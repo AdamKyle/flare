@@ -123,6 +123,18 @@ class GuideQuestReadinessServiceTest extends TestCase
         $this->assertFalse($this->service->canHandIn($character, $quest));
     }
 
+    public function test_holding_the_secondary_quest_item_allows_hand_in(): void
+    {
+        $questItem = $this->createItem(['type' => 'quest']);
+        $character = $this->character->givePlayerLocation()->inventoryManagement()->giveItem($questItem)->getCharacter();
+        $quest = $this->createGuideQuest([
+            'required_level' => 1,
+            'secondary_quest_item_id' => $questItem->id,
+        ]);
+
+        $this->assertTrue($this->service->canHandIn($character, $quest));
+    }
+
     public function test_met_level_allows_hand_in(): void
     {
         $character = $this->character->givePlayerLocation()->getCharacter();
