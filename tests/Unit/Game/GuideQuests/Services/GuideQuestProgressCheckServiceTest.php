@@ -66,6 +66,15 @@ class GuideQuestProgressCheckServiceTest extends TestCase
         Event::assertNotDispatched(ShowGuideQuestCompletedToast::class);
     }
 
+    public function test_a_missing_character_gets_no_toast(): void
+    {
+        Event::fake([ShowGuideQuestCompletedToast::class]);
+
+        CharacterProgressChanged::dispatch(999999, 999999);
+
+        Event::assertNotDispatched(ShowGuideQuestCompletedToast::class);
+    }
+
     public function test_a_current_guide_quest_that_is_not_ready_gets_no_toast(): void
     {
         $character = (new CharacterFactory)
