@@ -60,7 +60,7 @@ class GuideQuestReadinessService
     }
 
     /**
-     * List populated Guide Quest attributes that represent completable requirements.
+     * List the requirement keys the Guide Quest needs completed before it can be handed in.
      *
      * @param GuideQuest $quest
      * @return array
@@ -78,12 +78,18 @@ class GuideQuestReadinessService
             'required_batch_crafting_type',
         ];
 
-        return collect($quest->getAttributes())
+        $names = collect($quest->getAttributes())
             ->filter(fn (mixed $value, string $key): bool => str_contains($key, 'required')
                 && ! in_array($key, $companionAttributes, true)
                 && ! is_null($value))
             ->keys()
             ->all();
+
+        if (! is_null($quest->be_on_game_map)) {
+            $names[] = 'required_to_be_on_game_map_name';
+        }
+
+        return $names;
     }
 
     /**
