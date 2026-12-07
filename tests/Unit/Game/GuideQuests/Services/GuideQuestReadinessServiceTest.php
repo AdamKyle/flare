@@ -11,11 +11,12 @@ use Tests\Traits\CreateBatchCrafting;
 use Tests\Traits\CreateCharacterAutomation;
 use Tests\Traits\CreateGameMap;
 use Tests\Traits\CreateGuideQuest;
+use Tests\Traits\CreateItem;
 use Tests\Traits\CreateQuestsCompleted;
 
 class GuideQuestReadinessServiceTest extends TestCase
 {
-    use CreateBatchCrafting, CreateCharacterAutomation, CreateGameMap, CreateGuideQuest, CreateQuestsCompleted, RefreshDatabase;
+    use CreateBatchCrafting, CreateCharacterAutomation, CreateGameMap, CreateGuideQuest, CreateItem, CreateQuestsCompleted, RefreshDatabase;
 
     private ?GuideQuestReadinessService $service;
 
@@ -108,6 +109,18 @@ class GuideQuestReadinessServiceTest extends TestCase
         ]);
 
         $this->assertTrue($this->service->canHandIn($character, $quest));
+    }
+
+    public function test_a_missing_secondary_quest_item_blocks_hand_in_when_every_other_requirement_is_met(): void
+    {
+        $character = $this->character->givePlayerLocation()->getCharacter();
+        $questItem = $this->createItem(['type' => 'quest']);
+        $quest = $this->createGuideQuest([
+            'required_level' => 1,
+            'secondary_quest_item_id' => $questItem->id,
+        ]);
+
+        $this->assertFalse($this->service->canHandIn($character, $quest));
     }
 
     public function test_met_level_allows_hand_in(): void
