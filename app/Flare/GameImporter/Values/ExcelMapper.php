@@ -50,7 +50,12 @@ class ExcelMapper
     ];
 
     /**
-     * Import the files based on the directory.
+     * Import a workbook with the import class mapped to its directory.
+     *
+     * @param string $dirName
+     * @param string $path
+     * @param int $index
+     * @return void
      */
     public function importFile(string $dirName, string $path, int $index): void
     {

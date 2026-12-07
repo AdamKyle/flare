@@ -7,9 +7,7 @@ use App\Admin\LocationGems\Imports\LocationGemsImport;
 use App\Admin\MapGems\Imports\MapGemsImport;
 use App\Flare\GameImporter\Values\ExcelMapper;
 use App\Flare\Models\GameMap;
-use App\Flare\Models\InfoPage;
 use App\Game\Maps\Values\MapName;
-use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Http\File;
 use Illuminate\Support\Facades\File as FileFacade;
@@ -34,14 +32,13 @@ class ImportGameData extends Command
     protected $description = 'Imports Game Data';
 
     /**
-     * Execute the console command.
+     * Import a single named directory, or run the full ordered game data import.
      *
-     * @param ExcelMapper $excelMapper Mapper used to resolve spreadsheet import definitions.
-     * @return void Re-imports a single named directory when one is given, otherwise runs the full ordered import.
+     * @param ExcelMapper $excelMapper
+     * @return void
      */
-    public function handle(ExcelMapper $excelMapper)
+    public function handle(ExcelMapper $excelMapper): void
     {
-
         ini_set('memory_limit', '-1');
 
         $this->line('Fetching files ...');
@@ -51,31 +48,56 @@ class ImportGameData extends Command
         $dirNameForReImport = $this->argument('dirName');
 
         if (! is_null($dirNameForReImport)) {
+            $this->reImportDirectory($excelMapper, $files, Str::title($dirNameForReImport));
 
-            $dirNameForReImport = Str::title($dirNameForReImport);
-
-            if ($dirNameForReImport === 'World Gems') {
-                $this->line('Re importing: World Gems');
-                $this->importWorldGems();
-
-                return $this->line('All done ...');
-            }
-
-            if (! isset($files[$dirNameForReImport])) {
-
-                return $this->error('No directory in data-imports for: '.$dirNameForReImport);
-            }
-
-            $this->line('Re importing: '.$dirNameForReImport);
-
-            $this->import($excelMapper, $files[$dirNameForReImport], $dirNameForReImport);
-
-            return $this->line('All done ...');
+            return;
         }
 
+        $this->importAll($excelMapper, $files);
+    }
+
+    /**
+     * Re-import a single named data-imports directory, reporting a missing directory.
+     *
+     * @param ExcelMapper $excelMapper
+     * @param array $files
+     * @param string $directoryName
+     * @return void
+     */
+    private function reImportDirectory(ExcelMapper $excelMapper, array $files, string $directoryName): void
+    {
+        if ($directoryName === 'World Gems') {
+            $this->line('Re importing: World Gems');
+            $this->importWorldGems();
+            $this->line('All done ...');
+
+            return;
+        }
+
+        if (! isset($files[$directoryName])) {
+            $this->error('No directory in data-imports for: '.$directoryName);
+
+            return;
+        }
+
+        $this->line('Re importing: '.$directoryName);
+
+        $this->import($excelMapper, $files[$directoryName], $directoryName);
+
+        $this->line('All done ...');
+    }
+
+    /**
+     * Run the full ordered game data import across every data-imports directory.
+     *
+     * @param ExcelMapper $excelMapper
+     * @param array $files
+     * @return void
+     */
+    private function importAll(ExcelMapper $excelMapper, array $files): void
+    {
         $this->line('Importing maps ...');
 
-        // Import maps:
         $this->importGameMaps();
         $this->importWorldMapGems();
 
@@ -112,7 +134,6 @@ class ImportGameData extends Command
             $map->update($mapValue->getMapModifers());
         }
 
-        // Finish Excel Imports
         $this->import($excelMapper, $files['Monsters'], 'Monsters');
         $this->import($excelMapper, $files['Raids'], 'Raids');
         $this->import($excelMapper, $files['Quests'], 'Quests');
@@ -121,40 +142,30 @@ class ImportGameData extends Command
         // sure all relationships are properly setup.
         $this->import($excelMapper, $files['Quests'], 'Quests');
 
-        $this->line('Importing Information section ...');
-
-        // Import the information wiki
-        // $this->importInformationSection();
-
         $this->line('All done! :D - Enjoy!');
     }
 
     /**
-     * Fetch the files.
+     * Fetch the workbook paths grouped by import directory, in the order the mapper expects.
      *
-     * The mapper used to import these files expect the file list to be in a specific
-     * order, in some instances, so we sort and make sure the admin section is reversed.
-     *
-     * @return array<string, array<int, string>> Workbook file paths grouped by import directory, with Core Imports custom-ordered and Kingdoms reversed.
+     * @return array
      */
-    protected function fetchFiles(): array
+    private function fetchFiles(): array
     {
         $files = Storage::disk('data-imports')->allFiles();
 
         $result = [];
 
         foreach ($files as $file) {
-            if (pathinfo($file, PATHINFO_EXTENSION) === 'xlsx') {
-                $path = pathinfo($file, PATHINFO_DIRNAME);
-
-                if (! isset($result[$path])) {
-                    $result[$path] = [];
-                }
-
-                $result[$path][] = $file;
-
-                sort($result[$path]);
+            if (pathinfo($file, PATHINFO_EXTENSION) !== 'xlsx') {
+                continue;
             }
+
+            $path = pathinfo($file, PATHINFO_DIRNAME);
+
+            $result[$path][] = $file;
+
+            sort($result[$path]);
         }
 
         if (isset($result['Core Imports'])) {
@@ -171,13 +182,13 @@ class ImportGameData extends Command
     }
 
     /**
-     * Sort files by an explicit import order.
+     * Sort the files by an explicit import order, placing unmatched files last.
      *
-     * @param array<int, string> $files Source file list to sort.
-     * @param array<int, string> $order Ordering keys naming the required file sequence.
-     * @return array<int, string> Files sorted to match the given order, with unmatched files placed last.
+     * @param array $files
+     * @param array $order
+     * @return array
      */
-    protected function sortFilesByCustomOrder(array $files, array $order): array
+    private function sortFilesByCustomOrder(array $files, array $order): array
     {
         usort($files, function (string $firstFile, string $secondFile) use ($order) {
             $firstIndex = array_search($firstFile, $order, true);
@@ -198,14 +209,14 @@ class ImportGameData extends Command
     }
 
     /**
-     * Import th excel files.
+     * Import each workbook of a directory through the mapper.
      *
-     * @param ExcelMapper $excelMapper Mapper used to resolve spreadsheet import definitions.
-     * @param array<int, string> $files Workbook file paths to import, in import order.
-     * @param string $directoryName Import directory name the files belong to.
-     * @return void Imports each file in the given directory through the supplied mapper.
+     * @param ExcelMapper $excelMapper
+     * @param array $files
+     * @param string $directoryName
+     * @return void
      */
-    protected function import(ExcelMapper $excelMapper, array $files, string $directoryName): void
+    private function import(ExcelMapper $excelMapper, array $files, string $directoryName): void
     {
         foreach ($files as $index => $path) {
             $path = resource_path('data-imports').'/'.$path;
@@ -215,38 +226,11 @@ class ImportGameData extends Command
     }
 
     /**
-     * Import the information section.
+     * Import the World Gems map-gems workbook.
      *
-     * @return void Replaces existing information pages and copies their images into public storage.
+     * @return void
      */
-    protected function importInformationSection(): void
-    {
-        $data = Storage::disk('data-imports')->get('Admin Section/information.json');
-
-        $data = json_decode(trim($data), true);
-
-        foreach ($data as $modelEntry) {
-            InfoPage::updateOrCreate(['id' => $modelEntry['id']], $modelEntry);
-        }
-
-        $sourceDirectory = resource_path('backup/info-sections-images');
-        $destinationDirectory = storage_path('app/public');
-
-        $copied = FileFacade::copyDirectory($sourceDirectory, $destinationDirectory);
-
-        if ($copied) {
-            $this->line('Information section images directory copied to public successfully. Information section is now set up.');
-        } else {
-            $this->line('Failed to copy the information images directory over. You can do this manually from the resources/backup/information-sections-images. Copy the entire directory to app/public');
-        }
-    }
-
-    /**
-     * Import world map gems.
-     *
-     * @return void Imports the World Gems map-gems workbook.
-     */
-    protected function importWorldMapGems(): void
+    private function importWorldMapGems(): void
     {
         $path = resource_path('data-imports').'/World Gems/map-gems.xlsx';
 
@@ -254,11 +238,11 @@ class ImportGameData extends Command
     }
 
     /**
-     * Import world location gems.
+     * Import the World Gems location-gems workbook.
      *
-     * @return void Imports the World Gems location-gems workbook.
+     * @return void
      */
-    protected function importWorldLocationGems(): void
+    private function importWorldLocationGems(): void
     {
         $path = resource_path('data-imports').'/World Gems/location-gems.xlsx';
 
@@ -268,9 +252,9 @@ class ImportGameData extends Command
     /**
      * Import the Location Templates workbook.
      *
-     * @return void Imports the Location Templates workbook.
+     * @return void
      */
-    protected function importLocationTemplates(): void
+    private function importLocationTemplates(): void
     {
         $path = resource_path('data-imports').'/Location Templates/location_templates.xlsx';
 
@@ -278,11 +262,11 @@ class ImportGameData extends Command
     }
 
     /**
-     * Import both world gem files in dependency order.
+     * Import the map-gems and location-gems workbooks in dependency order, reporting a missing file.
      *
-     * @return void Imports the map-gems and location-gems workbooks, or reports the missing file and stops when either is absent.
+     * @return void
      */
-    protected function importWorldGems(): void
+    private function importWorldGems(): void
     {
         $mapGemsPath = resource_path('data-imports').'/World Gems/map-gems.xlsx';
         $locationGemsPath = resource_path('data-imports').'/World Gems/location-gems.xlsx';
@@ -299,22 +283,20 @@ class ImportGameData extends Command
             return;
         }
 
-        Excel::import(new MapGemsImport(), $mapGemsPath);
-        Excel::import(new LocationGemsImport(), $locationGemsPath);
+        $this->importWorldMapGems();
+        $this->importWorldLocationGems();
     }
 
     /**
-     * Import the game maps.
+     * Create or update each Game Map record with its stored image path.
      *
-     * @return void Creates or updates each Game Map record with its stored image path.
-     *
-     * @throws Exception
+     * @return void
      */
-    protected function importGameMaps(): void
+    private function importGameMaps(): void
     {
         $files = Storage::disk('data-maps')->allFiles();
 
-        $corectOrder = [
+        $correctOrder = [
             'Surface.png',
             'Labyrinth.png',
             'Dungeons.png',
@@ -326,12 +308,11 @@ class ImportGameData extends Command
             'Delusional Memories.png',
         ];
 
-        // Sort the array such that the maps are in the correct order.
-        usort($files, function ($a, $b) use ($corectOrder) {
-            $indexA = array_search($a, $corectOrder);
-            $indexB = array_search($b, $corectOrder);
+        usort($files, function ($firstFile, $secondFile) use ($correctOrder) {
+            $firstIndex = array_search($firstFile, $correctOrder);
+            $secondIndex = array_search($secondFile, $correctOrder);
 
-            return $indexA - $indexB;
+            return $firstIndex - $secondIndex;
         });
 
         foreach ($files as $file) {
