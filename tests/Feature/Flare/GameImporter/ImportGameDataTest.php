@@ -147,6 +147,34 @@ class ImportGameDataTest extends TestCase
         $this->artisan('import:game-data', ['dirName' => 'Kingdoms'])->assertExitCode(0);
     }
 
+    public function test_full_import_completes_without_workbooks_for_unused_directories(): void
+    {
+        Storage::fake('data-imports');
+        Storage::fake('data-maps');
+        Storage::disk('data-imports')->put('Locations Give Items/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Core Imports/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Skills/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Items/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Weapons/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Armour/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Affixes/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Kingdoms/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Kingdom Passive Skills/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Npcs/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Monsters/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Raids/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Quests/workbook.xlsx', 'contents');
+
+        Excel::shouldReceive('import')->times(3);
+
+        $excelMapper = Mockery::mock(ExcelMapper::class);
+        $excelMapper->shouldReceive('importFile')->withAnyArgs();
+
+        $this->app->instance(ExcelMapper::class, $excelMapper);
+
+        $this->artisan('import:game-data')->expectsOutput('All done! :D - Enjoy!')->assertExitCode(0);
+    }
+
     public function test_non_xlsx_files_are_ignored_by_fetch_behavior(): void
     {
         Storage::fake('data-imports');
