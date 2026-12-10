@@ -35,6 +35,21 @@ class DispatchCharacterProgressChangedTest extends TestCase
         );
     }
 
+    public function test_a_player_post_answered_by_a_redirect_reports_the_characters_progress(): void
+    {
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+
+        $this->actingAs($character->user)
+            ->post('/request-email', ['email' => 'nobody@example.com'])
+            ->assertRedirect(route('un.ban.request'));
+
+        Event::assertDispatchedTimes(CharacterProgressChanged::class, 1);
+        Event::assertDispatched(
+            CharacterProgressChanged::class,
+            fn (CharacterProgressChanged $event): bool => $event->characterId === $character->id && $event->userId === $character->user_id,
+        );
+    }
+
     public function test_a_get_request_does_not_report_progress(): void
     {
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
