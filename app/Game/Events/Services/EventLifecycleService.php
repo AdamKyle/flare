@@ -16,6 +16,7 @@ use App\Flare\Models\RaidBossParticipation;
 use App\Flare\Models\ScheduledEvent;
 use App\Game\Automation\Exploration\Services\ExplorationAutomationService;
 use App\Game\Battle\Events\UpdateCharacterStatus;
+use App\Game\Core\Events\GameProgressionChanged;
 use App\Game\Core\Values\FactionLevel;
 use App\Game\Events\Values\EventType;
 use App\Game\Events\Values\ScheduledEventStatus;
@@ -273,6 +274,8 @@ class EventLifecycleService
             $this->buildQuestCacheService->buildQuestCache(true);
             $this->buildQuestCacheService->buildRaidQuestCache(true);
 
+            GameProgressionChanged::dispatch();
+
             return;
         }
 
@@ -281,6 +284,8 @@ class EventLifecycleService
 
             $this->buildQuestCacheService->buildQuestCache(true);
             $this->buildQuestCacheService->buildRaidQuestCache(true);
+
+            GameProgressionChanged::dispatch();
         }
     }
 

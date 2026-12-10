@@ -6,6 +6,7 @@ use App\Flare\Models\Event;
 use App\Flare\Models\GameMap;
 use App\Flare\Models\GlobalEventGoal;
 use App\Flare\Models\ScheduledEvent;
+use App\Game\Core\Events\GameProgressionChanged;
 use App\Game\Events\Services\EventSchedulerService;
 use App\Game\Events\Services\ScheduledEventDispatchService;
 use App\Game\Events\Values\EventType;
@@ -76,6 +77,8 @@ class InitiateDelusionalMemoriesEvent implements ShouldQueue
             AnnouncementHandler::createAnnouncement('delusional_memories_event', $createdEvent);
 
             $this->kickOffGlobalEventGoal($createdEvent);
+
+            GameProgressionChanged::dispatch();
 
             event(new GlobalMessageEvent('Guide quests will also have a set of new quests to introduce them to the Delusional Memories Event. These are geared at new and existing players.'));
 

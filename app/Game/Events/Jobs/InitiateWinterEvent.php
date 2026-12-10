@@ -6,6 +6,7 @@ use App\Flare\Models\Event;
 use App\Flare\Models\GameMap;
 use App\Flare\Models\GlobalEventGoal;
 use App\Flare\Models\ScheduledEvent;
+use App\Game\Core\Events\GameProgressionChanged;
 use App\Game\Events\Services\EventSchedulerService;
 use App\Game\Events\Services\ScheduledEventDispatchService;
 use App\Game\Events\Values\EventType;
@@ -69,6 +70,8 @@ class InitiateWinterEvent implements ShouldQueue
             AnnouncementHandler::createAnnouncement('winter_event', $createdEvent);
 
             $this->kickOffGlobalEventGoal($createdEvent);
+
+            GameProgressionChanged::dispatch();
 
             event(new GlobalMessageEvent('Players who have Guide Quests enabled will also see a set of new quests to introduce them to the Winter Event. These are geared at new and existing players.'));
 
