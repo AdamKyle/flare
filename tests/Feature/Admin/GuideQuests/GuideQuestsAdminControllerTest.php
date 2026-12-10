@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\Admin\GuideQuests;
 
+use App\Flare\Models\GuideQuest;
+use App\Game\Core\Events\GameProgressionChanged;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 use Tests\Traits\CreateGuideQuest;
 use Tests\Traits\CreateItem;
@@ -189,5 +192,68 @@ class GuideQuestsAdminControllerTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors('content.required_batch_crafted_items.0.amount')
             ->assertJsonFragment(['Required crafted item amount must be at least 1.']);
+    }
+
+    public function test_saving_a_guide_quest_in_the_editor_reports_a_game_wide_change_after_it_is_stored(): void
+    {
+        $admin = $this->createAdmin($this->createAdminRole());
+        $guideQuest = $this->createGuideQuest();
+
+        $savedQuestExistedAtDispatch = [];
+        Event::listen(GameProgressionChanged::class, function () use (&$savedQuestExistedAtDispatch) {
+            $savedQuestExistedAtDispatch[] = GuideQuest::where('name', 'Editor Saved Guide Quest')->exists();
+        });
+
+        $this->actingAs($admin)
+            ->postJson('/api/admin/store-guide-quest', [
+                'guide_quest_id' => $guideQuest->id,
+                'has_image' => false,
+                'content' => ['name' => 'Editor Saved Guide Quest'],
+            ])
+            ->assertOk();
+
+        $this->assertSame([true], $savedQuestExistedAtDispatch);
+    }
+
+    public function test_saving_a_guide_quest_on_the_web_form_reports_a_game_wide_change_after_it_is_stored(): void
+    {
+        $admin = $this->createAdmin($this->createAdminRole());
+
+        $savedQuestExistedAtDispatch = [];
+        Event::listen(GameProgressionChanged::class, function () use (&$savedQuestExistedAtDispatch) {
+            $savedQuestExistedAtDispatch[] = GuideQuest::where('name', 'Web Saved Guide Quest')->exists();
+        });
+
+        $this->actingAs($admin)
+            ->post(route('admin.guide-quests.store'), [
+                'id' => 0,
+                'name' => 'Web Saved Guide Quest',
+                'intro_text' => 'Intro',
+                'instructions' => 'Instructions',
+                'desktop_instructions' => 'Desktop',
+                'mobile_instructions' => 'Mobile',
+                'xp_reward' => 10,
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('admin.guide-quests.show', ['guideQuest' => GuideQuest::where('name', 'Web Saved Guide Quest')->value('id')]));
+
+        $this->assertSame([true], $savedQuestExistedAtDispatch);
+    }
+
+    public function test_deleting_a_guide_quest_reports_a_game_wide_change_after_it_is_removed(): void
+    {
+        $admin = $this->createAdmin($this->createAdminRole());
+        $guideQuest = $this->createGuideQuest();
+
+        $deletedQuestExistedAtDispatch = [];
+        Event::listen(GameProgressionChanged::class, function () use (&$deletedQuestExistedAtDispatch, $guideQuest) {
+            $deletedQuestExistedAtDispatch[] = GuideQuest::where('id', $guideQuest->id)->exists();
+        });
+
+        $this->actingAs($admin)
+            ->post(route('admin.guide-quests.delete', ['guideQuest' => $guideQuest->id]))
+            ->assertRedirect(route('admin.guide-quests'));
+
+        $this->assertSame([false], $deletedQuestExistedAtDispatch);
     }
 }
