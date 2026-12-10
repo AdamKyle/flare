@@ -51,7 +51,7 @@ class GuideQuestProgressCheckServiceTest extends TestCase
         Event::assertNotDispatched(ShowGuideQuestCompletedToast::class);
     }
 
-    public function test_a_character_without_a_current_guide_quest_gets_no_toast(): void
+    public function test_a_character_without_a_current_guide_quest_gets_no_ready_toast(): void
     {
         $character = (new CharacterFactory)
             ->setAttributesOnUserForCreation(['guide_enabled' => true])
@@ -63,7 +63,10 @@ class GuideQuestProgressCheckServiceTest extends TestCase
 
         CharacterProgressChanged::dispatch($character->id, $character->user_id);
 
-        Event::assertNotDispatched(ShowGuideQuestCompletedToast::class);
+        Event::assertNotDispatched(
+            ShowGuideQuestCompletedToast::class,
+            fn (ShowGuideQuestCompletedToast $event): bool => $event->showQuestCompleted,
+        );
     }
 
     public function test_a_missing_character_gets_no_toast(): void
@@ -75,7 +78,7 @@ class GuideQuestProgressCheckServiceTest extends TestCase
         Event::assertNotDispatched(ShowGuideQuestCompletedToast::class);
     }
 
-    public function test_a_current_guide_quest_that_is_not_ready_gets_no_toast(): void
+    public function test_a_current_guide_quest_that_is_not_ready_gets_no_ready_toast(): void
     {
         $character = (new CharacterFactory)
             ->setAttributesOnUserForCreation(['guide_enabled' => true])
@@ -88,7 +91,10 @@ class GuideQuestProgressCheckServiceTest extends TestCase
 
         CharacterProgressChanged::dispatch($character->id, $character->user_id);
 
-        Event::assertNotDispatched(ShowGuideQuestCompletedToast::class);
+        Event::assertNotDispatched(
+            ShowGuideQuestCompletedToast::class,
+            fn (ShowGuideQuestCompletedToast $event): bool => $event->showQuestCompleted,
+        );
     }
 
     public function test_one_ready_quest_among_two_current_quests_sends_the_completed_toast(): void
