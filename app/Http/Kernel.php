@@ -2,6 +2,7 @@
 
 namespace App\Http;
 
+use App\Game\Core\Middleware\DispatchCharacterProgressChanged;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\CheckForMaintenanceMode;
 use App\Http\Middleware\EncryptCookies;
@@ -55,6 +56,7 @@ class Kernel extends HttpKernel
             ShareErrorsFromSession::class,
             PreventRequestForgery::class,
             SubstituteBindings::class,
+            DispatchCharacterProgressChanged::class,
         ],
 
         'api' => [
