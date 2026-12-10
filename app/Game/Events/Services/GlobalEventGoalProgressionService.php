@@ -13,6 +13,7 @@ use App\Flare\Models\GlobalEventGoal;
 use App\Flare\Models\GlobalEventKill;
 use App\Flare\Models\GlobalEventParticipation;
 use App\Game\Battle\Events\UpdateCharacterStatus;
+use App\Game\Core\Events\GameProgressionChanged;
 use App\Game\Events\Events\UpdateEventGoalProgress;
 use App\Game\Events\Values\EventType;
 use App\Game\Events\Values\GlobalEventForEventTypeValue;
@@ -52,6 +53,8 @@ class GlobalEventGoalProgressionService
 
             $this->broadcastGoalAdvanced($event->refresh(), $newGoal, $characterIds);
 
+            GameProgressionChanged::dispatch();
+
             return true;
         }
 
@@ -67,6 +70,8 @@ class GlobalEventGoalProgressionService
         ));
 
         $this->broadcastGoalAdvanced($event, $goal->refresh(), $characterIds);
+
+        GameProgressionChanged::dispatch();
 
         return true;
     }
