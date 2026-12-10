@@ -10,10 +10,6 @@ class CharacterProgressChanged
 
     /**
      * @param int $characterId
-     * @param int $userId
      */
-    public function __construct(
-        public readonly int $characterId,
-        public readonly int $userId,
-    ) {}
+    public function __construct(public readonly int $characterId) {}
 }

@@ -48,6 +48,6 @@ class DispatchCharacterProgressChanged
             return;
         }
 
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+        CharacterProgressChanged::dispatch($character->id);
     }
 }
