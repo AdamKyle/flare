@@ -20,6 +20,7 @@ use App\Game\BattleRewardProcessing\Services\BattleRewardSharedContextService;
 use App\Game\BattleRewardProcessing\Services\BattleRewardStepPlanService;
 use App\Game\BattleRewardProcessing\Values\BattleRewardSharedContext;
 use App\Game\Character\Exceptions\MissingInventoryException;
+use App\Game\Core\Events\CharacterProgressChanged;
 use App\Game\GuideQuests\Services\GuideQuestService;
 use App\Game\Messages\Events\GlobalMessageEvent;
 use App\Game\Quests\Handlers\NpcQuestRewardHandler;
@@ -362,6 +363,8 @@ class ProcessCharacterBattleRewardQueue implements ShouldQueue
                 DispatchBattleRewardSecondaryUpdates::dispatch($this->characterId)
                     ->onConnection('battle_reward_processing')
                     ->onQueue('battle_reward_secondary');
+
+                CharacterProgressChanged::dispatch($this->characterId);
             }
 
             if ($presentationDirty) {
