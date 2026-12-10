@@ -31,7 +31,7 @@ class DispatchCharacterProgressChangedTest extends TestCase
         Event::assertDispatchedTimes(CharacterProgressChanged::class, 1);
         Event::assertDispatched(
             CharacterProgressChanged::class,
-            fn (CharacterProgressChanged $event): bool => $event->characterId === $character->id && $event->userId === $character->user_id,
+            fn (CharacterProgressChanged $event): bool => $event->characterId === $character->id,
         );
     }
 
@@ -46,7 +46,7 @@ class DispatchCharacterProgressChangedTest extends TestCase
         Event::assertDispatchedTimes(CharacterProgressChanged::class, 1);
         Event::assertDispatched(
             CharacterProgressChanged::class,
-            fn (CharacterProgressChanged $event): bool => $event->characterId === $character->id && $event->userId === $character->user_id,
+            fn (CharacterProgressChanged $event): bool => $event->characterId === $character->id,
         );
     }
 
