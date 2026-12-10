@@ -19,6 +19,7 @@ use App\Game\BattleRewardProcessing\Services\BattleRewardProcessingQueueManager;
 use App\Game\BattleRewardProcessing\Services\BattleRewardSharedContextService;
 use App\Game\BattleRewardProcessing\Services\BattleRewardStepPlanService;
 use App\Game\BattleRewardProcessing\Services\WeeklyBattleService;
+use App\Game\Core\Events\CharacterProgressChanged;
 use App\Game\Core\Events\UpdateBaseCharacterInformation;
 use App\Game\Core\Events\UpdateCharacterCurrenciesEvent;
 use App\Game\Core\Events\UpdateTopBarEvent;
@@ -432,6 +433,50 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
             $request->steps()->orderBy('id')->pluck('step_name')->all(),
         );
         Event::assertDispatched(UpdateBaseCharacterInformation::class);
+    }
+
+    public function test_a_processed_guide_quest_reward_reports_the_characters_progress_once(): void
+    {
+        Event::fake();
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $guideQuest = $this->createGuideQuest([
+            'gold_reward' => 0,
+            'gold_dust_reward' => 0,
+            'shards_reward' => 0,
+            'xp_reward' => 0,
+        ]);
+        $secondGuideQuest = $this->createGuideQuest([
+            'gold_reward' => 0,
+            'gold_dust_reward' => 0,
+            'shards_reward' => 0,
+            'xp_reward' => 0,
+        ]);
+        $firstRequest = $this->createCharacterBattleRewardRequest([
+            'character_id' => $character->id,
+            'source_type' => BattleRewardRequestSourceType::GUIDE_QUEST,
+            'status' => BattleRewardRequestStatus::PENDING,
+            'handler_payload' => ['guide_quest_id' => $guideQuest->id],
+        ]);
+        $secondRequest = $this->createCharacterBattleRewardRequest([
+            'character_id' => $character->id,
+            'source_type' => BattleRewardRequestSourceType::GUIDE_QUEST,
+            'status' => BattleRewardRequestStatus::PENDING,
+            'handler_payload' => ['guide_quest_id' => $secondGuideQuest->id],
+        ]);
+
+        ProcessCharacterBattleRewardQueue::dispatch($character->id);
+
+        $this->assertSame(BattleRewardRequestStatus::COMPLETED, $firstRequest->refresh()->status);
+        $this->assertSame(BattleRewardRequestStatus::COMPLETED, $secondRequest->refresh()->status);
+        Event::assertDispatchedTimes(CharacterProgressChanged::class, 1);
+        Event::assertDispatched(
+            CharacterProgressChanged::class,
+            fn (CharacterProgressChanged $event): bool => $event->characterId === $character->id,
+        );
+
+        ProcessCharacterBattleRewardQueue::dispatch($character->id);
+
+        Event::assertDispatchedTimes(CharacterProgressChanged::class, 1);
     }
 
     public function test_faction_loyalty_reward_retains_seven_steps_and_reaches_the_lightweight_live_update(): void
