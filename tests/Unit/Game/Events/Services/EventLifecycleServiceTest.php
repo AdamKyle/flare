@@ -6,6 +6,7 @@ use App\Flare\Models\Event;
 use App\Flare\Models\GlobalEventGoal;
 use App\Flare\Models\Location;
 use App\Flare\Models\RaidBoss;
+use App\Game\Core\Events\GameProgressionChanged;
 use App\Game\Events\Jobs\InitiateWeeklyCelestialSpawnEvent;
 use App\Game\Events\Values\EventType;
 use App\Game\Events\Values\ScheduledEventStatus;
@@ -16,6 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event as EventFacade;
 use RuntimeException;
 use Tests\TestCase;
+use Tests\Traits\CreateEvent;
 use Tests\Traits\CreateGameMap;
 use Tests\Traits\CreateGlobalEventGoal;
 use Tests\Traits\CreateLocation;
@@ -25,7 +27,7 @@ use Tests\Traits\CreateScheduledEvent;
 
 class EventLifecycleServiceTest extends TestCase
 {
-    use CreateGameMap, CreateGlobalEventGoal, CreateLocation, CreateMonster, CreateRaid, CreateScheduledEvent, RefreshDatabase;
+    use CreateEvent, CreateGameMap, CreateGlobalEventGoal, CreateLocation, CreateMonster, CreateRaid, CreateScheduledEvent, RefreshDatabase;
 
     public function test_manual_cancellation_ignores_future_runtime_end_time_and_fully_tears_down(): void
     {
@@ -808,6 +810,68 @@ class EventLifecycleServiceTest extends TestCase
 
         $this->assertEquals(ScheduledEventStatus::CANCELLED, $winterParent->fresh()->status);
         $this->assertEquals(ScheduledEventStatus::RUNNING, $delusionalParent->fresh()->status);
+    }
+
+    public function test_ending_the_winter_event_reports_a_game_wide_change(): void
+    {
+        $this->createGameMap(['name' => MapName::ICE_PLANE->value]);
+        $this->createGameMap(['name' => MapName::SURFACE->value]);
+
+        $scheduledEvent = $this->createScheduledEvent([
+            'event_type' => EventType::WINTER_EVENT,
+            'status' => ScheduledEventStatus::RUNNING,
+            'currently_running' => true,
+            'start_date' => now()->subMinutes(5),
+            'end_date' => now()->addMinutes(5),
+        ]);
+
+        $this->createEvent([
+            'type' => EventType::WINTER_EVENT,
+            'scheduled_event_id' => $scheduledEvent->id,
+            'started_at' => now()->subMinutes(5),
+            'ends_at' => now()->addMinutes(5),
+        ]);
+
+        $eventExistedAtDispatch = [];
+
+        EventFacade::listen(GameProgressionChanged::class, function () use (&$eventExistedAtDispatch) {
+            $eventExistedAtDispatch[] = Event::where('type', EventType::WINTER_EVENT)->exists();
+        });
+
+        $this->artisan('end:scheduled-event', ['eventId' => $scheduledEvent->id])->assertExitCode(0);
+
+        $this->assertSame([false], $eventExistedAtDispatch);
+    }
+
+    public function test_the_delusional_memories_event_expiring_reports_a_game_wide_change(): void
+    {
+        $this->createGameMap(['name' => MapName::DELUSIONAL_MEMORIES->value]);
+        $this->createGameMap(['name' => MapName::SURFACE->value]);
+
+        $scheduledEvent = $this->createScheduledEvent([
+            'event_type' => EventType::DELUSIONAL_MEMORIES_EVENT,
+            'status' => ScheduledEventStatus::RUNNING,
+            'currently_running' => true,
+            'start_date' => now()->subMinutes(5),
+            'end_date' => now()->subMinute(),
+        ]);
+
+        $this->createEvent([
+            'type' => EventType::DELUSIONAL_MEMORIES_EVENT,
+            'scheduled_event_id' => $scheduledEvent->id,
+            'started_at' => now()->subMinutes(5),
+            'ends_at' => now()->subMinute(),
+        ]);
+
+        $eventExistedAtDispatch = [];
+
+        EventFacade::listen(GameProgressionChanged::class, function () use (&$eventExistedAtDispatch) {
+            $eventExistedAtDispatch[] = Event::where('type', EventType::DELUSIONAL_MEMORIES_EVENT)->exists();
+        });
+
+        $this->artisan('end:scheduled-event')->assertExitCode(0);
+
+        $this->assertSame([false], $eventExistedAtDispatch);
     }
 
     public function test_no_global_event_table_is_truncated_during_seasonal_cascade(): void

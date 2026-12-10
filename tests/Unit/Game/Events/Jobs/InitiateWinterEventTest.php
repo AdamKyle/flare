@@ -6,6 +6,7 @@ use App\Flare\Models\Announcement;
 use App\Flare\Models\Event as ModelsEvent;
 use App\Flare\Models\GlobalEventGoal;
 use App\Flare\Models\ScheduledEvent;
+use App\Game\Core\Events\GameProgressionChanged;
 use App\Game\Events\Jobs\InitiateWinterEvent;
 use App\Game\Events\Values\EventType;
 use App\Game\Events\Values\ScheduledEventStatus;
@@ -68,6 +69,31 @@ class InitiateWinterEventTest extends TestCase
         $this->assertNotEmpty(Announcement::all());
         $this->assertNotEmpty(ModelsEvent::all());
         $this->assertNotEmpty(GlobalEventGoal::all());
+    }
+
+    public function test_starting_the_winter_event_reports_a_game_wide_change(): void
+    {
+        $this->createGameMap([
+            'name' => MapName::ICE_PLANE->value,
+            'only_during_event_type' => EventType::WINTER_EVENT,
+        ]);
+
+        Event::fakeExcept([GameProgressionChanged::class]);
+
+        $goalExistedAtDispatch = [];
+
+        Event::listen(GameProgressionChanged::class, function () use (&$goalExistedAtDispatch) {
+            $goalExistedAtDispatch[] = GlobalEventGoal::where('event_type', EventType::WINTER_EVENT)->exists();
+        });
+
+        $scheduledEvent = $this->createScheduledEvent([
+            'status' => ScheduledEventStatus::QUEUED,
+            'event_type' => EventType::WINTER_EVENT,
+        ]);
+
+        InitiateWinterEvent::dispatch($scheduledEvent->id);
+
+        $this->assertSame([true], $goalExistedAtDispatch);
     }
 
     public function test_schedule_the_event_for_next_year()

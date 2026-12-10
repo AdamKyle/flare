@@ -6,6 +6,7 @@ use App\Flare\Models\Announcement;
 use App\Flare\Models\Event as ModelsEvent;
 use App\Flare\Models\GlobalEventGoal;
 use App\Flare\Models\ScheduledEvent;
+use App\Game\Core\Events\GameProgressionChanged;
 use App\Game\Events\Jobs\InitiateDelusionalMemoriesEvent;
 use App\Game\Events\Values\EventType;
 use App\Game\Events\Values\ScheduledEventStatus;
@@ -68,6 +69,31 @@ class InitiateDelusionalMemoriesEventTest extends TestCase
         $this->assertNotEmpty(Announcement::all());
         $this->assertNotEmpty(ModelsEvent::all());
         $this->assertNotEmpty(GlobalEventGoal::all());
+    }
+
+    public function test_starting_the_delusional_memories_event_reports_a_game_wide_change(): void
+    {
+        $this->createGameMap([
+            'name' => MapName::DELUSIONAL_MEMORIES->value,
+            'only_during_event_type' => EventType::DELUSIONAL_MEMORIES_EVENT,
+        ]);
+
+        Event::fakeExcept([GameProgressionChanged::class]);
+
+        $goalExistedAtDispatch = [];
+
+        Event::listen(GameProgressionChanged::class, function () use (&$goalExistedAtDispatch) {
+            $goalExistedAtDispatch[] = GlobalEventGoal::where('event_type', EventType::DELUSIONAL_MEMORIES_EVENT)->exists();
+        });
+
+        $scheduledEvent = $this->createScheduledEvent([
+            'status' => ScheduledEventStatus::QUEUED,
+            'event_type' => EventType::DELUSIONAL_MEMORIES_EVENT,
+        ]);
+
+        InitiateDelusionalMemoriesEvent::dispatch($scheduledEvent->id);
+
+        $this->assertSame([true], $goalExistedAtDispatch);
     }
 
     public function test_delusional_start_creates_current_child_raids_only(): void
