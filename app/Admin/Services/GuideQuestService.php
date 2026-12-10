@@ -4,6 +4,8 @@ namespace App\Admin\Services;
 
 use App\Flare\Models\GuideQuest;
 use App\Flare\Models\Item;
+use App\Flare\Models\QuestsCompleted;
+use App\Game\Core\Events\GameProgressionChanged;
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
 
@@ -51,7 +53,45 @@ class GuideQuestService
         $model->fill($finalContent);
         $model->save();
 
+        GameProgressionChanged::dispatch();
+
         return $model->fresh();
+    }
+
+    /**
+     * Save a Guide Quest from the Admin web form data and report a game wide change.
+     *
+     * @param array $params
+     * @return GuideQuest
+     */
+    public function store(array $params): GuideQuest
+    {
+        $params = $this->cleanRequest($params);
+
+        $params['instructions'] = str_replace('<p><br></p>', '', $params['instructions']);
+        $params['desktop_instructions'] = str_replace('<p><br></p>', '', $params['desktop_instructions']);
+        $params['mobile_instructions'] = str_replace('<p><br></p>', '', $params['mobile_instructions']);
+
+        $guideQuest = GuideQuest::updateOrCreate(['id' => $params['id']], $params);
+
+        GameProgressionChanged::dispatch();
+
+        return $guideQuest;
+    }
+
+    /**
+     * Delete a Guide Quest with its completion records and report a game wide change.
+     *
+     * @param GuideQuest $guideQuest
+     * @return void
+     */
+    public function delete(GuideQuest $guideQuest): void
+    {
+        $guideQuest->delete();
+
+        QuestsCompleted::where('guide_quest_id', $guideQuest->id)->delete();
+
+        GameProgressionChanged::dispatch();
     }
 
     /**

@@ -14,7 +14,6 @@ use App\Flare\Models\GuideQuest;
 use App\Flare\Models\Item;
 use App\Flare\Models\PassiveSkill;
 use App\Flare\Models\Quest;
-use App\Flare\Models\QuestsCompleted;
 use App\Game\Core\Items\Values\AlchemyItemType;
 use App\Game\Core\Items\Values\ArmourType;
 use App\Game\Core\Items\Values\ItemSpecialtyType;
@@ -23,6 +22,7 @@ use App\Game\Events\Values\EventType;
 use App\Game\Maps\Values\MapName;
 use App\Game\Skills\Values\SkillTypeValue;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
 use Maatwebsite\Excel\Facades\Excel;
 
 class GuideQuestsController extends Controller
@@ -99,15 +99,15 @@ class GuideQuestsController extends Controller
         ]);
     }
 
-    public function store(GuideQuestManagement $request)
+    /**
+     * Save a Guide Quest from the Admin web form.
+     *
+     * @param GuideQuestManagement $request
+     * @return RedirectResponse
+     */
+    public function store(GuideQuestManagement $request): RedirectResponse
     {
-        $params = $this->guideQuestService->cleanRequest($request->all());
-
-        $params['instructions'] = str_replace('<p><br></p>', '', $params['instructions']);
-        $params['desktop_instructions'] = str_replace('<p><br></p>', '', $params['desktop_instructions']);
-        $params['mobile_instructions'] = str_replace('<p><br></p>', '', $params['mobile_instructions']);
-
-        $guideQuest = GuideQuest::updateOrCreate(['id' => $params['id']], $params);
+        $guideQuest = $this->guideQuestService->store($request->all());
 
         return response()->redirectToRoute('admin.guide-quests.show', ['guideQuest' => $guideQuest->id])->with('success', 'Saved Guide Quest');
     }
@@ -135,11 +135,15 @@ class GuideQuestsController extends Controller
         ]);
     }
 
-    public function delete(GuideQuest $guideQuest)
+    /**
+     * Delete a Guide Quest from the Admin web page.
+     *
+     * @param GuideQuest $guideQuest
+     * @return RedirectResponse
+     */
+    public function delete(GuideQuest $guideQuest): RedirectResponse
     {
-        $guideQuest->delete();
-
-        QuestsCompleted::where('guide_quest_id', $guideQuest->id)->delete();
+        $this->guideQuestService->delete($guideQuest);
 
         return response()->redirectToRoute('admin.guide-quests')->with('success', 'Deleted guide quest.');
     }
