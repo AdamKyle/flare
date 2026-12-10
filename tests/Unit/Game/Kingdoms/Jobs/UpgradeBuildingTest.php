@@ -3,9 +3,11 @@
 namespace Tests\Unit\Game\Kingdoms\Jobs;
 
 use App\Flare\Models\BuildingInQueue;
+use App\Game\Core\Events\CharacterProgressChanged;
 use App\Game\Kingdoms\Jobs\UpgradeBuilding;
 use App\Game\Kingdoms\Values\BuildingQueueType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateGameBuilding;
@@ -113,6 +115,49 @@ class UpgradeBuildingTest extends TestCase
 
         $this->assertSame(3, $building->refresh()->level);
         $this->assertNull(BuildingInQueue::find($queue->id));
+    }
+
+    public function test_a_completed_upgrade_reports_the_characters_progress_once(): void
+    {
+        Event::fake([CharacterProgressChanged::class]);
+
+        $characterFactory = (new CharacterFactory)
+            ->createBaseCharacter()
+            ->givePlayerLocation();
+        $kingdomManagement = $characterFactory
+            ->kingdomManagement()
+            ->assignKingdom()
+            ->assignBuilding([
+                'max_level' => 5,
+            ], [
+                'level' => 1,
+            ]);
+        $character = $kingdomManagement->getCharacter();
+        $kingdom = $kingdomManagement->getKingdom();
+        $building = $kingdom->buildings()->first();
+        $queue = $this->createKingdomBuildingQueue([
+            'character_id' => $character->id,
+            'kingdom_id' => $kingdom->id,
+            'building_id' => $building->id,
+            'from_level' => 1,
+            'to_level' => 3,
+            'type' => BuildingQueueType::UPGRADE,
+            'started_at' => now()->subHour(),
+            'completed_at' => now()->subMinute(),
+        ]);
+
+        UpgradeBuilding::dispatch($building, $character->user, $queue->id);
+
+        $this->assertSame(3, $building->refresh()->level);
+        Event::assertDispatchedTimes(CharacterProgressChanged::class, 1);
+        Event::assertDispatched(
+            CharacterProgressChanged::class,
+            fn (CharacterProgressChanged $event): bool => $event->characterId === $character->id,
+        );
+
+        UpgradeBuilding::dispatch($building, $character->user, $queue->id);
+
+        Event::assertDispatchedTimes(CharacterProgressChanged::class, 1);
     }
 
     public function test_null_from_level_upgrade_queue_does_not_mutate_building(): void
