@@ -4,6 +4,7 @@ namespace App\Game\Automation\BatchCrafting\Jobs;
 
 use App\Flare\Models\BatchCrafting;
 use App\Game\Automation\BatchCrafting\Services\BatchCraftingAutomationService;
+use App\Game\Core\Events\CharacterProgressChanged;
 use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -40,6 +41,8 @@ class BatchCraftingJob implements ShouldQueue
         }
 
         $nextAttemptAt = $batchCraftingAutomationService->process($batchCrafting);
+
+        CharacterProgressChanged::dispatch($batchCrafting->character_id);
 
         if (! is_null($nextAttemptAt) && ! app()->runningUnitTests()) {
             $this->redispatch($nextAttemptAt); // @codeCoverageIgnore
