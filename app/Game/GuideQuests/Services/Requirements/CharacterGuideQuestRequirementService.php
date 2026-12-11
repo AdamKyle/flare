@@ -24,6 +24,8 @@ class CharacterGuideQuestRequirementService
             $this->level($character, $quest),
             $this->reincarnations($character, $quest),
             $this->fameLevel($character, $quest),
+            $this->pledgedToFaction($character, $quest),
+            $this->assistingNpc($character, $quest),
             $this->specialtyType($character, $quest),
             $this->holyStacks($character, $quest),
             $this->classRanksEquipped($character, $quest),
@@ -91,6 +93,48 @@ class CharacterGuideQuestRequirementService
 
         return ! is_null($npc) && $npc->current_level >= $quest->required_fame_level
             ? 'required_fame_level'
+            : null;
+    }
+
+    /**
+     * Return the completed pledged Faction Loyalty requirement key.
+     *
+     * @param Character $character
+     * @param GuideQuest $quest
+     * @return string|null
+     */
+    private function pledgedToFaction(Character $character, GuideQuest $quest): ?string
+    {
+        if (! $quest->must_be_pledged_to_faction) {
+            return null;
+        }
+
+        return $character->factionLoyalties()->where('is_pledged', true)->exists()
+            ? 'must_be_pledged_to_faction'
+            : null;
+    }
+
+    /**
+     * Return the completed assisting Faction Loyalty NPC requirement key.
+     *
+     * @param Character $character
+     * @param GuideQuest $quest
+     * @return string|null
+     */
+    private function assistingNpc(Character $character, GuideQuest $quest): ?string
+    {
+        if (! $quest->must_be_assisting_npc) {
+            return null;
+        }
+
+        $faction = $character->factionLoyalties()->where('is_pledged', true)->first();
+
+        if (is_null($faction)) {
+            return null;
+        }
+
+        return $faction->factionLoyaltyNpcs()->where('currently_helping', true)->exists()
+            ? 'must_be_assisting_npc'
             : null;
     }
 

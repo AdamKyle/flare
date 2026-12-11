@@ -96,7 +96,12 @@ class GuideQuestReadinessService
             ARRAY_FILTER_USE_KEY,
         );
 
-        return array_merge($names, array_values($setUnprefixedRequirements));
+        $setFlagRequirements = array_filter(
+            ['must_be_pledged_to_faction', 'must_be_assisting_npc'],
+            fn (string $flag): bool => ! empty($quest->getAttribute($flag)),
+        );
+
+        return array_merge($names, array_values($setUnprefixedRequirements), array_values($setFlagRequirements));
     }
 
     /**
