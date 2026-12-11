@@ -47,6 +47,16 @@ const GuideQuestRequirements = ({
     'required_fame_level'
   );
   addRequirement(
+    quest.must_be_pledged_to_faction === true,
+    'Pledge to a Faction Loyalty faction',
+    'must_be_pledged_to_faction'
+  );
+  addRequirement(
+    quest.must_be_assisting_npc === true,
+    'Assist a Faction Loyalty NPC',
+    'must_be_assisting_npc'
+  );
+  addRequirement(
     quest.required_specialty_type !== null,
     `Own a ${quest.required_specialty_type} specialty item`,
     'required_specialty_type'

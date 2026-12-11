@@ -58,6 +58,8 @@ export default interface GuideQuestDefinition {
   be_on_game_map: number | null;
   required_to_be_on_game_map_name: string | null;
   required_fame_level: number | null;
+  must_be_pledged_to_faction: boolean | null;
+  must_be_assisting_npc: boolean | null;
   required_specialty_type: string | null;
   required_holy_stacks: number | null;
   required_class_specials_equipped: number | null;

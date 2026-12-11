@@ -155,6 +155,8 @@ class GuideQuest extends Model
         'required_holy_stacks' => 'integer',
         'required_attached_gems' => 'integer',
         'required_fame_level' => 'integer',
+        'must_be_pledged_to_faction' => 'boolean',
+        'must_be_assisting_npc' => 'boolean',
         'required_delve_survival_time' => 'integer',
         'required_delve_pack_size' => 'integer',
         'required_batch_crafting_type' => 'string',
