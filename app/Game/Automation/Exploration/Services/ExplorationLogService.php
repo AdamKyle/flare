@@ -10,6 +10,7 @@ use App\Flare\Models\Monster;
 use App\Game\Automation\Exploration\Events\ExplorationOutputUpdated;
 use App\Game\Automation\Exploration\Events\ExplorationWarningState;
 use App\Game\Automation\Exploration\Values\ExplorationPhase;
+use App\Game\Core\Events\CharacterProgressChanged;
 use Carbon\CarbonInterface;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Log;
@@ -187,6 +188,8 @@ class ExplorationLogService
             'stopped_by_player' => $stoppedByPlayer,
             'summary' => $summary,
         ]);
+
+        CharacterProgressChanged::dispatch($log->character_id);
 
         $this->broadcastOutputForCharacter($log->character);
     }
