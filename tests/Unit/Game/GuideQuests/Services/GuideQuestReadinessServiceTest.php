@@ -120,6 +120,28 @@ class GuideQuestReadinessServiceTest extends TestCase
         $this->assertTrue($this->service->canHandIn($character, $quest));
     }
 
+    public function test_not_being_pledged_to_a_faction_blocks_hand_in_when_every_other_requirement_is_met(): void
+    {
+        $character = $this->character->givePlayerLocation()->getCharacter();
+        $quest = $this->createGuideQuest([
+            'required_level' => 1,
+            'must_be_pledged_to_faction' => true,
+        ]);
+
+        $this->assertFalse($this->service->canHandIn($character, $quest));
+    }
+
+    public function test_not_assisting_an_npc_blocks_hand_in_when_every_other_requirement_is_met(): void
+    {
+        $character = $this->character->givePlayerLocation()->getCharacter();
+        $quest = $this->createGuideQuest([
+            'required_level' => 1,
+            'must_be_assisting_npc' => true,
+        ]);
+
+        $this->assertFalse($this->service->canHandIn($character, $quest));
+    }
+
     public function test_a_different_map_blocks_hand_in_when_every_other_requirement_is_met(): void
     {
         $character = $this->character->givePlayerLocation()->getCharacter();
