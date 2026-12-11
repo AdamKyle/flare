@@ -130,12 +130,11 @@ The following are all forms of prohibited manual queue-job execution:
 
 Binding dependencies into Laravel’s container does not make a manual `handle()` call acceptable.
 
-When a queue job requires mocked collaborators:
+When the path under test reaches one of the exceptions in `phpunit-mocking` (a third-party call, the protected random-number method, or an automation job that is faked):
 
-1. Create the mock.
-2. Bind it into Laravel’s application container.
-3. Call `JobName::dispatch(...)`.
-4. Allow the configured synchronous testing queue to execute it.
+1. Fake or mock only that one boundary.
+2. Call `JobName::dispatch(...)` for the subject job.
+3. Allow the configured synchronous testing queue to execute it.
 
 Middleware, listeners, coordinators, and ordinary handlers may still have their public `handle()` API called directly.
 
@@ -153,7 +152,7 @@ When a test manually executes a job only so it can stop before another copy is d
 
 The default testing strategy is to let the real application code path execute.
 
-Start from the public API owned by the subject and allow real deterministic collaborators to run unless an allowed mock category in `phpunit-mocking` applies.
+Start from the public API owned by the subject and let every real collaborator run unless one of the exceptions in `phpunit-mocking` applies.
 
 Do not mock a collaborator merely because arranging the real state takes more work. Do not mock the class that owns the business rule being asserted.
 
@@ -163,13 +162,9 @@ For PHP attributes, follow `phpunit-php-attributes`: test the public framework/a
 
 ## Mocking
 
-Mocks are allowed under the categories defined by `phpunit-mocking`.
+Follow `phpunit-mocking`: never mock; let the code fall through. The only exceptions are third-party calls, the protected random-number method (tested on a happy path and a negative path), automation and batch jobs, and map/tile image validation.
 
-Ordinary services may be mocked when they are downstream orchestration collaborators.
-
-Random, map, logging, broadcasting, error-reporting, and forced-failure boundaries may be mocked.
-
-The class owning the asserted business rule must not be replaced by a mock.
+Use `resolve()` to get the subject, especially a class with several dependencies. Never use reflection. Never `resolve()` the character factory or a `tests/Setup` class.
 
 There is no target mock count.
 

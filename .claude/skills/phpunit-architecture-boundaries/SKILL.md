@@ -32,7 +32,7 @@ Architecture tests cannot detect raw SQL, dynamic class names, model relationshi
 
 ## Contract Behavior Tests
 
-Test public module behavior through the contract resolved by Laravel. Assert stable typed results or snapshots and the established non-throwing failure behavior. Consumer tests may fake the public contract; internal implementation tests should continue using real collaborators unless a repository mocking rule permits otherwise.
+Test public module behavior through the contract resolved by Laravel. Assert stable typed results or snapshots and the established non-throwing failure behavior. Consumer tests use the real implementation too: do not fake the public contract. Only the exceptions in `phpunit-mocking` apply, and `resolve()` is how a test gets the contract.
 
 ## Repository Test Rules
 

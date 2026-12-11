@@ -59,7 +59,7 @@ For modern Admin Excel code:
 
 - test project-owned row normalization and mapping in the owning sheet/service class;
 - test meaningful valid, invalid, compatibility, identity/update, and failure branches;
-- mock the Excel facade/download/import boundary when a controller/orchestrator's delegation is application behavior;
+- the Excel package is a third-party boundary: mock or fake only the Excel facade/download/import call when a controller/orchestrator's delegation is application behavior (see `phpunit-mocking`, exception 1);
 - never instantiate every import/export adapter solely to assert a Maatwebsite concern/interface;
 - never perform real workbook IO merely to obtain line coverage when the project convention is to mock that boundary.
 

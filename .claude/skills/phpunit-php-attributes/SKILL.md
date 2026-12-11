@@ -19,13 +19,7 @@ By default, let the real code path execute from the public entry point through t
 
 Do not mock the attribute consumer when the consumer's behavior is what the test is meant to prove.
 
-A mock is permitted only when it fits an allowed category in `phpunit-mocking`, such as:
-
-- nondeterministic/random behavior that must be controlled;
-- map/tile/image-backed boundaries;
-- logging, broadcasting, mail, monitored error reporting, or another external/output boundary when that boundary is the asserted behavior or must be forced to fail;
-- an orchestration collaborator whose underlying business behavior is authoritatively tested elsewhere;
-- a forced downstream failure needed to exercise the caller's failure behavior.
+A mock is permitted only for one of the exceptions in `phpunit-mocking`: a third-party service, the protected random-number method, an automation or batch job, or map/tile image validation.
 
 Convenience is not an allowed reason to mock.
 

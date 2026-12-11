@@ -42,4 +42,4 @@ Bind an interface to its implementation in the providing module's service provid
 
 ## Tests
 
-Test the providing module through the public contract. Consumer tests may fake the public contract when isolation is useful; do not mock every internal collaborator. Add an architecture test proving that consumers cannot import the newly protected implementation namespace.
+Test the providing module through the public contract. Consumer tests use the real contract implementation, obtained with `resolve()`; nothing is mocked except the exceptions in `phpunit-mocking`. Add an architecture test proving that consumers cannot import the newly protected implementation namespace.

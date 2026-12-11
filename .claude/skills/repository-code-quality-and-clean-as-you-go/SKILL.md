@@ -79,7 +79,7 @@ The cleanup boundary for a touched PHP class or TypeScript module is the whole f
 - no `protected` member without a documented reason; no subclass means `private`;
 - no binding in a touched provider that the container resolves on its own;
 - TypeScript: derived values instead of inline ternaries or nested `??` in props; import order; files in the module's existing folder names;
-- tests: no repeated fixture baseline across tests of one class (move it to `setUp()`), no `resolve()` or `app()` to build a subject.
+- tests: no repeated fixture baseline across tests of one class (move it to `setUp()`), build the subject with `resolve()`, never with reflection, and never `resolve()` the character factory or a `tests/Setup` class.
 
 A sweep that finds nothing is stated in the review as "sweep clean" with the methods checked; a sweep never skipped because the commit is small.
 

@@ -42,6 +42,8 @@ Existing categories include:
 
 Do not bypass an existing abstraction because a direct model factory call is shorter.
 
+`tests/Setup` holds data fixtures only: characters, monsters, faction loyalty and similar domain graphs, and their management classes. Never add a class under `tests/Setup` that hand-builds a service, handler, transformer or other test subject; get the subject with `resolve()`. Never `resolve()` a `tests/Setup` class: construct it directly.
+
 ## Single Models
 
 For one isolated model:
@@ -170,8 +172,8 @@ Existing test helper methods in retained test files must be removed by:
 
 `setUp()` and `tearDown()` are the only permitted lifecycle methods.
 
-Anonymous classes used as narrow fakes may implement interface methods; those methods are not
-test-class helpers. This exception does not permit fixture builders, assertion helpers,
+Anonymous classes standing in for an allowed exception in `phpunit-mocking` may implement
+interface methods; those methods are not test-class helpers. This exception does not permit fixture builders, assertion helpers,
 production-method proxies, or reflection wrappers in the test class.
 
 ## Map And Binary Fixtures

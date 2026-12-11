@@ -1,240 +1,74 @@
 ---
 name: phpunit-mocking
-description: Use this skill whenever PHPUnit tests replace collaborators, control nondeterministic behavior, intercept logging or broadcasting, or isolate orchestration boundaries.
+description: Use this skill whenever PHPUnit tests replace collaborators, control nondeterministic behavior, fake events or jobs, or decide how a test gets its subject (resolve, container, reflection).
 ---
 
 # PHPUnit Mocking
 
-## Purpose
+## The rule
 
-The default is **let the real code fall through**. Execute real deterministic collaborators through the public application path.
+**Never mock anything. Let the real code fall through.**
 
-Mocks are exceptions. They are allowed only when they fit an allowed category below and the subject under test still owns the behavior being asserted.
+A test enters through the public application path (a route, a controller, a service, a listener) and every real collaborator runs: services, handlers, transformers, models, events and listeners.
 
-Mocks may isolate a legitimate boundary or control behavior that cannot be reliably or appropriately produced through the real collaborator.
+The only mocks and fakes that are allowed are the exceptions below. Nothing else is allowed because it is shorter, faster or easier. Convenience is never a reason.
 
-The goal is not zero mocks.
+## The only allowed exceptions
 
-The goal is to retain only mocks that have a clear testing purpose.
+When the code path under test reaches one of these, mock or fake that one thing and let everything else run.
 
-Do not remove a valid mock merely because the mocked class is a service. Equally, do not keep a mock merely because it already exists. Prove its category and ownership.
+1. **Third-party services.** An external HTTP API, a payment provider, mail delivery, or a third-party package boundary such as the Excel import/export library. Mock or fake only the call that leaves the application.
+2. **Random number generation.** Random values must come from a protected method on the class that uses them. The test partial-mocks only that method. Every random behavior is tested twice: a happy path and a negative path (the roll that fails, the drop that does not happen, the check that is not passed). Do not partial-mock any other method.
+3. **Automation and batch jobs.** When the path reaches exploration, delve, faction loyalty automation or batch crafting, fake that job (`Queue::fake([ThatJob::class])` or the equivalent selective fake) so it never runs. Never fake the job that is the subject of the test.
+4. **Map and tile image validation.** `MapTileValue`, `CanTravelToMap` and the existing map color or tile collaborators, because tests must not generate map images.
 
-## Allowed Mock Categories
+If a collaborator is not in this list, it runs for real.
 
-Mocks are allowed for the following categories.
+## Events
 
-### Random and nondeterministic behavior
+`Event::fake([TheEvent::class])` with `assertDispatched`, `assertDispatchedTimes` and `assertNotDispatched` is the Laravel way to assert that a subject produced an event. Use a selective fake for that one event and let every other event and listener run.
 
-Mock random-number or random-selection behavior when the test requires a deterministic outcome.
+Asserting that an event was dispatched is allowed. Testing whether a broadcast is delivered, retried or received is not: do not write tests about delivery.
 
-Examples include:
+A test that changes game state must also assert the real persisted state, not only that an event was dispatched.
 
-- Skill checks.
-- Character rolls.
-- Drop checks.
-- Affix selection.
-- Item generation.
-- Enchantment selection.
-- Gem generation.
-- Gambler spins.
-- Random reward selection.
+## Not allowed
 
-Partial mocks of the subject are allowed only when they replace a protected or public random-selection boundary and the remaining real implementation is the behavior under test.
+Do not mock or fake:
 
-Do not partial-mock unrelated internal logic.
+- Services, handlers, managers, coordinators, transformers or controllers, including a collaborator "because it is covered elsewhere".
+- The public contract of another module: the real implementation runs.
+- Eloquent models, value objects, enums, Laravel factories, or anything in `tests/Setup` or `tests/Traits`.
+- Loggers or error reporting. Logs fall through. Never read files under `storage/logs`.
+- A failure: do not force an exception, timeout or missing result with a mock. A failure path is tested only when a real player action can produce it.
+- The class whose public business behavior is the subject, except the protected random method in exception 2.
+- A mock whose only job is to assert that a method was called or what argument it received, when the result can be observed directly.
 
-### Map, tile, and image-backed validation
+## Getting the test subject
 
-Mock map collaborators when the real implementation requires reading image files, pixel colors, water tiles, blocked tiles, or generated map files.
+- Use `resolve(TheClass::class)` to get the subject, especially a class with several dependencies. Resolve the public contract when testing a module through its contract.
+- **Never use reflection.** No `ReflectionClass`, `ReflectionMethod` or `ReflectionProperty`, and no visibility bypass.
+- **Never `resolve()` the character factory or any class under `tests/Setup`.** Construct those directly (`new CharacterFactory`).
+- `$this->app->instance()` is allowed only to replace one of the four exceptions before the real path runs.
 
-Approved examples include:
+## Jobs
 
-- `MapTileValue`
-- `CanTravelToMap`
-- Existing map color or tile validation collaborators
+Jobs execute through `JobName::dispatch($arguments);` and the synchronous test queue runs them. Never call a job's `handle()` directly, through the container, through a closure or through reflection. Do not fake the subject job. Constructing a job without running it is allowed only to check constructor-owned metadata such as its queue or connection.
 
-Do not generate fake map images merely to satisfy movement validation.
+## Mock audit
 
-A test whose actual subject is image generation or storage output may use an isolated storage disk when the generated file itself is the behavior under test.
+For every mock or fake in a test, name which exception (1 to 4, or the selective event fake) it belongs to. A mock that fits none is removed and the real path is used. Do not delete a meaningful test merely because it used a mock: rewrite it to fall through.
 
-### Logging, broadcasting, mail, and error reporting
+There is no target mock count.
 
-Mock or spy on Laravel facades and external-output boundaries when the behavior under test is:
+## Acceptance standard
 
-- A warning, error, or information log call.
-- A broadcast attempt.
-- A mail dispatch.
-- Failure handling for an unavailable output channel.
-- Submission to monitored error reporting.
+A completed mock audit reports:
 
-Do not read physical Laravel log files from a PHPUnit test.
+- Starting and final `Mockery::mock`, `shouldReceive` and `partialMock` counts.
+- Each retained mock or fake, with its exception number.
+- Each removed mock and the real path that replaced it.
+- Direct job `handle()` execution remaining (must be zero).
+- Confirmation that no test reads physical Laravel log files, uses reflection, or calls `resolve()` for the character factory or a `tests/Setup` class.
 
-Use the Laravel facade spy/mock pattern or the existing project-specific output abstraction.
-
-Approved examples include:
-
-- `Log::spy()`
-- `Log::shouldReceive(...)`
-- Broadcast failure doubles
-- Mail fakes
-- `MonitoredBugReportService` when verifying error-report delegation
-
-### Orchestration collaborators
-
-A service, handler, coordinator, or manager may be mocked when the subject under test owns orchestration rather than the collaborator’s underlying business behavior.
-
-The mocked collaborator must have its meaningful behavior covered at its own authoritative layer.
-
-Orchestration mocks may be used to:
-
-- Return a specific result to the caller.
-- Simulate a downstream success.
-- Simulate a downstream failure.
-- Verify arguments passed to a downstream service.
-- Prevent an unrelated subsystem from executing.
-- Prevent a synchronous queue from recursively running a large unrelated chain.
-- Verify continuation, cancellation, retry, recovery, or idempotency owned by the caller.
-
-Approved repository examples include:
-
-- `BatchCraftingService` in `BatchCraftingJob` and `BattleEventHandler` tests.
-- `CraftingService`, `EnchantingService`, `AlchemyService`, `TrinketCraftingService`, and `SkillCheckService` in `BatchCraftingProcessor` orchestration tests.
-- `MonsterFightService` in automated-battle handler tests.
-- `BattleEventHandler` in monster-fight and raid-battle tests.
-- `CharacterRewardService` in reward queue, checkpoint, resume, and idempotency tests.
-- `FactionLoyaltyService` in faction pledge cleanup tests.
-- `KingdomEventService` in event-ending orchestration tests.
-- `BattleRewardService` in reward job tests.
-- Quest handlers in quest jobs.
-- Fractal transformers and managers when testing an explicit transformation failure path.
-
-These mocks are not inherently wrong.
-
-They must be evaluated based on which class owns the behavior being tested.
-
-### Failure boundaries
-
-Mocks are allowed when a test must force:
-
-- An exception.
-- A timeout result.
-- A missing downstream result.
-- A retryable failure.
-- A permanent failure.
-- A failed broadcast.
-- A failed log or error-report submission.
-- An unavailable external adapter.
-- A deleted model returned by a downstream collaborator.
-- A partial-processing checkpoint.
-
-Do not manufacture failures by modifying production code.
-
-## Disallowed Mocks
-
-Do not mock:
-
-- Eloquent models merely to avoid creating fixtures.
-- Value objects.
-- Enums.
-- Laravel factories.
-- Test fixture factories.
-- The class whose public business behavior is the subject, except for a narrowly controlled random-selection method.
-- A real deterministic collaborator solely because arranging its input requires effort.
-- A collaborator whose behavior is the exact business rule the test claims to verify.
-- Internal implementation methods that are not random or external boundaries.
-- A service solely to assert that one method was called when the meaningful observable result can be verified directly.
-
-Do not use a mock to conceal an incorrectly designed test.
-
-## Mock Audit Procedure
-
-For every retained mock:
-
-1. Read the test.
-2. Read the subject under test.
-3. Read the mocked collaborator’s public path.
-4. Identify which class owns the asserted behavior.
-5. Assign the mock to one allowed category.
-6. Confirm the test verifies the caller’s behavior rather than re-testing the mocked class.
-7. Keep the mock when it has a valid category.
-8. Remove or replace it when it exists only for convenience.
-9. Do not change production code.
-10. Do not delete a meaningful test merely because it uses a mock.
-
-There is no target Mockery count.
-
-A high count is acceptable when every mock has a factual purpose.
-
-## Jobs and Container Bindings
-
-Jobs must execute through:
-
-`JobName::dispatch($arguments);`
-
-When a job test requires a mocked dependency:
-
-1. Create the mock.
-2. Bind it into Laravel’s application container using the existing test pattern, such as `$this->app->instance(ServiceClass::class, $mock)`.
-3. Dispatch the job normally.
-4. Allow the configured synchronous queue connection to execute it.
-
-Do not manually call a job's `handle()` method.
-
-## Container Access In Tests
-
-Do not use `resolve()`, `app()`, `$this->app->make()`, or equivalent service location merely to
-construct an ordinary test subject or prove that a concrete class resolves. Instantiate the
-subject with explicit collaborators, or enter through the real public application path.
-
-`$this->app->instance()` is permitted only to replace an allowed boundary before the real public
-path executes. It does not make manual job handling, provider-resolution tests, or
-implementation-detail tests acceptable.
-
-Selective queue fakes may be used when the subject job must execute but downstream jobs must not execute.
-
-Do not fake the subject job itself.
-
-Constructing a job without executing it is allowed when testing only constructor-owned metadata such as its queue or connection.
-
-## Logging
-
-Tests must not open or parse files under `storage/logs`.
-
-Use Laravel logging spies or mocks when the log call is the behavior under test.
-
-Application logs produced incidentally by another test are not assertions.
-
-## Acceptance Standard
-
-A completed mock audit must report:
-
-- Starting and final `Mockery::mock` counts.
-- Starting and final `shouldReceive` counts.
-- Mocks retained by allowed category.
-- Mocks removed and the factual reason.
-- Direct job `handle()` execution remaining.
-- Confirmation that no physical Laravel log files are read by tests.
-
-Do not claim mocks were validated by execution when tests were not run.
-
-## Event and queue fake decision rule
-
-`Event::fake()` and `Queue::fake()` are not automatically violations, but they are never convenience defaults.
-
-Use an event or queue fake only when all of the following are true:
-
-1. the subject under test executes its real deterministic business behavior;
-2. dispatching the event/job is an output boundary of that subject;
-3. the downstream listener/job behavior is covered at its own authoritative layer;
-4. allowing the downstream chain to execute would test unrelated behavior, create recursive/expensive work, or make the test materially slower without increasing confidence in the subject's rule;
-5. the fake does not hide the very behavior the test claims to prove.
-
-Examples:
-
-- Testing a battle-reward service may fake a downstream notification/broadcast job after the real reward calculation/persistence has executed.
-- Testing the listener/job itself must not fake that listener/job's subject path.
-- Testing that a service changes progression must assert the real persisted progression, not only that an event was dispatched.
-
-Prefer selective fakes over broad global fakes when only one downstream boundary needs isolation.
-
-For every newly introduced fake, the test should make it obvious from its assertions what real behavior executed before the boundary was intercepted.
+Do not claim a mock was validated by execution when tests were not run.
