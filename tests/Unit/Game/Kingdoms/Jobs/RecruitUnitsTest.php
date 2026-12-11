@@ -3,22 +3,41 @@
 namespace Tests\Unit\Game\Kingdoms\Jobs;
 
 use App\Flare\Models\UnitInQueue;
+use App\Game\Core\Events\CharacterProgressChanged;
 use App\Game\Kingdoms\Jobs\RecruitUnits;
 use App\Game\Kingdoms\Values\KingdomMaxValue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
+use Tests\Traits\CreateGameBuilding;
+use Tests\Traits\CreateGameBuildingUnit;
 use Tests\Traits\CreateGameUnit;
 use Tests\Traits\CreateKingdom;
 
 class RecruitUnitsTest extends TestCase
 {
-    use CreateGameUnit, CreateKingdom, RefreshDatabase;
+    use CreateGameBuilding, CreateGameBuildingUnit, CreateGameUnit, CreateKingdom, RefreshDatabase;
+
+    private ?CharacterFactory $characterFactory = null;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->characterFactory = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation();
+    }
+
+    protected function tearDown(): void
+    {
+        $this->characterFactory = null;
+
+        parent::tearDown();
+    }
 
     public function test_completion_rejects_over_maximum_queue_and_refunds_resources(): void
     {
-        $characterFactory = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation();
-        $kingdom = $characterFactory->kingdomManagement()->assignKingdom([
+        $kingdom = $this->characterFactory->kingdomManagement()->assignKingdom([
             'current_wood' => 0,
             'current_clay' => 0,
             'current_stone' => 0,
@@ -43,7 +62,7 @@ class RecruitUnitsTest extends TestCase
             'amount' => KingdomMaxValue::MAX_UNIT,
         ]);
         $queue = $this->createUnitQueue([
-            'character_id' => $characterFactory->getCharacter()->id,
+            'character_id' => $this->characterFactory->getCharacter()->id,
             'kingdom_id' => $kingdom->id,
             'game_unit_id' => $unit->id,
             'amount' => 1,
@@ -58,5 +77,36 @@ class RecruitUnitsTest extends TestCase
         $this->assertNull(UnitInQueue::find($queue->id));
         $this->assertSame(10, $kingdom->current_wood);
         $this->assertSame(KingdomMaxValue::MAX_UNIT, $kingdom->units()->where('game_unit_id', $unit->id)->first()->amount);
+    }
+
+    public function test_finished_recruitment_reports_the_characters_progress_once(): void
+    {
+        Event::fake([CharacterProgressChanged::class]);
+
+        $character = $this->characterFactory->getCharacter();
+        $kingdom = $this->characterFactory->kingdomManagement()->assignKingdom()->getKingdom();
+        $unit = $this->createGameUnit();
+        $this->createGameBuildingUnit([
+            'game_building_id' => $this->createGameBuilding()->id,
+            'game_unit_id' => $unit->id,
+            'required_level' => 1,
+        ]);
+        $queue = $this->createUnitQueue([
+            'character_id' => $character->id,
+            'kingdom_id' => $kingdom->id,
+            'game_unit_id' => $unit->id,
+            'amount' => 5,
+            'started_at' => now()->subMinute(),
+            'completed_at' => now(),
+        ]);
+
+        RecruitUnits::dispatch($unit, $kingdom, 5, $queue->id);
+
+        $this->assertSame(5, $kingdom->units()->where('game_unit_id', $unit->id)->first()->amount);
+        Event::assertDispatchedTimes(CharacterProgressChanged::class, 1);
+        Event::assertDispatched(
+            CharacterProgressChanged::class,
+            fn (CharacterProgressChanged $event): bool => $event->characterId === $character->id,
+        );
     }
 }
