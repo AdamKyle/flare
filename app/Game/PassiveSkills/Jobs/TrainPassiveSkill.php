@@ -4,6 +4,7 @@ namespace App\Game\PassiveSkills\Jobs;
 
 use App\Flare\Models\Character;
 use App\Flare\Models\CharacterPassiveSkill;
+use App\Game\Core\Events\CharacterProgressChanged;
 use App\Game\Core\Services\CharacterPassiveSkills;
 use App\Game\Kingdoms\Events\UpdateKingdom;
 use App\Game\Kingdoms\Service\KingdomBuildingUnlockSyncService;
@@ -160,5 +161,7 @@ class TrainPassiveSkill implements ShouldQueue
         event(new ServerMessageEvent($character->user, $newPassive->passiveSkill->name.' skill has gained a new level! Check your character sheet!'));
 
         event(new UpdatePassiveTree($character->user, $characterPassiveSkills->getPassiveSkills($character)));
+
+        CharacterProgressChanged::dispatch($character->id);
     }
 }
