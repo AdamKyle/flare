@@ -32,7 +32,7 @@ class OnlineCharactersServiceTest extends TestCase
             'last_activity' => '2026-01-01 11:55:00',
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1);
+        $page = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::NOW, 10, 1);
 
         $this->assertSame(1, $page->total());
         $this->assertSame($character->user_id, $page->items()[0]->user_id);
@@ -49,7 +49,7 @@ class OnlineCharactersServiceTest extends TestCase
             'last_activity' => '2026-01-01 11:29:00',
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1);
+        $page = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::NOW, 10, 1);
 
         $this->assertSame(0, $page->total());
     }
@@ -65,7 +65,7 @@ class OnlineCharactersServiceTest extends TestCase
             'last_activity' => '2026-01-01 11:00:00',
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1);
+        $page = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::NOW, 10, 1);
 
         $this->assertSame(1, $page->total());
     }
@@ -81,7 +81,7 @@ class OnlineCharactersServiceTest extends TestCase
             'last_activity' => '2026-01-01 11:00:00',
         ]);
 
-        $total = (new OnlineCharactersService)->countOnline();
+        $total = resolve(OnlineCharactersService::class)->countOnline();
 
         $this->assertSame(1, $total);
     }
@@ -97,7 +97,7 @@ class OnlineCharactersServiceTest extends TestCase
             'last_activity' => '2026-01-01 11:00:00',
         ]);
 
-        $counts = (new OnlineCharactersService)->countOnlineByMap();
+        $counts = resolve(OnlineCharactersService::class)->countOnlineByMap();
 
         $this->assertSame([$character->map->game_map_id => 1], $counts);
     }
@@ -119,7 +119,7 @@ class OnlineCharactersServiceTest extends TestCase
             'last_activity' => '2026-01-01 11:55:00',
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1);
+        $page = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::NOW, 10, 1);
 
         $this->assertSame($longest->user_id, $page->items()[0]->user_id);
     }
@@ -144,7 +144,7 @@ class OnlineCharactersServiceTest extends TestCase
             'duration_in_seconds' => 900,
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
+        $page = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
 
         $this->assertSame(1500, $page->items()[0]->total_duration);
     }
@@ -161,7 +161,7 @@ class OnlineCharactersServiceTest extends TestCase
             'duration_in_seconds' => 600,
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
+        $page = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
 
         $this->assertSame(0, $page->total());
     }
@@ -178,7 +178,7 @@ class OnlineCharactersServiceTest extends TestCase
             'duration_in_seconds' => 3000,
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1);
+        $page = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::NOW, 10, 1);
 
         $this->assertSame(0, $page->total());
     }
@@ -193,7 +193,7 @@ class OnlineCharactersServiceTest extends TestCase
             'last_activity' => '2026-01-01 11:55:00',
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1);
+        $page = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::NOW, 10, 1);
 
         $this->assertSame(0, $page->total());
     }
@@ -208,7 +208,7 @@ class OnlineCharactersServiceTest extends TestCase
             'last_activity' => '2026-01-01 11:55:00',
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
+        $page = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
 
         $this->assertSame(0, $page->total());
     }
@@ -234,7 +234,7 @@ class OnlineCharactersServiceTest extends TestCase
             'duration_in_seconds' => 900,
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
+        $page = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
 
         $this->assertSame($most->user_id, $page->items()[0]->user_id);
     }
@@ -259,7 +259,7 @@ class OnlineCharactersServiceTest extends TestCase
             'duration_in_seconds' => 600,
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
+        $page = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
 
         $this->assertSame('2026-01-01 09:15:00', $page->items()[0]->last_activity->toDateTimeString());
     }
@@ -276,7 +276,7 @@ class OnlineCharactersServiceTest extends TestCase
             'duration_in_seconds' => 600,
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
+        $page = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
 
         $this->assertSame(0, $page->total());
     }
@@ -293,7 +293,7 @@ class OnlineCharactersServiceTest extends TestCase
             'duration_in_seconds' => 0,
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
+        $page = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::LAST_SEVEN_DAYS, 10, 1);
 
         $this->assertSame(0, $page->total());
     }
@@ -324,7 +324,7 @@ class OnlineCharactersServiceTest extends TestCase
             'last_activity' => '2026-01-01 11:55:00',
         ]);
 
-        $counts = (new OnlineCharactersService)->countOnlineByMap();
+        $counts = resolve(OnlineCharactersService::class)->countOnlineByMap();
 
         $this->assertSame(2, $counts[$surface->id]);
         $this->assertSame(1, $counts[$labyrinth->id]);
@@ -347,7 +347,7 @@ class OnlineCharactersServiceTest extends TestCase
             'last_activity' => '2026-01-01 11:55:00',
         ]);
 
-        $counts = (new OnlineCharactersService)->countOnlineByMap();
+        $counts = resolve(OnlineCharactersService::class)->countOnlineByMap();
 
         $this->assertSame(1, $counts[$surface->id]);
     }
@@ -371,7 +371,7 @@ class OnlineCharactersServiceTest extends TestCase
             'last_activity' => '2026-01-01 11:29:00',
         ]);
 
-        $counts = (new OnlineCharactersService)->countOnlineByMap();
+        $counts = resolve(OnlineCharactersService::class)->countOnlineByMap();
 
         $this->assertSame(1, $counts[$surface->id]);
     }
@@ -393,7 +393,7 @@ class OnlineCharactersServiceTest extends TestCase
             'last_activity' => '2026-01-01 11:55:00',
         ]);
 
-        $total = (new OnlineCharactersService)->countOnline();
+        $total = resolve(OnlineCharactersService::class)->countOnline();
 
         $this->assertSame(1, $total);
     }
@@ -415,7 +415,7 @@ class OnlineCharactersServiceTest extends TestCase
             'last_activity' => '2026-01-01 11:55:00',
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1);
+        $page = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::NOW, 10, 1);
 
         $this->assertSame(1, $page->total());
     }
@@ -437,7 +437,7 @@ class OnlineCharactersServiceTest extends TestCase
             'last_activity' => '2026-01-01 11:55:00',
         ]);
 
-        $page = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1);
+        $page = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::NOW, 10, 1);
 
         $this->assertSame('2026-01-01 11:40:05', $page->items()[0]->logged_in_at->toDateTimeString());
     }

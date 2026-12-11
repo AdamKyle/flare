@@ -43,7 +43,7 @@ class SessionLengthChartServiceTest extends TestCase
             'duration_in_seconds' => 0,
         ]);
 
-        $chart = (new SessionLengthChartService)->sessionLength(WhosPlayingPeriod::LAST_SEVEN_DAYS);
+        $chart = resolve(SessionLengthChartService::class)->sessionLength(WhosPlayingPeriod::LAST_SEVEN_DAYS);
 
         $this->assertSame(20.0, $chart['data'][7]);
     }
@@ -61,7 +61,7 @@ class SessionLengthChartServiceTest extends TestCase
             'duration_in_seconds' => 600,
         ]);
 
-        $chart = (new SessionLengthChartService)->sessionLength(WhosPlayingPeriod::LAST_SEVEN_DAYS);
+        $chart = resolve(SessionLengthChartService::class)->sessionLength(WhosPlayingPeriod::LAST_SEVEN_DAYS);
 
         $this->assertSame([
             'labels' => ['2025-12-25', '2025-12-26', '2025-12-27', '2025-12-28', '2025-12-29', '2025-12-30', '2025-12-31', '2026-01-01'],

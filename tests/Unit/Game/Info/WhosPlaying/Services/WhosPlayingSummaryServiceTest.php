@@ -2,7 +2,6 @@
 
 namespace Tests\Unit\Game\Info\WhosPlaying\Services;
 
-use App\Game\Info\WhosPlaying\Services\OnlineCharactersService;
 use App\Game\Info\WhosPlaying\Services\WhosPlayingSummaryService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Setup\Character\CharacterFactory;
@@ -23,7 +22,7 @@ class WhosPlayingSummaryServiceTest extends TestCase
         $this->createUser(['created_at' => '2025-06-01 12:00:00']);
         $this->createUser(['created_at' => '2024-06-01 12:00:00']);
 
-        $summary = (new WhosPlayingSummaryService(new OnlineCharactersService))->summary();
+        $summary = resolve(WhosPlayingSummaryService::class)->summary();
 
         $this->assertSame(['today' => 2, 'last_hour' => 1, 'last_month' => 3, 'last_year' => 4], $summary['signup_summary']);
     }
@@ -36,7 +35,7 @@ class WhosPlayingSummaryServiceTest extends TestCase
         $this->createUser(['created_at' => '2025-12-01 12:00:00']);
         $this->createUser(['created_at' => '2025-01-01 12:00:00']);
 
-        $summary = (new WhosPlayingSummaryService(new OnlineCharactersService))->summary();
+        $summary = resolve(WhosPlayingSummaryService::class)->summary();
 
         $this->assertSame(['today' => 2, 'last_hour' => 1, 'last_month' => 3, 'last_year' => 4], $summary['signup_summary']);
     }
@@ -76,7 +75,7 @@ class WhosPlayingSummaryServiceTest extends TestCase
             'last_activity' => '2024-06-01 12:00:00',
         ]);
 
-        $summary = (new WhosPlayingSummaryService(new OnlineCharactersService))->summary();
+        $summary = resolve(WhosPlayingSummaryService::class)->summary();
 
         $this->assertSame(['today' => 2, 'last_hour' => 1, 'last_month' => 3, 'last_year' => 4], $summary['login_summary']);
     }
@@ -92,7 +91,7 @@ class WhosPlayingSummaryServiceTest extends TestCase
             'last_activity' => '2026-01-01 11:55:00',
         ]);
 
-        $summary = (new WhosPlayingSummaryService(new OnlineCharactersService))->summary();
+        $summary = resolve(WhosPlayingSummaryService::class)->summary();
 
         $this->assertSame(1, $summary['online_now']);
     }

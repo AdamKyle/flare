@@ -31,9 +31,9 @@ class OnlineCharacterTransformerTest extends TestCase
             'last_heart_beat' => '2026-01-01 11:58:00',
             'last_activity' => '2026-01-01 11:55:00',
         ]);
-        $session = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1)->items()[0];
+        $session = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::NOW, 10, 1)->items()[0];
 
-        $row = (new OnlineCharacterTransformer)->transform($session);
+        $row = resolve(OnlineCharacterTransformer::class)->transform($session);
 
         $this->assertSame($character->name, $row['name']);
         $this->assertSame($character->level, $row['level']);
@@ -52,9 +52,9 @@ class OnlineCharacterTransformerTest extends TestCase
             'last_heart_beat' => '2026-01-01 11:55:00',
             'last_activity' => '2026-01-01 11:55:00',
         ]);
-        $session = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1)->items()[0];
+        $session = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::NOW, 10, 1)->items()[0];
 
-        $row = (new OnlineCharacterTransformer)->transform($session);
+        $row = resolve(OnlineCharacterTransformer::class)->transform($session);
 
         $this->assertNull($row['map']);
     }
@@ -68,9 +68,9 @@ class OnlineCharacterTransformerTest extends TestCase
             'last_heart_beat' => '2026-01-01 11:55:00',
             'last_activity' => '2026-01-01 11:55:00',
         ]);
-        $session = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1)->items()[0];
+        $session = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::NOW, 10, 1)->items()[0];
 
-        $row = (new OnlineCharacterTransformer)->transform($session);
+        $row = resolve(OnlineCharacterTransformer::class)->transform($session);
 
         $this->assertEqualsCanonicalizing(['name', 'level', 'map', 'currently_exploring', 'duration', 'last_activity', 'is_idle'], array_keys($row));
     }
@@ -84,9 +84,9 @@ class OnlineCharacterTransformerTest extends TestCase
             'last_heart_beat' => '2026-01-01 11:55:00',
             'last_activity' => '2026-01-01 11:30:00',
         ]);
-        $session = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1)->items()[0];
+        $session = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::NOW, 10, 1)->items()[0];
 
-        $row = (new OnlineCharacterTransformer)->transform($session);
+        $row = resolve(OnlineCharacterTransformer::class)->transform($session);
 
         $this->assertFalse($row['is_idle']);
     }
@@ -101,9 +101,9 @@ class OnlineCharacterTransformerTest extends TestCase
             'last_heart_beat' => '2026-01-01 11:55:00',
             'last_activity' => '2026-01-01 11:30:00',
         ]);
-        $session = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1)->items()[0];
+        $session = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::NOW, 10, 1)->items()[0];
 
-        $row = (new OnlineCharacterTransformer)->transform($session);
+        $row = resolve(OnlineCharacterTransformer::class)->transform($session);
 
         $this->assertFalse($row['is_idle']);
     }
@@ -117,9 +117,9 @@ class OnlineCharacterTransformerTest extends TestCase
             'last_heart_beat' => '2026-01-01 11:55:00',
             'last_activity' => '2026-01-01 11:29:59',
         ]);
-        $session = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1)->items()[0];
+        $session = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::NOW, 10, 1)->items()[0];
 
-        $row = (new OnlineCharacterTransformer)->transform($session);
+        $row = resolve(OnlineCharacterTransformer::class)->transform($session);
 
         $this->assertTrue($row['is_idle']);
     }
@@ -134,9 +134,9 @@ class OnlineCharacterTransformerTest extends TestCase
             'last_heart_beat' => '2026-01-01 11:55:00',
             'last_activity' => '2026-01-01 11:45:00',
         ]);
-        $session = (new OnlineCharactersService)->paginate(WhosPlayingPeriod::NOW, 10, 1)->items()[0];
+        $session = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::NOW, 10, 1)->items()[0];
 
-        $row = (new OnlineCharacterTransformer)->transform($session);
+        $row = resolve(OnlineCharacterTransformer::class)->transform($session);
 
         $this->assertTrue($row['is_idle']);
     }

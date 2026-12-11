@@ -2,7 +2,6 @@
 
 namespace Tests\Unit\Game\Info\WhosPlaying\Services;
 
-use App\Flare\Services\SiteAccessStatisticService;
 use App\Game\Info\WhosPlaying\Services\ActivityChartService;
 use App\Game\Info\WhosPlaying\Values\WhosPlayingPeriod;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -22,7 +21,7 @@ class ActivityChartServiceTest extends TestCase
             'created_at' => '2026-01-01 10:00:00',
         ]);
 
-        $chart = (new ActivityChartService(new SiteAccessStatisticService))->activity(WhosPlayingPeriod::LAST_SEVEN_DAYS);
+        $chart = resolve(ActivityChartService::class)->activity(WhosPlayingPeriod::LAST_SEVEN_DAYS);
 
         $this->assertSame([
             'labels' => ['2025-12-25', '2025-12-26', '2025-12-27', '2025-12-28', '2025-12-29', '2025-12-30', '2025-12-31', '2026-01-01'],
