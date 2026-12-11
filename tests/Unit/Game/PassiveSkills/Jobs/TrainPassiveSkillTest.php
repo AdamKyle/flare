@@ -3,9 +3,11 @@
 namespace Tests\Unit\Game\PassiveSkills\Jobs;
 
 use App\Flare\Models\Character;
+use App\Game\Core\Events\CharacterProgressChanged;
 use App\Game\PassiveSkills\Jobs\TrainPassiveSkill;
 use App\Game\PassiveSkills\Values\PassiveSkillTypeValue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 
@@ -40,8 +42,10 @@ class TrainPassiveSkillTest extends TestCase
         $this->assertEquals(0, $passive->current_level);
     }
 
-    public function test_level_up_passive()
+    public function test_a_passive_level_up_raises_the_level_and_reports_the_characters_progress_once()
     {
+        Event::fake([CharacterProgressChanged::class]);
+
         $passive = $this->character->passiveSkills()->first();
 
         $passive->update([
@@ -56,6 +60,11 @@ class TrainPassiveSkillTest extends TestCase
         $passive = $passive->refresh();
 
         $this->assertEquals(1, $passive->current_level);
+        Event::assertDispatchedTimes(CharacterProgressChanged::class, 1);
+        Event::assertDispatched(
+            CharacterProgressChanged::class,
+            fn (CharacterProgressChanged $event): bool => $event->characterId === $this->character->id,
+        );
     }
 
     public function test_do_not_over_level_passive()
