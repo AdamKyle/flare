@@ -68,6 +68,21 @@ class GuideQuestsAdminControllerTest extends TestCase
             ->assertJson(['id' => $guideQuest->id, 'name' => 'Detailed Guide', 'unlock_at_level' => 7]);
     }
 
+    public function test_editor_data_returns_the_pledge_and_assist_requirements(): void
+    {
+        $admin = $this->createAdmin($this->createAdminRole());
+        $guideQuest = $this->createGuideQuest([
+            'must_be_pledged_to_faction' => true,
+            'must_be_assisting_npc' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->getJson('/api/admin/manage-guide-quest?guide_quest_id='.$guideQuest->id)
+            ->assertOk()
+            ->assertJsonPath('guide_quest.must_be_pledged_to_faction', true)
+            ->assertJsonPath('guide_quest.must_be_assisting_npc', true);
+    }
+
     public function test_create_editor_route_renders_the_react_mount(): void
     {
         $admin = $this->createAdmin($this->createAdminRole());
