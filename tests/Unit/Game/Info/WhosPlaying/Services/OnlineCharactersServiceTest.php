@@ -24,6 +24,8 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_lists_a_character_with_an_open_session_and_a_fresh_heartbeat(): void
     {
+        config(['session.lifetime' => 60]);
+
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $this->createUserLoginDuration([
             'user_id' => $character->user_id,
@@ -104,6 +106,8 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_lists_the_longest_online_character_first(): void
     {
+        config(['session.lifetime' => 60]);
+
         $recent = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $longest = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $this->createUserLoginDuration([
@@ -168,6 +172,8 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_excludes_a_closed_session_from_who_is_online(): void
     {
+        config(['session.lifetime' => 60]);
+
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $this->createUserLoginDuration([
             'user_id' => $character->user_id,
@@ -185,6 +191,8 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_excludes_a_user_without_a_character_from_who_is_online(): void
     {
+        config(['session.lifetime' => 60]);
+
         $user = $this->createUser();
         $this->createUserLoginDuration([
             'user_id' => $user->id,
@@ -300,6 +308,8 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_counts_the_online_characters_on_each_map(): void
     {
+        config(['session.lifetime' => 60]);
+
         $surface = $this->createGameMap(['default' => true]);
         $labyrinth = $this->createGameMap(['default' => false]);
         $first = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $surface)->getCharacter();
@@ -332,6 +342,8 @@ class OnlineCharactersServiceTest extends TestCase
 
     public function test_counts_a_character_with_two_open_sessions_once(): void
     {
+        config(['session.lifetime' => 60]);
+
         $surface = $this->createGameMap(['default' => true]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $surface)->getCharacter();
         $this->createUserLoginDuration([

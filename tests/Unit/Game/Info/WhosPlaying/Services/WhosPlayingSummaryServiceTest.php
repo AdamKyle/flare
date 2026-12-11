@@ -82,6 +82,8 @@ class WhosPlayingSummaryServiceTest extends TestCase
 
     public function test_counts_the_characters_online_right_now(): void
     {
+        config(['session.lifetime' => 60]);
+
         $this->travelTo('2026-01-01 12:00:00');
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $this->createUserLoginDuration([
