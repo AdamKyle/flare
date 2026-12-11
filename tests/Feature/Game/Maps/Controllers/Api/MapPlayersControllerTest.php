@@ -3,10 +3,7 @@
 namespace Tests\Feature\Game\Maps\Controllers\Api;
 
 use App\Flare\Models\Character;
-use App\Game\Info\WhosPlaying\Contracts\OnlineMapPlayersQuery;
-use App\Game\Info\WhosPlaying\Values\OnlineMapPlayersPage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Mockery\MockInterface;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateGameMap;
@@ -136,33 +133,75 @@ class MapPlayersControllerTest extends TestCase
             ->assertJsonPath('meta.pagination.links.next', url('/api/map/players/'.$this->character->id).'?per_page=2&page=2');
     }
 
-    public function test_passes_the_search_text_to_the_online_map_players_query(): void
+    public function test_returns_only_the_players_whose_name_contains_the_search_text(): void
     {
-        $this->mock(OnlineMapPlayersQuery::class, function (MockInterface $query) {
-            $query->shouldReceive('players')
-                ->once()
-                ->with($this->character->map->game_map_id, $this->character->id, 'ayl', 1, 10)
-                ->andReturn(new OnlineMapPlayersPage([], 0));
-        });
+        $this->travelTo('2026-01-01 12:00:00');
+        config(['session.lifetime' => 60, 'whos_playing.idle_after_minutes' => 30]);
+
+        $match = (new CharacterFactory)->createBaseCharacter()->updateCharacter(['name' => 'Kaylee'])->givePlayerLocation()->getCharacter();
+        $other = (new CharacterFactory)->createBaseCharacter()->updateCharacter(['name' => 'Boris'])->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $match->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $other->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
 
         $response = $this->actingAs($this->character->user)->getJson('/api/map/players/'.$this->character->id.'?search_text=ayl');
 
-        $response->assertOk();
+        $response->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'Kaylee')
+            ->assertJsonPath('meta.pagination.current_page', 1)
+            ->assertJsonPath('meta.pagination.per_page', 10);
     }
 
-    public function test_passes_the_requested_page_and_page_size_to_the_online_map_players_query(): void
+    public function test_returns_the_requested_page_and_page_size_with_the_total(): void
     {
-        $this->mock(OnlineMapPlayersQuery::class, function (MockInterface $query) {
-            $query->shouldReceive('players')
-                ->once()
-                ->with($this->character->map->game_map_id, $this->character->id, 'ayl', 2, 3)
-                ->andReturn(new OnlineMapPlayersPage([], 4));
-        });
+        $this->travelTo('2026-01-01 12:00:00');
+        config(['session.lifetime' => 60, 'whos_playing.idle_after_minutes' => 30]);
 
-        $response = $this->actingAs($this->character->user)->getJson('/api/map/players/'.$this->character->id.'?search_text=ayl&page=2&per_page=3');
+        $first = (new CharacterFactory)->createBaseCharacter()->updateCharacter(['name' => 'Aaron'])->givePlayerLocation()->getCharacter();
+        $second = (new CharacterFactory)->createBaseCharacter()->updateCharacter(['name' => 'Bella'])->givePlayerLocation()->getCharacter();
+        $third = (new CharacterFactory)->createBaseCharacter()->updateCharacter(['name' => 'Carlo'])->givePlayerLocation()->getCharacter();
+        $fourth = (new CharacterFactory)->createBaseCharacter()->updateCharacter(['name' => 'Darla'])->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $first->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $second->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $third->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $fourth->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+
+        $response = $this->actingAs($this->character->user)->getJson('/api/map/players/'.$this->character->id.'?page=2&per_page=3');
 
         $response->assertOk()
+            ->assertJsonCount(1, 'data')
             ->assertJsonPath('meta.pagination.current_page', 2)
-            ->assertJsonPath('meta.pagination.per_page', 3);
+            ->assertJsonPath('meta.pagination.per_page', 3)
+            ->assertJsonPath('meta.pagination.total', 4);
     }
 }
