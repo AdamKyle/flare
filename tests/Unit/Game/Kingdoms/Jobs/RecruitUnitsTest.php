@@ -79,6 +79,32 @@ class RecruitUnitsTest extends TestCase
         $this->assertSame(KingdomMaxValue::MAX_UNIT, $kingdom->units()->where('game_unit_id', $unit->id)->first()->amount);
     }
 
+    public function test_rejected_recruitment_does_not_report_the_characters_progress(): void
+    {
+        Event::fake([CharacterProgressChanged::class]);
+
+        $kingdom = $this->characterFactory->kingdomManagement()->assignKingdom()->getKingdom();
+        $unit = $this->createGameUnit();
+        $this->createKingdomUnit([
+            'kingdom_id' => $kingdom->id,
+            'game_unit_id' => $unit->id,
+            'amount' => KingdomMaxValue::MAX_UNIT,
+        ]);
+        $queue = $this->createUnitQueue([
+            'character_id' => $this->characterFactory->getCharacter()->id,
+            'kingdom_id' => $kingdom->id,
+            'game_unit_id' => $unit->id,
+            'amount' => 1,
+            'started_at' => now()->subMinute(),
+            'completed_at' => now(),
+        ]);
+
+        RecruitUnits::dispatch($unit, $kingdom, 1, $queue->id);
+
+        $this->assertSame(KingdomMaxValue::MAX_UNIT, $kingdom->units()->where('game_unit_id', $unit->id)->first()->amount);
+        Event::assertNotDispatched(CharacterProgressChanged::class);
+    }
+
     public function test_finished_recruitment_reports_the_characters_progress_once(): void
     {
         Event::fake([CharacterProgressChanged::class]);
