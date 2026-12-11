@@ -45,8 +45,6 @@ class Kernel extends ConsoleKernel
 
         $schedule->command('reset:timers')->everyMinute();
 
-        $schedule->command('check:for-complete-guide-quests')->everySecond();
-
         $schedule->command('check:inactive-sessions')->everyMinute();
 
         $schedule->command('update:kingdoms')->hourly()->timezone(config('app.timezone'));
