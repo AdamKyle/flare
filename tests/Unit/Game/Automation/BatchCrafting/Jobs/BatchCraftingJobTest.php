@@ -9,6 +9,7 @@ use App\Game\Automation\BatchCrafting\Enums\BatchCraftingEndReason;
 use App\Game\Automation\BatchCrafting\Enums\BatchCraftingType;
 use App\Game\Automation\BatchCrafting\Events\BatchCraftingStatusUpdated;
 use App\Game\Automation\BatchCrafting\Jobs\BatchCraftingJob;
+use App\Game\Core\Events\CharacterProgressChanged;
 use App\Game\Skills\Values\SkillTypeValue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
@@ -123,6 +124,29 @@ class BatchCraftingJobTest extends TestCase
         $this->assertFalse($batchCrafting->isRunning());
         $this->assertSame(BatchCraftingEndReason::AMOUNT_REACHED->value, $batchCrafting->ended_reason);
         $this->assertSame(1, $batchCrafting->progress['craft_specific_count']);
+    }
+
+    public function test_handle_reports_the_characters_progress_once_for_a_processed_window(): void
+    {
+        Event::fake([CharacterProgressChanged::class]);
+
+        $item = $this->createItem(['name' => 'Job Dagger', 'type' => 'dagger', 'crafting_type' => 'weapon', 'default_position' => 'dagger', 'can_craft' => true, 'cost' => 1, 'skill_level_required' => 1, 'skill_level_trivial' => 5]);
+        $batchCrafting = $this->createBatchCrafting([
+            'character_id' => $this->character->id,
+            'user_id' => $this->character->user_id,
+            'batch_type' => BatchCraftingType::CRAFT->value,
+            'disposition' => BatchCraftingDisposition::DESTROY->value,
+            'progress' => [...$this->progress, 'specific_item_id' => $item->id, 'craft_amount' => 3],
+        ]);
+
+        BatchCraftingJob::dispatch($batchCrafting->id);
+
+        $this->assertSame(3, $batchCrafting->refresh()->crafted_count);
+        Event::assertDispatchedTimes(CharacterProgressChanged::class, 1);
+        Event::assertDispatched(
+            CharacterProgressChanged::class,
+            fn (CharacterProgressChanged $event): bool => $event->characterId === $this->character->id,
+        );
     }
 
     public function test_handle_broadcasts_status_updated_for_the_batchs_owning_user(): void
