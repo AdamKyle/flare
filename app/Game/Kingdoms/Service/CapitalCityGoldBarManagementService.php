@@ -94,7 +94,6 @@ class CapitalCityGoldBarManagementService
 
         $kingdoms = $character->kingdoms()->where('game_map_id', $kingdom->game_map_id)
             ->where('id', '!=', $kingdom->id)
-            ->whereRaw('(SELECT SUM(gold_bars) FROM kingdoms WHERE gold_bars > 0) >= ?', [$goldBars])
             ->groupBy('kingdoms.id', 'kingdoms.character_id', 'kingdoms.name')
             ->selectRaw('*, SUM(gold_bars) as gold_bars_sum')
             ->get();
