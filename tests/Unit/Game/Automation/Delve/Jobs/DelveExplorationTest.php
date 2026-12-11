@@ -17,6 +17,7 @@ use App\Game\BattleRewardProcessing\Services\CharacterRewardService;
 use App\Game\Character\Exceptions\MissingInventoryException;
 use App\Game\Core\Combat\Values\AttackType;
 use App\Game\Core\Currency\Services\CurrencyLimit;
+use App\Game\Core\Events\CharacterProgressChanged;
 use App\Game\Messages\Events\ServerMessageEvent;
 use App\Game\Skills\Services\SkillService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -175,6 +176,11 @@ class DelveExplorationTest extends TestCase
         $this->assertNotNull($delveAutomation->fresh()->completed_at);
         $this->assertSame('natural_end', $delveAutomation->fresh()->ended_reason);
         $this->assertSame(1_000, $character->refresh()->gold);
+        Event::assertDispatchedTimes(CharacterProgressChanged::class, 1);
+        Event::assertDispatched(
+            CharacterProgressChanged::class,
+            fn (CharacterProgressChanged $event): bool => $event->characterId === $character->id,
+        );
     }
 
     public function test_handle_ends_automation_when_delve_already_completed(): void
@@ -387,6 +393,11 @@ class DelveExplorationTest extends TestCase
         $this->assertNull(CharacterAutomation::find($automation->id));
         $this->assertSame(DelveOutcome::TIMEOUT->value, $delveAutomation->fresh()->ended_reason);
         $this->assertSame(1, DelveLog::where('delve_exploration_id', $delveAutomation->id)->where('outcome', DelveOutcome::TIMEOUT->value)->count());
+        Event::assertDispatchedTimes(CharacterProgressChanged::class, 1);
+        Event::assertDispatched(
+            CharacterProgressChanged::class,
+            fn (CharacterProgressChanged $event): bool => $event->characterId === $character->id,
+        );
     }
 
     public function test_handle_marks_user_for_deletion_on_missing_inventory_exception_mid_handle(): void
@@ -802,6 +813,11 @@ class DelveExplorationTest extends TestCase
 
         $this->assertSame(DelveOutcome::DIED->value, $delveAutomation->fresh()->ended_reason);
         $this->assertSame(0, CharacterAutomation::where('character_id', $character->id)->where('type', AutomationType::DELVE->value)->count());
+        Event::assertDispatchedTimes(CharacterProgressChanged::class, 1);
+        Event::assertDispatched(
+            CharacterProgressChanged::class,
+            fn (CharacterProgressChanged $event): bool => $event->characterId === $character->id,
+        );
     }
 
     public function test_handle_retries_fight_until_monster_is_defeated(): void
