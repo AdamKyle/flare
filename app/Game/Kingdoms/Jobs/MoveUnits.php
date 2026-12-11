@@ -6,6 +6,7 @@ use App\Flare\Models\Character;
 use App\Flare\Models\Kingdom;
 use App\Flare\Models\KingdomUnit;
 use App\Flare\Models\UnitMovementQueue;
+use App\Game\Core\Events\CharacterProgressChanged;
 use App\Game\Core\Services\GameTimerService;
 use App\Game\Kingdoms\Events\UpdateKingdomQueues;
 use App\Game\Kingdoms\Handlers\AttackKingdomWithUnitsHandler;
@@ -108,6 +109,8 @@ class MoveUnits implements ShouldQueue
         $character = Character::find($unitMovement->character_id);
 
         $updateKingdom->updateKingdomAllKingdoms($character);
+
+        CharacterProgressChanged::dispatch($character->id);
 
         event(new UpdateKingdomQueues($toKingdom));
         event(new UpdateKingdomQueues($fromKingdom));

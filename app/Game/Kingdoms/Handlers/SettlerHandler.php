@@ -4,6 +4,7 @@ namespace App\Game\Kingdoms\Handlers;
 
 use App\Flare\Models\GameUnit;
 use App\Flare\Models\Kingdom;
+use App\Game\Core\Events\CharacterProgressChanged;
 use App\Game\Core\Traits\KingdomCache;
 use App\Game\Kingdoms\Events\AddKingdomToMap;
 use App\Game\Kingdoms\Events\UpdateGlobalMap;
@@ -76,6 +77,8 @@ class SettlerHandler
             event(new AddKingdomToMap($character));
 
             event(new UpdateGlobalMap($character));
+
+            CharacterProgressChanged::dispatch($character->id);
 
             return $this->updateNewKingdom($defendingKingdom, $attackingUnits);
         } else {
