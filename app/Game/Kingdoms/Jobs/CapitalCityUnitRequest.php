@@ -5,6 +5,7 @@ namespace App\Game\Kingdoms\Jobs;
 use App\Flare\Models\CapitalCityUnitQueue;
 use App\Flare\Models\GameUnit;
 use App\Flare\Models\Kingdom;
+use App\Game\Core\Events\CharacterProgressChanged;
 use App\Game\Kingdoms\Events\UpdateCapitalCityUnitQueueTable;
 use App\Game\Kingdoms\Events\UpdateCapitalCityUnitRecruitments;
 use App\Game\Kingdoms\Handlers\CapitalCityHandlers\CapitalCityKingdomLogHandler;
@@ -79,6 +80,8 @@ class CapitalCityUnitRequest implements ShouldQueue
         ]);
 
         $queueData = $queueData->refresh();
+
+        CharacterProgressChanged::dispatch($queueData->character_id);
 
         Log::channel('capital_city_unit_recruitments')->info('Units should now be requested.');
 

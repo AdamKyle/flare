@@ -6,6 +6,7 @@ use App\Flare\Models\CapitalCityUnitQueue;
 use App\Flare\Models\GameUnit;
 use App\Flare\Models\Kingdom;
 use App\Flare\Models\UnitInQueue;
+use App\Game\Core\Events\CharacterProgressChanged;
 use App\Game\Kingdoms\Service\CapitalCityUnitManagement;
 use App\Game\Kingdoms\Service\UnitService;
 use App\Game\Kingdoms\Service\UpdateKingdom;
@@ -124,6 +125,8 @@ class RecruitUnits implements ShouldQueue
         $kingdom = $kingdom->refresh();
 
         $updateKingdom->updateKingdom($kingdom);
+
+        CharacterProgressChanged::dispatch($kingdom->character_id);
 
         $x = $kingdom->x_position;
         $y = $kingdom->y_position;
