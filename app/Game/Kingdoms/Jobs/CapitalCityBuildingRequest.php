@@ -4,6 +4,7 @@ namespace App\Game\Kingdoms\Jobs;
 
 use App\Flare\Models\CapitalCityBuildingQueue;
 use App\Flare\Models\KingdomBuilding;
+use App\Game\Core\Events\CharacterProgressChanged;
 use App\Game\Kingdoms\Handlers\CapitalCityHandlers\CapitalCityKingdomLogHandler;
 use App\Game\Kingdoms\Service\KingdomMaxResourceRecalculationService;
 use App\Game\Kingdoms\Values\CapitalCityQueueStatus;
@@ -133,6 +134,8 @@ class CapitalCityBuildingRequest implements ShouldQueue
         ]);
 
         $queueData = $queueData->refresh();
+
+        CharacterProgressChanged::dispatch($queueData->character_id);
 
         $capitalCityKingdomLogHandler->possiblyCreateLogForBuildingQueue($queueData);
     }

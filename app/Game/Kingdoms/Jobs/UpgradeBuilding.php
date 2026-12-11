@@ -8,6 +8,7 @@ use App\Flare\Models\Character;
 use App\Flare\Models\Kingdom;
 use App\Flare\Models\KingdomBuilding;
 use App\Flare\Models\User;
+use App\Game\Core\Events\CharacterProgressChanged;
 use App\Game\Kingdoms\Events\UpdateCapitalCityBuildingQueueTable;
 use App\Game\Kingdoms\Service\CapitalCityBuildingManagement;
 use App\Game\Kingdoms\Service\KingdomMaxResourceRecalculationService;
@@ -166,6 +167,8 @@ class UpgradeBuilding implements ShouldQueue
         }
 
         $updateKingdom->updateKingdom($building->kingdom->refresh());
+
+        CharacterProgressChanged::dispatch($characterId);
 
         if (UserOnlineService::isOnline($this->user)) {
             $kingdom = Kingdom::find($this->building->kingdom_id);
