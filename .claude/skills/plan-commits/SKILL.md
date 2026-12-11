@@ -12,6 +12,10 @@ Turn the research in a Notion entry into an ordered list of small commits that t
 
 It is not a build skill. Implementing starts only when the user says so in a separate step.
 
+## Review findings mode
+
+When `investigate-and-report` has just confirmed a set of `branch-review` findings in this same session and the user says to plan them, plan only the entries the user names and only the findings the investigation confirmed. Findings with an open ruling, and findings the investigation dropped or the user ruled to keep, are not planned; list them as held. The investigation's per-finding tables, rulings and decisions are already in this conversation, so use them as the research and do not repeat the investigation. Every rule below still applies (150-line cap, tests first, a `pin` commit before rewriting untested logic).
+
 ## Loading skills
 
 Every invocation, before Phase 1:
