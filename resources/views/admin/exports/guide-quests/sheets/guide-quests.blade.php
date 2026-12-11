@@ -62,6 +62,8 @@
             <th>required_attached_gems</th>
             <th>required_specialty_type</th>
             <th>required_fame_level</th>
+            <th>must_be_pledged_to_faction</th>
+            <th>must_be_assisting_npc</th>
             <th>required_delve_survival_time</th>
             <th>required_delve_pack_size</th>
             <th>required_batch_crafting_type</th>
@@ -150,6 +152,8 @@
                 <td>{{ $guideQuest->required_attached_gems }}</td>
                 <td>{{ $guideQuest->required_specialty_type }}</td>
                 <td>{{ $guideQuest->required_fame_level }}</td>
+                <td>{{ $guideQuest->must_be_pledged_to_faction }}</td>
+                <td>{{ $guideQuest->must_be_assisting_npc }}</td>
                 <td>{{ $guideQuest->required_delve_survival_time }}</td>
                 <td>{{ $guideQuest->required_delve_pack_size }}</td>
                 <td>{{ $guideQuest->required_batch_crafting_type }}</td>

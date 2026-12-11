@@ -76,6 +76,8 @@ class GuideQuestTransformer extends BaseTransformer
             'required_copper_coins' => $guideQuest->required_copper_coins,
             'required_specialty_type' => $guideQuest->required_specialty_type,
             'required_fame_level' => $guideQuest->required_fame_level,
+            'must_be_pledged_to_faction' => $guideQuest->must_be_pledged_to_faction,
+            'must_be_assisting_npc' => $guideQuest->must_be_assisting_npc,
         ];
     }
 }

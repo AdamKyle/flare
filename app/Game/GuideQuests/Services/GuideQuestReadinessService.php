@@ -98,7 +98,7 @@ class GuideQuestReadinessService
 
         $setFlagRequirements = array_filter(
             ['must_be_pledged_to_faction', 'must_be_assisting_npc'],
-            fn (string $flag): bool => ! empty($quest->getAttribute($flag)),
+            fn (string $flag): bool => $quest->getAttribute($flag) === true,
         );
 
         return array_merge($names, array_values($setUnprefixedRequirements), array_values($setFlagRequirements));

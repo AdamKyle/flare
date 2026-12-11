@@ -48,7 +48,7 @@ const GuideQuestRequirements = ({
   );
   addRequirement(
     quest.must_be_pledged_to_faction === true,
-    'Pledge to a Faction Loyalty faction',
+    'Pledge to a faction',
     'must_be_pledged_to_faction'
   );
   addRequirement(

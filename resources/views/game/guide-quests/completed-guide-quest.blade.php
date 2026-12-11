@@ -194,6 +194,16 @@
                     <x-core.dl.dd>{{ number_format($guideQuest->required_fame_level) }}</x-core.dl.dd>
                 @endif
 
+                @if ($guideQuest->must_be_pledged_to_faction)
+                    <x-core.dl.dt>Must Be Pledged</x-core.dl.dt>
+                    <x-core.dl.dd>Pledged to a faction</x-core.dl.dd>
+                @endif
+
+                @if ($guideQuest->must_be_assisting_npc)
+                    <x-core.dl.dt>Must Be Assisting</x-core.dl.dt>
+                    <x-core.dl.dd>Assisting a Faction Loyalty NPC</x-core.dl.dd>
+                @endif
+
                 @if (! is_null($guideQuest->required_batch_crafting_type) && ! is_null($guideQuest->required_batch_crafting_hours))
                     <x-core.dl.dt>Required Batch Crafting</x-core.dl.dt>
                     <x-core.dl.dd>
