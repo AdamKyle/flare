@@ -13,9 +13,15 @@ class WhosPlayingSummaryServiceTest extends TestCase
 {
     use CreateUser, CreateUserLoginDuration, RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->travelTo('2026-01-01 12:00:00');
+    }
+
     public function test_counts_sign_ups_for_the_last_hour_today_last_month_and_last_year(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
         $this->createUser(['created_at' => '2026-01-01 11:30:00']);
         $this->createUser(['created_at' => '2026-01-01 06:00:00']);
         $this->createUser(['created_at' => '2025-12-15 12:00:00']);
@@ -29,7 +35,6 @@ class WhosPlayingSummaryServiceTest extends TestCase
 
     public function test_counts_sign_ups_made_exactly_at_the_start_of_each_window(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
         $this->createUser(['created_at' => '2026-01-01 00:00:00']);
         $this->createUser(['created_at' => '2026-01-01 11:00:00']);
         $this->createUser(['created_at' => '2025-12-01 12:00:00']);
@@ -42,7 +47,6 @@ class WhosPlayingSummaryServiceTest extends TestCase
 
     public function test_counts_logins_for_the_last_hour_today_last_month_and_last_year(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
         $user = $this->createUser();
         $this->createUserLoginDuration([
             'user_id' => $user->id,
@@ -84,7 +88,6 @@ class WhosPlayingSummaryServiceTest extends TestCase
     {
         config(['session.lifetime' => 60]);
 
-        $this->travelTo('2026-01-01 12:00:00');
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $this->createUserLoginDuration([
             'user_id' => $character->user_id,

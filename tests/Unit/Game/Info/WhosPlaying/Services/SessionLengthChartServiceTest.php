@@ -13,9 +13,15 @@ class SessionLengthChartServiceTest extends TestCase
 {
     use CreateUser, CreateUserLoginDuration, RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->travelTo('2026-01-01 12:00:00');
+    }
+
     public function test_averages_the_completed_session_minutes_of_each_day(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
         $firstUser = $this->createUser();
         $secondUser = $this->createUser();
         $this->createUserLoginDuration([
@@ -50,7 +56,6 @@ class SessionLengthChartServiceTest extends TestCase
 
     public function test_has_a_label_for_every_day_and_zero_minutes_for_days_without_sessions(): void
     {
-        $this->travelTo('2026-01-01 12:00:00');
         $user = $this->createUser();
         $this->createUserLoginDuration([
             'user_id' => $user->id,
