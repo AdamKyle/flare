@@ -23,6 +23,7 @@ use App\Game\BattleRewardProcessing\Services\CharacterRewardService;
 use App\Game\Character\Builders\AttackBuilders\CharacterCacheData;
 use App\Game\Character\Exceptions\MissingInventoryException;
 use App\Game\Core\Currency\Services\CurrencyLimit;
+use App\Game\Core\Events\CharacterProgressChanged;
 use App\Game\Core\Events\UpdateCharacterCurrenciesEvent;
 use App\Game\Core\Items\Values\RandomAffixTier;
 use App\Game\Messages\Events\ServerMessageEvent;
@@ -217,6 +218,8 @@ class DelveExploration implements ShouldQueue
                 'ended_reason' => DelveOutcome::TIMEOUT->value,
                 'panel_dismissed_at' => null,
             ]);
+
+            CharacterProgressChanged::dispatch($this->character->id);
 
             $this->delveStatusBroadcastService->broadcast($this->character);
 
@@ -497,6 +500,8 @@ class DelveExploration implements ShouldQueue
                 'panel_dismissed_at' => null,
             ]);
 
+            CharacterProgressChanged::dispatch($this->character->id);
+
             $this->delveStatusBroadcastService->broadcast($this->character);
 
             CharacterAutomation::where('character_id', $delveExploration->character_id)->where('type', AutomationType::DELVE->value)->delete();
@@ -603,6 +608,8 @@ class DelveExploration implements ShouldQueue
                 'ended_reason' => 'natural_end',
                 'panel_dismissed_at' => null,
             ]);
+
+            CharacterProgressChanged::dispatch($this->character->id);
 
             $this->delveStatusBroadcastService->broadcast($this->character);
 
