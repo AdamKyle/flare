@@ -10,6 +10,7 @@ use App\Game\Automation\Exploration\Services\ExplorationLogService;
 use App\Game\Automation\Exploration\Values\ExplorationPhase;
 use App\Game\Automation\Values\AutomationType;
 use App\Game\Core\Combat\Values\AttackType;
+use App\Game\Core\Events\CharacterProgressChanged;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
@@ -221,8 +222,10 @@ class ExplorationLogServiceTest extends TestCase
         $this->assertSame(ExplorationPhase::WAITING_FOR_NEXT_ENCOUNTER->value, $log->fresh()->summary['phase']);
     }
 
-    public function test_finalize_ends_the_log_and_records_summary(): void
+    public function test_finalize_ends_the_log_records_summary_and_reports_the_characters_progress_once(): void
     {
+        Event::fake([CharacterProgressChanged::class]);
+
         $character = $this->character->getCharacter();
 
         $log = $this->createExplorationLog([
@@ -245,6 +248,11 @@ class ExplorationLogServiceTest extends TestCase
         $this->assertSame(5, $log->summary['fights']);
         $this->assertSame(ExplorationPhase::ENDED->value, $log->summary['phase']);
         $this->assertEquals([['elapsed_seconds' => 60, 'fights' => 5]], $log->summary['chart_points']);
+        Event::assertDispatchedTimes(CharacterProgressChanged::class, 1);
+        Event::assertDispatched(
+            CharacterProgressChanged::class,
+            fn (CharacterProgressChanged $event): bool => $event->characterId === $character->id,
+        );
     }
 
     public function test_latest_for_character_returns_the_most_recent_log(): void
