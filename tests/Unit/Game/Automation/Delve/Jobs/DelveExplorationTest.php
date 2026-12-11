@@ -145,7 +145,7 @@ class DelveExplorationTest extends TestCase
         $this->assertNull(CharacterAutomation::find($automation->id));
     }
 
-    public function test_handle_ends_automation_when_automation_time_is_up(): void
+    public function test_handle_ends_automation_when_automation_time_is_up_and_reports_the_characters_progress_once(): void
     {
         Event::fake();
 
@@ -353,7 +353,7 @@ class DelveExplorationTest extends TestCase
         $this->assertSame(1000.00, $delveAutomation->fresh()->increase_enemy_strength);
     }
 
-    public function test_handle_ends_automation_via_timeout_after_max_fight_attempts(): void
+    public function test_handle_ends_automation_via_timeout_after_max_fight_attempts_and_reports_the_characters_progress_once(): void
     {
         Event::fake();
 
@@ -777,7 +777,7 @@ class DelveExplorationTest extends TestCase
         $this->assertSame(0, CharacterAutomation::where('character_id', $character->id)->where('type', AutomationType::DELVE->value)->count());
     }
 
-    public function test_handle_ends_automation_when_character_dies_during_fight(): void
+    public function test_handle_ends_automation_when_character_dies_during_fight_and_reports_the_characters_progress_once(): void
     {
         Event::fake();
 
