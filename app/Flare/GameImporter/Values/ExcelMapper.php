@@ -59,16 +59,14 @@ class ExcelMapper
      */
     public function importFile(string $dirName, string $path, int $index): void
     {
-        foreach ($this->map as $directory => $importMap) {
-            if ($directory === $dirName) {
-                if (is_array($importMap)) {
-                    Excel::import(resolve($importMap[$index]), $path);
+        $importMap = $this->map[$dirName] ?? null;
 
-                    continue;
-                }
-
-                Excel::import(resolve($importMap), $path);
-            }
+        if (is_null($importMap)) {
+            return;
         }
+
+        $importClass = is_array($importMap) ? $importMap[$index] : $importMap;
+
+        Excel::import(resolve($importClass), $path);
     }
 }
