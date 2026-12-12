@@ -15,9 +15,7 @@ use App\Game\Events\Values\EventType;
 use App\Game\Maps\Events\UpdateMap;
 use App\Game\Maps\Validation\CanTravelToMap;
 use App\Game\Maps\Values\MapTileValue;
-use App\Game\Monsters\Services\BuildMonsterCacheService;
 use App\Game\Quests\Handlers\NpcQuestsHandler;
-use App\Game\Quests\Services\BuildQuestCacheService;
 use App\Game\Quests\Services\QuestHandlerService;
 use Exception;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -88,7 +86,6 @@ class QuestHandlerServiceTest extends TestCase
 
     public function test_quest_with_copper_and_reincarnation_requirements_consumes_exactly_one_hundred_thousand_copper(): void
     {
-        Event::fake();
         $npc = $this->createNpc();
         $quest = $this->createQuest([
             'npc_id' => $npc->id,
@@ -98,7 +95,7 @@ class QuestHandlerServiceTest extends TestCase
             'copper_coin_cost' => 100000,
             'reincarnated_times' => 15,
         ]);
-        $character = (new CharacterFactory)->createBaseCharacter()->getCharacter();
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $character->update([
             'copper_coins' => 150000,
             'times_reincarnated' => 15,
@@ -111,7 +108,6 @@ class QuestHandlerServiceTest extends TestCase
 
     public function test_mixed_requirements_throws_when_required_currency_is_missing(): void
     {
-        Event::fake();
         $primary = $this->createItem(['type' => 'quest']);
         $secondary = $this->createItem(['type' => 'quest']);
         $npc = $this->createNpc();
@@ -140,8 +136,6 @@ class QuestHandlerServiceTest extends TestCase
 
     public function test_failed_npc_movement_does_not_consume_quest_requirements(): void
     {
-        Event::fake();
-        Queue::fake();
         $requiredItem = $this->createItem(['type' => 'quest']);
         $character = (new CharacterFactory)
             ->createBaseCharacter()
@@ -158,14 +152,9 @@ class QuestHandlerServiceTest extends TestCase
         $mapTileValue = Mockery::mock(MapTileValue::class);
         $mapTileValue->shouldReceive('setUp')->once()->andReturnSelf();
         $mapTileValue->shouldReceive('canWalk')->once()->with(64, 96)->andReturnFalse();
-        $service = new QuestHandlerService(
-            resolve(NpcQuestsHandler::class),
-            resolve(CanTravelToMap::class),
-            $mapTileValue,
-            resolve(BuildQuestCacheService::class),
-            resolve(BattleRewardProcessingQueueManager::class),
-            resolve(BuildMonsterCacheService::class),
-        );
+        $this->app->instance(MapTileValue::class, $mapTileValue);
+
+        $service = resolve(QuestHandlerService::class);
 
         $result = $service->moveCharacter($character, $npc);
 
@@ -176,8 +165,6 @@ class QuestHandlerServiceTest extends TestCase
 
     public function test_hand_in_quest_response_includes_completed_quest_in_completed_quests_list(): void
     {
-        Event::fake();
-        Queue::fake();
 
         $npc = $this->createNpc();
 
@@ -217,8 +204,6 @@ class QuestHandlerServiceTest extends TestCase
 
     public function test_hand_in_quest_returns_error_result_when_the_reward_enqueue_fails(): void
     {
-        Event::fake();
-        Queue::fake();
 
         $npc = $this->createNpc();
 
@@ -253,8 +238,6 @@ class QuestHandlerServiceTest extends TestCase
 
     public function test_hand_in_quest_response_preserves_active_raid_quests(): void
     {
-        Event::fake();
-        Queue::fake();
         $npc = $this->createNpc();
         $raid = $this->createRaid([
             'raid_boss_id' => $this->createMonster()->id,
@@ -293,8 +276,6 @@ class QuestHandlerServiceTest extends TestCase
 
     public function test_raid_quest_reward_uses_first_priority(): void
     {
-        Event::fake();
-        Queue::fake();
         $npc = $this->createNpc();
         $raid = $this->createRaid([
             'raid_boss_id' => $this->createMonster()->id,
@@ -327,7 +308,6 @@ class QuestHandlerServiceTest extends TestCase
 
     public function test_hand_in_quest_completes_quest_synchronously_without_requiring_refresh(): void
     {
-        Event::fake();
 
         $npc = $this->createNpc();
 
@@ -526,8 +506,6 @@ class QuestHandlerServiceTest extends TestCase
 
     public function test_move_character_updates_map_id_when_npc_is_on_different_map(): void
     {
-        Queue::fake();
-        Event::fake();
 
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
 
@@ -543,14 +521,10 @@ class QuestHandlerServiceTest extends TestCase
         $mapTileValue->shouldReceive('setUp')->once()->andReturnSelf();
         $mapTileValue->shouldReceive('canWalk')->once()->andReturn(true);
 
-        $service = new QuestHandlerService(
-            resolve(NpcQuestsHandler::class),
-            $canTravelToMap,
-            $mapTileValue,
-            resolve(BuildQuestCacheService::class),
-            resolve(BattleRewardProcessingQueueManager::class),
-            resolve(BuildMonsterCacheService::class),
-        );
+        $this->app->instance(CanTravelToMap::class, $canTravelToMap);
+        $this->app->instance(MapTileValue::class, $mapTileValue);
+
+        $service = resolve(QuestHandlerService::class);
 
         $result = $service->moveCharacter($character, $npc);
 
@@ -560,8 +534,6 @@ class QuestHandlerServiceTest extends TestCase
 
     public function test_move_character_updates_xy_to_npc_location_when_npc_is_on_different_map(): void
     {
-        Queue::fake();
-        Event::fake();
 
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
 
@@ -577,14 +549,10 @@ class QuestHandlerServiceTest extends TestCase
         $mapTileValue->shouldReceive('setUp')->once()->andReturnSelf();
         $mapTileValue->shouldReceive('canWalk')->once()->andReturn(true);
 
-        $service = new QuestHandlerService(
-            resolve(NpcQuestsHandler::class),
-            $canTravelToMap,
-            $mapTileValue,
-            resolve(BuildQuestCacheService::class),
-            resolve(BattleRewardProcessingQueueManager::class),
-            resolve(BuildMonsterCacheService::class),
-        );
+        $this->app->instance(CanTravelToMap::class, $canTravelToMap);
+        $this->app->instance(MapTileValue::class, $mapTileValue);
+
+        $service = resolve(QuestHandlerService::class);
 
         $result = $service->moveCharacter($character, $npc);
 
@@ -595,8 +563,7 @@ class QuestHandlerServiceTest extends TestCase
 
     public function test_move_character_fires_update_map_after_final_position_is_saved(): void
     {
-        Queue::fake();
-        Event::fake();
+        Event::fake([UpdateMap::class]);
 
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
 
@@ -612,14 +579,10 @@ class QuestHandlerServiceTest extends TestCase
         $mapTileValue->shouldReceive('setUp')->andReturnSelf();
         $mapTileValue->shouldReceive('canWalk')->andReturn(true);
 
-        $service = new QuestHandlerService(
-            resolve(NpcQuestsHandler::class),
-            $canTravelToMap,
-            $mapTileValue,
-            resolve(BuildQuestCacheService::class),
-            resolve(BattleRewardProcessingQueueManager::class),
-            resolve(BuildMonsterCacheService::class),
-        );
+        $this->app->instance(CanTravelToMap::class, $canTravelToMap);
+        $this->app->instance(MapTileValue::class, $mapTileValue);
+
+        $service = resolve(QuestHandlerService::class);
 
         $result = $service->moveCharacter($character, $npc);
 
@@ -630,8 +593,7 @@ class QuestHandlerServiceTest extends TestCase
 
     public function test_move_character_on_same_map_updates_xy_and_fires_update_map(): void
     {
-        Queue::fake();
-        Event::fake();
+        Event::fake([UpdateMap::class]);
 
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
 
@@ -647,14 +609,9 @@ class QuestHandlerServiceTest extends TestCase
         $mapTileValue->shouldReceive('setUp')->once()->andReturnSelf();
         $mapTileValue->shouldReceive('canWalk')->once()->andReturn(true);
 
-        $service = new QuestHandlerService(
-            resolve(NpcQuestsHandler::class),
-            resolve(CanTravelToMap::class),
-            $mapTileValue,
-            resolve(BuildQuestCacheService::class),
-            resolve(BattleRewardProcessingQueueManager::class),
-            resolve(BuildMonsterCacheService::class),
-        );
+        $this->app->instance(MapTileValue::class, $mapTileValue);
+
+        $service = resolve(QuestHandlerService::class);
 
         $result = $service->moveCharacter($character, $npc);
 
@@ -666,8 +623,7 @@ class QuestHandlerServiceTest extends TestCase
 
     public function test_move_character_dispatches_attack_types_cache_builder_when_map_changes(): void
     {
-        Queue::fake();
-        Event::fake();
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
 
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
 
@@ -683,14 +639,10 @@ class QuestHandlerServiceTest extends TestCase
         $mapTileValue->shouldReceive('setUp')->andReturnSelf();
         $mapTileValue->shouldReceive('canWalk')->andReturn(true);
 
-        $service = new QuestHandlerService(
-            resolve(NpcQuestsHandler::class),
-            $canTravelToMap,
-            $mapTileValue,
-            resolve(BuildQuestCacheService::class),
-            resolve(BattleRewardProcessingQueueManager::class),
-            resolve(BuildMonsterCacheService::class),
-        );
+        $this->app->instance(CanTravelToMap::class, $canTravelToMap);
+        $this->app->instance(MapTileValue::class, $mapTileValue);
+
+        $service = resolve(QuestHandlerService::class);
 
         $service->moveCharacter($character, $npc);
 
@@ -699,8 +651,7 @@ class QuestHandlerServiceTest extends TestCase
 
     public function test_move_character_does_not_dispatch_attack_types_cache_builder_when_npc_is_on_same_map(): void
     {
-        Queue::fake();
-        Event::fake();
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
 
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
 
@@ -716,14 +667,9 @@ class QuestHandlerServiceTest extends TestCase
         $mapTileValue->shouldReceive('setUp')->once()->andReturnSelf();
         $mapTileValue->shouldReceive('canWalk')->once()->andReturn(true);
 
-        $service = new QuestHandlerService(
-            resolve(NpcQuestsHandler::class),
-            resolve(CanTravelToMap::class),
-            $mapTileValue,
-            resolve(BuildQuestCacheService::class),
-            resolve(BattleRewardProcessingQueueManager::class),
-            resolve(BuildMonsterCacheService::class),
-        );
+        $this->app->instance(MapTileValue::class, $mapTileValue);
+
+        $service = resolve(QuestHandlerService::class);
 
         $service->moveCharacter($character, $npc);
 
@@ -732,7 +678,6 @@ class QuestHandlerServiceTest extends TestCase
 
     public function test_move_character_sends_the_new_map_details_to_the_client_when_map_changes(): void
     {
-        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
         Event::fake([UpdateCharacterBaseDetailsBroadcastEvent::class]);
 
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
@@ -763,7 +708,6 @@ class QuestHandlerServiceTest extends TestCase
 
     public function test_move_character_tells_the_public_statistics_channel_the_map_population_changed_when_map_changes(): void
     {
-        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
         Event::fake([WhosPlayingStatisticsUpdated::class]);
 
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
@@ -792,7 +736,6 @@ class QuestHandlerServiceTest extends TestCase
 
     public function test_move_character_does_not_update_the_client_or_statistics_when_npc_is_on_same_map(): void
     {
-        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
         Event::fake([UpdateCharacterBaseDetailsBroadcastEvent::class, WhosPlayingStatisticsUpdated::class]);
 
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
