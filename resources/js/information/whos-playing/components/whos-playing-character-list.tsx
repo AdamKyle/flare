@@ -1,5 +1,5 @@
 import ApiErrorAlert from 'api-handler/components/api-error-alert';
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useState } from 'react';
 
 import WhosPlayingCharacterListProps from './types/whos-playing-character-list-props';
 import WhosPlayingCharacterRowProps from './types/whos-playing-character-row-props';
@@ -8,7 +8,6 @@ import { PresenceStatus } from '../../../game/reusable-components/presence/enums
 import WhosPlayingCharacterDefinition from '../api/definitions/whos-playing-character-definition';
 import { WhosPlayingPeriod } from '../api/enums/whos-playing-period';
 import { useFetchWhosPlayingCharacters } from '../api/hooks/use-fetch-whos-playing-characters';
-import { useCurrentTime } from '../hooks/use-current-time';
 import { formatActiveAgo } from '../utils/format-active-ago';
 
 import { formatNumberWithCommas } from 'game-utils/format-number';
@@ -27,8 +26,6 @@ const SCROLL_HINT_MESSAGE = 'Scroll to load more';
 const WhosPlayingCharacterList = ({
   period,
 }: WhosPlayingCharacterListProps): ReactNode => {
-  const isOnlineNow = period === WhosPlayingPeriod.NOW;
-
   const {
     characters,
     total,
@@ -38,8 +35,9 @@ const WhosPlayingCharacterList = ({
     isLoadingMore,
     onEndReached,
   } = useFetchWhosPlayingCharacters(period);
-  const now = useCurrentTime();
+  const [now] = useState(() => Date.now());
 
+  const isOnlineNow = period === WhosPlayingPeriod.NOW;
   const emptyMessage = isOnlineNow
     ? 'Nobody is online right now.'
     : 'Nobody played during this period.';

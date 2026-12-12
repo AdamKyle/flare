@@ -4,7 +4,6 @@ import axios from 'axios';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import UseFetchWhosPlayingActivityDefinition from './definitions/use-fetch-whos-playing-activity-definition';
-import { useWhosPlayingRefreshKey } from '../../hooks/use-whos-playing-refresh-key';
 import WhosPlayingActivityDefinition from '../definitions/whos-playing-activity-definition';
 import WhosPlayingActivityRequestDefinition from '../definitions/whos-playing-activity-request-definition';
 import { WhosPlayingApiUrls } from '../enums/whos-playing-api-urls';
@@ -14,7 +13,6 @@ export const useFetchWhosPlayingActivity = (
   period: WhosPlayingPeriod
 ): UseFetchWhosPlayingActivityDefinition => {
   const { apiHandler, getUrl } = useApiHandler();
-  const refreshKey = useWhosPlayingRefreshKey();
 
   const [data, setData] =
     useState<UseFetchWhosPlayingActivityDefinition['data']>(null);
@@ -77,7 +75,7 @@ export const useFetchWhosPlayingActivity = (
     return () => {
       abortControllerRef.current?.abort();
     };
-  }, [fetchActivity, refreshKey]);
+  }, [fetchActivity]);
 
   return { data, loading, error };
 };
