@@ -33,7 +33,6 @@ class QueueOnlineGuideQuestChecksListenerTest extends TestCase
             ->createBaseCharacter()
             ->givePlayerLocation()
             ->getCharacter();
-        $this->createUserSession($character->user);
         $this->createUserLoginDuration(['user_id' => $character->user_id, 'logged_in_at' => now()->subHour(), 'last_heart_beat' => now()->subMinutes(5), 'last_activity' => now()->subMinutes(5)]);
 
         GameProgressionChanged::dispatch();
@@ -94,7 +93,6 @@ class QueueOnlineGuideQuestChecksListenerTest extends TestCase
             ->createBaseCharacter()
             ->givePlayerLocation()
             ->getCharacter();
-        $this->createUserSession($character->user);
         $this->createUserLoginDuration(['user_id' => $character->user_id, 'logged_in_at' => now()->subHour(), 'last_heart_beat' => now()->subMinutes(5), 'last_activity' => now()->subMinutes(5)]);
 
         GameProgressionChanged::dispatch();
@@ -114,8 +112,6 @@ class QueueOnlineGuideQuestChecksListenerTest extends TestCase
             ->createBaseCharacter()
             ->givePlayerLocation()
             ->getCharacter();
-        $this->createUserSession($first->user);
-        $this->createUserSession($second->user);
         $this->createUserLoginDuration(['user_id' => $first->user_id, 'logged_in_at' => now()->subHour(), 'last_heart_beat' => now()->subMinutes(5), 'last_activity' => now()->subMinutes(5)]);
         $this->createUserLoginDuration(['user_id' => $second->user_id, 'logged_in_at' => now()->subHour(), 'last_heart_beat' => now()->subMinutes(5), 'last_activity' => now()->subMinutes(5)]);
 
