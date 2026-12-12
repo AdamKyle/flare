@@ -141,7 +141,7 @@ class UserRegisteredListenerTest extends TestCase
         $this->assertSame(1, UserSiteAccessStatistics::count());
     }
 
-    public function test_same_day_with_an_already_recorded_user_id_still_broadcasts_the_whos_playing_update(): void
+    public function test_same_day_with_an_already_recorded_user_id_does_not_broadcast_the_whos_playing_update(): void
     {
         $user = $this->createUser();
         $this->createUserSiteAccessStatistics(['amount_signed_in' => 3, 'amount_registered' => 1, 'invalid_ips' => ['1.1.1.1'], 'invalid_user_ids' => [$user->id]]);
@@ -150,7 +150,7 @@ class UserRegisteredListenerTest extends TestCase
 
         (new UserRegisteredListener())->handle(new Registered($user));
 
-        Event::assertDispatchedTimes(WhosPlayingStatisticsUpdated::class, 1);
+        Event::assertNotDispatched(WhosPlayingStatisticsUpdated::class);
     }
 
     public function test_same_day_with_a_new_user_id_broadcasts_the_chart_when_an_admin_exists(): void
@@ -181,7 +181,7 @@ class UserRegisteredListenerTest extends TestCase
         Event::assertDispatchedTimes(AdminStatisticsDashboardUpdated::class, 1);
     }
 
-    public function test_first_registration_record_broadcasts_the_whos_playing_update_once(): void
+    public function test_first_registration_record_does_not_broadcast_the_whos_playing_update(): void
     {
         $user = $this->createUser();
 
@@ -189,6 +189,39 @@ class UserRegisteredListenerTest extends TestCase
 
         (new UserRegisteredListener())->handle(new Registered($user));
 
-        Event::assertDispatchedTimes(WhosPlayingStatisticsUpdated::class, 1);
+        Event::assertNotDispatched(WhosPlayingStatisticsUpdated::class);
+    }
+
+    public function test_first_registration_record_with_an_admin_does_not_broadcast_the_whos_playing_update(): void
+    {
+        $this->createAdminRole();
+        $admin = $this->createUser();
+        $admin->assignRole('Admin');
+        $user = $this->createUser();
+
+        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
+
+        (new UserRegisteredListener())->handle(new Registered($user));
+
+        Event::assertNotDispatched(WhosPlayingStatisticsUpdated::class);
+        Event::assertDispatchedTimes(AdminStatisticsDashboardUpdated::class, 1);
+    }
+
+    public function test_same_day_with_a_new_user_id_and_an_admin_does_not_broadcast_the_whos_playing_update(): void
+    {
+        $this->createAdminRole();
+        $admin = $this->createUser();
+        $admin->assignRole('Admin');
+
+        $otherUser = $this->createUser();
+        $this->createUserSiteAccessStatistics(['amount_signed_in' => 3, 'amount_registered' => 1, 'invalid_ips' => ['1.1.1.1'], 'invalid_user_ids' => [$otherUser->id]]);
+        $user = $this->createUser();
+
+        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
+
+        (new UserRegisteredListener())->handle(new Registered($user));
+
+        Event::assertNotDispatched(WhosPlayingStatisticsUpdated::class);
+        Event::assertDispatchedTimes(AdminStatisticsDashboardUpdated::class, 1);
     }
 }
