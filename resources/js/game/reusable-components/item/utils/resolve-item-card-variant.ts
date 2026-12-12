@@ -1,33 +1,22 @@
-import { match } from 'ts-pattern';
-
+import { resolveItemKind } from './resolve-item-kind';
 import { BaseItemDetails } from '../../../api-definitions/items/base-item-details';
-import { InventoryItemTypes } from '../../../components/character-sheet/partials/character-inventory/enums/inventory-item-types';
 import { CardVariant } from '../../cards/enums/variant-card-variant';
+import { ItemKind } from '../enums/item-kind';
+
+const ITEM_KIND_CARD_VARIANTS: Record<ItemKind, CardVariant> = {
+  [ItemKind.COSMIC]: CardVariant.ITEM_COSMIC,
+  [ItemKind.MYTHIC]: CardVariant.ITEM_MYTHIC,
+  [ItemKind.UNIQUE]: CardVariant.ITEM_UNIQUE,
+  [ItemKind.HOLY]: CardVariant.ITEM_HOLY,
+  [ItemKind.AFFIX_ONE]: CardVariant.ITEM_AFFIX_ONE,
+  [ItemKind.AFFIX_TWO]: CardVariant.ITEM_AFFIX_TWO,
+  [ItemKind.TRINKET]: CardVariant.ITEM_TRINKET,
+  [ItemKind.ARTIFACT]: CardVariant.ITEM_ARTIFACT,
+  [ItemKind.QUEST]: CardVariant.ITEM_QUEST,
+  [ItemKind.CURRENCY_CACHE]: CardVariant.ITEM_CURRENCY_CACHE,
+  [ItemKind.USABLE]: CardVariant.ITEM_USABLE,
+  [ItemKind.DEFAULT]: CardVariant.ITEM_DEFAULT,
+};
 
 export const resolveItemCardVariant = (item: BaseItemDetails): CardVariant =>
-  match(item)
-    .with({ is_cosmic: true }, () => CardVariant.ITEM_COSMIC)
-    .with({ is_mythic: true }, () => CardVariant.ITEM_MYTHIC)
-    .with({ is_unique: true }, () => CardVariant.ITEM_UNIQUE)
-    .when(
-      (item) => item.holy_stacks_applied > 0,
-      () => CardVariant.ITEM_HOLY
-    )
-    .with({ affix_count: 1 }, () => CardVariant.ITEM_AFFIX_ONE)
-    .with({ affix_count: 2 }, () => CardVariant.ITEM_AFFIX_TWO)
-    .with({ type: InventoryItemTypes.TRINKET }, () => CardVariant.ITEM_TRINKET)
-    .with(
-      { type: InventoryItemTypes.ARTIFACT },
-      () => CardVariant.ITEM_ARTIFACT
-    )
-    .with({ type: InventoryItemTypes.QUEST }, () => CardVariant.ITEM_QUEST)
-    .when(
-      (item) => item.currency_cache_type != null,
-      () => CardVariant.ITEM_CURRENCY_CACHE
-    )
-    .when(
-      (item) =>
-        item.usable || (item.holy_level ?? 0) > 0 || item.damages_kingdoms,
-      () => CardVariant.ITEM_USABLE
-    )
-    .otherwise(() => CardVariant.ITEM_DEFAULT);
+  ITEM_KIND_CARD_VARIANTS[resolveItemKind(item)];

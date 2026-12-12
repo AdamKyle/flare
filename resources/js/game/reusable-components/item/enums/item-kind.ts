@@ -1,0 +1,14 @@
+export enum ItemKind {
+  COSMIC,
+  MYTHIC,
+  UNIQUE,
+  HOLY,
+  AFFIX_ONE,
+  AFFIX_TWO,
+  TRINKET,
+  ARTIFACT,
+  QUEST,
+  CURRENCY_CACHE,
+  USABLE,
+  DEFAULT,
+}
