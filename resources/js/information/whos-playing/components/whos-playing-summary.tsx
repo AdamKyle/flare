@@ -4,13 +4,13 @@ import React, { ReactNode, useId } from 'react';
 import WhosPlayingCardHeading from './whos-playing-card-heading';
 import WhosPlayingOnlineNow from './whos-playing-online-now';
 import WhosPlayingTotalsTable from './whos-playing-totals-table';
+import { WhosPlayingErrorMessages } from '../api/enums/whos-playing-error-messages';
 import { useFetchWhosPlayingSummary } from '../api/hooks/use-fetch-whos-playing-summary';
 import { buildWhosPlayingTotalsRows } from '../utils/build-whos-playing-totals-rows';
 
 import Card from 'ui/cards/card';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 
-const UNABLE_TO_LOAD_SUMMARY_MESSAGE = "Unable to load who's playing.";
 const WHOS_PLAYING_INTRO =
   'Sometimes we might be slow, sometimes we might be busy, who ever could be online?';
 
@@ -18,7 +18,7 @@ const WhosPlayingSummary = (): ReactNode => {
   const headingId = useId();
   const { data, loading, error } = useFetchWhosPlayingSummary();
 
-  const loadErrorMessage = error?.message ?? UNABLE_TO_LOAD_SUMMARY_MESSAGE;
+  const loadErrorMessage = error?.message ?? WhosPlayingErrorMessages.SUMMARY;
 
   if (loading) {
     return <InfiniteLoader />;

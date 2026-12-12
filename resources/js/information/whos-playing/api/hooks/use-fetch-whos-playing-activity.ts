@@ -1,12 +1,13 @@
 import { useApiHandler } from 'api-handler/hooks/use-api-handler';
 import { resolveApiErrorMessage } from 'api-handler/utils/resolve-api-error-message';
 import axios from 'axios';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import UseFetchWhosPlayingActivityDefinition from './definitions/use-fetch-whos-playing-activity-definition';
 import WhosPlayingActivityDefinition from '../definitions/whos-playing-activity-definition';
 import WhosPlayingActivityRequestDefinition from '../definitions/whos-playing-activity-request-definition';
 import { WhosPlayingApiUrls } from '../enums/whos-playing-api-urls';
+import { WhosPlayingErrorMessages } from '../enums/whos-playing-error-messages';
 import { WhosPlayingPeriod } from '../enums/whos-playing-period';
 
 export const useFetchWhosPlayingActivity = (
@@ -20,62 +21,48 @@ export const useFetchWhosPlayingActivity = (
   const [error, setError] =
     useState<UseFetchWhosPlayingActivityDefinition['error']>(null);
 
-  const requestGenerationRef = useRef(0);
-  const abortControllerRef = useRef<AbortController | null>(null);
-
-  const fetchActivity = useCallback(async () => {
-    requestGenerationRef.current += 1;
-    const requestGeneration = requestGenerationRef.current;
-
-    abortControllerRef.current?.abort();
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
-
-    setError(null);
-
-    try {
-      const result = await apiHandler.get<
-        WhosPlayingActivityDefinition,
-        WhosPlayingActivityRequestDefinition
-      >(getUrl(WhosPlayingApiUrls.ACTIVITY), {
-        signal: controller.signal,
-        params: { period },
-      });
-
-      if (requestGenerationRef.current !== requestGeneration) {
-        return;
-      }
-
-      setData(result);
-    } catch (errorInstance) {
-      if (axios.isCancel(errorInstance)) {
-        return;
-      }
-
-      if (requestGenerationRef.current !== requestGeneration) {
-        return;
-      }
-
-      setError({
-        message: resolveApiErrorMessage(
-          errorInstance,
-          'Unable to load the activity.'
-        ),
-      });
-    } finally {
-      if (requestGenerationRef.current === requestGeneration) {
-        setLoading(false);
-      }
-    }
-  }, [apiHandler, getUrl, period]);
-
   useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchActivity = async (): Promise<void> => {
+      try {
+        const result = await apiHandler.get<
+          WhosPlayingActivityDefinition,
+          WhosPlayingActivityRequestDefinition
+        >(getUrl(WhosPlayingApiUrls.ACTIVITY), {
+          signal: controller.signal,
+          params: { period },
+        });
+
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        setData(result);
+      } catch (errorInstance) {
+        if (axios.isCancel(errorInstance)) {
+          return;
+        }
+
+        setError({
+          message: resolveApiErrorMessage(
+            errorInstance,
+            WhosPlayingErrorMessages.ACTIVITY
+          ),
+        });
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
     void fetchActivity();
 
     return () => {
-      abortControllerRef.current?.abort();
+      controller.abort();
     };
-  }, [fetchActivity]);
+  }, [apiHandler, getUrl, period]);
 
   return { data, loading, error };
 };
