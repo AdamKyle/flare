@@ -1,6 +1,6 @@
 import React, { ReactNode, useMemo } from 'react';
 
-import QuestTreeListNode from './quest-tree-list-node';
+import QuestCard from './quest-card';
 import QuestTreeNode from './quest-tree-node';
 import QuestTreeNodeData from '../types/quest-tree-node-data';
 import QuestTreeProps from '../types/quest-tree-props';
@@ -41,6 +41,10 @@ const QuestTree = ({
     navigation?.on_open_quest?.(node.data.quest.id);
   };
 
+  const nodeActivateHandler = navigation?.on_open_quest
+    ? handleActivate
+    : undefined;
+
   const renderNode = (
     node: TreeNodeDefinition<QuestTreeNodeData>
   ): ReactNode => (
@@ -50,7 +54,13 @@ const QuestTree = ({
   const renderListNode = (
     node: TreeNodeDefinition<QuestTreeNodeData>
   ): ReactNode => (
-    <QuestTreeListNode quest={node.data.quest} state={node.data.state} />
+    <QuestCard
+      quest_id={node.data.quest.id}
+      name={node.data.quest.name}
+      state={node.data.state}
+      npc_name={node.data.quest.npc?.name}
+      child_count={node.data.quest.children.length}
+    />
   );
 
   return (
@@ -59,7 +69,7 @@ const QuestTree = ({
       branches={treeData.branches}
       render_node={renderNode}
       render_list_node={renderListNode}
-      on_node_activate={navigation?.on_open_quest ? handleActivate : undefined}
+      on_node_activate={nodeActivateHandler}
       accessibility_label={accessibilityLabel}
       mobile_mode={mobileMode}
       default_focus_node_id={defaultFocusNodeId}
