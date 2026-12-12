@@ -4,7 +4,6 @@ namespace App\Flare\Services;
 
 use App\Flare\Models\UserSiteAccessStatistics;
 use Carbon\Carbon;
-use Exception;
 use Illuminate\Database\Eloquent\Collection;
 
 class SiteAccessStatisticService
@@ -15,6 +14,9 @@ class SiteAccessStatisticService
 
     /**
      * Set the number of days past.
+     *
+     * @param int $daysPast
+     * @return self
      */
     public function setDaysPast(int $daysPast): self
     {
@@ -25,6 +27,9 @@ class SiteAccessStatisticService
 
     /**
      * Set the attribute to be used.
+     *
+     * @param string $attribute
+     * @return self
      */
     public function setAttribute(string $attribute): self
     {
@@ -34,43 +39,43 @@ class SiteAccessStatisticService
     }
 
     /**
-     * Get registered user statistics.
+     * Build the hourly or daily chart for the set attribute and time frame.
      *
-     * @throws Exception
+     * @return array
      */
     public function getRegistered(): array
     {
-        $statistics = $this->getQuery();
-
-        $labels = $this->formatLabels($statistics);
-        $data = $this->getLastRecordForTimeFrame($statistics);
-
-        return [
-            'labels' => $labels,
-            'data' => $data,
-        ];
+        return $this->buildChart();
     }
 
     /**
-     * Get signed-in user statistics.
+     * Build the hourly or daily chart for the set attribute and time frame.
      *
-     * @throws Exception
+     * @return array
      */
     public function getSignedIn(): array
     {
-        $statistics = $this->getQuery();
+        return $this->buildChart();
+    }
 
-        $labels = $this->formatLabels($statistics);
-        $data = $this->getLastRecordForTimeFrame($statistics);
-
+    /**
+     * Build the labels and the data points for the set attribute and time frame.
+     *
+     * @return array
+     */
+    private function buildChart(): array
+    {
         return [
-            'labels' => $labels,
-            'data' => $data,
+            'labels' => $this->formatLabels(),
+            'data' => $this->getLastRecordForTimeFrame($this->getQuery()),
         ];
     }
 
     /**
      * Retrieve the last record for each hour or day.
+     *
+     * @param Collection $statistics
+     * @return array
      */
     private function getLastRecordForTimeFrame(Collection $statistics): array
     {
@@ -95,8 +100,10 @@ class SiteAccessStatisticService
 
     /**
      * Format labels for hours or days.
+     *
+     * @return array
      */
-    private function formatLabels(Collection $statistics): array
+    private function formatLabels(): array
     {
         if ($this->daysPast === 0) {
             return collect(range(0, 23))->map(fn ($hour) => Carbon::createFromTime($hour)->format('g A'))->toArray();
@@ -110,7 +117,7 @@ class SiteAccessStatisticService
     /**
      * Retrieve statistics from the database.
      *
-     * @throws Exception
+     * @return Collection
      */
     private function getQuery(): Collection
     {
@@ -125,11 +132,12 @@ class SiteAccessStatisticService
 
     /**
      * Calculate the start date based on the number of days past.
+     *
+     * @return Carbon
      */
     private function calculateStartDate(): Carbon
     {
         return match ($this->daysPast) {
-            0 => Carbon::today()->startOfDay(),
             7, 14, 31 => Carbon::now()->subDays($this->daysPast)->startOfDay(),
             default => Carbon::today(),
         };
