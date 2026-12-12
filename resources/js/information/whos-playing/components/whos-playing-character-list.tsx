@@ -5,6 +5,7 @@ import WhosPlayingCharacterListProps from './types/whos-playing-character-list-p
 import WhosPlayingCharacterRowProps from './types/whos-playing-character-row-props';
 import WhosPlayingCharacterRow from './whos-playing-character-row';
 import { PresenceStatus } from '../../../game/reusable-components/presence/enums/presence-status';
+import { resolvePresenceStatus } from '../../../game/reusable-components/presence/utils/resolve-presence-status';
 import { useInfiniteScroll } from '../../../utils/hooks/use-infinite-scroll';
 import WhosPlayingCharacterDefinition from '../api/definitions/whos-playing-character-definition';
 import { WhosPlayingPeriod } from '../api/enums/whos-playing-period';
@@ -55,7 +56,7 @@ const WhosPlayingCharacterList = ({
       return null;
     }
 
-    return character.is_idle ? PresenceStatus.IDLE : PresenceStatus.ONLINE;
+    return resolvePresenceStatus(character.is_idle);
   };
 
   const characterRows = characters.map(
