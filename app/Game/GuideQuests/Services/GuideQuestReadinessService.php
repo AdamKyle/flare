@@ -6,6 +6,7 @@ use App\Flare\Models\BatchCrafting;
 use App\Flare\Models\Character;
 use App\Flare\Models\GuideQuest;
 use App\Game\Automation\Values\AutomationType;
+use App\Game\GuideQuests\Values\GuideQuestRequirement;
 
 class GuideQuestReadinessService
 {
@@ -86,8 +87,8 @@ class GuideQuestReadinessService
             ->all();
 
         $unprefixedRequirements = [
-            'be_on_game_map' => 'required_to_be_on_game_map_name',
-            'secondary_quest_item_id' => 'secondary_quest_item_id',
+            'be_on_game_map' => GuideQuestRequirement::ON_GAME_MAP_NAME->value,
+            'secondary_quest_item_id' => GuideQuestRequirement::SECONDARY_QUEST_ITEM_ID->value,
         ];
 
         $setUnprefixedRequirements = array_filter(
@@ -97,7 +98,7 @@ class GuideQuestReadinessService
         );
 
         $setFlagRequirements = array_filter(
-            ['must_be_pledged_to_faction', 'must_be_assisting_npc'],
+            [GuideQuestRequirement::PLEDGED_TO_FACTION->value, GuideQuestRequirement::ASSISTING_NPC->value],
             fn (string $flag): bool => $quest->getAttribute($flag) === true,
         );
 

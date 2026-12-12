@@ -4,13 +4,10 @@ namespace App\Game\GuideQuests\Services\Requirements;
 
 use App\Flare\Models\Character;
 use App\Flare\Models\GuideQuest;
+use App\Game\GuideQuests\Values\GuideQuestRequirement;
 
 class CharacterGuideQuestRequirementService
 {
-    private const STATS = ['str', 'dex', 'dur', 'int', 'chr', 'agi', 'focus'];
-
-    private const CURRENCIES = ['gold', 'gold_dust', 'shards', 'copper_coins'];
-
     /**
      * Return completed Character requirement keys.
      *
@@ -51,7 +48,7 @@ class CharacterGuideQuestRequirementService
     private function level(Character $character, GuideQuest $quest): ?string
     {
         return ! is_null($quest->required_level) && $character->level >= $quest->required_level
-            ? 'required_level'
+            ? GuideQuestRequirement::LEVEL->value
             : null;
     }
 
@@ -66,7 +63,7 @@ class CharacterGuideQuestRequirementService
     {
         return ! is_null($quest->required_reincarnation_amount)
             && $character->times_reincarnated >= $quest->required_reincarnation_amount
-                ? 'required_reincarnation_amount'
+                ? GuideQuestRequirement::REINCARNATION_AMOUNT->value
                 : null;
     }
 
@@ -92,7 +89,7 @@ class CharacterGuideQuestRequirementService
         $npc = $faction->factionLoyaltyNpcs()->where('currently_helping', true)->first();
 
         return ! is_null($npc) && $npc->current_level >= $quest->required_fame_level
-            ? 'required_fame_level'
+            ? GuideQuestRequirement::FAME_LEVEL->value
             : null;
     }
 
@@ -110,7 +107,7 @@ class CharacterGuideQuestRequirementService
         }
 
         return $character->factionLoyalties()->where('is_pledged', true)->exists()
-            ? 'must_be_pledged_to_faction'
+            ? GuideQuestRequirement::PLEDGED_TO_FACTION->value
             : null;
     }
 
@@ -134,7 +131,7 @@ class CharacterGuideQuestRequirementService
         }
 
         return $faction->factionLoyaltyNpcs()->where('currently_helping', true)->exists()
-            ? 'must_be_assisting_npc'
+            ? GuideQuestRequirement::ASSISTING_NPC->value
             : null;
     }
 
@@ -160,7 +157,7 @@ class CharacterGuideQuestRequirementService
             ),
         );
 
-        return $inInventory || $inSet ? 'required_specialty_type' : null;
+        return $inInventory || $inSet ? GuideQuestRequirement::SPECIALTY_TYPE->value : null;
     }
 
     /**
@@ -174,7 +171,7 @@ class CharacterGuideQuestRequirementService
     {
         return ! is_null($quest->required_holy_stacks)
             && $character->getInformation()->holyInfo()->getTotalAppliedStacks() >= $quest->required_holy_stacks
-                ? 'required_holy_stacks'
+                ? GuideQuestRequirement::HOLY_STACKS->value
                 : null;
     }
 
@@ -189,7 +186,7 @@ class CharacterGuideQuestRequirementService
     {
         return ! is_null($quest->required_class_specials_equipped)
             && $character->classSpecialsEquipped()->count() >= $quest->required_class_specials_equipped
-                ? 'required_class_specials_equipped'
+                ? GuideQuestRequirement::CLASS_SPECIALS_EQUIPPED->value
                 : null;
     }
 
@@ -207,7 +204,7 @@ class CharacterGuideQuestRequirementService
         }
 
         return $character->classRanks->where('level', '>=', $quest->required_class_rank_level)->isNotEmpty()
-            ? 'required_class_rank_level'
+            ? GuideQuestRequirement::CLASS_RANK_LEVEL->value
             : null;
     }
 
@@ -220,17 +217,11 @@ class CharacterGuideQuestRequirementService
      */
     private function currencies(Character $character, GuideQuest $quest): array
     {
-        $completed = [];
-
-        foreach (self::CURRENCIES as $currency) {
-            $attribute = 'required_'.$currency;
-
-            if (! is_null($quest->{$attribute}) && $character->{$currency} >= $quest->{$attribute}) {
-                $completed[] = $attribute;
-            }
-        }
-
-        return $completed;
+        return collect(GuideQuestRequirement::currencyRequirements())
+            ->filter(fn (GuideQuestRequirement $requirement, string $currency): bool => ! is_null($quest->{$requirement->value}) && $character->{$currency} >= $quest->{$requirement->value})
+            ->map(fn (GuideQuestRequirement $requirement): string => $requirement->value)
+            ->values()
+            ->all();
     }
 
     /**
@@ -246,11 +237,11 @@ class CharacterGuideQuestRequirementService
             return null;
         }
 
-        $complete = collect(self::STATS)->every(
+        $complete = collect(array_keys(GuideQuestRequirement::statRequirements()))->every(
             fn (string $stat): bool => $character->getInformation()->statMod($stat) >= $quest->required_stats,
         );
 
-        return $complete ? 'required_stats' : null;
+        return $complete ? GuideQuestRequirement::STATS->value : null;
     }
 
     /**
@@ -262,16 +253,10 @@ class CharacterGuideQuestRequirementService
      */
     private function individualStats(Character $character, GuideQuest $quest): array
     {
-        $completed = [];
-
-        foreach (self::STATS as $stat) {
-            $attribute = 'required_'.$stat;
-
-            if (! is_null($quest->{$attribute}) && $character->getInformation()->statMod($stat) >= $quest->{$attribute}) {
-                $completed[] = $attribute;
-            }
-        }
-
-        return $completed;
+        return collect(GuideQuestRequirement::statRequirements())
+            ->filter(fn (GuideQuestRequirement $requirement, string $stat): bool => ! is_null($quest->{$requirement->value}) && $character->getInformation()->statMod($stat) >= $quest->{$requirement->value})
+            ->map(fn (GuideQuestRequirement $requirement): string => $requirement->value)
+            ->values()
+            ->all();
     }
 }

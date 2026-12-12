@@ -5,6 +5,7 @@ namespace App\Game\GuideQuests\Services\Requirements;
 use App\Flare\Models\Character;
 use App\Flare\Models\GameMap;
 use App\Flare\Models\GuideQuest;
+use App\Game\GuideQuests\Values\GuideQuestRequirement;
 
 class WorldGuideQuestRequirementService
 {
@@ -43,7 +44,7 @@ class WorldGuideQuestRequirementService
         $faction = $character->factions()->where('game_map_id', $quest->required_faction_id)->first();
 
         return ! is_null($faction) && $faction->current_level >= $quest->required_faction_level
-            ? 'required_faction_level'
+            ? GuideQuestRequirement::FACTION_LEVEL->value
             : null;
     }
 
@@ -71,7 +72,7 @@ class WorldGuideQuestRequirementService
             fn ($slot): bool => $slot->item->type === 'quest' && $slot->item->id === $requiredItemId,
         );
 
-        return $hasItem ? 'required_game_map_id' : null;
+        return $hasItem ? GuideQuestRequirement::GAME_MAP_ID->value : null;
     }
 
     /**
@@ -88,7 +89,7 @@ class WorldGuideQuestRequirementService
         }
 
         return $character->questsCompleted()->where('quest_id', $quest->required_quest_id)->exists()
-            ? 'required_quest_id'
+            ? GuideQuestRequirement::QUEST_ID->value
             : null;
     }
 
@@ -102,7 +103,7 @@ class WorldGuideQuestRequirementService
      */
     private function questItem(Character $character, GuideQuest $quest, bool $primary): ?string
     {
-        $attribute = $primary ? 'required_quest_item_id' : 'secondary_quest_item_id';
+        $attribute = $primary ? GuideQuestRequirement::QUEST_ITEM_ID->value : GuideQuestRequirement::SECONDARY_QUEST_ITEM_ID->value;
         $itemId = $quest->{$attribute};
 
         if (is_null($itemId)) {
@@ -126,7 +127,7 @@ class WorldGuideQuestRequirementService
     private function currentMap(Character $character, GuideQuest $quest): ?string
     {
         return $character->map->game_map_id === $quest->be_on_game_map
-            ? 'required_to_be_on_game_map_name'
+            ? GuideQuestRequirement::ON_GAME_MAP_NAME->value
             : null;
     }
 
