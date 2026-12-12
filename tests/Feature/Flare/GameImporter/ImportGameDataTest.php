@@ -3,6 +3,7 @@
 namespace Tests\Feature\Flare\GameImporter;
 
 use App\Admin\Import\LocationTemplates\LocationTemplatesImport;
+use App\Admin\Kingdoms\Imports\KingdomsImport;
 use App\Admin\LocationGems\Imports\LocationGemsImport;
 use App\Admin\MapGems\Imports\MapGemsImport;
 use App\Flare\GameImporter\Values\ExcelMapper;
@@ -165,14 +166,21 @@ class ImportGameDataTest extends TestCase
         Storage::disk('data-imports')->put('Raids/workbook.xlsx', 'contents');
         Storage::disk('data-imports')->put('Quests/workbook.xlsx', 'contents');
 
-        Excel::shouldReceive('import')->times(3);
-
-        $excelMapper = Mockery::mock(ExcelMapper::class);
-        $excelMapper->shouldReceive('importFile')->withAnyArgs();
-
-        $this->app->instance(ExcelMapper::class, $excelMapper);
+        Excel::shouldReceive('import')->times(18);
 
         $this->artisan('import:game-data')->expectsOutput('All done! :D - Enjoy!')->assertExitCode(0);
+    }
+
+    public function test_kingdoms_directory_runs_the_kingdoms_import(): void
+    {
+        Storage::fake('data-imports');
+        Storage::disk('data-imports')->put('Kingdoms/workbook.xlsx', 'contents');
+
+        Excel::shouldReceive('import')
+            ->once()
+            ->with(Mockery::type(KingdomsImport::class), resource_path('data-imports').'/Kingdoms/workbook.xlsx');
+
+        $this->artisan('import:game-data', ['dirName' => 'Kingdoms'])->assertExitCode(0);
     }
 
     public function test_non_xlsx_files_are_ignored_by_fetch_behavior(): void
