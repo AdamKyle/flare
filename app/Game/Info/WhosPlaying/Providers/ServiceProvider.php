@@ -2,6 +2,7 @@
 
 namespace App\Game\Info\WhosPlaying\Providers;
 
+use App\Game\Info\WhosPlaying\Contracts\OnlineCharacterIdsQuery;
 use App\Game\Info\WhosPlaying\Contracts\OnlineCharactersQuery;
 use App\Game\Info\WhosPlaying\Contracts\OnlineMapPlayersQuery;
 use App\Game\Info\WhosPlaying\Services\OnlineCharactersService;
@@ -13,12 +14,13 @@ use Illuminate\Support\ServiceProvider as ApplicationServiceProvider;
 class ServiceProvider extends ApplicationServiceProvider
 {
     /**
-     * Bind the online characters and online map players queries to the online characters service.
+     * Bind the online character ids, online characters and online map players queries to the online characters service.
      *
      * @return void
      */
     public function register(): void
     {
+        $this->app->bind(OnlineCharacterIdsQuery::class, OnlineCharactersService::class);
         $this->app->bind(OnlineCharactersQuery::class, OnlineCharactersService::class);
         $this->app->bind(OnlineMapPlayersQuery::class, OnlineCharactersService::class);
     }

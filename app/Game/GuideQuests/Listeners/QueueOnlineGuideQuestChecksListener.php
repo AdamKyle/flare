@@ -2,16 +2,15 @@
 
 namespace App\Game\GuideQuests\Listeners;
 
-use App\Flare\Models\Character;
-use App\Flare\Services\UserOnlineService;
 use App\Game\GuideQuests\Jobs\CheckGuideQuestProgress;
+use App\Game\Info\WhosPlaying\Contracts\OnlineCharacterIdsQuery;
 
 class QueueOnlineGuideQuestChecksListener
 {
     /**
-     * @param UserOnlineService $userOnlineService
+     * @param OnlineCharacterIdsQuery $onlineCharacterIdsQuery
      */
-    public function __construct(private readonly UserOnlineService $userOnlineService) {}
+    public function __construct(private readonly OnlineCharacterIdsQuery $onlineCharacterIdsQuery) {}
 
     /**
      * Queue a Guide Quest progress check for every Character that is online.
@@ -20,10 +19,8 @@ class QueueOnlineGuideQuestChecksListener
      */
     public function handle(): void
     {
-        $onlineUserIds = $this->userOnlineService->getUsersOnline()->pluck('id');
-
-        Character::whereIn('user_id', $onlineUserIds)
-            ->pluck('id')
-            ->each(fn (int $characterId) => CheckGuideQuestProgress::dispatch($characterId));
+        foreach ($this->onlineCharacterIdsQuery->characterIds() as $characterId) {
+            CheckGuideQuestProgress::dispatch($characterId);
+        }
     }
 }

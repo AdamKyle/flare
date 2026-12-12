@@ -3,6 +3,7 @@
 namespace App\Game\Info\WhosPlaying\Services;
 
 use App\Flare\Models\UserLoginDuration;
+use App\Game\Info\WhosPlaying\Contracts\OnlineCharacterIdsQuery;
 use App\Game\Info\WhosPlaying\Contracts\OnlineCharactersQuery;
 use App\Game\Info\WhosPlaying\Contracts\OnlineMapPlayersQuery;
 use App\Game\Info\WhosPlaying\Values\OnlineCharacterRow;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 
-class OnlineCharactersService implements OnlineCharactersQuery, OnlineMapPlayersQuery
+class OnlineCharactersService implements OnlineCharacterIdsQuery, OnlineCharactersQuery, OnlineMapPlayersQuery
 {
     /**
      * Paginate the characters online right now, or the characters ranked by time played over the period.
@@ -69,6 +70,16 @@ class OnlineCharactersService implements OnlineCharactersQuery, OnlineMapPlayers
             ->get()
             ->map(fn (UserLoginDuration $login): OnlineCharacterRow => $this->toRow($login))
             ->all();
+    }
+
+    /**
+     * Return the id of every character online right now from its latest open session.
+     *
+     * @return array
+     */
+    public function characterIds(): array
+    {
+        return $this->onlineCharactersJoinQuery()->pluck('characters.id')->all();
     }
 
     /**
@@ -138,10 +149,20 @@ class OnlineCharactersService implements OnlineCharactersQuery, OnlineMapPlayers
      */
     private function onlineOnMapsQuery(): Builder
     {
+        return $this->onlineCharactersJoinQuery()
+            ->join('maps', 'maps.character_id', '=', 'characters.id');
+    }
+
+    /**
+     * Build the query for the online sessions joined to their character.
+     *
+     * @return Builder
+     */
+    private function onlineCharactersJoinQuery(): Builder
+    {
         return UserLoginDuration::query()
             ->whereIn('user_login_durations.id', $this->latestOpenSessionIdsQuery())
-            ->join('characters', 'characters.user_id', '=', 'user_login_durations.user_id')
-            ->join('maps', 'maps.character_id', '=', 'characters.id');
+            ->join('characters', 'characters.user_id', '=', 'user_login_durations.user_id');
     }
 
     /**
