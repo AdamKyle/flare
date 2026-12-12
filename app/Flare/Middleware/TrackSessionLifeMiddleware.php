@@ -38,7 +38,7 @@ class TrackSessionLifeMiddleware
         $now = now();
         $lastActivity = $this->resolveLastActivity($foundLoginDetails, $now);
 
-        if ($lastActivity->diffInMinutes($now) >= (int) config('session.lifetime')) {
+        if ($lastActivity->diffInMinutes($now) >= config('session.lifetime')) {
             $this->endExpiredSession($foundLoginDetails, $lastActivity);
 
             return $next($request);
