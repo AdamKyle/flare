@@ -138,7 +138,8 @@ class OnlineCharactersService implements OnlineCharactersQuery, OnlineMapPlayers
      */
     private function onlineOnMapsQuery(): Builder
     {
-        return $this->latestOpenSessionsQuery()
+        return UserLoginDuration::query()
+            ->whereIn('user_login_durations.id', $this->latestOpenSessionIdsQuery())
             ->join('characters', 'characters.user_id', '=', 'user_login_durations.user_id')
             ->join('maps', 'maps.character_id', '=', 'characters.id');
     }
