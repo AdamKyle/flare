@@ -33,6 +33,58 @@ class TrackSessionLifeMiddlewareTest extends TestCase
         $this->assertTrue($session->last_activity->equalTo(now()->subMinute()));
     }
 
+    public function test_session_with_activity_exactly_one_string_configured_lifetime_old_is_closed(): void
+    {
+        Carbon::setTestNow('2026-07-19 12:00:00');
+        config(['session.lifetime' => '60']);
+        $user = $this->createUser();
+        $session = $this->createUserLoginDuration(['user_id' => $user->id, 'logged_in_at' => now()->subHours(3), 'last_activity' => now()->subMinutes(60), 'last_heart_beat' => now()->subMinutes(60)]);
+        $this->actingAs($user);
+
+        resolve(TrackSessionLifeMiddleware::class)->handle(Request::create('/game', 'GET'), fn () => response('ok'));
+
+        $this->assertNotNull($session->refresh()->logged_out_at);
+    }
+
+    public function test_session_with_activity_one_second_inside_a_string_configured_lifetime_stays_open(): void
+    {
+        Carbon::setTestNow('2026-07-19 12:00:00');
+        config(['session.lifetime' => '60']);
+        $user = $this->createUser();
+        $session = $this->createUserLoginDuration(['user_id' => $user->id, 'logged_in_at' => now()->subHours(3), 'last_activity' => now()->subMinutes(60)->addSecond(), 'last_heart_beat' => now()->subMinutes(60)->addSecond()]);
+        $this->actingAs($user);
+
+        resolve(TrackSessionLifeMiddleware::class)->handle(Request::create('/game', 'GET'), fn () => response('ok'));
+
+        $this->assertNull($session->refresh()->logged_out_at);
+    }
+
+    public function test_session_with_activity_one_second_past_a_string_configured_lifetime_is_closed(): void
+    {
+        Carbon::setTestNow('2026-07-19 12:00:00');
+        config(['session.lifetime' => '60']);
+        $user = $this->createUser();
+        $session = $this->createUserLoginDuration(['user_id' => $user->id, 'logged_in_at' => now()->subHours(3), 'last_activity' => now()->subMinutes(60)->subSecond(), 'last_heart_beat' => now()->subMinutes(60)->subSecond()]);
+        $this->actingAs($user);
+
+        resolve(TrackSessionLifeMiddleware::class)->handle(Request::create('/game', 'GET'), fn () => response('ok'));
+
+        $this->assertNotNull($session->refresh()->logged_out_at);
+    }
+
+    public function test_session_with_activity_one_hour_old_stays_open_under_a_longer_string_configured_lifetime(): void
+    {
+        Carbon::setTestNow('2026-07-19 12:00:00');
+        config(['session.lifetime' => '90']);
+        $user = $this->createUser();
+        $session = $this->createUserLoginDuration(['user_id' => $user->id, 'logged_in_at' => now()->subHours(3), 'last_activity' => now()->subMinutes(60), 'last_heart_beat' => now()->subMinutes(60)]);
+        $this->actingAs($user);
+
+        resolve(TrackSessionLifeMiddleware::class)->handle(Request::create('/game', 'GET'), fn () => response('ok'));
+
+        $this->assertNull($session->refresh()->logged_out_at);
+    }
+
     public function test_old_login_with_recent_activity_remains_authenticated(): void
     {
         Carbon::setTestNow('2026-07-19 12:00:00');
