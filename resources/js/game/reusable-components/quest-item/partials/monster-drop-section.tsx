@@ -3,12 +3,12 @@ import React from 'react';
 
 import FactualLink from './factual-link';
 import RelationshipGroup from './relationship-group';
+import { surfaceVariantStyles } from '../../cards/styles/variant-card/variant-styles';
 import MonsterDropsSectionProps from '../types/partials/monster-drop-section-props';
 
 import { Alert } from 'ui/alerts/alert';
 import { AlertVariant } from 'ui/alerts/enums/alert-variant';
 import { CardVariant } from 'ui/cards/enums/variant-card-variant';
-import { surfaceVariantStyles } from 'ui/cards/styles/variant-card/variant-styles';
 
 const MonsterDropsSection = ({
   item,

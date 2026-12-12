@@ -2,12 +2,12 @@ import clsx from 'clsx';
 import React, { ReactNode } from 'react';
 
 import CompactWeaponMasteryProps from './types/compact-weapon-mastery-props';
-import { resolveClassRankCardVariant } from '../../../../reusable-components/class-mastery/utils/resolve-class-rank-card-variant';
-
 import {
   secondaryTextVariantStyles,
   variantStyles,
-} from 'ui/cards/styles/variant-card/variant-styles';
+} from '../../../../reusable-components/cards/styles/variant-card/variant-styles';
+import { resolveClassRankCardVariant } from '../../../../reusable-components/class-mastery/utils/resolve-class-rank-card-variant';
+
 import { ProgressBarSize } from 'ui/progress/enums/progress-bar-size';
 import ProgressBar from 'ui/progress/progress-bar';
 

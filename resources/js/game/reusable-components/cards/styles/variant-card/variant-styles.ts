@@ -1,6 +1,6 @@
 import { match } from 'ts-pattern';
 
-import { CardVariant } from '../../enums/variant-card-variant';
+import { CardVariant } from 'ui/cards/enums/variant-card-variant';
 
 const marigoldItemStyles =
   'border-marigold-800 bg-marigold-100 text-marigold-900 hover:bg-marigold-200 dark:border-marigold-500 dark:bg-marigold-100 dark:text-marigold-900 dark:hover:bg-marigold-200';

@@ -5,6 +5,7 @@ import { CLASS_RANK_INFINITE_SCROLL_BATCH_SIZE } from '../constants/class-rank-l
 import { resolveClassRankProgressVariant } from '../utils/resolve-class-rank-progress-variant';
 import { resolveClassRankVisualState } from '../utils/resolve-class-rank-visual-state';
 import ClassRankDetailContentProps from './types/class-rank-detail-content-props';
+import { surfaceVariantStyles } from '../../../../reusable-components/cards/styles/variant-card/variant-styles';
 import ClassDetail from '../../../../reusable-components/class/components/class-detail';
 import ClassSpecialtySummaryCard from '../../../../reusable-components/class-mastery/components/class-specialty-summary-card';
 import { resolveClassRankCardVariant } from '../../../../reusable-components/class-mastery/utils/resolve-class-rank-card-variant';
@@ -13,7 +14,6 @@ import { Alert } from 'ui/alerts/alert';
 import { AlertVariant } from 'ui/alerts/enums/alert-variant';
 import Button from 'ui/buttons/button';
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
-import { surfaceVariantStyles } from 'ui/cards/styles/variant-card/variant-styles';
 import { useProgressiveList } from 'ui/infinite-scroll/hooks/use-progressive-list';
 import InfiniteScroll from 'ui/infinite-scroll/infinite-scroll';
 import { ProgressBarSize } from 'ui/progress/enums/progress-bar-size';

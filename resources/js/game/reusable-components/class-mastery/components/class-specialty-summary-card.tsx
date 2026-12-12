@@ -1,10 +1,10 @@
 import clsx from 'clsx';
 import React, { ReactNode } from 'react';
 
+import { secondaryTextVariantStyles } from '../../cards/styles/variant-card/variant-styles';
 import ClassSpecialtySummaryCardProps from '../types/class-specialty-summary-card-props';
 import { resolveClassRankCardVariant } from '../utils/resolve-class-rank-card-variant';
 
-import { secondaryTextVariantStyles } from 'ui/cards/styles/variant-card/variant-styles';
 import VariantCard from 'ui/cards/variant-card';
 import { ProgressBarSize } from 'ui/progress/enums/progress-bar-size';
 import { ProgressBarVariant } from 'ui/progress/enums/progress-bar-variant';

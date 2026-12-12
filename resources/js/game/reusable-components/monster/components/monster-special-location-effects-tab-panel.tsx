@@ -1,13 +1,13 @@
 import React, { ReactNode } from 'react';
 
 import { useInfiniteScroll } from '../../../../utils/hooks/use-infinite-scroll';
+import { secondaryTextVariantStyles } from '../../cards/styles/variant-card/variant-styles';
 import { MonsterGemEffectContextDefinition } from '../api/definitions/monster-detail-definition';
 import MonsterSpecialLocationEffectsTabPanelProps from '../types/monster-special-location-effects-tab-panel-props';
 
 import { Alert } from 'ui/alerts/alert';
 import { AlertVariant } from 'ui/alerts/enums/alert-variant';
 import { CardVariant } from 'ui/cards/enums/variant-card-variant';
-import { secondaryTextVariantStyles } from 'ui/cards/styles/variant-card/variant-styles';
 import VariantCard from 'ui/cards/variant-card';
 import InfiniteScroll from 'ui/infinite-scroll/infinite-scroll';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';

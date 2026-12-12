@@ -1,15 +1,15 @@
 import clsx from 'clsx';
 import React, { ReactNode, useMemo } from 'react';
 
+import {
+  secondaryTextVariantStyles,
+  variantStyles,
+} from '../../cards/styles/variant-card/variant-styles';
 import PassiveSkillTreeNodeData from '../types/passive-skill-tree-node-data';
 import PassiveSkillTreeProps from '../types/passive-skill-tree-props';
 import { buildPassiveSkillTreeData } from '../utils/build-passive-skill-tree-data';
 
 import { CardVariant } from 'ui/cards/enums/variant-card-variant';
-import {
-  secondaryTextVariantStyles,
-  variantStyles,
-} from 'ui/cards/styles/variant-card/variant-styles';
 import TreeNodeDefinition from 'ui/tree/definitions/tree-node-definition';
 import TreeMobileMode from 'ui/tree/enums/tree-mobile-mode';
 import Tree from 'ui/tree/tree';

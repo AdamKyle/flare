@@ -1,11 +1,11 @@
 import React, { ReactNode } from 'react';
 
 import MapPlayerCardStatsProps from './types/map-player-card-stats-props';
+import { secondaryTextVariantStyles } from '../../../../../reusable-components/cards/styles/variant-card/variant-styles';
 
 import { formatNumberWithCommas } from 'game-utils/format-number';
 
 import { CardVariant } from 'ui/cards/enums/variant-card-variant';
-import { secondaryTextVariantStyles } from 'ui/cards/styles/variant-card/variant-styles';
 
 const MapPlayerCardStats = ({
   level,

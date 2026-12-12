@@ -1,17 +1,17 @@
 import clsx from 'clsx';
 import React, { ReactNode } from 'react';
 
+import VariantCardProps from './types/variant-card-props';
 import {
   baseStyles,
   interactiveBaseStyles,
-} from './styles/variant-card/base-styles';
+} from '../../game/reusable-components/cards/styles/variant-card/base-styles';
 import {
   interactiveVariantStyles,
   layoutVariantStyles,
   sizeVariantStyles,
   variantStyles,
-} from './styles/variant-card/variant-styles';
-import VariantCardProps from './types/variant-card-props';
+} from '../../game/reusable-components/cards/styles/variant-card/variant-styles';
 
 const VariantCard = ({
   variant,
