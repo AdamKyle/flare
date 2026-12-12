@@ -103,6 +103,7 @@ class LocationService
         $this->kingdomManagement($map);
 
         $lockedLocation = $this->getLockedLocation($character);
+        $mapType = $map->mapType();
 
         $locationData = [
             'map_url' => Storage::disk('maps')->url($character->map_url),
@@ -118,12 +119,12 @@ class LocationService
             'other_kingdoms' => $this->getEnemyKingdoms($character),
             'lockedLocationType' => $lockedLocation?->type,
             'is_event_based' => false,
-            'can_access_hell_forged_shop' => $map->mapType()->isHell(),
-            'can_access_purgatory_chains_shop' => $map->mapType()->isPurgatory(),
-            'can_access_twisted_earth_shop' => $map->mapType()->isTwistedMemories(),
-            'can_access_hell_forged' => $map->mapType()->isHell(),
-            'can_access_purgatory_chains' => $map->mapType()->isPurgatory(),
-            'can_access_twisted_memories' => $map->mapType()->isTwistedMemories(),
+            'can_access_hell_forged_shop' => $mapType->isHell(),
+            'can_access_purgatory_chains_shop' => $mapType->isPurgatory(),
+            'can_access_twisted_earth_shop' => $mapType->isTwistedMemories(),
+            'can_access_hell_forged' => $mapType->isHell(),
+            'can_access_purgatory_chains' => $mapType->isPurgatory(),
+            'can_access_twisted_memories' => $mapType->isTwistedMemories(),
         ];
 
         if ($includeLocationData) {
@@ -322,7 +323,7 @@ class LocationService
     {
         $kingdoms = $this->npcOwnedKingdomsQuery($character)->get();
 
-        return $kingdoms->map(fn (Kingdom $kingdom): array => $this->condensedKingdomTransformer->transform($kingdom))->all();
+        return $this->condenseKingdoms($kingdoms);
     }
 
     /**
@@ -339,6 +340,17 @@ class LocationService
             ->where('character_id', '!=', $character->id)
             ->get();
 
+        return $this->condenseKingdoms($kingdoms);
+    }
+
+    /**
+     * Transform the kingdoms into their condensed rows.
+     *
+     * @param Collection $kingdoms
+     * @return array
+     */
+    private function condenseKingdoms(Collection $kingdoms): array
+    {
         return $kingdoms->map(fn (Kingdom $kingdom): array => $this->condensedKingdomTransformer->transform($kingdom))->all();
     }
 
