@@ -8,6 +8,7 @@ use App\Flare\Models\Character;
 use App\Flare\Models\GuideQuest;
 use App\Flare\Models\InventorySlot;
 use App\Flare\Models\Item;
+use App\Game\GuideQuests\Values\GuideQuestRequirement;
 use Illuminate\Database\Eloquent\Builder;
 
 class CraftingGuideQuestRequirementService
@@ -189,7 +190,7 @@ class CraftingGuideQuestRequirementService
                 $quest->required_batch_crafting_hours,
             ));
 
-        return $completed ? 'required_batch_crafting_hours' : null;
+        return $completed ? GuideQuestRequirement::BATCH_CRAFTING_HOURS->value : null;
     }
 
     /**
@@ -204,7 +205,7 @@ class CraftingGuideQuestRequirementService
         $requirements = $quest->required_batch_crafted_items ?? [];
 
         return ! empty($requirements) && $this->hasRequiredBatchCraftedItems($character, $requirements)
-            ? 'required_batch_crafted_items'
+            ? GuideQuestRequirement::BATCH_CRAFTED_ITEMS->value
             : null;
     }
 

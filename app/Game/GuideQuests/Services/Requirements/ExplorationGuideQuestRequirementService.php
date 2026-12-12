@@ -7,6 +7,7 @@ use App\Flare\Models\DelveExploration;
 use App\Flare\Models\DelveLog;
 use App\Flare\Models\ExplorationLog;
 use App\Flare\Models\GuideQuest;
+use App\Game\GuideQuests\Values\GuideQuestRequirement;
 
 class ExplorationGuideQuestRequirementService
 {
@@ -46,7 +47,7 @@ class ExplorationGuideQuestRequirementService
         }
 
         return $delve->started_at->diffInHours($delve->completed_at) >= $quest->required_delve_survival_time
-            ? 'required_delve_survival_time'
+            ? GuideQuestRequirement::DELVE_SURVIVAL_TIME->value
             : null;
     }
 
@@ -68,7 +69,7 @@ class ExplorationGuideQuestRequirementService
             ->get()
             ->contains(fn (ExplorationLog $log): bool => $log->started_at->diffInMinutes($log->ended_at) >= $quest->required_exploration_hours * 60);
 
-        return $completed ? 'required_exploration_hours' : null;
+        return $completed ? GuideQuestRequirement::EXPLORATION_HOURS->value : null;
     }
 
     /**
@@ -96,7 +97,7 @@ class ExplorationGuideQuestRequirementService
             ->value('pack_size');
 
         return ! is_null($packSize) && $packSize >= $quest->required_delve_pack_size
-            ? 'required_delve_pack_size'
+            ? GuideQuestRequirement::DELVE_PACK_SIZE->value
             : null;
     }
 

@@ -4,6 +4,7 @@ namespace App\Game\GuideQuests\Services\Requirements;
 
 use App\Flare\Models\Character;
 use App\Flare\Models\GuideQuest;
+use App\Game\GuideQuests\Values\GuideQuestRequirement;
 use App\Game\Skills\Values\SkillTypeValue;
 use Exception;
 use Illuminate\Support\Facades\Log;
@@ -45,7 +46,7 @@ class SkillGuideQuestRequirementService
             && $skill->currently_training
             && abs($skill->xp_towards - $quest->required_training_xp_sacrifice) < 0.00001;
 
-        return $complete ? 'required_training_xp_sacrifice' : null;
+        return $complete ? GuideQuestRequirement::TRAINING_XP_SACRIFICE->value : null;
     }
 
     /**
@@ -59,7 +60,7 @@ class SkillGuideQuestRequirementService
     private function skill(Character $character, GuideQuest $quest, bool $primary): ?string
     {
         $skillAttribute = $primary ? 'required_skill' : 'required_secondary_skill';
-        $levelAttribute = $primary ? 'required_skill_level' : 'required_secondary_skill_level';
+        $levelAttribute = $primary ? GuideQuestRequirement::SKILL_LEVEL->value : GuideQuestRequirement::SECONDARY_SKILL_LEVEL->value;
 
         if (is_null($quest->{$skillAttribute})) {
             return null;
@@ -118,7 +119,7 @@ class SkillGuideQuestRequirementService
         })->first();
 
         return ! is_null($skill) && $skill->level >= $quest->required_skill_type_level
-            ? 'required_skill_type_level'
+            ? GuideQuestRequirement::SKILL_TYPE_LEVEL->value
             : null;
     }
 
@@ -135,6 +136,6 @@ class SkillGuideQuestRequirementService
             $query->where('type', SkillTypeValue::CRAFTING->value);
         })->where('level', '>=', $quest->required_skill_type_level)->first();
 
-        return is_null($skill) ? null : 'required_skill_type_level';
+        return is_null($skill) ? null : GuideQuestRequirement::SKILL_TYPE_LEVEL->value;
     }
 }

@@ -6,6 +6,7 @@ use App\Flare\Models\Character;
 use App\Flare\Models\GlobalEventGoal;
 use App\Flare\Models\GuideQuest;
 use App\Game\Events\Services\GlobalEventGoalEligibilityService;
+use App\Game\GuideQuests\Values\GuideQuestRequirement;
 
 class GlobalEventGuideQuestRequirementService
 {
@@ -55,7 +56,7 @@ class GlobalEventGuideQuestRequirementService
         $kills = $character->globalEventKills()->where('global_event_goal_id', $goal->id)->first()?->kills ?? 0;
 
         return $kills >= $guideQuest->required_event_goal_participation
-            ? 'required_event_goal_participation'
+            ? GuideQuestRequirement::EVENT_GOAL_PARTICIPATION->value
             : null;
     }
 
@@ -76,7 +77,7 @@ class GlobalEventGuideQuestRequirementService
         $crafts = $character->globalEventCrafts()->where('global_event_goal_id', $goal->id)->first()?->crafts ?? 0;
 
         return $crafts >= $guideQuest->required_event_goal_crafting_participation
-            ? 'required_event_goal_crafting_participation'
+            ? GuideQuestRequirement::EVENT_GOAL_CRAFTING_PARTICIPATION->value
             : null;
     }
 
@@ -97,7 +98,7 @@ class GlobalEventGuideQuestRequirementService
         $enchants = $character->globalEventEnchants()->where('global_event_goal_id', $goal->id)->first()?->enchants ?? 0;
 
         return $enchants >= $guideQuest->required_event_goal_enchanting_participation
-            ? 'required_event_goal_enchanting_participation'
+            ? GuideQuestRequirement::EVENT_GOAL_ENCHANTING_PARTICIPATION->value
             : null;
     }
 

@@ -5,6 +5,7 @@ namespace App\Game\GuideQuests\Services\Requirements;
 use App\Flare\Models\Character;
 use App\Flare\Models\GameBuilding;
 use App\Flare\Models\GuideQuest;
+use App\Game\GuideQuests\Values\GuideQuestRequirement;
 
 class KingdomGuideQuestRequirementService
 {
@@ -37,7 +38,7 @@ class KingdomGuideQuestRequirementService
     private function kingdomCount(Character $character, GuideQuest $quest): ?string
     {
         return ! is_null($quest->required_kingdoms) && $character->kingdoms->count() >= $quest->required_kingdoms
-            ? 'required_kingdoms'
+            ? GuideQuestRequirement::KINGDOMS->value
             : null;
     }
 
@@ -58,7 +59,7 @@ class KingdomGuideQuestRequirementService
             fn ($kingdom): bool => $kingdom->buildings->sum('level') >= $quest->required_kingdom_level,
         );
 
-        return $complete ? 'required_kingdom_level' : null;
+        return $complete ? GuideQuestRequirement::KINGDOM_LEVEL->value : null;
     }
 
     /**
@@ -75,7 +76,7 @@ class KingdomGuideQuestRequirementService
         }
 
         return $character->kingdoms->sum('gold_bars') >= $quest->required_gold_bars
-            ? 'required_gold_bars'
+            ? GuideQuestRequirement::GOLD_BARS->value
             : null;
     }
 
@@ -103,7 +104,7 @@ class KingdomGuideQuestRequirementService
                 ->where('level', '>=', $quest->required_kingdom_building_level);
         })->count();
 
-        return $count > 0 ? 'required_kingdom_building_level' : null;
+        return $count > 0 ? GuideQuestRequirement::KINGDOM_BUILDING_LEVEL->value : null;
     }
 
     /**
@@ -121,7 +122,7 @@ class KingdomGuideQuestRequirementService
 
         $totalUnits = $character->kingdoms->sum(fn ($kingdom) => $kingdom->units->sum('amount'));
 
-        return $totalUnits >= $quest->required_kingdom_units ? 'required_kingdom_units' : null;
+        return $totalUnits >= $quest->required_kingdom_units ? GuideQuestRequirement::KINGDOM_UNITS->value : null;
     }
 
     /**
@@ -140,7 +141,7 @@ class KingdomGuideQuestRequirementService
         $skill = $character->passiveSkills()->where('passive_skill_id', $quest->required_passive_skill)->first();
 
         return ! is_null($skill) && $skill->current_level >= $quest->required_passive_level
-            ? 'required_passive_level'
+            ? GuideQuestRequirement::PASSIVE_LEVEL->value
             : null;
     }
 }
