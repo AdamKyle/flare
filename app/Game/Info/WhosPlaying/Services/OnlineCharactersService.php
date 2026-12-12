@@ -191,7 +191,7 @@ class OnlineCharactersService implements OnlineCharactersQuery, OnlineMapPlayers
     private function onlinePageQuery(): Builder
     {
         return $this->latestOpenSessionsQuery()
-            ->with(['user.character.map.gameMap'])
+            ->with(['user.character.map.gameMap', 'user.character.currentAutomations'])
             ->orderBy('logged_in_at')
             ->orderBy('id');
     }
