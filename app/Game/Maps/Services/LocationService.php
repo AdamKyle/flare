@@ -118,7 +118,6 @@ class LocationService
             'npc_kingdoms' => $this->npcOwnedKingdomsQuery($character)->select('id', 'x_position', 'y_position', 'npc_owned', 'name')->get(),
             'other_kingdoms' => $this->getEnemyKingdoms($character),
             'lockedLocationType' => $lockedLocation?->type,
-            'is_event_based' => false,
             'can_access_hell_forged_shop' => $mapType->isHell(),
             'can_access_purgatory_chains_shop' => $mapType->isPurgatory(),
             'can_access_twisted_earth_shop' => $mapType->isTwistedMemories(),
