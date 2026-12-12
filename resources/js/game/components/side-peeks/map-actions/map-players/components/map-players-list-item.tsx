@@ -2,12 +2,11 @@ import React, { ReactNode } from 'react';
 
 import MapPlayerCardStats from './map-player-card-stats';
 import MapPlayersListItemProps from './types/map-players-list-item-props';
+import { CardVariant } from '../../../../../reusable-components/cards/enums/variant-card-variant';
+import VariantCard from '../../../../../reusable-components/cards/variant-card';
 import PresenceBadge from '../../../../../reusable-components/presence/presence-badge';
 import PresenceDot from '../../../../../reusable-components/presence/presence-dot';
 import { resolvePresenceStatus } from '../../../../../reusable-components/presence/utils/resolve-presence-status';
-
-import { CardVariant } from 'ui/cards/enums/variant-card-variant';
-import VariantCard from 'ui/cards/variant-card';
 
 const MapPlayersListItem = ({ player }: MapPlayersListItemProps): ReactNode => {
   const presenceStatus = resolvePresenceStatus(player.is_idle);

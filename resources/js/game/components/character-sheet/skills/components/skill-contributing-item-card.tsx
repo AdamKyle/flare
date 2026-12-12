@@ -1,6 +1,7 @@
 import React, { ReactNode, useId } from 'react';
 
 import SkillContributingItemCardProps from './types/skill-contributing-item-card-props';
+import VariantCard from '../../../../reusable-components/cards/variant-card';
 import { resolveItemCardVariant } from '../../../../reusable-components/item/utils/resolve-item-card-variant';
 import {
   resolveItemPositionLabel,
@@ -10,8 +11,6 @@ import { GuideTargets } from '../../../guide-quests/walkthrough/registry/guide-t
 import { SkillBonusItemSource } from '../enums/skill-bonus-item-source';
 import { buildSkillItemStyleShape } from '../utils/build-skill-item-style-shape';
 import { formatSkillPercentage } from '../utils/format-skill-percentage';
-
-import VariantCard from 'ui/cards/variant-card';
 
 const SkillContributingItemCard = ({
   item,

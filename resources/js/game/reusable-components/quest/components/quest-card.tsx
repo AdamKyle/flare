@@ -1,6 +1,8 @@
 import React, { ReactNode } from 'react';
 
+import { CardVariant } from '../../cards/enums/variant-card-variant';
 import { secondaryTextVariantStyles } from '../../cards/styles/variant-card/variant-styles';
+import VariantCard from '../../cards/variant-card';
 import {
   QUEST_TREE_STATE_ICON,
   QUEST_TREE_STATE_LABELS,
@@ -8,9 +10,6 @@ import {
 } from '../enums/quest-tree-state';
 import { QUEST_TREE_STATE_CARD_VARIANT } from '../styles/quest-tree-state-styles';
 import QuestCardProps from '../types/quest-card-props';
-
-import { CardVariant } from 'ui/cards/enums/variant-card-variant';
-import VariantCard from 'ui/cards/variant-card';
 
 const QuestCard = ({
   quest_id: questId,

@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import React, { ReactNode } from 'react';
 
 import CurrencyCacheUsableItemActionProps from './types/currency-cache-usable-item-action-props';
+import { CardVariant } from '../../../../../reusable-components/cards/enums/variant-card-variant';
 import { surfaceVariantStyles } from '../../../../../reusable-components/cards/styles/variant-card/variant-styles';
 import { CURRENCY_CACHE_TYPE_LABELS } from '../../../../../reusable-components/usable-item/enums/currency-cache-type-labels';
 
@@ -9,7 +10,6 @@ import { formatNumberWithCommas } from 'game-utils/format-number';
 
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
 import LoadingButton from 'ui/buttons/loading-button';
-import { CardVariant } from 'ui/cards/enums/variant-card-variant';
 
 const CurrencyCacheUsableItemAction = ({
   currency_cache_type: currencyCacheType,

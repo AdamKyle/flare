@@ -1,6 +1,6 @@
+import { CardVariant } from '../../cards/enums/variant-card-variant';
 import { QuestTreeState } from '../enums/quest-tree-state';
 
-import { CardVariant } from 'ui/cards/enums/variant-card-variant';
 import TreeColor from 'ui/tree/enums/tree-color';
 
 export const QUEST_TREE_STATE_CARD_VARIANT: Record<

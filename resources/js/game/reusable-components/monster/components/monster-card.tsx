@@ -1,11 +1,10 @@
 import React, { ReactNode } from 'react';
 
+import { CardVariant } from '../../cards/enums/variant-card-variant';
 import { secondaryTextVariantStyles } from '../../cards/styles/variant-card/variant-styles';
+import VariantCard from '../../cards/variant-card';
 import { isLocationType, LOCATION_TYPE_LABELS } from '../enums/location-type';
 import MonsterCardProps from '../types/monster-card-props';
-
-import { CardVariant } from 'ui/cards/enums/variant-card-variant';
-import VariantCard from 'ui/cards/variant-card';
 
 const resolveCategoryLabel = ({
   is_celestial_entity: isCelestialEntity,

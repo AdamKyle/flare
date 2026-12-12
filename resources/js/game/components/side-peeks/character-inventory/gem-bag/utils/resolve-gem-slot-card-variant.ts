@@ -1,8 +1,7 @@
 import { match } from 'ts-pattern';
 
 import CharacterGemBagSlotDefinition from '../../../../../api-definitions/gems/character-gem-bag-slot-definition';
-
-import { CardVariant } from 'ui/cards/enums/variant-card-variant';
+import { CardVariant } from '../../../../../reusable-components/cards/enums/variant-card-variant';
 
 export const resolveGemSlotCardVariant = (
   gem: CharacterGemBagSlotDefinition

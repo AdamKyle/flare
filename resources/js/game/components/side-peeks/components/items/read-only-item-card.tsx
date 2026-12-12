@@ -4,9 +4,8 @@ import React, { ReactNode } from 'react';
 import QuestItemOwnershipState from './enums/quest-item-ownership-state';
 import ReadOnlyItemCardDensity from './enums/read-only-item-card-density';
 import ReadOnlyItemCardProps from './types/read-only-item-card-props';
-
-import { CardVariant } from 'ui/cards/enums/variant-card-variant';
-import VariantCard from 'ui/cards/variant-card';
+import { CardVariant } from '../../../../reusable-components/cards/enums/variant-card-variant';
+import VariantCard from '../../../../reusable-components/cards/variant-card';
 
 /** No ownership badge renders when ownership_state is absent; absence never implies a negative ownership claim. */
 const ReadOnlyItemCard = ({

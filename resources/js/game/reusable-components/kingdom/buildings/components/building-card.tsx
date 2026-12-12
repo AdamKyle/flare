@@ -1,11 +1,10 @@
 import React, { ReactNode } from 'react';
 
+import { CardVariant } from '../../../cards/enums/variant-card-variant';
 import { secondaryTextVariantStyles } from '../../../cards/styles/variant-card/variant-styles';
+import VariantCard from '../../../cards/variant-card';
 import { isPositiveShowNumber } from '../../utils/show-detail-value';
 import BuildingCardProps from '../types/building-card-props';
-
-import { CardVariant } from 'ui/cards/enums/variant-card-variant';
-import VariantCard from 'ui/cards/variant-card';
 
 const BuildingCard = ({
   building_id: buildingId,

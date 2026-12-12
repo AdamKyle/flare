@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import React, { Fragment, ReactNode } from 'react';
 
 import AdminRolledGemCardProps from './types/admin-rolled-gem-card-props';
+import { CardVariant } from '../../../../game/reusable-components/cards/enums/variant-card-variant';
 import { surfaceVariantStyles } from '../../../../game/reusable-components/cards/styles/variant-card/variant-styles';
 import { gemTypeLabel } from '../../../../game/reusable-components/gems/enums/gem-type';
 import VisibleRolledGemGroup from '../types/visible-rolled-gem-group';
@@ -11,7 +12,6 @@ import { formatPercent } from 'game-utils/format-number';
 
 import Button from 'ui/buttons/button';
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
-import { CardVariant } from 'ui/cards/enums/variant-card-variant';
 import Dd from 'ui/dl/dd';
 import Dl from 'ui/dl/dl';
 import Dt from 'ui/dl/dt';

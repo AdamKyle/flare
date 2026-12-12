@@ -1,12 +1,11 @@
 import React, { ReactNode } from 'react';
 
 import NpcQuestRelationshipCardProps from './types/npc-quest-relationship-card-props';
+import { CardVariant } from '../../../game/reusable-components/cards/enums/variant-card-variant';
 import { secondaryTextVariantStyles } from '../../../game/reusable-components/cards/styles/variant-card/variant-styles';
+import VariantCard from '../../../game/reusable-components/cards/variant-card';
 import { questCardFocusRingStyles } from '../../../game/reusable-components/quest/styles/quest-card-styles';
 import { NpcQuestRelatedItemDefinition } from '../api/definitions/npc-quest-definition';
-
-import { CardVariant } from 'ui/cards/enums/variant-card-variant';
-import VariantCard from 'ui/cards/variant-card';
 
 const NpcQuestRelationshipCard = ({
   quest,

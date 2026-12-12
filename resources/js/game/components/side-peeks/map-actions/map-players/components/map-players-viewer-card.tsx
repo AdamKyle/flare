@@ -2,9 +2,8 @@ import React, { ReactNode } from 'react';
 
 import MapPlayerCardStats from './map-player-card-stats';
 import MapPlayersViewerCardProps from './types/map-players-viewer-card-props';
-
-import { CardVariant } from 'ui/cards/enums/variant-card-variant';
-import VariantCard from 'ui/cards/variant-card';
+import { CardVariant } from '../../../../../reusable-components/cards/enums/variant-card-variant';
+import VariantCard from '../../../../../reusable-components/cards/variant-card';
 
 const MapPlayersViewerCard = ({
   name,

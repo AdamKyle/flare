@@ -1,6 +1,7 @@
 import { match } from 'ts-pattern';
 
-import { CardVariant } from 'ui/cards/enums/variant-card-variant';
+import { CardVariant } from '../../cards/enums/variant-card-variant';
+
 import { ProgressBarVariant } from 'ui/progress/enums/progress-bar-variant';
 
 export const resolveClassRankCardVariant = (

@@ -2,14 +2,13 @@ import clsx from 'clsx';
 import React, { ReactNode } from 'react';
 
 import { resolveGemSlotCardVariant } from './utils/resolve-gem-slot-card-variant';
+import VariantCard from '../../../../reusable-components/cards/variant-card';
 import CharacterGemCompactSummary from '../../../../reusable-components/character-gem/character-gem-compact-summary';
 import {
   gemSlotFocusRingStyles,
   gemSlotTextColor,
 } from '../../../character-sheet/partials/character-inventory/styles/gem-slot-styles';
 import GemSlotProps from '../../../character-sheet/partials/character-inventory/types/gem-slot-props';
-
-import VariantCard from 'ui/cards/variant-card';
 
 const GemSlot = ({ gem_slot, on_view_gem }: GemSlotProps): ReactNode => {
   const itemColor = gemSlotTextColor(gem_slot);

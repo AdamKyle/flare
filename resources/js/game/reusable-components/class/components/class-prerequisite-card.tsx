@@ -1,10 +1,9 @@
 import React, { ReactNode } from 'react';
 
+import { CardVariant } from '../../cards/enums/variant-card-variant';
 import { secondaryTextVariantStyles } from '../../cards/styles/variant-card/variant-styles';
+import VariantCard from '../../cards/variant-card';
 import ClassPrerequisiteCardProps from '../types/class-prerequisite-card-props';
-
-import { CardVariant } from 'ui/cards/enums/variant-card-variant';
-import VariantCard from 'ui/cards/variant-card';
 
 const ClassPrerequisiteCard = ({
   id,

@@ -2,9 +2,8 @@ import React from 'react';
 
 import UsableItemProps from './types/usable-item-props';
 import UsableItemCardContent from './usable-item-card-content';
+import VariantCard from '../../../../reusable-components/cards/variant-card';
 import { resolveItemCardVariant } from '../../../../reusable-components/item/utils/resolve-item-card-variant';
-
-import VariantCard from 'ui/cards/variant-card';
 
 const UsableItem = ({ item, on_click }: UsableItemProps) => {
   const detailsId = 'usable-item-details-' + item.item_id;

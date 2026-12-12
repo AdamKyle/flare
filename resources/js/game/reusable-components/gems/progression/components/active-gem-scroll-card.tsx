@@ -3,6 +3,8 @@ import React, { ReactNode, useState } from 'react';
 import GemProfileStatusBadge from './gem-profile-status-badge';
 import GemScrollPicker from './gem-scroll-picker';
 import ActiveGemScrollCardProps from './types/active-gem-scroll-card-props';
+import { CardVariant } from '../../../cards/enums/variant-card-variant';
+import VariantCard from '../../../cards/variant-card';
 import ActiveGemScrollRowDefinition from '../api/definitions/active-gem-scroll-row-definition';
 import GemScrollFamily from '../types/gem-scroll-family';
 import { resolveGemScrollCurrencyLabel } from '../utils/gem-scroll-currency-label';
@@ -11,8 +13,6 @@ import { formatPercent } from 'game-utils/format-number';
 
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
 import LoadingButton from 'ui/buttons/loading-button';
-import { CardVariant } from 'ui/cards/enums/variant-card-variant';
-import VariantCard from 'ui/cards/variant-card';
 import Dd from 'ui/dl/dd';
 import Dl from 'ui/dl/dl';
 import Dt from 'ui/dl/dt';

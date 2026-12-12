@@ -2,8 +2,7 @@ import { match } from 'ts-pattern';
 
 import { BaseItemDetails } from '../../../api-definitions/items/base-item-details';
 import { InventoryItemTypes } from '../../../components/character-sheet/partials/character-inventory/enums/inventory-item-types';
-
-import { CardVariant } from 'ui/cards/enums/variant-card-variant';
+import { CardVariant } from '../../cards/enums/variant-card-variant';
 
 export const resolveItemCardVariant = (item: BaseItemDetails): CardVariant =>
   match(item)

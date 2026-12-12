@@ -1,11 +1,10 @@
 import React, { ReactNode } from 'react';
 
+import { CardVariant } from '../../../cards/enums/variant-card-variant';
 import { secondaryTextVariantStyles } from '../../../cards/styles/variant-card/variant-styles';
+import VariantCard from '../../../cards/variant-card';
 import { isPositiveShowNumber } from '../../utils/show-detail-value';
 import UnitCardProps from '../types/unit-card-props';
-
-import { CardVariant } from 'ui/cards/enums/variant-card-variant';
-import VariantCard from 'ui/cards/variant-card';
 
 const UnitCard = ({
   unit_id: unitId,

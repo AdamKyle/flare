@@ -2,9 +2,9 @@ import React, { ReactNode } from 'react';
 
 import GemProfileStatusBadge from './gem-profile-status-badge';
 import GemProgressHistoryRowCardProps from './types/gem-progress-history-row-card-props';
+import { CardVariant } from '../../../cards/enums/variant-card-variant';
+import VariantCard from '../../../cards/variant-card';
 
-import { CardVariant } from 'ui/cards/enums/variant-card-variant';
-import VariantCard from 'ui/cards/variant-card';
 import Dd from 'ui/dl/dd';
 import Dl from 'ui/dl/dl';
 import Dt from 'ui/dl/dt';
