@@ -25,7 +25,7 @@ class GuideQuestProgressCheckServiceTest extends TestCase
 
         Event::fake([ShowGuideQuestCompletedToast::class]);
 
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+        CharacterProgressChanged::dispatch($character->id);
 
         Event::assertDispatchedTimes(ShowGuideQuestCompletedToast::class, 1);
         Event::assertDispatched(
@@ -46,7 +46,7 @@ class GuideQuestProgressCheckServiceTest extends TestCase
 
         Event::fake([ShowGuideQuestCompletedToast::class]);
 
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+        CharacterProgressChanged::dispatch($character->id);
 
         Event::assertNotDispatched(ShowGuideQuestCompletedToast::class);
     }
@@ -61,7 +61,7 @@ class GuideQuestProgressCheckServiceTest extends TestCase
 
         Event::fake([ShowGuideQuestCompletedToast::class]);
 
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+        CharacterProgressChanged::dispatch($character->id);
 
         Event::assertNotDispatched(
             ShowGuideQuestCompletedToast::class,
@@ -73,7 +73,7 @@ class GuideQuestProgressCheckServiceTest extends TestCase
     {
         Event::fake([ShowGuideQuestCompletedToast::class]);
 
-        CharacterProgressChanged::dispatch(999999, 999999);
+        CharacterProgressChanged::dispatch(999999);
 
         Event::assertNotDispatched(ShowGuideQuestCompletedToast::class);
     }
@@ -89,7 +89,7 @@ class GuideQuestProgressCheckServiceTest extends TestCase
 
         Event::fake([ShowGuideQuestCompletedToast::class]);
 
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+        CharacterProgressChanged::dispatch($character->id);
 
         Event::assertNotDispatched(
             ShowGuideQuestCompletedToast::class,
@@ -109,7 +109,7 @@ class GuideQuestProgressCheckServiceTest extends TestCase
 
         Event::fake([ShowGuideQuestCompletedToast::class]);
 
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+        CharacterProgressChanged::dispatch($character->id);
 
         Event::assertDispatchedTimes(ShowGuideQuestCompletedToast::class, 1);
         Event::assertDispatched(
@@ -130,7 +130,7 @@ class GuideQuestProgressCheckServiceTest extends TestCase
 
         Event::fake([ShowGuideQuestCompletedToast::class]);
 
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+        CharacterProgressChanged::dispatch($character->id);
 
         Event::assertDispatchedTimes(ShowGuideQuestCompletedToast::class, 1);
         Event::assertDispatched(
@@ -151,7 +151,7 @@ class GuideQuestProgressCheckServiceTest extends TestCase
 
         Event::fake([ShowGuideQuestCompletedToast::class]);
 
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+        CharacterProgressChanged::dispatch($character->id);
 
         Event::assertDispatchedTimes(ShowGuideQuestCompletedToast::class, 1);
     }

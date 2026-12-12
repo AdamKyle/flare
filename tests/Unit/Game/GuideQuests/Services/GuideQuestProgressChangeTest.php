@@ -41,8 +41,8 @@ class GuideQuestProgressChangeTest extends TestCase
 
         Event::fake([ShowGuideQuestCompletedToast::class]);
 
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+        CharacterProgressChanged::dispatch($character->id);
+        CharacterProgressChanged::dispatch($character->id);
 
         $this->assertSame([true], Event::dispatched(ShowGuideQuestCompletedToast::class)->map(fn (array $arguments): bool => $arguments[0]->showQuestCompleted)->values()->all());
     }
@@ -54,8 +54,8 @@ class GuideQuestProgressChangeTest extends TestCase
 
         Event::fake([ShowGuideQuestCompletedToast::class]);
 
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+        CharacterProgressChanged::dispatch($character->id);
+        CharacterProgressChanged::dispatch($character->id);
 
         $this->assertSame([false], Event::dispatched(ShowGuideQuestCompletedToast::class)->map(fn (array $arguments): bool => $arguments[0]->showQuestCompleted)->values()->all());
     }
@@ -67,11 +67,11 @@ class GuideQuestProgressChangeTest extends TestCase
 
         Event::fake([ShowGuideQuestCompletedToast::class]);
 
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+        CharacterProgressChanged::dispatch($character->id);
 
         $this->characterFactory->updateCharacter(['level' => 5]);
 
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+        CharacterProgressChanged::dispatch($character->id);
 
         $this->assertSame([false, false], Event::dispatched(ShowGuideQuestCompletedToast::class)->map(fn (array $arguments): bool => $arguments[0]->showQuestCompleted)->values()->all());
     }
@@ -84,14 +84,14 @@ class GuideQuestProgressChangeTest extends TestCase
 
         Event::fake([ShowGuideQuestCompletedToast::class]);
 
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+        CharacterProgressChanged::dispatch($character->id);
 
         $this->createQuestsCompleted([
             'character_id' => $character->id,
             'guide_quest_id' => $readyQuest->id,
         ]);
 
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+        CharacterProgressChanged::dispatch($character->id);
 
         $this->assertSame([true, false], Event::dispatched(ShowGuideQuestCompletedToast::class)->map(fn (array $arguments): bool => $arguments[0]->showQuestCompleted)->values()->all());
     }
@@ -108,8 +108,8 @@ class GuideQuestProgressChangeTest extends TestCase
 
         Event::fake([ShowGuideQuestCompletedToast::class]);
 
-        CharacterProgressChanged::dispatch($first->id, $first->user_id);
-        CharacterProgressChanged::dispatch($second->id, $second->user_id);
+        CharacterProgressChanged::dispatch($first->id);
+        CharacterProgressChanged::dispatch($second->id);
 
         $this->assertSame(
             ['private-guide-quest-completed-toast-'.$first->user_id, 'private-guide-quest-completed-toast-'.$second->user_id],
@@ -125,11 +125,11 @@ class GuideQuestProgressChangeTest extends TestCase
 
         Event::fake([ShowGuideQuestCompletedToast::class]);
 
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+        CharacterProgressChanged::dispatch($character->id);
 
         $this->characterFactory->updateCharacter(['level' => 5]);
 
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+        CharacterProgressChanged::dispatch($character->id);
 
         $this->assertSame([false, false], Event::dispatched(ShowGuideQuestCompletedToast::class)->map(fn (array $arguments): bool => $arguments[0]->showQuestCompleted)->values()->all());
     }
@@ -143,11 +143,11 @@ class GuideQuestProgressChangeTest extends TestCase
 
         Event::fake([ShowGuideQuestCompletedToast::class]);
 
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+        CharacterProgressChanged::dispatch($character->id);
 
         $this->travel(1)->days();
 
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+        CharacterProgressChanged::dispatch($character->id);
 
         $this->assertSame([false, false], Event::dispatched(ShowGuideQuestCompletedToast::class)->map(fn (array $arguments): bool => $arguments[0]->showQuestCompleted)->values()->all());
     }
@@ -161,11 +161,11 @@ class GuideQuestProgressChangeTest extends TestCase
 
         Event::fake([ShowGuideQuestCompletedToast::class]);
 
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+        CharacterProgressChanged::dispatch($character->id);
 
         $this->travel(86399)->seconds();
 
-        CharacterProgressChanged::dispatch($character->id, $character->user_id);
+        CharacterProgressChanged::dispatch($character->id);
 
         $this->assertSame([false], Event::dispatched(ShowGuideQuestCompletedToast::class)->map(fn (array $arguments): bool => $arguments[0]->showQuestCompleted)->values()->all());
     }

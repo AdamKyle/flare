@@ -45,8 +45,8 @@ class GuideQuestProgressSnapshotTest extends TestCase
 
     public function test_a_character_without_a_current_guide_quest_gets_one_clearing_toast(): void
     {
-        CharacterProgressChanged::dispatch($this->character->id, $this->character->user_id);
-        CharacterProgressChanged::dispatch($this->character->id, $this->character->user_id);
+        CharacterProgressChanged::dispatch($this->character->id);
+        CharacterProgressChanged::dispatch($this->character->id);
 
         $this->assertSame([false], Event::dispatched(ShowGuideQuestCompletedToast::class)->map(fn (array $arguments): bool => $arguments[0]->showQuestCompleted)->values()->all());
     }
@@ -56,14 +56,14 @@ class GuideQuestProgressSnapshotTest extends TestCase
         $readyQuest = $this->createGuideQuest(['required_level' => 1]);
         $this->createGuideQuest(['required_level' => 1, 'parent_id' => $readyQuest->id]);
 
-        CharacterProgressChanged::dispatch($this->character->id, $this->character->user_id);
+        CharacterProgressChanged::dispatch($this->character->id);
 
         $this->createQuestsCompleted([
             'character_id' => $this->character->id,
             'guide_quest_id' => $readyQuest->id,
         ]);
 
-        CharacterProgressChanged::dispatch($this->character->id, $this->character->user_id);
+        CharacterProgressChanged::dispatch($this->character->id);
 
         $this->assertSame([true, true], Event::dispatched(ShowGuideQuestCompletedToast::class)->map(fn (array $arguments): bool => $arguments[0]->showQuestCompleted)->values()->all());
     }
@@ -78,7 +78,7 @@ class GuideQuestProgressSnapshotTest extends TestCase
             ],
         ]);
 
-        CharacterProgressChanged::dispatch($this->character->id, $this->character->user_id);
+        CharacterProgressChanged::dispatch($this->character->id);
 
         $this->createBatchCrafting([
             'character_id' => $this->character->id,
@@ -87,7 +87,7 @@ class GuideQuestProgressSnapshotTest extends TestCase
             'completed_at' => null,
         ]);
 
-        CharacterProgressChanged::dispatch($this->character->id, $this->character->user_id);
+        CharacterProgressChanged::dispatch($this->character->id);
 
         $this->assertSame([true, false], Event::dispatched(ShowGuideQuestCompletedToast::class)->map(fn (array $arguments): bool => $arguments[0]->showQuestCompleted)->values()->all());
     }
@@ -102,11 +102,11 @@ class GuideQuestProgressSnapshotTest extends TestCase
             ],
         ]);
 
-        CharacterProgressChanged::dispatch($this->character->id, $this->character->user_id);
+        CharacterProgressChanged::dispatch($this->character->id);
 
         $this->characterFactory->inventoryManagement()->giveItem($item);
 
-        CharacterProgressChanged::dispatch($this->character->id, $this->character->user_id);
+        CharacterProgressChanged::dispatch($this->character->id);
 
         $this->assertSame([false, false], Event::dispatched(ShowGuideQuestCompletedToast::class)->map(fn (array $arguments): bool => $arguments[0]->showQuestCompleted)->values()->all());
     }
