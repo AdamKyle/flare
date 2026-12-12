@@ -43,6 +43,14 @@
   @apply text-wisp-pink-700 dark:text-wisp-pink-500;
 }
 
+.cosmic-item {
+  @apply text-cosmic-colors-700 dark:text-cosmic-colors-500;
+}
+
+.currency-cache-item {
+  @apply text-ferra-700 dark:text-ferra-400;
+}
+
 .mythic-unique {
   @apply text-amber-600 dark:text-amber-500;
 }
