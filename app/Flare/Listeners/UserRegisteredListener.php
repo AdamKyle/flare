@@ -6,7 +6,6 @@ use App\Admin\Events\AdminStatisticsDashboardUpdated;
 use App\Flare\Events\UpdateSiteStatisticsChart;
 use App\Flare\Models\User;
 use App\Flare\Models\UserSiteAccessStatistics;
-use App\Game\Core\Events\WhosPlayingStatisticsUpdated;
 use Carbon\Carbon;
 use Illuminate\Auth\Events\Registered;
 
@@ -33,13 +32,11 @@ class UserRegisteredListener
 
             if (is_null($adminUser)) {
                 broadcast(new AdminStatisticsDashboardUpdated());
-                broadcast(new WhosPlayingStatisticsUpdated());
 
                 return;
             }
 
             broadcast(new AdminStatisticsDashboardUpdated());
-            broadcast(new WhosPlayingStatisticsUpdated());
 
             return broadcast(new UpdateSiteStatisticsChart($adminUser));
         }
@@ -85,13 +82,11 @@ class UserRegisteredListener
 
         if (is_null($adminUser)) {
             broadcast(new AdminStatisticsDashboardUpdated());
-            broadcast(new WhosPlayingStatisticsUpdated());
 
             return;
         }
 
         broadcast(new AdminStatisticsDashboardUpdated());
-        broadcast(new WhosPlayingStatisticsUpdated());
 
         return broadcast(new UpdateSiteStatisticsChart($adminUser));
     }
