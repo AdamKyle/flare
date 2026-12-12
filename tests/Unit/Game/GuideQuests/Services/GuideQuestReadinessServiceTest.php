@@ -5,7 +5,7 @@ namespace Tests\Unit\Game\GuideQuests\Services;
 use App\Game\GuideQuests\Services\GuideQuestReadinessService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Setup\Character\CharacterFactory;
-use Tests\Setup\GuideQuest\GuideQuestServiceFactory;
+use Tests\Setup\FactionLoyalty\FactionLoyaltyFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateBatchCrafting;
 use Tests\Traits\CreateCharacterAutomation;
@@ -26,7 +26,7 @@ class GuideQuestReadinessServiceTest extends TestCase
     {
         parent::setUp();
 
-        $this->service = new GuideQuestReadinessService((new GuideQuestServiceFactory)->buildRequirements());
+        $this->service = resolve(GuideQuestReadinessService::class);
         $this->character = (new CharacterFactory)->createBaseCharacter();
     }
 
@@ -129,6 +129,28 @@ class GuideQuestReadinessServiceTest extends TestCase
         ]);
 
         $this->assertFalse($this->service->canHandIn($character, $quest));
+    }
+
+    public function test_being_pledged_to_a_faction_allows_hand_in(): void
+    {
+        $character = (new FactionLoyaltyFactory)->setUp($this->character->givePlayerLocation()->getCharacter())->getCharacter();
+        $quest = $this->createGuideQuest([
+            'required_level' => 1,
+            'must_be_pledged_to_faction' => true,
+        ]);
+
+        $this->assertTrue($this->service->canHandIn($character, $quest));
+    }
+
+    public function test_assisting_an_npc_allows_hand_in(): void
+    {
+        $character = (new FactionLoyaltyFactory)->setUp($this->character->givePlayerLocation()->getCharacter())->getCharacter();
+        $quest = $this->createGuideQuest([
+            'required_level' => 1,
+            'must_be_assisting_npc' => true,
+        ]);
+
+        $this->assertTrue($this->service->canHandIn($character, $quest));
     }
 
     public function test_not_assisting_an_npc_blocks_hand_in_when_every_other_requirement_is_met(): void
