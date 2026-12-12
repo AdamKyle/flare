@@ -340,6 +340,31 @@ class OnlineCharactersServiceTest extends TestCase
         $this->assertSame(1, $counts[$labyrinth->id]);
     }
 
+    public function test_leaves_a_user_without_a_character_out_of_the_map_counts(): void
+    {
+        config(['session.lifetime' => 60]);
+
+        $surface = $this->createGameMap(['default' => true]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $surface)->getCharacter();
+        $user = $this->createUser();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+        $this->createUserLoginDuration([
+            'user_id' => $user->id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+
+        $counts = resolve(OnlineCharactersService::class)->countOnlineByMap();
+
+        $this->assertSame([$surface->id => 1], $counts);
+    }
+
     public function test_counts_a_character_with_two_open_sessions_once(): void
     {
         config(['session.lifetime' => 60]);

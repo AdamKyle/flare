@@ -9,11 +9,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateGameMap;
+use Tests\Traits\CreateUser;
 use Tests\Traits\CreateUserLoginDuration;
 
 class OnlineMapPlayersQueryTest extends TestCase
 {
-    use CreateGameMap, CreateUserLoginDuration, RefreshDatabase;
+    use CreateGameMap, CreateUser, CreateUserLoginDuration, RefreshDatabase;
 
     private ?OnlineMapPlayersQuery $query = null;
 
@@ -55,6 +56,22 @@ class OnlineMapPlayersQueryTest extends TestCase
         $page = $this->query->players($this->surface->id, $this->viewer->id);
 
         $this->assertSame(['Ayla', 12, 5, 7], [$page->players[0]->name, $page->players[0]->level, $page->players[0]->x, $page->players[0]->y]);
+    }
+
+    public function test_leaves_out_a_user_without_a_character(): void
+    {
+        $user = $this->createUser();
+        $this->createUserLoginDuration([
+            'user_id' => $user->id,
+            'logged_in_at' => '2026-01-01 11:00:00',
+            'last_heart_beat' => '2026-01-01 11:55:00',
+            'last_activity' => '2026-01-01 11:55:00',
+        ]);
+
+        $page = $this->query->players($this->surface->id, $this->viewer->id);
+
+        $this->assertSame([], $page->players);
+        $this->assertSame(0, $page->total);
     }
 
     public function test_leaves_out_an_online_player_on_another_map(): void
