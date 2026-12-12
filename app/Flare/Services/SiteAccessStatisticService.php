@@ -130,8 +130,7 @@ class SiteAccessStatisticService
     {
         return match ($this->daysPast) {
             0 => Carbon::today()->startOfDay(),
-            7, 14 => Carbon::now()->subDays($this->daysPast)->startOfDay(),
-            31 => Carbon::today()->subMonth(),
+            7, 14, 31 => Carbon::now()->subDays($this->daysPast)->startOfDay(),
             default => Carbon::today(),
         };
     }

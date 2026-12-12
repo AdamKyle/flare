@@ -4,6 +4,7 @@ namespace App\Game\Info\WhosPlaying\Services;
 
 use App\Flare\Models\User;
 use App\Flare\Models\UserLoginDuration;
+use App\Game\Info\WhosPlaying\Values\WhosPlayingPeriod;
 use Illuminate\Database\Eloquent\Builder;
 
 class WhosPlayingSummaryService
@@ -39,7 +40,7 @@ class WhosPlayingSummaryService
         return [
             'today' => $query->clone()->where($column, '>=', now()->startOfDay())->count(),
             'last_hour' => $query->clone()->where($column, '>=', now()->subHour())->count(),
-            'last_month' => $query->clone()->where($column, '>=', now()->subMonth())->count(),
+            'last_month' => $query->clone()->where($column, '>=', now()->subDays(WhosPlayingPeriod::LAST_MONTH->value))->count(),
             'last_year' => $query->clone()->where($column, '>=', now()->subYear())->count(),
         ];
     }
