@@ -9,16 +9,18 @@ use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateGuideQuest;
+use Tests\Traits\CreateUserLoginDuration;
 use Tests\Traits\CreateUserSession;
 
 class QueueOnlineGuideQuestChecksListenerTest extends TestCase
 {
-    use CreateGuideQuest, CreateUserSession, RefreshDatabase;
+    use CreateGuideQuest, CreateUserLoginDuration, CreateUserSession, RefreshDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
 
+        config(['session.lifetime' => 60]);
         $this->createGuideQuest(['required_level' => 1]);
 
         Event::fake([ShowGuideQuestCompletedToast::class]);
@@ -32,6 +34,7 @@ class QueueOnlineGuideQuestChecksListenerTest extends TestCase
             ->givePlayerLocation()
             ->getCharacter();
         $this->createUserSession($character->user);
+        $this->createUserLoginDuration(['user_id' => $character->user_id, 'logged_in_at' => now()->subHour(), 'last_heart_beat' => now()->subMinutes(5), 'last_activity' => now()->subMinutes(5)]);
 
         GameProgressionChanged::dispatch();
 
@@ -61,6 +64,7 @@ class QueueOnlineGuideQuestChecksListenerTest extends TestCase
             ->givePlayerLocation()
             ->getCharacter();
         $this->createUserSession($character->user);
+        $this->createUserLoginDuration(['user_id' => $character->user_id, 'logged_in_at' => now()->subHour(), 'last_heart_beat' => now()->subMinutes(5), 'last_activity' => now()->subMinutes(5)]);
 
         GameProgressionChanged::dispatch();
 
@@ -81,6 +85,8 @@ class QueueOnlineGuideQuestChecksListenerTest extends TestCase
             ->getCharacter();
         $this->createUserSession($first->user);
         $this->createUserSession($second->user);
+        $this->createUserLoginDuration(['user_id' => $first->user_id, 'logged_in_at' => now()->subHour(), 'last_heart_beat' => now()->subMinutes(5), 'last_activity' => now()->subMinutes(5)]);
+        $this->createUserLoginDuration(['user_id' => $second->user_id, 'logged_in_at' => now()->subHour(), 'last_heart_beat' => now()->subMinutes(5), 'last_activity' => now()->subMinutes(5)]);
 
         GameProgressionChanged::dispatch();
 
