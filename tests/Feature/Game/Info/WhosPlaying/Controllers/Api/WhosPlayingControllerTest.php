@@ -3,15 +3,17 @@
 namespace Tests\Feature\Game\Info\WhosPlaying\Controllers\Api;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
+use Tests\Traits\CreateCharacterAutomation;
 use Tests\Traits\CreateUser;
 use Tests\Traits\CreateUserLoginDuration;
 
 class WhosPlayingControllerTest extends TestCase
 {
-    use CreateUser, CreateUserLoginDuration, RefreshDatabase;
+    use CreateCharacterAutomation, CreateUser, CreateUserLoginDuration, RefreshDatabase;
 
     public function test_returns_the_summary_to_a_visitor_who_is_not_logged_in(): void
     {
@@ -63,6 +65,35 @@ class WhosPlayingControllerTest extends TestCase
         $response->assertJsonCount(1, 'data');
         $response->assertJsonPath('data.0.name', $character->name);
         $response->assertJsonPath('data.0.duration', 3600);
+    }
+
+    public function test_reads_the_automations_of_the_characters_online_in_one_query(): void
+    {
+        $this->travelTo('2026-01-01 12:00:00');
+
+        foreach (range(1, 3) as $position) {
+            $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+            $this->createCharacterAutomation(['character_id' => $character->id]);
+            $this->createUserLoginDuration([
+                'user_id' => $character->user_id,
+                'logged_in_at' => '2026-01-01 11:00:00',
+                'last_heart_beat' => '2026-01-01 11:55:00',
+                'last_activity' => '2026-01-01 11:55:00',
+            ]);
+        }
+
+        DB::enableQueryLog();
+
+        $response = $this->getJson('/api/information/whos-playing/characters');
+
+        $queries = DB::getQueryLog();
+        DB::disableQueryLog();
+
+        $automationQueries = collect($queries)->filter(fn (array $query): bool => str_contains($query['query'], 'from `character_automations`'));
+
+        $response->assertOk();
+        $this->assertSame([true, true, true], array_column($response->json('data'), 'currently_exploring'));
+        $this->assertCount(1, $automationQueries);
     }
 
     public function test_pages_ten_characters_at_a_time_by_default(): void
