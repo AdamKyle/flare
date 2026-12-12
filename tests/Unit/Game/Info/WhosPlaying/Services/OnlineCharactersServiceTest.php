@@ -272,6 +272,42 @@ class OnlineCharactersServiceTest extends TestCase
         $this->assertSame('2026-01-01 09:15:00', $page->items()[0]->last_activity->toDateTimeString());
     }
 
+    public function test_lists_a_session_from_exactly_thirty_one_days_ago_in_the_last_month(): void
+    {
+        $this->travelTo('2026-03-01 12:00:00');
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-29 12:00:00',
+            'logged_out_at' => '2026-01-29 12:10:00',
+            'last_heart_beat' => '2026-01-29 12:10:00',
+            'last_activity' => '2026-01-29 12:10:00',
+            'duration_in_seconds' => 600,
+        ]);
+
+        $page = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::LAST_MONTH, 10, 1);
+
+        $this->assertSame(1, $page->total());
+    }
+
+    public function test_leaves_out_a_session_from_one_second_before_thirty_one_days_ago_in_the_last_month(): void
+    {
+        $this->travelTo('2026-03-01 12:00:00');
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createUserLoginDuration([
+            'user_id' => $character->user_id,
+            'logged_in_at' => '2026-01-29 11:59:59',
+            'logged_out_at' => '2026-01-29 12:09:59',
+            'last_heart_beat' => '2026-01-29 12:09:59',
+            'last_activity' => '2026-01-29 12:09:59',
+            'duration_in_seconds' => 600,
+        ]);
+
+        $page = resolve(OnlineCharactersService::class)->paginate(WhosPlayingPeriod::LAST_MONTH, 10, 1);
+
+        $this->assertSame(0, $page->total());
+    }
+
     public function test_excludes_a_user_without_a_character_from_who_played(): void
     {
         $user = $this->createUser();
