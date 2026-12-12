@@ -9,7 +9,6 @@ use App\Game\Messages\Services\PublicEntityCommand;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
-use Tests\Setup\Maps\PctServiceFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateCelestials;
 use Tests\Traits\CreateItem;
@@ -29,7 +28,7 @@ class PublicEntityCommandTest extends TestCase
         parent::setUp();
 
         $this->character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation();
-        $this->publicEntityCommand = new PublicEntityCommand((new PctServiceFactory)->build());
+        $this->publicEntityCommand = resolve(PublicEntityCommand::class);
     }
 
     protected function tearDown(): void
@@ -42,7 +41,7 @@ class PublicEntityCommandTest extends TestCase
 
     public function test_bail_when_no_character_set()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $this->publicEntityCommand->usPCCommand();
 
@@ -51,7 +50,7 @@ class PublicEntityCommandTest extends TestCase
 
     public function test_no_celestials()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -64,7 +63,7 @@ class PublicEntityCommandTest extends TestCase
 
     public function test_use_pc_command()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -91,7 +90,7 @@ class PublicEntityCommandTest extends TestCase
 
     public function test_bail_when_no_character_set_for_pct_command()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $this->publicEntityCommand->usePCTCommand();
 
@@ -100,7 +99,7 @@ class PublicEntityCommandTest extends TestCase
 
     public function test_error_out_when_invalid_quest_item_given()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->inventoryManagement()->giveItem($this->createItem([
             'type' => 'quest',
@@ -116,7 +115,7 @@ class PublicEntityCommandTest extends TestCase
 
     public function test_bail_when_you_dont_have_the_quest_item_for_p_ct()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -129,7 +128,7 @@ class PublicEntityCommandTest extends TestCase
 
     public function test_bail_when_no_celestials()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->inventoryManagement()->giveItem($this->createItem([
             'type' => 'quest',
@@ -145,7 +144,7 @@ class PublicEntityCommandTest extends TestCase
 
     public function test_pct_does_not_move_when_character_cannot_move()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->inventoryManagement()->giveItem($this->createItem([
             'type' => 'quest',
@@ -155,15 +154,15 @@ class PublicEntityCommandTest extends TestCase
             'can_move' => false,
             'can_move_again_at' => now()->addMinute(),
         ]);
-        $x = $character->map->character_position_x;
-        $y = $character->map->character_position_y;
+        $positionX = $character->map->character_position_x;
+        $positionY = $character->map->character_position_y;
 
         $this->createCelestialFight([
             'monster_id' => $this->createMonster()->id,
             'character_id' => $character->id,
             'conjured_at' => now(),
-            'x_position' => $x + 1,
-            'y_position' => $y + 1,
+            'x_position' => $positionX + 1,
+            'y_position' => $positionY + 1,
             'damaged_kingdom' => false,
             'stole_treasury' => false,
             'weakened_morale' => false,
@@ -177,7 +176,7 @@ class PublicEntityCommandTest extends TestCase
         Event::assertDispatched(function (ServerMessageEvent $event) {
             return $event->message === 'Sorry child, you are exhausted from your last move, wait for the timer';
         });
-        $this->assertSame($x, $character->map->refresh()->character_position_x);
-        $this->assertSame($y, $character->map->refresh()->character_position_y);
+        $this->assertSame($positionX, $character->map->refresh()->character_position_x);
+        $this->assertSame($positionY, $character->map->refresh()->character_position_y);
     }
 }

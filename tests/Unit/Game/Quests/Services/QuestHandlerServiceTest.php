@@ -28,7 +28,6 @@ use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use RuntimeException;
 use Tests\Setup\Character\CharacterFactory;
-use Tests\Setup\Quests\QuestHandlerServiceFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateEvent;
 use Tests\Traits\CreateFactionLoyalty;
@@ -750,7 +749,10 @@ class QuestHandlerServiceTest extends TestCase
         $mapTileValue->shouldReceive('setUp')->andReturnSelf();
         $mapTileValue->shouldReceive('canWalk')->andReturn(true);
 
-        $service = (new QuestHandlerServiceFactory)->build($canTravelToMap, $mapTileValue);
+        $this->app->instance(CanTravelToMap::class, $canTravelToMap);
+        $this->app->instance(MapTileValue::class, $mapTileValue);
+
+        $service = resolve(QuestHandlerService::class);
 
         $service->moveCharacter($character, $npc);
 
@@ -778,7 +780,10 @@ class QuestHandlerServiceTest extends TestCase
         $mapTileValue->shouldReceive('setUp')->andReturnSelf();
         $mapTileValue->shouldReceive('canWalk')->andReturn(true);
 
-        $service = (new QuestHandlerServiceFactory)->build($canTravelToMap, $mapTileValue);
+        $this->app->instance(CanTravelToMap::class, $canTravelToMap);
+        $this->app->instance(MapTileValue::class, $mapTileValue);
+
+        $service = resolve(QuestHandlerService::class);
 
         $service->moveCharacter($character, $npc);
 
@@ -804,7 +809,9 @@ class QuestHandlerServiceTest extends TestCase
         $mapTileValue->shouldReceive('setUp')->once()->andReturnSelf();
         $mapTileValue->shouldReceive('canWalk')->once()->andReturn(true);
 
-        $service = (new QuestHandlerServiceFactory)->build(Mockery::mock(CanTravelToMap::class), $mapTileValue);
+        $this->app->instance(MapTileValue::class, $mapTileValue);
+
+        $service = resolve(QuestHandlerService::class);
 
         $service->moveCharacter($character, $npc);
 

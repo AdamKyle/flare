@@ -6,10 +6,10 @@ use App\Flare\Models\Character;
 use App\Flare\Models\GameMap;
 use App\Game\Character\CharacterSheet\Events\UpdateCharacterBaseDetailsBroadcastEvent;
 use App\Game\Core\Events\WhosPlayingStatisticsUpdated;
+use App\Game\Maps\Services\TraverseService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
-use Tests\Setup\Maps\TraverseServiceFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateGameMap;
 
@@ -47,7 +47,7 @@ class TraverseServiceTest extends TestCase
 
         $newGameMap = $this->newGameMap;
 
-        (new TraverseServiceFactory)->build()->updateActions($newGameMap->id, $this->character, $this->oldGameMap);
+        resolve(TraverseService::class)->updateActions($newGameMap->id, $this->character, $this->oldGameMap);
 
         Event::assertDispatched(UpdateCharacterBaseDetailsBroadcastEvent::class, function (UpdateCharacterBaseDetailsBroadcastEvent $event) use ($newGameMap) {
             return $event->character['game_map_id'] === $newGameMap->id && $event->character['map_name'] === $newGameMap->name;
@@ -58,7 +58,7 @@ class TraverseServiceTest extends TestCase
     {
         Event::fake([WhosPlayingStatisticsUpdated::class]);
 
-        (new TraverseServiceFactory)->build()->updateActions($this->newGameMap->id, $this->character, $this->oldGameMap);
+        resolve(TraverseService::class)->updateActions($this->newGameMap->id, $this->character, $this->oldGameMap);
 
         Event::assertDispatchedTimes(WhosPlayingStatisticsUpdated::class, 1);
     }
