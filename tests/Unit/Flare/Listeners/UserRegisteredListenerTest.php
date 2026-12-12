@@ -19,6 +19,36 @@ class UserRegisteredListenerTest extends TestCase
 {
     use CreateRole, CreateUser, CreateUserSiteAccessStatistics, RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
+    }
+
+    public function test_same_day_with_an_already_recorded_user_id_still_broadcasts_the_admin_dashboard_update(): void
+    {
+        $user = $this->createUser();
+        $this->createUserSiteAccessStatistics(['amount_signed_in' => 3, 'amount_registered' => 1, 'invalid_ips' => ['1.1.1.1'], 'invalid_user_ids' => [$user->id]]);
+
+        resolve(UserRegisteredListener::class)->handle(new Registered($user));
+
+        Event::assertDispatchedTimes(AdminStatisticsDashboardUpdated::class, 1);
+    }
+
+    public function test_new_day_record_broadcasts_the_chart_when_an_admin_exists(): void
+    {
+        $this->createAdminRole();
+        $admin = $this->createUser();
+        $admin->assignRole('Admin');
+        $this->createUserSiteAccessStatistics(['amount_signed_in' => 3, 'amount_registered' => 5, 'invalid_ips' => ['1.1.1.1'], 'invalid_user_ids' => [99], 'created_at' => now()->subDays(2)]);
+        $user = $this->createUser();
+
+        resolve(UserRegisteredListener::class)->handle(new Registered($user));
+
+        Event::assertDispatched(UpdateSiteStatisticsChart::class);
+    }
+
     public function test_first_registration_record_broadcasts_the_site_statistics_chart_when_an_admin_exists(): void
     {
         $this->createAdminRole();
@@ -26,9 +56,7 @@ class UserRegisteredListenerTest extends TestCase
         $admin->assignRole('Admin');
         $user = $this->createUser();
 
-        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
-
-        (new UserRegisteredListener())->handle(new Registered($user));
+        resolve(UserRegisteredListener::class)->handle(new Registered($user));
 
         $this->assertSame(1, UserSiteAccessStatistics::count());
         Event::assertDispatched(UpdateSiteStatisticsChart::class);
@@ -38,9 +66,7 @@ class UserRegisteredListenerTest extends TestCase
     {
         $user = $this->createUser();
 
-        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
-
-        (new UserRegisteredListener())->handle(new Registered($user));
+        resolve(UserRegisteredListener::class)->handle(new Registered($user));
 
         $this->assertSame(1, UserSiteAccessStatistics::count());
         Event::assertNotDispatched(UpdateSiteStatisticsChart::class);
@@ -50,9 +76,7 @@ class UserRegisteredListenerTest extends TestCase
     {
         $user = $this->createUser();
 
-        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
-
-        (new UserRegisteredListener())->handle(new Registered($user));
+        resolve(UserRegisteredListener::class)->handle(new Registered($user));
 
         $record = UserSiteAccessStatistics::first();
 
@@ -67,9 +91,7 @@ class UserRegisteredListenerTest extends TestCase
         $this->createUserSiteAccessStatistics(['amount_signed_in' => 3, 'amount_registered' => 5, 'invalid_ips' => ['1.1.1.1'], 'invalid_user_ids' => [99], 'created_at' => now()->subDays(2)]);
         $user = $this->createUser();
 
-        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
-
-        (new UserRegisteredListener())->handle(new Registered($user));
+        resolve(UserRegisteredListener::class)->handle(new Registered($user));
 
         $record = UserSiteAccessStatistics::where('amount_signed_in', 1)->first();
 
@@ -85,9 +107,7 @@ class UserRegisteredListenerTest extends TestCase
         $this->createUserSiteAccessStatistics(['amount_signed_in' => 3, 'amount_registered' => 1, 'invalid_ips' => ['1.1.1.1'], 'invalid_user_ids' => [$otherUser->id]]);
         $user = $this->createUser();
 
-        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
-
-        (new UserRegisteredListener())->handle(new Registered($user));
+        resolve(UserRegisteredListener::class)->handle(new Registered($user));
 
         $record = UserSiteAccessStatistics::where('amount_signed_in', 4)->first();
 
@@ -102,9 +122,7 @@ class UserRegisteredListenerTest extends TestCase
         $this->createUserSiteAccessStatistics(['amount_signed_in' => 3, 'amount_registered' => 1, 'invalid_ips' => ['1.1.1.1'], 'invalid_user_ids' => null]);
         $user = $this->createUser();
 
-        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
-
-        (new UserRegisteredListener())->handle(new Registered($user));
+        resolve(UserRegisteredListener::class)->handle(new Registered($user));
 
         $record = UserSiteAccessStatistics::where('amount_signed_in', 4)->first();
 
@@ -120,9 +138,7 @@ class UserRegisteredListenerTest extends TestCase
         $this->createUserSiteAccessStatistics(['amount_signed_in' => 3, 'amount_registered' => 1, 'invalid_ips' => null, 'invalid_user_ids' => [$otherUser->id]]);
         $user = $this->createUser();
 
-        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
-
-        (new UserRegisteredListener())->handle(new Registered($user));
+        resolve(UserRegisteredListener::class)->handle(new Registered($user));
 
         $record = UserSiteAccessStatistics::where('amount_signed_in', 4)->first();
 
@@ -134,9 +150,7 @@ class UserRegisteredListenerTest extends TestCase
         $user = $this->createUser();
         $this->createUserSiteAccessStatistics(['amount_signed_in' => 3, 'amount_registered' => 1, 'invalid_ips' => ['1.1.1.1'], 'invalid_user_ids' => [$user->id]]);
 
-        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
-
-        (new UserRegisteredListener())->handle(new Registered($user));
+        resolve(UserRegisteredListener::class)->handle(new Registered($user));
 
         $this->assertSame(1, UserSiteAccessStatistics::count());
     }
@@ -146,9 +160,7 @@ class UserRegisteredListenerTest extends TestCase
         $user = $this->createUser();
         $this->createUserSiteAccessStatistics(['amount_signed_in' => 3, 'amount_registered' => 1, 'invalid_ips' => ['1.1.1.1'], 'invalid_user_ids' => [$user->id]]);
 
-        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
-
-        (new UserRegisteredListener())->handle(new Registered($user));
+        resolve(UserRegisteredListener::class)->handle(new Registered($user));
 
         Event::assertNotDispatched(WhosPlayingStatisticsUpdated::class);
     }
@@ -163,9 +175,7 @@ class UserRegisteredListenerTest extends TestCase
         $this->createUserSiteAccessStatistics(['amount_signed_in' => 3, 'amount_registered' => 1, 'invalid_ips' => ['1.1.1.1'], 'invalid_user_ids' => [$otherUser->id]]);
         $user = $this->createUser();
 
-        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
-
-        (new UserRegisteredListener())->handle(new Registered($user));
+        resolve(UserRegisteredListener::class)->handle(new Registered($user));
 
         Event::assertDispatched(UpdateSiteStatisticsChart::class);
     }
@@ -174,9 +184,7 @@ class UserRegisteredListenerTest extends TestCase
     {
         $user = $this->createUser();
 
-        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
-
-        (new UserRegisteredListener())->handle(new Registered($user));
+        resolve(UserRegisteredListener::class)->handle(new Registered($user));
 
         Event::assertDispatchedTimes(AdminStatisticsDashboardUpdated::class, 1);
     }
@@ -185,9 +193,7 @@ class UserRegisteredListenerTest extends TestCase
     {
         $user = $this->createUser();
 
-        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
-
-        (new UserRegisteredListener())->handle(new Registered($user));
+        resolve(UserRegisteredListener::class)->handle(new Registered($user));
 
         Event::assertNotDispatched(WhosPlayingStatisticsUpdated::class);
     }
@@ -199,9 +205,7 @@ class UserRegisteredListenerTest extends TestCase
         $admin->assignRole('Admin');
         $user = $this->createUser();
 
-        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
-
-        (new UserRegisteredListener())->handle(new Registered($user));
+        resolve(UserRegisteredListener::class)->handle(new Registered($user));
 
         Event::assertNotDispatched(WhosPlayingStatisticsUpdated::class);
         Event::assertDispatchedTimes(AdminStatisticsDashboardUpdated::class, 1);
@@ -217,9 +221,7 @@ class UserRegisteredListenerTest extends TestCase
         $this->createUserSiteAccessStatistics(['amount_signed_in' => 3, 'amount_registered' => 1, 'invalid_ips' => ['1.1.1.1'], 'invalid_user_ids' => [$otherUser->id]]);
         $user = $this->createUser();
 
-        Event::fake([AdminStatisticsDashboardUpdated::class, WhosPlayingStatisticsUpdated::class, UpdateSiteStatisticsChart::class]);
-
-        (new UserRegisteredListener())->handle(new Registered($user));
+        resolve(UserRegisteredListener::class)->handle(new Registered($user));
 
         Event::assertNotDispatched(WhosPlayingStatisticsUpdated::class);
         Event::assertDispatchedTimes(AdminStatisticsDashboardUpdated::class, 1);
