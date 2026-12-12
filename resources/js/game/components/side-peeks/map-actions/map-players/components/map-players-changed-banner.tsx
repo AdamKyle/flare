@@ -1,6 +1,7 @@
 import React, { ReactNode } from 'react';
 
 import MapPlayersChangedBannerProps from './types/map-players-changed-banner-props';
+import { PLAYER_LIST_CHANGED_MESSAGE } from '../constants/player-list-changed-message';
 
 import { Alert } from 'ui/alerts/alert';
 import { AlertVariant } from 'ui/alerts/enums/alert-variant';
@@ -11,7 +12,7 @@ const MapPlayersChangedBanner = ({
   on_refresh: onRefresh,
 }: MapPlayersChangedBannerProps): ReactNode => (
   <Alert variant={AlertVariant.INFO}>
-    The player list has changed.{' '}
+    {PLAYER_LIST_CHANGED_MESSAGE}{' '}
     <LinkButton
       label="Click here to refresh."
       variant={ButtonVariant.PRIMARY}

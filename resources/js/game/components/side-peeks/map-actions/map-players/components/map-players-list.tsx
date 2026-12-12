@@ -8,6 +8,7 @@ import { useDebouncedValue } from '../../../../../../utils/hooks/use-debounced-v
 import { useInfiniteScroll } from '../../../../../../utils/hooks/use-infinite-scroll';
 import MapPlayerDefinition from '../../../../map-section/api/definitions/map-player-definition';
 import { useFetchMapPlayers } from '../../../../map-section/api/hooks/use-fetch-map-players';
+import { PLAYER_LIST_CHANGED_MESSAGE } from '../constants/player-list-changed-message';
 import { useMapPlayersChanged } from '../hooks/use-map-players-changed';
 import { removeDuplicateMapPlayers } from '../utils/remove-duplicate-map-players';
 
@@ -23,7 +24,6 @@ const UNABLE_TO_LOAD_MORE_PLAYERS_MESSAGE =
   'Unable to load more players on this map.';
 const NOBODY_ELSE_MESSAGE = 'Nobody else is on this map right now.';
 const NO_MATCHING_PLAYERS_MESSAGE = 'No players match your search.';
-const LIST_CHANGED_MESSAGE = 'The player list has changed.';
 
 const MapPlayersList = ({
   character_id: characterId,
@@ -70,7 +70,7 @@ const MapPlayersList = ({
     ? emptyStateMessage
     : announcement;
   const statusAnnouncement = hasChanged
-    ? LIST_CHANGED_MESSAGE
+    ? PLAYER_LIST_CHANGED_MESSAGE
     : loadStatusAnnouncement;
 
   const handleRefreshPlayers = (): void => {
