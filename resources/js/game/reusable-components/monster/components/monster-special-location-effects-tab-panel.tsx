@@ -1,5 +1,6 @@
 import React, { ReactNode } from 'react';
 
+import { useInfiniteScroll } from '../../../../utils/hooks/use-infinite-scroll';
 import { MonsterGemEffectContextDefinition } from '../api/definitions/monster-detail-definition';
 import MonsterSpecialLocationEffectsTabPanelProps from '../types/monster-special-location-effects-tab-panel-props';
 
@@ -20,21 +21,19 @@ const MonsterSpecialLocationEffectsTabPanel = ({
   on_load_next: onLoadNext,
   on_open_context: onOpenContext,
 }: MonsterSpecialLocationEffectsTabPanelProps): ReactNode => {
-  const secondaryTextStyles = secondaryTextVariantStyles(CardVariant.LOCATION);
-
-  const handleScroll = (event: React.UIEvent<HTMLDivElement>): void => {
-    const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
-
+  const handleEndReached = (): void => {
     if (!hasMore || loadingMore) {
-      return;
-    }
-
-    if (scrollTop + clientHeight < scrollHeight - 10) {
       return;
     }
 
     onLoadNext();
   };
+
+  const { handleScroll } = useInfiniteScroll({
+    on_end_reached: handleEndReached,
+  });
+
+  const secondaryTextStyles = secondaryTextVariantStyles(CardVariant.LOCATION);
 
   const renderContextName = (
     context: MonsterGemEffectContextDefinition

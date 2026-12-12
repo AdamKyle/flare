@@ -5,6 +5,7 @@ import WhosPlayingCharacterListProps from './types/whos-playing-character-list-p
 import WhosPlayingCharacterRowProps from './types/whos-playing-character-row-props';
 import WhosPlayingCharacterRow from './whos-playing-character-row';
 import { PresenceStatus } from '../../../game/reusable-components/presence/enums/presence-status';
+import { useInfiniteScroll } from '../../../utils/hooks/use-infinite-scroll';
 import WhosPlayingCharacterDefinition from '../api/definitions/whos-playing-character-definition';
 import { WhosPlayingPeriod } from '../api/enums/whos-playing-period';
 import { useFetchWhosPlayingCharacters } from '../api/hooks/use-fetch-whos-playing-characters';
@@ -35,6 +36,7 @@ const WhosPlayingCharacterList = ({
     isLoadingMore,
     onEndReached,
   } = useFetchWhosPlayingCharacters(period);
+  const { handleScroll } = useInfiniteScroll({ on_end_reached: onEndReached });
   const [now] = useState(() => Date.now());
 
   const isOnlineNow = period === WhosPlayingPeriod.NOW;
@@ -64,16 +66,6 @@ const WhosPlayingCharacterList = ({
       active_ago: formatActiveAgo(character.last_activity, now),
     })
   );
-
-  const handleScroll = (event: React.UIEvent<HTMLDivElement>): void => {
-    const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
-
-    if (scrollTop + clientHeight < scrollHeight - 10) {
-      return;
-    }
-
-    onEndReached();
-  };
 
   const renderCharacterRow = (
     rowProps: WhosPlayingCharacterRowProps
