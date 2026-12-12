@@ -29,4 +29,22 @@ class ActivityChartServiceTest extends TestCase
             'sign_ups' => [0, 0, 0, 0, 0, 0, 0, 2],
         ], $chart);
     }
+
+    public function test_charts_the_last_month_from_thirty_one_days_ago(): void
+    {
+        $this->travelTo('2026-03-01 12:00:00');
+        $this->createUserSiteAccessStatistics([
+            'amount_signed_in' => 4,
+            'amount_registered' => 1,
+            'created_at' => '2026-01-29 10:00:00',
+        ]);
+
+        $chart = resolve(ActivityChartService::class)->activity(WhosPlayingPeriod::LAST_MONTH);
+
+        $this->assertSame([
+            'labels' => ['2026-01-29', '2026-01-30', '2026-01-31', '2026-02-01', '2026-02-02', '2026-02-03', '2026-02-04', '2026-02-05', '2026-02-06', '2026-02-07', '2026-02-08', '2026-02-09', '2026-02-10', '2026-02-11', '2026-02-12', '2026-02-13', '2026-02-14', '2026-02-15', '2026-02-16', '2026-02-17', '2026-02-18', '2026-02-19', '2026-02-20', '2026-02-21', '2026-02-22', '2026-02-23', '2026-02-24', '2026-02-25', '2026-02-26', '2026-02-27', '2026-02-28', '2026-03-01'],
+            'logins' => array_merge([4], array_fill(0, 31, 0)),
+            'sign_ups' => array_merge([1], array_fill(0, 31, 0)),
+        ], $chart);
+    }
 }
