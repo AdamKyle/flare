@@ -8,86 +8,108 @@ use App\Flare\Models\User;
 use App\Flare\Models\UserSiteAccessStatistics;
 use Carbon\Carbon;
 use Illuminate\Auth\Events\Registered;
+use Illuminate\Database\Eloquent\Builder;
 
 class UserRegisteredListener
 {
     /**
-     * Handle the event.
+     * Records the registration in the site statistics and broadcasts the updates.
+     *
+     * @param Registered $event
+     * @return void
      */
-    public function handle(Registered $event)
+    public function handle(Registered $event): void
     {
-
-        if (is_null(UserSiteAccessStatistics::first())) {
-
-            UserSiteAccessStatistics::create([
-                'amount_signed_in' => 1,
-                'amount_registered' => 1,
-                'invalid_ips' => [$event->user->ip_address],
-                'invalid_user_ids' => [$event->user->id],
-            ]);
-
-            $adminUser = User::with('roles')->whereHas('roles', function ($q) {
-                $q->where('name', 'Admin');
-            })->first();
-
-            if (is_null($adminUser)) {
-                broadcast(new AdminStatisticsDashboardUpdated());
-
-                return;
-            }
-
-            broadcast(new AdminStatisticsDashboardUpdated());
-
-            return broadcast(new UpdateSiteStatisticsChart($adminUser));
-        }
-
         $lastRecord = UserSiteAccessStatistics::orderBy('created_at', 'desc')->first();
 
-        if ($lastRecord->created_at->lt(Carbon::today(config('app.timezone')))) {
-            UserSiteAccessStatistics::create([
-                'amount_signed_in' => 1,
-                'amount_registered' => 1,
-                'invalid_ips' => [$event->user->ip_address],
-                'invalid_user_ids' => [$event->user->id],
-            ]);
-        } else {
+        $this->recordRegistration($event->user, $lastRecord);
+        $this->broadcastStatistics();
+    }
 
-            $invalidUsers = $lastRecord->invalid_user_ids;
-            $invalidIps = $lastRecord->invalid_ips;
-
-            if (is_null($invalidUsers)) {
-
-                UserSiteAccessStatistics::create([
-                    'amount_signed_in' => $lastRecord->amount_signed_in + 1,
-                    'amount_registered' => $lastRecord->amount_registered + 1,
-                    'invalid_ips' => [$event->user->ip_address],
-                    'invalid_user_ids' => [$event->user->id],
-                ]);
-            } elseif (! in_array($event->user->id, $invalidUsers)) {
-                $invalidIps[] = $event->user->ip_address;
-                $invalidUsers[] = $event->user->id;
-
-                UserSiteAccessStatistics::create([
-                    'amount_signed_in' => $lastRecord->amount_signed_in + 1,
-                    'amount_registered' => $lastRecord->amount_registered + 1,
-                    'invalid_ips' => $invalidIps,
-                    'invalid_user_ids' => $invalidUsers,
-                ]);
-            }
-        }
-
-        $adminUser = User::with('roles')->whereHas('roles', function ($q) {
-            $q->where('name', 'Admin');
-        })->first();
-
-        if (is_null($adminUser)) {
-            broadcast(new AdminStatisticsDashboardUpdated());
+    /**
+     * Creates the statistics record for the registration, unless the user is already recorded today.
+     *
+     * @param User $user
+     * @param UserSiteAccessStatistics|null $lastRecord
+     * @return void
+     */
+    private function recordRegistration(User $user, ?UserSiteAccessStatistics $lastRecord): void
+    {
+        if (! $this->hasRecordForToday($lastRecord)) {
+            $this->createStatistics(1, 1, [$user->ip_address], [$user->id]);
 
             return;
         }
 
+        if (is_null($lastRecord->invalid_user_ids)) {
+            $this->createStatistics($lastRecord->amount_signed_in + 1, $lastRecord->amount_registered + 1, [$user->ip_address], [$user->id]);
+
+            return;
+        }
+
+        if (in_array($user->id, $lastRecord->invalid_user_ids)) {
+            return;
+        }
+
+        $this->createStatistics(
+            $lastRecord->amount_signed_in + 1,
+            $lastRecord->amount_registered + 1,
+            array_merge($lastRecord->invalid_ips ?? [], [$user->ip_address]),
+            array_merge($lastRecord->invalid_user_ids, [$user->id]),
+        );
+    }
+
+    /**
+     * Whether a statistics record already exists for today.
+     *
+     * @param UserSiteAccessStatistics|null $lastRecord
+     * @return bool
+     */
+    private function hasRecordForToday(?UserSiteAccessStatistics $lastRecord): bool
+    {
+        if (is_null($lastRecord)) {
+            return false;
+        }
+
+        return ! $lastRecord->created_at->lt(Carbon::today(config('app.timezone')));
+    }
+
+    /**
+     * Creates a statistics record.
+     *
+     * @param int $amountSignedIn
+     * @param int $amountRegistered
+     * @param array $invalidIps
+     * @param array $invalidUserIds
+     * @return void
+     */
+    private function createStatistics(int $amountSignedIn, int $amountRegistered, array $invalidIps, array $invalidUserIds): void
+    {
+        UserSiteAccessStatistics::create([
+            'amount_signed_in' => $amountSignedIn,
+            'amount_registered' => $amountRegistered,
+            'invalid_ips' => $invalidIps,
+            'invalid_user_ids' => $invalidUserIds,
+        ]);
+    }
+
+    /**
+     * Broadcasts the admin dashboard update, and the chart update when an admin exists.
+     *
+     * @return void
+     */
+    private function broadcastStatistics(): void
+    {
         broadcast(new AdminStatisticsDashboardUpdated());
 
-        return broadcast(new UpdateSiteStatisticsChart($adminUser));
+        $adminUser = User::whereHas('roles', function (Builder $query): void {
+            $query->where('name', 'Admin');
+        })->first();
+
+        if (is_null($adminUser)) {
+            return;
+        }
+
+        broadcast(new UpdateSiteStatisticsChart($adminUser));
     }
 }
