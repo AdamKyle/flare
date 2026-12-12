@@ -62,12 +62,12 @@ class ExcelMapper
         foreach ($this->map as $directory => $importMap) {
             if ($directory === $dirName) {
                 if (is_array($importMap)) {
-                    Excel::import(new $importMap[$index], $path);
+                    Excel::import(resolve($importMap[$index]), $path);
 
                     continue;
                 }
 
-                Excel::import(new $importMap, $path);
+                Excel::import(resolve($importMap), $path);
             }
         }
     }
