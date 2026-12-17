@@ -34,6 +34,21 @@ When `implement-commits` calls this skill after its last commit, the review is s
 - **Report:** the findings as in Output, then a count and one line: more than 5 findings means "another fix round is worth it"; 5 or fewer means "good to go". The user decides; this skill never starts the next round.
 - **Stop:** after the report. Ask the Output question ("Ready for investigate-and-report on these?") only when there is at least one finding.
 
+## Whole-branch mode
+
+Used when the user asks for the entire branch. It is a special case for a branch this large; the normal case stays one area.
+
+- **Every area, every half.** Review every area from Phase 1 except the harness, back-end half then front-end half, in the order of Phase 1. Nothing is skipped silently: the final report lists each area and half with "reviewed" or "not reviewed" and why.
+- **Area size cap.** In Phase 1, an area over 60 changed files is split into coherent features (by folder and commit subjects), so each run stays small. A catch-all "everything else" area is always split.
+- **Excluded files.** Lock files (`yarn.lock`, `composer.lock`, `package-lock.json`), built assets, generated files and `.claude/**` are not reviewed and not counted in an area.
+- **Progress line.** Phase 1 writes to the scratch file the area and half list, the `HEAD` hash it was made at, and a `Resume:` line naming the next area and half. After every half, mark it done and update the `Resume:` line. A new run reads the scratch file first: if the `Resume:` line exists, it continues from there and appends; it never starts the file again. If `HEAD` has moved, list files changed since the recorded hash (`git diff --name-only <hash>..HEAD`) and mark the halves that own them to re-run.
+- **All halves, start to finish.** When the user asks for the entire branch, run every remaining half in order in one invocation, without stopping between halves and without asking to continue. After each half, write its candidates and findings to the scratch file, update the `Resume:` line, and post that half's short report in chat, then start the next half. Stop early only when the user sends a stop message (usage limit); then finish the current half's write-up and update `Resume:`. The final message is the whole-branch report. Reading the skills for a half in full is required and is never skipped for cost.
+- **Exclusive file lists.** Every file appears in exactly one area, and the scratch file lists every file of every area, one per line, so the area totals add up to the branch total. A file that matches no area path goes to the nearest area and is noted.
+- **Registry across the branch.** Read the findings registry at the start of every run. A finding already there is not added again; it gets "see <id>" and the extra area listed on it.
+- **Cross-area pass (last run).** After the last half, a light pass over the registry and the change ledgers: the same problem found in two areas becomes one finding listing both; a shared file or component changed in one area whose callers sit in another is checked as a caller (broken callers only).
+- **Deploy readiness (last run).** From commands only, list: new migrations (`git diff --name-only --diff-filter=A 2.0-phoniex...HEAD -- database/migrations`) with the tables and columns each adds, new `.env` or config keys (`git diff -U0 2.0-phoniex...HEAD -- config .env.example`), new scheduled and after-deploy commands (`app/Console/AfterDeployment`, `routes/console.php`, `app/Console/Kernel.php`), package changes (`composer.json`, `package.json`), and the gap between `.husky/pre-push` and `.github/workflows`. Tag each Verified with the command. No judgment about whether to merge: list the facts and what a person would check before deploying.
+- **Hand-off in batches.** At the end, ask about investigate-and-report one area at a time (that area's finding ids), never all findings at once.
+
 ## Hard rules
 
 - Read-only. No Edit or Write except `storage/app/scratch/branch-review.md`.

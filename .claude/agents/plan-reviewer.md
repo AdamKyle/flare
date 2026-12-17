@@ -31,7 +31,7 @@ For the plan as a whole:
 
 For every commit:
 - Open every file the commit names and read the code around the change. Say whether the described change is possible as written, with your own `file:line`. For new files, confirm the folder and naming follow the loaded skills and the module's existing layout.
-- Estimate the added lines yourself, tests included, and say whether you agree with the plan's estimate. Flag any commit you estimate above 150, or any that can be split without breaking the repository.
+- Estimate the added lines yourself, tests included, and say whether you agree with the plan's estimate. Flag any commit you estimate above 350, or any that can be split without breaking the repository. Also flag any touched file that has no touched-file sweep result in the plan; that plan is Not signed off.
 - Check the tests and checks:
   - each commit carries tests or names existing tests that stay green, and names the commands that prove it;
   - each test runs through the production code path the item concerns, not only a sibling path;

@@ -1,6 +1,6 @@
 ---
 name: plan-commits
-description: Read-only. Turns any Notion entry's investigation (a bug, feature, change, refactor or chore) into a plan of small commits (at most 150 added lines each, tests included) on a named branch, after loading every applicable skill and closing gaps through investigate-and-report. A fresh reviewer checks the plan. Never changes anything.
+description: Read-only. Turns any Notion entry's investigation (a bug, feature, change, refactor or chore) into a plan of small commits (at most 350 added lines each, tests included) on a named branch, after loading every applicable skill and closing gaps through investigate-and-report. A fresh reviewer checks the plan. Never changes anything.
 argument-hint: <Notion entry URL>
 ---
 
@@ -14,7 +14,17 @@ It is not a build skill. Implementing starts only when the user says so in a sep
 
 ## Review findings mode
 
-When `investigate-and-report` has just confirmed a set of `branch-review` findings in this same session and the user says to plan them, plan only the entries the user names and only the findings the investigation confirmed. Findings with an open ruling, and findings the investigation dropped or the user ruled to keep, are not planned; list them as held. The investigation's per-finding tables, rulings and decisions are already in this conversation, so use them as the research and do not repeat the investigation. Every rule below still applies (150-line cap, tests first, a `pin` commit before rewriting untested logic).
+When `investigate-and-report` has just confirmed a set of `branch-review` findings in this same session and the user says to plan them, plan only the entries the user names and only the findings the investigation confirmed. Findings with an open ruling, and findings the investigation dropped or the user ruled to keep, are not planned; list them as held. The investigation's per-finding tables, rulings and decisions are already in this conversation, so use them as the research and do not repeat the investigation. Every rule below still applies (350-line cap, tests first, a `pin` commit before rewriting untested logic).
+
+## Planning a set
+
+When the user names several entries, or says "everything that is left", plan the whole set in one pass, before anything is built. The output is exact: every commit of every entry, in build order, so the build never has to plan or add a commit.
+
+- Read every file each commit will touch, and run the touched-file sweep on it, now. A commit's cleanup is planned as its own commit placed right after the commit that touches the file. A plan with a touched file that has no sweep result (violations with `file:line`, or "none" with the methods checked) is Not signed off.
+- Each commit states what it changes, where (the files), why (the item or finding it serves), and how (the approach and the tests that prove it, with the failure a `red` commit must show).
+- Order the set by dependency: an entry whose files an earlier entry changes comes after it, and the plan says which files are shared. Record the `HEAD` hash the plan was read at in the header of every entry's plan.
+- End with a set summary shown in chat: entries in order, commits per entry with their markers and estimated lines, the total, dependencies between entries, and what is held and why.
+- Each entry still gets its own approved plan file `storage/app/plans/<entry-slug>/agent-plan.md`. Approval of the set is the user's quoted words, covering every entry in it.
 
 ## Loading skills
 
@@ -52,12 +62,12 @@ The plan names two branches at the top:
 
 ## Commit rules
 
-- At most 150 added lines per commit, tests included. The plan targets 120 or fewer estimated lines for margin. Estimates are estimates; the implement step measures real added lines with `git diff --numstat` and stops if a commit exceeds 150.
+- At most 350 added lines per commit, tests included. The plan targets 300 or fewer estimated lines for margin. Estimates are estimates; the implement step measures real added lines with `git diff --numstat` and stops if a commit exceeds 350.
 - Tests first, always, except throwaway console commands under `app/Console/AfterDeployment` and `app/Console/DevelopmentCommands`: those get no tests and no `red` commit (back-end-conventions, Commands); plan them as a single production commit that also registers the command, and a separate `red`/`green` pair for any non-throwaway code that calls them (for example a stage in `MassImportCustomData`). Back-end work is otherwise planned as alternating pairs:
   - a `red` commit that adds or changes only tests, and those tests fail;
   - immediately followed by a `green` commit that changes only production code and turns exactly those tests green;
   - then the next `red` commit, and so on.
-  A `red` commit never touches production code. A `green` commit never touches tests. Each commit counts its own lines toward 150.
+  A `red` commit never touches production code. A `green` commit never touches tests. Each commit counts its own lines toward 350.
 - Every `red` entry states, per test, the exact failure expected (the failing assertion and why, or the missing class, method, route or column) and the production path the test runs through.
 - Bugs: the first `red` commit replicates each reported symptom through the production code path where it happens, so the bug is shown to exist before it is fixed. The `green` commit is the fix, and turning those tests green proves it cannot happen again.
 - Features and changes: each `red` commit tests the back-end behavior of the items its `green` commit delivers.
@@ -70,7 +80,7 @@ The plan names two branches at the top:
 - Front end: there is no front-end test command (see the loaded front-end skills). Front-end commits are single commits, marked `ui`, proven by `yarn lint`, `yarn type-check`, `yarn unused-files-check` and `yarn build`.
 - Mockups: when the entry has a mockup, it is part of the acceptance criteria. Every `ui` commit names the layout-contract statements it delivers (by number), the mockup elements it builds with the component each maps to, and the proof: screenshots of the built page at 375, 768, 1024 and 1440 px compared with the mockup, every difference listed. A contract statement no `ui` commit delivers is stated as not delivered, with the reason. A plan whose layout differs from the contract is Not signed off. Plan the wrapper or grid structure first (the shell), then the parts that fill it. When the entry has no mockup, none of this applies.
 - The repository works after every `green`, `pin` and `ui` commit. Only a `red` commit leaves failing tests, and the next commit is always its `green`.
-- A commit that cannot be divided and exceeds 150 is flagged to the user with the reason.
+- A commit that cannot be divided and exceeds 350 is flagged to the user with the reason.
 - Every commit follows every loaded skill with no deviations. A commit that needs a rule departure is not planned; stop and show the user the rule.
 - Tests prove the item. Each test runs through the production code path the item concerns, and asserts an effect that exists only when the paired `green` commit works. An assertion on state that already held before the change does not count.
 - Every item on the entry is either delivered by named commits or stated as not delivered by this plan, with the reason.
