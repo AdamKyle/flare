@@ -80,7 +80,7 @@ export const variantStyles = (variant: CardVariant): string =>
     .with(
       CardVariant.LOCATION,
       () =>
-        'border-emerald-700 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 dark:border-emerald-500 dark:bg-emerald-950 dark:text-emerald-100 dark:hover:bg-emerald-900'
+        'border-emerald-700 bg-emerald text-emerald-900 hover:bg-emerald-100 dark:border-emerald-500 dark:bg-emerald-950 dark:text-emerald-100 dark:hover:bg-emerald-900'
     )
     .with(
       CardVariant.QUEST,
@@ -149,32 +149,32 @@ export const variantStyles = (variant: CardVariant): string =>
     .with(
       CardVariant.ITEM_MYTHIC,
       () =>
-        'border-amber-800 bg-amber-100 text-amber-900 hover:bg-amber-200 dark:border-amber-500 dark:bg-amber-100 dark:text-amber-900 dark:hover:bg-amber-200'
+        'border-mango-tango-800 bg-mango-tango-100 text-mango-tango-900 hover:bg-mango-tango-200 dark:border-mango-tango-500 dark:bg-mango-tango-100 dark:text-mango-tango-900 dark:hover:bg-mango-tango-200'
     )
     .with(
       CardVariant.ITEM_UNIQUE,
       () =>
-        'border-green-800 bg-green-100 text-green-900 hover:bg-green-200 dark:border-green-500 dark:bg-green-100 dark:text-green-900 dark:hover:bg-green-200'
+        'border-emerald-800 bg-emerald-100 text-emerald-900 hover:bg-emerald-200 dark:border-emerald-500 dark:bg-emerald-100 dark:text-emerald-900 dark:hover:bg-emerald-200'
     )
     .with(
       CardVariant.ITEM_HOLY,
       () =>
-        'border-sky-800 bg-sky-100 text-sky-900 hover:bg-sky-200 dark:border-sky-500 dark:bg-sky-100 dark:text-sky-900 dark:hover:bg-sky-200'
+        'border-daintree-800 bg-daintree-100 text-daintree-900 hover:bg-daintree-200 dark:border-daintree-500 dark:bg-daintree-100 dark:text-daintree-900 dark:hover:bg-daintree-200'
     )
     .with(
       CardVariant.ITEM_AFFIX_ONE,
       () =>
-        'border-blue-500 bg-blue-100 text-blue-900 hover:bg-blue-200 dark:border-blue-500 dark:bg-blue-100 dark:text-blue-900 dark:hover:bg-blue-200'
+        'border-danube-500 bg-danube-100 text-danube-900 hover:bg-danube-200 dark:border-danube-500 dark:bg-danube-100 dark:text-danube-900 dark:hover:bg-danube-200'
     )
     .with(
       CardVariant.ITEM_AFFIX_TWO,
       () =>
-        'border-fuchsia-800 bg-fuchsia-100 text-fuchsia-900 hover:bg-fuchsia-200 dark:border-fuchsia-300 dark:bg-fuchsia-100 dark:text-fuchsia-900 dark:hover:bg-fuchsia-200'
+        'border-mulled-wine-800 bg-mulled-wine-100 text-mulled-wine-900 hover:bg-mulled-wine-200 dark:border-mulled-wine-300 dark:bg-mulled-wine-100 dark:text-mulled-wine-900 dark:hover:bg-mulled-wine-200'
     )
     .with(
       CardVariant.ITEM_TRINKET,
       () =>
-        'border-red-800 bg-red-100 text-red-900 hover:bg-red-200 dark:border-red-500 dark:bg-red-100 dark:text-red-900 dark:hover:bg-red-200'
+        'border-rose-800 bg-rose-100 text-rose-900 hover:bg-rose-200 dark:border-rose-500 dark:bg-rose-100 dark:text-rose-900 dark:hover:bg-rose-200'
     )
     .with(
       CardVariant.ITEM_ARTIFACT,
@@ -199,12 +199,12 @@ export const variantStyles = (variant: CardVariant): string =>
     .with(
       CardVariant.GEM_SLOT_TIER_TWO,
       () =>
-        'border-green-800 bg-green-200 hover:bg-green-300 dark:border-green-500 dark:bg-green-100 dark:hover:bg-green-200'
+        'border-emerald-800 bg-emerald-200 hover:bg-emerald-300 dark:border-emerald-500 dark:bg-emerald-100 dark:hover:bg-emerald-200'
     )
     .with(
       CardVariant.GEM_SLOT_TIER_THREE,
       () =>
-        'border-amber-800 bg-amber-200 hover:bg-amber-300 dark:border-amber-500 dark:bg-amber-100 dark:hover:bg-amber-200'
+        'border-mango-tango-800 bg-mango-tango-200 hover:bg-mango-tango-300 dark:border-mango-tango-500 dark:bg-mango-tango-100 dark:hover:bg-mango-tango-200'
     )
     .with(
       CardVariant.GEM_SLOT_TIER_FOUR,
@@ -287,27 +287,29 @@ export const interactiveVariantStyles = (variant: CardVariant): string =>
     )
     .with(
       CardVariant.ITEM_MYTHIC,
-      () => 'focus:ring-2 focus:ring-amber-800 dark:focus:ring-amber-800'
+      () =>
+        'focus:ring-2 focus:ring-mango-tango-800 dark:focus:ring-mango-tango-800'
     )
     .with(
       CardVariant.ITEM_UNIQUE,
-      () => 'focus:ring-2 focus:ring-green-800 dark:focus:ring-green-800'
+      () => 'focus:ring-2 focus:ring-emerald-800 dark:focus:ring-emerald-800'
     )
     .with(
       CardVariant.ITEM_HOLY,
-      () => 'focus:ring-2 focus:ring-sky-800 dark:focus:ring-sky-800'
+      () => 'focus:ring-2 focus:ring-daintree-800 dark:focus:ring-daintree-800'
     )
     .with(
       CardVariant.ITEM_AFFIX_ONE,
-      () => 'focus:ring-2 focus:ring-blue-800 dark:focus:ring-blue-800'
+      () => 'focus:ring-2 focus:ring-danube-800 dark:focus:ring-danube-800'
     )
     .with(
       CardVariant.ITEM_AFFIX_TWO,
-      () => 'focus:ring-2 focus:ring-fuchsia-800 dark:focus:ring-fuchsia-800'
+      () =>
+        'focus:ring-2 focus:ring-mulled-wine-800 dark:focus:ring-mulled-wine-800'
     )
     .with(
       CardVariant.ITEM_TRINKET,
-      () => 'focus:ring-2 focus:ring-red-800 dark:focus:ring-red-800'
+      () => 'focus:ring-2 focus:ring-rose-800 dark:focus:ring-rose-800'
     )
     .with(
       CardVariant.ITEM_ARTIFACT,
