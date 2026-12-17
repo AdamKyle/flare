@@ -16,6 +16,7 @@ class Kernel extends ConsoleKernel
      * @param Schedule $schedule
      * @return void
      */
+    // protected: overrides ConsoleKernel::schedule(), whose visibility cannot be narrowed.
     protected function schedule(Schedule $schedule): void
     {
         $schedule->command('delete:flagged-users')->monthly()->timezone(config('app.timezone'));
@@ -45,8 +46,6 @@ class Kernel extends ConsoleKernel
 
         $schedule->command('reset:timers')->everyMinute();
 
-        $schedule->command('check:inactive-sessions')->everyMinute();
-
         $schedule->command('update:kingdoms')->hourly()->timezone(config('app.timezone'));
 
         $schedule->command('reset:capital-city-walking-status')->dailyAt('23:59')->timezone(config('app.timezone'));
@@ -69,6 +68,7 @@ class Kernel extends ConsoleKernel
      *
      * @return void
      */
+    // protected: overrides ConsoleKernel::commands(), whose visibility cannot be narrowed.
     protected function commands(): void
     {
         $this->load(__DIR__.'/Commands');
