@@ -25,6 +25,7 @@ These rules are absolute. They apply to every prompt and every tool, including B
 
 ## Never touch the database
 
-- Never access a database directly (`mysql`, `psql`, `sqlite3`, `php artisan tinker`, `php artisan db*`, raw queries).
+- Never access a database directly (`mysql`, `psql`, `sqlite3`, `php artisan db*`, raw queries).
+- `php artisan tinker` is allowed for reading only. Never create, update, save, delete, insert, truncate or run a statement through it.
 - Never run `php artisan migrate` or any `migrate:*` command, under any circumstances.
 - Creating migration files is allowed. Running the test suite is allowed; tests run migrations themselves.
