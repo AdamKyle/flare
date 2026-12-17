@@ -256,6 +256,7 @@ Controllers, requests, services, values, events, tests, factories, imports, and 
 * Every post-deployment repair, cleanup, reset and import-prep console command lives under `app/Console/AfterDeployment` (there is no `AfterDevelopment` folder).
 * Developer-only helper commands live under `app/Console/DevelopmentCommands`.
 * Commands in `app/Console/AfterDeployment` and `app/Console/DevelopmentCommands` are throwaway scripts: never write tests for them. Tests that exist for such commands are deleted when the user says so.
+* A new `app/Console/DevelopmentCommands` command that changes a character acts only on the one character named in its arguments, and refuses (prints an error and changes nothing) unless the app environment is `local` and that character's user email ends in `@test.com`. It prints what it changed, so the result can be checked from the output.
 * Those commands are registered in `App\Providers\AppServiceProvider::register()`, in the same `$this->commands([...])` list as the existing ones.
 * If an AfterDeployment command must run as part of the import, add it as a stage `['Label', 'command:signature', []]` in a `runStages` list in `app/Flare/GameImporter/Console/Commands/MassImportCustomData.php`, and update its ordered expectations in `tests/Console/Flare/MassImportCustomDataTest.php` first (that importer is not throwaway and keeps its test).
 * Do not otherwise modify `MassImportCustomData.php` unless explicitly required for registering/calling an AfterDeployment command.

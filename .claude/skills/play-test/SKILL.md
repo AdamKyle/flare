@@ -18,11 +18,15 @@ The site must already be running. Open `APP_URL` in the built-in browser. If it 
 
 ## Database rule
 
-The only things that write data are the allow-listed commands below and the game itself being played. Never run migrations, tinker for anything but reading, MySQL, raw queries or `php artisan db*`. Any command not listed is not run.
+The only things that write data are the allow-listed commands below and the game itself being played. Never run migrations, MySQL, raw queries or `php artisan db*`. Any command not listed is not run.
+
+Tinker is read-only: `php artisan tinker --execute="<expression>"` with only reads (`where`, `first`, `find`, `get`, `value`, `pluck`, `count`, `toArray`), on this skill's own characters and reference tables. Never `create`, `update`, `save`, `delete`, `insert`, `increment`, `truncate`, `DB::statement` or anything else that writes. Use it to confirm a character's state before and after a check (faction points, skill level, logs), never to change it.
 
 ## Allowed commands
 
 One command per call, plain, with every argument spelled out. Add `--no-interaction` to every command. Before the first use of a command in a session, read its file under `app/Console/DevelopmentCommands` and confirm it touches only the character named in the call.
+
+New `DevelopmentCommands` commands that set a character's state are allowed once they exist: each acts only on one named `@test.com` character and refuses anything else (back-end-conventions, Commands), and each was proven by the `dev-command-reviewer` when it was built. Read the file before the first use, as above.
 
 | Command | Does | Notes |
 |---|---|---|
@@ -38,7 +42,15 @@ Act only on characters this skill created. Names and logins live in `storage/app
 
 ## What is never played
 
-Anything slow or timed: exploration, faction loyalty, delve, crafting and automation timers, cooldown waits. Set the state with a command instead. No waiting loops, no polling, no repeated reloads to catch a change. Never level by repeated fights: use `level:character <id> <levels>`. The character id appears in the page's API calls (for example `/api/character/guide-quest/<id>`); read it with `read_network_requests`. A fight has a timer of about ten seconds, so a short fight check waits for the button to become active instead of using fixed waits.
+Anything slow or timed: exploration, faction loyalty, delve, crafting and automation timers, cooldown waits. Set the state with a command instead.
+
+Play the start and the finish, skip the middle:
+
+- **Start:** play the first real step (Start exploration, Train, Assist a faction, Start crafting) and check the screen shows it running. The first exploration round comes about one minute after Start; one wait for it is allowed.
+- **Middle:** use a development command that leaves the character one step short of the goal (for example a few faction points or one skill level short). Prefer these over `max-out:character`, which jumps past the goal and so skips the moment being tested. When no such command exists yet, say so in the report and mark the finish "not checked: needs a set-up command".
+- **Finish:** play the last real step (one fight, one hand-in) and check the screen updates without a reload: the toast, the hand-in button, the rewards.
+
+Commands write straight to the database, so the game does not notice the change until the player does something. After a command, take one cheap real action that sends a request (move one tile) so the guide quest and progress checks run, then check the screen. `level:character` sends no level-up event, so the guide quest panel does not refresh live after it; that is expected, not a finding. No waiting loops, no polling, no repeated reloads to catch a change. Never level by repeated fights: use `level:character <id> <levels>`. The character id appears in the page's API calls (for example `/api/character/guide-quest/<id>`); read it with `read_network_requests`. A fight has a timer of about ten seconds, so a short fight check waits for the button to become active instead of using fixed waits.
 
 ## Two players
 

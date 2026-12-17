@@ -141,7 +141,7 @@ Say plainly when the evidence does not show what a proposal targets, and never c
 - **Color check (mandatory).** Every color utility the work adds or keeps (`bg-`, `text-`, `border-`, `ring-`, `divide-`, `fill-`, `stroke-`, `scrollbar-` plus a palette name and shade) must resolve to a `--color-*` token in `resources/css/tailwind.css`. Run `rg -o "(bg|text|border|ring|divide|fill|stroke|scrollbar-thumb|scrollbar-track)-[a-z-]+-[0-9]{2,3}" <files>` and compare each palette and shade with the token file. A shade that is not defined there (for example `gray-50`) falls back to Tailwind's default palette and is a defect, whether you wrote it or found it in a component you reuse. Report it.
 - **Search hygiene.** A search that errors or prints a shell warning is not evidence. Quote globs and search directories without `--include`; run it again.
 - **Existing tests that the change will break.** List every existing test that asserts today's behavior and will fail under the proposal, so the plan can retarget it first.
-- **Throwaway commands.** Commands under `app/Console/AfterDeployment` and `app/Console/DevelopmentCommands` are throwaway and have no tests.
+- **Throwaway commands.** Commands under `app/Console/AfterDeployment` and `app/Console/DevelopmentCommands` are throwaway and have no tests. A proposed `DevelopmentCommands` command states instead what running it must change (tables and columns, before and after) and what it prints, so the plan can carry a run check for the `dev-command-reviewer`.
 
 ## Phase 1: Investigate
 
