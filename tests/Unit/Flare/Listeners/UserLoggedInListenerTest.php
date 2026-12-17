@@ -5,6 +5,7 @@ namespace Tests\Unit\Flare\Listeners;
 use App\Admin\Events\AdminStatisticsDashboardUpdated;
 use App\Flare\Events\UpdateSiteStatisticsChart;
 use App\Flare\Listeners\UserLoggedInListener;
+use App\Flare\Models\UserLoginDuration;
 use App\Flare\Models\UserSiteAccessStatistics;
 use App\Game\Core\Events\WhosPlayingStatisticsUpdated;
 use Illuminate\Auth\Events\Login;
@@ -193,6 +194,20 @@ class UserLoggedInListenerTest extends TestCase
         $record = UserSiteAccessStatistics::where('amount_signed_in', 4)->first();
 
         $this->assertSame([$user->ip_address], $record->invalid_ips);
+    }
+
+    public function test_the_login_session_exists_when_a_login_is_announced(): void
+    {
+        $user = $this->createUser();
+        $sessionExisted = false;
+
+        Event::listen(WhosPlayingStatisticsUpdated::class, function () use ($user, &$sessionExisted): void {
+            $sessionExisted = UserLoginDuration::where('user_id', $user->id)->exists();
+        });
+
+        event(new Login('web', $user, false));
+
+        $this->assertTrue($sessionExisted);
     }
 
     public function test_will_be_deleted_is_kept_when_the_user_has_no_character(): void
