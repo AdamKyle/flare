@@ -33,6 +33,7 @@ use App\Console\DevelopmentCommands\MaxOutCharacter;
 use App\Console\DevelopmentCommands\MaxOutCharactersPassiveSkills;
 use App\Console\DevelopmentCommands\ReincarnateCharacter;
 use App\Console\DevelopmentCommands\SetCharacterFaction;
+use App\Console\DevelopmentCommands\SetCharacterSkill;
 use App\Console\DevelopmentCommands\TestExploration;
 use App\Console\DevelopmentCommands\UpdateUsersForDevelopment;
 use Illuminate\Support\Facades\Blade;
@@ -84,6 +85,7 @@ class AppServiceProvider extends ServiceProvider
             ManageKingdomResources::class,
             GivePlayerDelveLocationQuestItems::class,
             SetCharacterFaction::class,
+            SetCharacterSkill::class,
         ]);
     }
 
