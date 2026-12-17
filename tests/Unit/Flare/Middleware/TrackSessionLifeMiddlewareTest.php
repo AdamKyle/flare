@@ -110,7 +110,7 @@ class TrackSessionLifeMiddlewareTest extends TestCase
         $this->assertTrue($session->refresh()->last_heart_beat->equalTo(now()->subMinute()));
     }
 
-    public function test_future_dated_activity_does_not_expire_the_session_and_the_heartbeat_time_is_now(): void
+    public function test_future_dated_activity_still_records_the_heartbeat_time_as_now(): void
     {
         $user = $this->createUser();
         $session = $this->createUserLoginDuration(['user_id' => $user->id, 'logged_in_at' => now()->subHour(), 'last_activity' => now()->addHour(), 'last_heart_beat' => now()->addHour()]);
