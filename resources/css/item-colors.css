@@ -3,7 +3,7 @@
 }
 
 .one-enchant {
-  @apply text-danube-700 dark:text-danube-500;
+  @apply text-danube-800 dark:text-danube-500;
 }
 
 .trinket {
