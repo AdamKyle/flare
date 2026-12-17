@@ -108,6 +108,8 @@ Vite, TypeScript, and ESLint resolution must agree for aliases used by touched c
 
 Do not invent a new alias without explicit user instruction.
 
+There is no alias for `utils/*` or `game/reusable-components/*` (user ruling, December 2026: add no alias). Reach them with relative imports; this is not a deep-relative-import violation and is not raised in reviews.
+
 ## Package scripts and mandatory validation
 
 The repository defines these relevant scripts in `package.json`:

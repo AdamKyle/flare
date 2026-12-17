@@ -68,7 +68,7 @@ Do not preserve a violation because it predates the task.
 
 ### Touched-file sweep
 
-The cleanup boundary for a touched PHP class or TypeScript module is the whole file. Every one of these is checked on every method, component or hook in the file, and every violation is fixed (or planned as the next `refactor` commit when it does not fit the 150-line cap), never left:
+The cleanup boundary for a touched PHP class or TypeScript module is the whole file. Every one of these is checked on every method, component or hook in the file, and every violation is fixed (or planned as the next `refactor` commit when it does not fit the 350-line cap), never left. The sweep applies when planning and building. `branch-review` stays limited to the lines the branch changed (user ruling, December 2026): whole-file leftovers in a touched file are not review findings:
 
 - PHP docblock on every method of application code and of test support classes (`tests/Setup/**`, `tests/Traits/**`), including constructors, but never on PHPUnit test methods or `setUp()`; exactly one true summary sentence; single-space `@param` and `@return` on every method; no generics or shapes;
 - no single-letter variables;

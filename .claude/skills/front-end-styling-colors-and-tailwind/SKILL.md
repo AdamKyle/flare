@@ -231,6 +231,8 @@ Cover:
 
 Do not add light-only Tailwind classes that become unreadable in dark mode.
 
+Readable means measured: every text color added or changed has a contrast ratio of at least 4.5:1 against its background, in light and in dark, computed from the token hex values in `resources/css/tailwind.css`. A defined token can still fail (on this project the `danube-500` and `mango-tango-600` item names failed in light mode and needed darker shades). Pick the nearest defined shade that passes.
+
 ## Focus and interactive states
 
 Do not remove focus outlines unless replacing them with an equally visible focus style.

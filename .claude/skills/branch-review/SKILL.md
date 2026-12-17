@@ -58,7 +58,8 @@ Used when the user asks for the entire branch. It is a special case for a branch
 - In ripgrep `-h` prints help, not "no filename". Use `--no-filename`.
 - No commands that run application code, tests, migrations, the database or Redis. No agents, no background tasks, no waiting loops.
 - No browser. Player scenarios are traced by reading code.
-- Plain speak in everything shown to the user: short sentences, one finding per item, no jargon.
+- Plain speak in everything shown to the user: short sentences, one finding per item, no jargon. Every report starts with a tl;dr of at most three lines (how many findings, the worst one, the one decision needed). Each finding is at most three lines in chat; the full evidence goes to the scratch file.
+- Any hand-off to another session or agent quotes the user's rulings and scope limits word for word (for example "JUST WHOS PLAYING"); a paraphrase is never enough.
 - A finding exists only with evidence: a `file:line` the reviewer read, plus the command that proves it (`rg`, `sed -n`, `git diff`). A line number never read is not cited. A search that errors or prints a shell warning is not evidence; fix it and run it again.
 - Every count in the report (commits, files, tests, occurrences) comes from a command whose output was seen. Never write "about" for a number that a command can give.
 - Every statement is tagged Verified (read in the code or vendor code, with `file:line`), Inferred (a conclusion with the reasoning shown) or Unknown. Framework behavior is Verified only with the vendor file and line.
@@ -87,8 +88,8 @@ Facts only, no judgments.
 
 1. Run `git rev-list --count 2.0-phoniex..HEAD`, `git diff --shortstat 2.0-phoniex...HEAD` and `git diff --dirstat=files,0 2.0-phoniex...HEAD`.
 2. Group the commits and files into areas by feature (for example a page, a module, a shared component set), using commit subjects and folders. Give every file to exactly one area (the first area in your list whose paths match it) so the file and commit counts add up to the totals from step 1.
-3. For each area: its purpose in one sentence (from the commit subjects and the code), and its file count and commit count, each from a command (`git diff --stat 2.0-phoniex...HEAD -- <the area's paths>` and `git log --oneline 2.0-phoniex..HEAD -- <the area's paths>`).
-4. Write each area's file list (from `git diff --name-only 2.0-phoniex...HEAD -- <the area's paths>`, minus files an earlier area already owns) to the scratch file, split into back end, tests and front end. This list is the area; nothing else is reviewed as part of it.
+3. For each area: its purpose in one sentence (from the commit subjects and the code), and its file count and commit count, each from a command (`git diff -M --name-status 2.0-phoniex...HEAD -- <the area's paths>` and `git log --oneline 2.0-phoniex..HEAD -- <the area's paths>`). A rename (`R` line) is one file, owned by the area of its new path, even when the old path sits in another area; never count it twice.
+4. Write each area's file list (from `git diff -M --name-status 2.0-phoniex...HEAD -- <the area's paths>`, minus files an earlier area already owns, renames listed once under the new path) to the scratch file, split into back end, tests and front end. This list is the area; nothing else is reviewed as part of it.
 5. Show this list to the user as the start of the report.
 
 ## Phase 1b: Recorded decisions

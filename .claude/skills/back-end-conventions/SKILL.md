@@ -213,6 +213,7 @@ Controllers, requests, services, values, events, tests, factories, imports, and 
 * Do not configure the same binding redundantly in both a provider and an attribute.
 * Controllers must use constructor injection.
 * A final touched-path audit must find zero `resolve()` or `app()` service lookups in application classes. Framework-owned boundary declarations are exceptions only when constructor injection is factually unavailable; document the exact boundary.
+* An external library that constructs a class itself (for example the `ExcelMapper` import classes) is such a boundary: leave its existing construction as it is (user ruling, December 2026). It is not a finding.
 * Do not hide service location inside Blade directives, generated PHP strings, traits, static helpers, callbacks, events, or value objects.
 
 ## Config Values

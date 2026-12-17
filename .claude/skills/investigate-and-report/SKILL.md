@@ -55,7 +55,11 @@ Each branch of the map gets a verdict: in scope because an item needs it, in sco
 
 Before the Phase 3 draft, list every decision building will need that the loaded skills do not settle: file deletions, files outside the items, dead tokens or bugs found in reused code, "keep the current look or fix it", and the growth from the map. Each is one plain-speak question with one decision, the default the build takes if the user does not rule, and what that default costs. The entry stores them in a "Rulings" section.
 
-Everything shown to the user is plain: short sentences, a name instead of a path where a name will do, no jargon, one decision per question.
+Everything shown to the user is plain: short sentences, a name instead of a path where a name will do, no jargon, one decision per question. Every report starts with a tl;dr of at most three lines; detail follows only where a decision needs it.
+
+Any hand-off to another session or agent quotes the user's rulings and scope limits word for word. A paraphrase is never enough: a paraphrased brief once applied map rulings to the whole game when the user had said only the Who's Playing page changes.
+
+A ruling the user gives on a skill conflict is a skill gap: report it in the final summary with both skill lines, so the skill text can be fixed and the question is not asked again.
 
 ## Loading skills
 
