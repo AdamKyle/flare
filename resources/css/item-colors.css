@@ -1,13 +1,13 @@
 .two-enchant {
-  @apply text-fuchsia-800 dark:text-fuchsia-500;
+  @apply text-mulled-wine-800 dark:text-mulled-wine-500;
 }
 
 .one-enchant {
-  @apply text-blue-500;
+  @apply text-danube-500;
 }
 
 .trinket {
-  @apply text-red-700 dark:text-red-400;
+  @apply text-rose-700 dark:text-rose-400;
 }
 
 .artifact {
@@ -19,15 +19,15 @@
 }
 
 .unique-item {
-  @apply text-green-700 dark:text-green-500;
+  @apply text-emerald-700 dark:text-emerald-500;
 }
 
 .mythic {
-  @apply text-amber-600 dark:text-amber-500;
+  @apply text-mango-tango-600 dark:text-mango-tango-500;
 }
 
 .holy-item {
-  @apply text-sky-700 dark:text-sky-500;
+  @apply text-daintree-700 dark:text-daintree-500;
 }
 
 .quest-item {
@@ -52,5 +52,5 @@
 }
 
 .mythic-unique {
-  @apply text-amber-600 dark:text-amber-500;
+  @apply text-mango-tango-600 dark:text-mango-tango-500;
 }
