@@ -27,6 +27,17 @@ class WhosPlayingChartControllerTest extends TestCase
         $response->assertJsonPath('sign_ups.14', 2);
     }
 
+    public function test_charts_the_activity_over_seven_days_by_default(): void
+    {
+        $this->travelTo('2026-01-08 12:00:00');
+
+        $response = $this->getJson('/api/information/whos-playing/activity');
+
+        $response->assertOk();
+        $response->assertJsonCount(8, 'labels');
+        $response->assertJsonPath('labels.0', '2026-01-01');
+    }
+
     public function test_rejects_the_online_now_period_for_the_activity_chart(): void
     {
         $response = $this->getJson('/api/information/whos-playing/activity?period=0');
