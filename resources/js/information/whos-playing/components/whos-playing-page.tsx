@@ -2,7 +2,6 @@ import React, { ReactNode } from 'react';
 
 import WhosPlayingActivity from './whos-playing-activity';
 import WhosPlayingCharacters from './whos-playing-characters';
-import WhosPlayingSessionLength from './whos-playing-session-length';
 import WhosPlayingSummary from './whos-playing-summary';
 
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
@@ -27,10 +26,7 @@ const WhosPlayingPage = (): ReactNode => {
         <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2">
           <WhosPlayingCharacters />
 
-          <div className="flex min-w-0 flex-col gap-5">
-            <WhosPlayingSessionLength />
-            <WhosPlayingActivity />
-          </div>
+          <WhosPlayingActivity />
         </div>
       </div>
     </ContainerWithTitle>
