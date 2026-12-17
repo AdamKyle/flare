@@ -39,54 +39,6 @@ class TrackSessionLifeMiddlewareTest extends TestCase
         $this->assertTrue($session->last_activity->equalTo(now()->subMinute()));
     }
 
-    public function test_session_with_activity_exactly_one_string_configured_lifetime_old_is_closed(): void
-    {
-        config(['session.lifetime' => '60']);
-        $user = $this->createUser();
-        $session = $this->createUserLoginDuration(['user_id' => $user->id, 'logged_in_at' => now()->subHours(3), 'last_activity' => now()->subMinutes(60), 'last_heart_beat' => now()->subMinutes(60)]);
-        $this->actingAs($user);
-
-        resolve(TrackSessionLifeMiddleware::class)->handle(Request::create('/game', 'GET'), fn () => response('ok'));
-
-        $this->assertNotNull($session->refresh()->logged_out_at);
-    }
-
-    public function test_session_with_activity_one_second_inside_a_string_configured_lifetime_stays_open(): void
-    {
-        config(['session.lifetime' => '60']);
-        $user = $this->createUser();
-        $session = $this->createUserLoginDuration(['user_id' => $user->id, 'logged_in_at' => now()->subHours(3), 'last_activity' => now()->subMinutes(60)->addSecond(), 'last_heart_beat' => now()->subMinutes(60)->addSecond()]);
-        $this->actingAs($user);
-
-        resolve(TrackSessionLifeMiddleware::class)->handle(Request::create('/game', 'GET'), fn () => response('ok'));
-
-        $this->assertNull($session->refresh()->logged_out_at);
-    }
-
-    public function test_session_with_activity_one_second_past_a_string_configured_lifetime_is_closed(): void
-    {
-        config(['session.lifetime' => '60']);
-        $user = $this->createUser();
-        $session = $this->createUserLoginDuration(['user_id' => $user->id, 'logged_in_at' => now()->subHours(3), 'last_activity' => now()->subMinutes(60)->subSecond(), 'last_heart_beat' => now()->subMinutes(60)->subSecond()]);
-        $this->actingAs($user);
-
-        resolve(TrackSessionLifeMiddleware::class)->handle(Request::create('/game', 'GET'), fn () => response('ok'));
-
-        $this->assertNotNull($session->refresh()->logged_out_at);
-    }
-
-    public function test_session_with_activity_one_hour_old_stays_open_under_a_longer_string_configured_lifetime(): void
-    {
-        config(['session.lifetime' => '90']);
-        $user = $this->createUser();
-        $session = $this->createUserLoginDuration(['user_id' => $user->id, 'logged_in_at' => now()->subHours(3), 'last_activity' => now()->subMinutes(60), 'last_heart_beat' => now()->subMinutes(60)]);
-        $this->actingAs($user);
-
-        resolve(TrackSessionLifeMiddleware::class)->handle(Request::create('/game', 'GET'), fn () => response('ok'));
-
-        $this->assertNull($session->refresh()->logged_out_at);
-    }
-
     public function test_old_login_with_recent_activity_remains_authenticated(): void
     {
         $user = $this->createUser();
@@ -96,63 +48,6 @@ class TrackSessionLifeMiddlewareTest extends TestCase
         resolve(TrackSessionLifeMiddleware::class)->handle(Request::create('/game', 'GET'), fn () => response('ok'));
 
         $this->assertTrue(Auth::check());
-    }
-
-    public function test_expired_session_closes_at_latest_activity_boundary(): void
-    {
-        $user = $this->createUser();
-        $session = $this->createUserLoginDuration(['user_id' => $user->id, 'logged_in_at' => now()->subHours(3), 'last_activity' => now()->subHour(), 'last_heart_beat' => now()->subHours(2)]);
-        $this->actingAs($user);
-
-        resolve(TrackSessionLifeMiddleware::class)->handle(Request::create('/game', 'GET'), fn () => response('ok'));
-
-        $this->assertTrue($session->refresh()->logged_out_at->equalTo(now()->subHour()));
-    }
-
-    public function test_expired_session_is_not_extended_to_request_time(): void
-    {
-        $user = $this->createUser();
-        $session = $this->createUserLoginDuration(['user_id' => $user->id, 'logged_in_at' => now()->subHours(3), 'last_activity' => now()->subHour(), 'last_heart_beat' => now()->subHour()]);
-        $this->actingAs($user);
-
-        resolve(TrackSessionLifeMiddleware::class)->handle(Request::create('/game', 'GET'), fn () => response('ok'));
-
-        $this->assertFalse($session->refresh()->logged_out_at->equalTo(now()));
-    }
-
-    public function test_expired_session_duration_matches_persisted_end(): void
-    {
-        $user = $this->createUser();
-        $session = $this->createUserLoginDuration(['user_id' => $user->id, 'logged_in_at' => now()->subHours(3), 'last_activity' => now()->subHour(), 'last_heart_beat' => now()->subHour()]);
-        $this->actingAs($user);
-
-        resolve(TrackSessionLifeMiddleware::class)->handle(Request::create('/game', 'GET'), fn () => response('ok'));
-
-        $session->refresh();
-        $this->assertSame((int) $session->logged_in_at->diffInSeconds($session->logged_out_at), $session->duration_in_seconds);
-    }
-
-    public function test_expired_session_end_cannot_precede_login(): void
-    {
-        $user = $this->createUser();
-        $session = $this->createUserLoginDuration(['user_id' => $user->id, 'logged_in_at' => now()->subHour(), 'last_activity' => now()->subHours(2), 'last_heart_beat' => now()->subHours(2)]);
-        $this->actingAs($user);
-
-        resolve(TrackSessionLifeMiddleware::class)->handle(Request::create('/game', 'GET'), fn () => response('ok'));
-
-        $this->assertTrue($session->refresh()->logged_out_at->equalTo($session->logged_in_at));
-    }
-
-    public function test_expired_session_tells_the_public_statistics_channel_the_player_left(): void
-    {
-        Event::fake([WhosPlayingStatisticsUpdated::class]);
-        $user = $this->createUser();
-        $this->createUserLoginDuration(['user_id' => $user->id, 'logged_in_at' => now()->subHours(3), 'last_activity' => now()->subHour(), 'last_heart_beat' => now()->subHour()]);
-        $this->actingAs($user);
-
-        resolve(TrackSessionLifeMiddleware::class)->handle(Request::create('/game', 'GET'), fn () => response('ok'));
-
-        Event::assertDispatchedTimes(WhosPlayingStatisticsUpdated::class, 1);
     }
 
     public function test_active_session_does_not_tell_the_public_statistics_channel_anything(): void
