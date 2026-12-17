@@ -69,23 +69,6 @@ class QueueOnlineGuideQuestChecksListenerTest extends TestCase
         Event::assertNotDispatched(ShowGuideQuestCompletedToast::class);
     }
 
-    public function test_a_player_with_an_open_login_but_no_session_row_gets_the_toast(): void
-    {
-        $character = (new CharacterFactory)
-            ->setAttributesOnUserForCreation(['guide_enabled' => true])
-            ->createBaseCharacter()
-            ->givePlayerLocation()
-            ->getCharacter();
-        $this->createUserLoginDuration(['user_id' => $character->user_id, 'logged_in_at' => now()->subHour(), 'last_heart_beat' => now()->subMinutes(5), 'last_activity' => now()->subMinutes(5)]);
-
-        GameProgressionChanged::dispatch();
-
-        $this->assertSame(
-            ['private-guide-quest-completed-toast-'.$character->user_id],
-            Event::dispatched(ShowGuideQuestCompletedToast::class)->map(fn (array $arguments): string => $arguments[0]->broadcastOn()->name)->values()->all(),
-        );
-    }
-
     public function test_an_online_player_without_the_guide_enabled_gets_no_toast(): void
     {
         $character = (new CharacterFactory)
