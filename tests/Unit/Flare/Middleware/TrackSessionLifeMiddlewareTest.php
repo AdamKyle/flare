@@ -39,6 +39,23 @@ class TrackSessionLifeMiddlewareTest extends TestCase
         $this->assertTrue($session->last_activity->equalTo(now()->subMinute()));
     }
 
+    public function test_activity_older_than_the_session_lifetime_does_not_close_the_session(): void
+    {
+        Event::fake([WhosPlayingStatisticsUpdated::class]);
+        $user = $this->createUser();
+        $session = $this->createUserLoginDuration(['user_id' => $user->id, 'logged_in_at' => now()->subHours(5), 'last_activity' => now()->subHours(3), 'last_heart_beat' => now()->subHours(3)]);
+        $this->actingAs($user);
+
+        resolve(TrackSessionLifeMiddleware::class)->handle(Request::create('/game', 'GET'), fn () => response('ok'));
+
+        $session->refresh();
+        $this->assertNull($session->logged_out_at);
+        $this->assertNull($session->duration_in_seconds);
+        $this->assertTrue($session->last_heart_beat->equalTo(now()));
+        $this->assertTrue(Auth::check());
+        Event::assertNotDispatched(WhosPlayingStatisticsUpdated::class);
+    }
+
     public function test_old_login_with_recent_activity_remains_authenticated(): void
     {
         $user = $this->createUser();
