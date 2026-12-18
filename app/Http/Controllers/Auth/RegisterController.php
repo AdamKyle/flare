@@ -25,45 +25,30 @@ use Illuminate\View\View;
 
 class RegisterController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Register Controller
-    |--------------------------------------------------------------------------
-    |
-    | This controller handles the registration of new users as well as their
-    | validation and creation. By default, this controller uses a trait to
-    | provide this functionality without requiring any additional code.
-    |
-    */
-
     use RegistersUsers;
 
-    private CanUserEnterSiteService $canUserEnterSiteService;
-
-    protected string $redirectTo = '/';
+    private string $redirectTo = '/';
 
     /**
-     * Create a new controller instance.
-     *
-     * @return void
+     * @param CanUserEnterSiteService $canUserEnterSiteService
      */
-    public function __construct(CanUserEnterSiteService $canUserEnterSiteService)
+    public function __construct(private readonly CanUserEnterSiteService $canUserEnterSiteService)
     {
-
-        $this->canUserEnterSiteService = $canUserEnterSiteService;
-
         $this->middleware('guest');
     }
 
     /**
      * Get a validator for an incoming registration request.
+     *
+     * @param array $data
+     * @return RequestValidator
      */
-    protected function validator(array $data): RequestValidator
+    private function validator(array $data): RequestValidator
     {
         return Validator::make($data, [
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:10', 'confirmed'],
-            'name' => ['required', 'string', 'min:5', 'max:15', 'unique:characters', 'regex:/^[a-zA-Z0-9]+$/', 'unique:characters'],
+            'name' => ['required', 'string', 'min:5', 'max:15', 'unique:characters', 'regex:/^[a-zA-Z0-9]+$/'],
             'race' => ['required', 'integer', Rule::exists('game_races', 'id')],
             'class' => ['required', 'integer', new BaseGameClass],
         ]);
@@ -72,11 +57,14 @@ class RegisterController extends Controller
     /**
      * Create a new user instance after a valid registration.
      *
+     * @param array $data
+     * @param string $ip
+     * @return User
+     *
      * @throws Exception
      */
-    protected function create(array $data, string $ip): User
+    private function create(array $data, string $ip): User
     {
-
         $user = User::where('ip_address', $ip)->where('is_banned', true)->first();
 
         if ($user) {
@@ -85,7 +73,6 @@ class RegisterController extends Controller
             throw new Exception('You have been banned until: '.$until);
         }
 
-        // Allows characters to create 10 accounts.
         if (User::where('ip_address', $ip)->count() >= 10 && env('APP_ENV') !== 'local') {
             throw new Exception('You cannot register anymore characters.');
         }
@@ -100,7 +87,10 @@ class RegisterController extends Controller
     }
 
     /**
-     * Handle a registration request for the application.
+     * Register a new user, create their character on the default map, log them in and redirect them home.
+     *
+     * @param Request $request
+     * @return RedirectResponse
      *
      * @throws ValidationException
      */
@@ -120,8 +110,8 @@ class RegisterController extends Controller
 
         try {
             $user = $this->create($request->all(), $request->ip());
-        } catch (Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+        } catch (Exception $exception) {
+            return redirect()->back()->with('error', $exception->getMessage());
         }
 
         event(new Registered($user));
@@ -132,16 +122,16 @@ class RegisterController extends Controller
 
         RegisterMessage::dispatch($user->character)->delay(now()->addSeconds(5));
 
-        return $this->registered($request, $user)
-                        ?: redirect($this->redirectPath());
+        return redirect($this->redirectPath());
     }
 
     /**
-     * Show the application registration form.
+     * Show the registration form with every race and only the classes that need no other class first.
+     *
+     * @return View
      */
     public function showRegistrationForm(): View
     {
-
         return view('auth.register', [
             'races' => GameRace::pluck('name', 'id'),
             'classes' => GameClass::whereNull('primary_required_class_id')
