@@ -2,6 +2,7 @@
 
 Route::group(['middleware' => [
     'auth',
+    'throttle:100,1,completed-quests',
     'is.character.who.they.say.they.are',
     'is.character.dead',
 ]], function () {

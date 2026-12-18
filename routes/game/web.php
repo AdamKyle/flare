@@ -1,11 +1,14 @@
 <?php
 
-Route::get('/items/{item}', ['as' => 'game.items.item', 'uses' => 'ItemsController@show']);
-Route::get('/monsters/{monster}', ['as' => 'game.monsters.monster', 'uses' => 'MonstersController@show']);
-Route::get('/locations/{location}', ['as' => 'game.locations.location', 'uses' => 'LocationsController@show']);
+Route::middleware('throttle:100,1,game-pages')->group(function () {
+    Route::get('/items/{item}', ['as' => 'game.items.item', 'uses' => 'ItemsController@show']);
+    Route::get('/monsters/{monster}', ['as' => 'game.monsters.monster', 'uses' => 'MonstersController@show']);
+    Route::get('/locations/{location}', ['as' => 'game.locations.location', 'uses' => 'LocationsController@show']);
+});
 
 Route::middleware([
     'auth',
+    'throttle:100,1,game-pages',
 ])->group(function () {
     Route::get('/game/tops', ['as' => 'game.tops', 'uses' => 'GameTopsController@tops']);
     Route::get('/game/tops/characters/{character}', ['as' => 'game.tops.character.profile', 'uses' => 'GameTopsController@characterStats']);
@@ -20,6 +23,7 @@ Route::middleware([
 
 Route::middleware([
     'auth',
+    'throttle:100,1,game-pages',
     'is.player.banned',
     'is.character.who.they.say.they.are',
     'is.globally.timed.out',
