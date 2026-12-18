@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Flare\Jobs\AccountDeletionJob;
 use App\Flare\Models\User;
 use App\Game\Character\Services\CharacterDeletion;
-use Illuminate\Http\Request;
+use App\Http\Request\ResetAccountRequest;
 
 class AccountDeletionController extends Controller
 {
@@ -24,7 +24,7 @@ class AccountDeletionController extends Controller
         return redirect()->to('/')->with('success', 'Account deletion underway. You will receive one last email when it\'s done.');
     }
 
-    public function resetAccount(Request $request, User $user, CharacterDeletion $characterDeletion)
+    public function resetAccount(ResetAccountRequest $request, User $user, CharacterDeletion $characterDeletion)
     {
         if (auth()->user()->id !== $user->id) {
             return redirect()->back()->with('error', 'You cannot do that.');
