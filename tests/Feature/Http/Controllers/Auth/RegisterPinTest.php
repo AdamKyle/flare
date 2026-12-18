@@ -107,6 +107,31 @@ class RegisterPinTest extends TestCase
         $this->assertFalse(User::where('email', 'newplayer@test.com')->exists());
     }
 
+    public function test_refuses_a_registration_from_an_address_banned_until_a_date(): void
+    {
+        config(['app.timezone' => 'America/Edmonton']);
+        date_default_timezone_set('America/Edmonton');
+        $this->createGameMap(['default' => true]);
+        $this->createUser([
+            'is_banned' => true,
+            'ip_address' => '127.0.0.1',
+            'unbanned_at' => '2027-01-05 14:30:00',
+        ]);
+
+        $response = $this->post('/register', [
+            'email' => 'newplayer@test.com',
+            'password' => 'password-one',
+            'password_confirmation' => 'password-one',
+            'name' => 'NewPlayer',
+            'race' => $this->race->id,
+            'class' => $this->class->id,
+        ]);
+
+        $response->assertSessionHas('error', 'You have been banned until: Tuesday 5th of January 2027 02:30:00 PM America/Edmonton.');
+        $this->assertGuest();
+        $this->assertFalse(User::where('email', 'newplayer@test.com')->exists());
+    }
+
     public function test_refuses_a_registration_when_no_default_map_exists(): void
     {
         $response = $this->post('/register', [
