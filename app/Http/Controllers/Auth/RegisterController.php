@@ -9,6 +9,7 @@ use App\Flare\Models\GameRace;
 use App\Flare\Models\User;
 use App\Flare\Services\CanUserEnterSiteService;
 use App\Game\Character\CharacterCreation\Events\CreateCharacterEvent;
+use App\Game\Core\Rules\BaseGameClass;
 use App\Http\Controllers\Controller;
 use Exception;
 use Illuminate\Auth\Events\Registered;
@@ -18,6 +19,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -62,8 +64,8 @@ class RegisterController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:10', 'confirmed'],
             'name' => ['required', 'string', 'min:5', 'max:15', 'unique:characters', 'regex:/^[a-zA-Z0-9]+$/', 'unique:characters'],
-            'race' => ['required'],
-            'class' => ['required'],
+            'race' => ['required', 'integer', Rule::exists('game_races', 'id')],
+            'class' => ['required', 'integer', new BaseGameClass],
         ]);
     }
 
