@@ -10,6 +10,56 @@ use Tests\TestCase;
 
 class MassImportCustomDataTest extends TestCase
 {
+    public function test_anonymises_the_database_before_importing_world_gems_on_local(): void
+    {
+        config(['app.env' => 'local']);
+
+        Artisan::shouldReceive('output')->andReturn('');
+        Artisan::shouldReceive('call')->once()->ordered()->with('anonymise:development-database', [])->andReturn(0);
+        Artisan::shouldReceive('call')->once()->ordered()->with('import:game-data', ['dirName' => 'World Gems'])->andReturn(1);
+
+        $command = resolve(MassImportCustomData::class);
+        $command->setLaravel($this->app);
+        $output = new BufferedOutput;
+
+        $command->run(new ArrayInput([]), $output);
+
+        $this->assertStringContainsString('COMPLETE: Anonymise development database', $output->fetch());
+    }
+
+    public function test_a_failed_anonymise_stage_stops_the_import_on_local(): void
+    {
+        config(['app.env' => 'local']);
+
+        Artisan::shouldReceive('output')->andReturn('');
+        Artisan::shouldReceive('call')->once()->with('anonymise:development-database', [])->andReturn(1);
+
+        $command = resolve(MassImportCustomData::class);
+        $command->setLaravel($this->app);
+        $output = new BufferedOutput;
+
+        $exitCode = $command->run(new ArrayInput([]), $output);
+
+        $this->assertSame(1, $exitCode);
+        $this->assertStringContainsString('FAILED: Anonymise development database (exit code 1)', $output->fetch());
+    }
+
+    public function test_skips_the_anonymise_stage_outside_local(): void
+    {
+        config(['app.env' => 'staging']);
+
+        Artisan::shouldReceive('output')->andReturn('');
+        Artisan::shouldReceive('call')->once()->ordered()->with('import:game-data', ['dirName' => 'World Gems'])->andReturn(1);
+
+        $command = resolve(MassImportCustomData::class);
+        $command->setLaravel($this->app);
+        $output = new BufferedOutput;
+
+        $command->run(new ArrayInput([]), $output);
+
+        $this->assertStringContainsString('SKIPPED: Anonymise development database (not local)', $output->fetch());
+    }
+
     public function test_monsters_are_imported_after_quests_and_login_statistics_are_reset_after_every_cache_rebuild(): void
     {
         config(['app.env' => 'production']);
