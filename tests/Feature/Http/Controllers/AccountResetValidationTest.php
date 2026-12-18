@@ -54,6 +54,36 @@ class AccountResetValidationTest extends TestCase
         $this->assertTrue(Character::where('id', $this->character->id)->exists());
     }
 
+    public function test_refuses_a_reset_with_a_race_sent_as_a_list_and_keeps_the_character(): void
+    {
+        $this->createGameMap(['default' => true]);
+        $this->createItem(['type' => 'sword', 'skill_level_required' => 1]);
+        $this->createPassiveSkill();
+        $this->createGameSkill(['game_class_id' => null]);
+
+        $response = $this->actingAs($this->character->user)->post(route('reset.account', $this->character->user), [
+            'race' => [$this->character->game_race_id],
+        ]);
+
+        $response->assertSessionHasErrors('race');
+        $this->assertTrue(Character::where('id', $this->character->id)->exists());
+    }
+
+    public function test_refuses_a_reset_with_a_class_sent_as_a_list_and_keeps_the_character(): void
+    {
+        $this->createGameMap(['default' => true]);
+        $this->createItem(['type' => 'sword', 'skill_level_required' => 1]);
+        $this->createPassiveSkill();
+        $this->createGameSkill(['game_class_id' => null]);
+
+        $response = $this->actingAs($this->character->user)->post(route('reset.account', $this->character->user), [
+            'class' => [$this->character->game_class_id],
+        ]);
+
+        $response->assertSessionHasErrors('class');
+        $this->assertTrue(Character::where('id', $this->character->id)->exists());
+    }
+
     public function test_refuses_a_reset_into_a_class_locked_behind_one_class_and_keeps_the_character(): void
     {
         $this->createGameMap(['default' => true]);
