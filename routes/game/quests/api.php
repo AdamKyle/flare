@@ -1,6 +1,6 @@
 <?php
 
-Route::group(['middleware' => ['auth', 'throttle:100,1', 'is.character.who.they.say.they.are']], function () {
+Route::group(['middleware' => ['auth', 'throttle:100,1,quests', 'is.character.who.they.say.they.are']], function () {
     Route::get('/api/quests/{character}/browse-options', ['uses' => 'Api\QuestsController@browseOptions']);
 
     Route::get('/api/quests/{character}/tree', ['uses' => 'Api\QuestsController@tree']);

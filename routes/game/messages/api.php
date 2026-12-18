@@ -1,6 +1,6 @@
 <?php
 
-Route::group(['middleware' => 'auth'], function () {
+Route::group(['middleware' => ['auth', 'throttle:100,1,messages']], function () {
     Route::get('/server-message', ['uses' => 'Api\ServerMessageController@generateServerMessage']);
     Route::get('/last-chats', ['uses' => 'Api\FetchMessagesController@fetchChatMessages']);
     Route::get('/announcements', ['uses' => 'Api\AnnouncementsController@fetchAnnouncements']);

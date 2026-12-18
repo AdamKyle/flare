@@ -1,6 +1,6 @@
 <?php
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'throttle:100,1,tops'])->group(function () {
     Route::get('/game/tops/monthly-snapshots', ['uses' => 'Api\TopsMonthlySnapshotController@index']);
     Route::get('/game/tops/characters', ['uses' => 'Api\CharacterTopsController@index']);
     Route::get('/game/tops/characters/{character}/profile', ['uses' => 'Api\CharacterTopsController@profile']);

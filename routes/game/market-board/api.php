@@ -2,7 +2,7 @@
 
 Route::group(['middleware' => [
     'auth',
-    'throttle:100,1',
+    'throttle:100,1,market',
     'is.character.who.they.say.they.are',
     'is.player.banned',
 ]], function () {
@@ -11,7 +11,7 @@ Route::group(['middleware' => [
 
 Route::group(['middleware' => [
     'auth',
-    'throttle:100,1',
+    'throttle:100,1,market',
     'is.character.who.they.say.they.are',
     'is.character.dead',
     'is.player.banned',
