@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Console\AfterDeployment\AddBatchCraftingSetToPlayers;
 use App\Console\AfterDeployment\AddHolyStacksToItems;
+use App\Console\AfterDeployment\AnonymiseDevelopmentDatabase;
 use App\Console\AfterDeployment\AssignNewNpcsToFactionLoyalty;
 use App\Console\AfterDeployment\BackfillCompletedPanelDismissals;
 use App\Console\AfterDeployment\CleanDanglingCharacterData;
@@ -53,6 +54,7 @@ class AppServiceProvider extends ServiceProvider
         $this->commands([
             AddBatchCraftingSetToPlayers::class,
             AddHolyStacksToItems::class,
+            AnonymiseDevelopmentDatabase::class,
             BackfillCompletedPanelDismissals::class,
             AssignNewNpcsToFactionLoyalty::class,
             CleanDanglingCharacterData::class,
@@ -96,7 +98,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-
         Blade::componentNamespace('App\\View\\Components', 'core');
 
         if ($this->app->environment('local')) {

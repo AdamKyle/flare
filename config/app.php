@@ -95,6 +95,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Accounts Kept By The Development Anonymiser
+    |--------------------------------------------------------------------------
+    |
+    | Comma separated emails whose users, characters and kingdoms the
+    | anonymise:development-database command leaves untouched.
+    |
+    */
+
+    'anonymise_keep_emails' => array_values(array_filter(array_map('trim', explode(',', env('ANONYMISE_KEEP_EMAILS', ''))))),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Debug Mode
     |--------------------------------------------------------------------------
     |
