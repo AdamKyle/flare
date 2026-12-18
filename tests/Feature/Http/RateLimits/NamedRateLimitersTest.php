@@ -50,6 +50,17 @@ class NamedRateLimitersTest extends TestCase
         $response->assertStatus(429);
     }
 
+    public function test_a_player_may_send_their_twenty_fifth_chat_message_in_a_minute(): void
+    {
+        $character = $this->character->getCharacter();
+        RateLimiter::increment(md5('chat'.$character->user->id), 60, 24);
+
+        $response = $this->actingAs($character->user)->postJson('/api/public-message');
+
+        $this->assertNotSame(429, $response->getStatusCode());
+        $this->assertSame(25, RateLimiter::attempts(md5('chat'.$character->user->id)));
+    }
+
     public function test_a_second_player_at_the_same_address_can_fight_after_the_first_used_up_the_fighting_limit(): void
     {
         $character = $this->character->getCharacter();
@@ -71,6 +82,17 @@ class NamedRateLimitersTest extends TestCase
         $response = $this->actingAs($character->user)->getJson('/api/setup-monster-fight/'.$character->id.'/1');
 
         $response->assertStatus(429);
+    }
+
+    public function test_a_player_may_start_their_hundredth_fight_in_a_minute(): void
+    {
+        $character = $this->character->getCharacter();
+        RateLimiter::increment(md5('fighting'.$character->user->id), 60, 99);
+
+        $response = $this->actingAs($character->user)->getJson('/api/setup-monster-fight/'.$character->id.'/1');
+
+        $this->assertNotSame(429, $response->getStatusCode());
+        $this->assertSame(100, RateLimiter::attempts(md5('fighting'.$character->user->id)));
     }
 
     public function test_a_second_player_at_the_same_address_can_craft_after_the_first_used_up_the_crafting_limit(): void
@@ -96,6 +118,17 @@ class NamedRateLimitersTest extends TestCase
         $response->assertStatus(429);
     }
 
+    public function test_a_player_may_craft_for_the_hundredth_time_in_a_minute(): void
+    {
+        $character = $this->character->getCharacter();
+        RateLimiter::increment(md5('crafting'.$character->user->id), 60, 99);
+
+        $response = $this->actingAs($character->user)->postJson('/api/craft/'.$character->id);
+
+        $this->assertNotSame(429, $response->getStatusCode());
+        $this->assertSame(100, RateLimiter::attempts(md5('crafting'.$character->user->id)));
+    }
+
     public function test_a_second_player_at_the_same_address_can_enchant_after_the_first_used_up_the_enchanting_limit(): void
     {
         $character = $this->character->getCharacter();
@@ -119,6 +152,17 @@ class NamedRateLimitersTest extends TestCase
         $response->assertStatus(429);
     }
 
+    public function test_a_player_may_enchant_for_the_hundredth_time_in_a_minute(): void
+    {
+        $character = $this->character->getCharacter();
+        RateLimiter::increment(md5('enchanting'.$character->user->id), 60, 99);
+
+        $response = $this->actingAs($character->user)->postJson('/api/enchant/'.$character->id);
+
+        $this->assertNotSame(429, $response->getStatusCode());
+        $this->assertSame(100, RateLimiter::attempts(md5('enchanting'.$character->user->id)));
+    }
+
     public function test_a_second_player_at_the_same_address_can_move_after_the_first_used_up_the_moving_limit(): void
     {
         $character = $this->character->getCharacter();
@@ -140,5 +184,16 @@ class NamedRateLimitersTest extends TestCase
         $response = $this->actingAs($character->user)->postJson('/api/move/'.$character->id);
 
         $response->assertStatus(429);
+    }
+
+    public function test_a_player_may_make_their_hundredth_move_in_a_minute(): void
+    {
+        $character = $this->character->getCharacter();
+        RateLimiter::increment(md5('moving'.$character->user->id), 60, 99);
+
+        $response = $this->actingAs($character->user)->postJson('/api/move/'.$character->id);
+
+        $this->assertNotSame(429, $response->getStatusCode());
+        $this->assertSame(100, RateLimiter::attempts(md5('moving'.$character->user->id)));
     }
 }
