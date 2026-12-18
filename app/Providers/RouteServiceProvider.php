@@ -11,9 +11,7 @@ use Illuminate\Support\Facades\Route;
 class RouteServiceProvider extends ServiceProvider
 {
     /**
-     * This namespace is applied to your controller routes.
-     *
-     * In addition, it is set as the URL generator's root namespace.
+     * The root controller namespace for the web and api route files; protected because the parent RouteServiceProvider declares it.
      *
      * @var string
      */
@@ -32,31 +30,25 @@ class RouteServiceProvider extends ServiceProvider
     }
 
     /**
-     * Register the application's custom rate limiters.
+     * Register the application's custom rate limiters, each counted per player.
      *
      * @return void
      */
     private function configureRateLimiting(): void
     {
-        RateLimiter::for('chat', function (Request $request) {
-            return Limit::perMinute(25)->by($request->ip());
-        });
+        $limitsPerMinute = [
+            'chat' => 25,
+            'fighting' => 100,
+            'crafting' => 100,
+            'enchanting' => 100,
+            'moving' => 100,
+        ];
 
-        RateLimiter::for('fighting', function (Request $request) {
-            return Limit::perMinute(100)->by($request->ip());
-        });
-
-        RateLimiter::for('crafting', function (Request $request) {
-            return Limit::perMinute(100)->by($request->ip());
-        });
-
-        RateLimiter::for('enchanting', function (Request $request) {
-            return Limit::perMinute(100)->by($request->ip());
-        });
-
-        RateLimiter::for('moving', function (Request $request) {
-            return Limit::perMinute(100)->by($request->ip());
-        });
+        foreach ($limitsPerMinute as $limiterName => $perMinute) {
+            RateLimiter::for($limiterName, function (Request $request) use ($perMinute) {
+                return Limit::perMinute($perMinute)->by($request->user()->id);
+            });
+        }
     }
 
     /**
