@@ -19,8 +19,8 @@ First run `grep -n '^APP_ENV\|^APP_URL\|^DB_HOST' .env`. Continue only when `APP
   - the command under review, exactly as the run check gives it, on your throwaway character, and once on the refusal character;
   - `create:character <email> <name> <password>` to make a throwaway character: never with `--no-interaction` (it fails after creating the user row). Run it with the answers piped: `printf '0\n0\n' | SHELL_INTERACTIVE=1 php artisan create:character <email> <name> <password>`. Use a new `<random>@test.com` email and a generated password every time;
   - `create:test-characters <password> <ClassName> --no-interaction`, `level:character <id> <levels> --no-interaction`, and any other existing `DevelopmentCommands` command the run check names for setup, after reading its file and confirming it touches only the named character.
-- Never run `update-users:development`, `test:exploration`, `manage:events-for-development`, `manage:kingdom-resources`, `market-history:seed-for-type`, or `create:test-characters` without a class.
-- Tinker is read-only: `php artisan tinker --execute="<expression>"` with only reads (`where`, `first`, `find`, `get`, `value`, `pluck`, `count`, `toArray`, `->only([...])`). Never `create`, `update`, `save`, `delete`, `insert`, `increment`, `decrement`, `truncate`, `forceFill`, `push`, `sync`, `attach`, `detach`, `DB::statement`, `DB::update`, `DB::insert`, `DB::delete`, `Artisan::call` or any method that writes. Read only the throwaway characters' rows and reference tables (maps, factions, items, skills).
+- Never run `anonymise:development-database`, `test:exploration`, `manage:events-for-development`, `manage:kingdom-resources`, `market-history:seed-for-type`, or `create:test-characters` without a class.
+- Tinker is read-only: `php artisan tinker --execute="<expression>"` with only reads (`where`, `first`, `find`, `get`, `value`, `pluck`, `count`, `toArray`, `->only([...])`, `Cache::has`, `Cache::get`). Never `create`, `update`, `save`, `delete`, `insert`, `increment`, `decrement`, `truncate`, `forceFill`, `push`, `sync`, `attach`, `detach`, `DB::statement`, `DB::update`, `DB::insert`, `DB::delete`, `Artisan::call` or any method that writes. Read only the throwaway characters' rows and reference tables (maps, factions, items, skills).
 - Act only on characters you created in this run. Never touch the user's own characters. There is no delete command, so they stay; report their names. Never repeat a password in your report.
 
 ## Checks, in order
@@ -31,7 +31,8 @@ First run `grep -n '^APP_ENV\|^APP_URL\|^DB_HOST' .env`. Continue only when `APP
 4. **Run.** Run the command exactly as the run check gives it. Record the exit status and the output.
 5. **After.** Read the same columns again. Compare before and after with the run check's expected change. Also read the same columns on the refusal character, and confirm nothing on any other character changed where the command writes (for example count rows per character before and after when it creates rows).
 6. **Refusal.** Run the command on the refusal character. It must print an error and change nothing: read its columns again to prove it.
-7. **Output.** The printed output states what changed and matches what the database shows.
+7. **Side effects.** When the command clears or rebuilds a cache, or dispatches an event or job, check it by running it, not by reading the code. For a cache, read the key with tinker (`Cache::has('<key>')`, `Cache::get('<key>')`) before and after the run; the key name comes from the code. For a queued job, read the `jobs` table count or the job's result row before and after. Only when there is no way to read it, write "Cannot verify" with the exact reason.
+8. **Output.** The printed output states what changed and matches what the database shows.
 
 ## Output
 

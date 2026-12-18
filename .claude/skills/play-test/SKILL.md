@@ -36,13 +36,33 @@ New `DevelopmentCommands` commands that set a character's state are allowed once
 | `max-out:character <name>` | max skills, factions, class ranks, currencies | read |
 | `reincarnate:character <name>`, `complete:guide-quest-for-character <name>`, `assign:top-end-gear <name>`, `give:player-unique-item <name>`, `give-player:ancenstor-item <name>`, `give-player:delve-location-quest-items <name>`, `max:out-characters-passive-skills <name>` | one character's state | signature only: read the file first |
 
-Never run: `update-users:development` (rewrites every non-admin user's email and password), `test:exploration` (starts exploration for many characters), `manage:events-for-development`, `manage:kingdom-resources`, `market-history:seed-for-type`, and `create:test-characters` without a class (creates one per class and takes a long time). A scenario that needs one of them is a question for the user first.
+Never run: `anonymise:development-database` (rewrites every user not on the keep-list; the user runs it), `test:exploration` (starts exploration for many characters), `manage:events-for-development`, `manage:kingdom-resources`, `market-history:seed-for-type`, and `create:test-characters` without a class (creates one per class and takes a long time). A scenario that needs one of them is a question for the user first.
 
 Act only on characters this skill created. Names and logins live in `storage/app/play-test/accounts.md` (git-ignored, inside the project). Never use the user's own login or any account the skill did not create, and never repeat a password in chat. There is no delete command, so created characters stay; the report lists them.
 
+## Think like a player
+
+Before setting up any goal, ask how a real player would reach it, and list every way the game allows. Read the requirement's code to find them. For example, "every stat at 50" can be reached by levelling up, by equipping gear with stat bonuses, or by both. A goal is a blocker only when every way is slow or unreachable.
+
+- Pick the quickest real way first: equip an item, buy from a shop, use a quick quest, fight one monster. Use a command only for the slow part (many levels, many hours).
+- When a command leaves the character short, close the gap the way a player would (equip a piece of gear, take one fight) before calling the goal blocked.
+- Read the character's state with tinker to see how far off the goal it is, then pick the way that closes that gap.
+- "Not checked" is the last answer, not the first. It needs the ways that were tried and why each one could not be done here. "Needs gear" or "needs a command" with no attempt is not a reason.
+
+## A new player's start
+
+When the check is the game itself, or the caller asks for a new player's run, play it the way a new player does:
+
+- **Sign up** through the real sign-up page with a new `@test.com` email and a generated password, recorded in the accounts file. One sign-up per run, no retries: if it fails, that is the first finding.
+- **Watch the intro** to the end. Do not skip it.
+- **Take the first guide quest** the game offers, as offered. Always press "Show me" for every step and follow where it points, then do the step.
+- **Follow the guide quests** to the end of what exists, one after another.
+- Along the way, **explore** gear (equip, compare, unequip), crafting, enchanting, batch crafting and the inventory. Batch crafting is played for real, not set by a command.
+- **Commands only** for exploration, faction loyalty, delve, and level or skill time (see "What is never played"). Everything else is played.
+
 ## What is never played
 
-Anything slow or timed: exploration, faction loyalty, delve, crafting and automation timers, cooldown waits. Set the state with a command instead.
+Anything slow or timed: exploration, faction loyalty, delve, levelling and skill training time, cooldown waits. Set the state with a command instead. Crafting, enchanting and batch crafting are played.
 
 Play the start and the finish, skip the middle:
 
@@ -52,9 +72,20 @@ Play the start and the finish, skip the middle:
 
 Commands write straight to the database, so the game does not notice the change until the player does something. After a command, take one cheap real action that sends a request (move one tile) so the guide quest and progress checks run, then check the screen. `level:character` sends no level-up event, so the guide quest panel does not refresh live after it; that is expected, not a finding. No waiting loops, no polling, no repeated reloads to catch a change. Never level by repeated fights: use `level:character <id> <levels>`. The character id appears in the page's API calls (for example `/api/character/guide-quest/<id>`); read it with `read_network_requests`. A fight has a timer of about ten seconds, so a short fight check waits for the button to become active instead of using fixed waits.
 
-## Two players
+## One player
 
-A feature that needs a second player uses two accounts in two separate browsers: the built-in browser and Claude in Chrome (separate cookies). Load the Chrome skill first. More than two players online at once is not possible this way, so a check that needs many players is reported as partly checked with the exact limit. Idle players cannot be produced, because idle comes from a session's last activity and no command writes that. Mark idle checks "not checked: covered by the PHPUnit tests".
+Play-test plays one player, in the built-in browser, the way a normal person does: clicks, forms and pages only. No scripts, no direct API calls, no second player.
+
+Safety, always:
+
+- Only the local site from `.env` (the "Where it may run" check). Never send a request to any other host.
+- Only test accounts this skill created, with `@test.com` emails and generated passwords kept in the git-ignored accounts file. Never an admin account, never the user's own login, never a password in chat or a report.
+- Never work around CSRF, rate limits or any middleware. A route that refuses is a finding or a limit to report, not something to get around. Each game area allows a player 100 requests a minute (chat 25); a normal player never reaches that, so a refusal at a normal pace is a finding.
+- Each login posts a line to global chat and writes site statistics. That is expected.
+
+## Mail
+
+Mail must go to Mailpit (`MAIL_DRIVER=smtp`, `MAIL_HOST=127.0.0.1`, `MAIL_PORT=1025`). Check with `grep -n '^MAIL_DRIVER\|^MAIL_HOST\|^MAIL_PORT' .env` before any flow that sends mail. When it does, play-test may follow mail flows (ban, unban request, approval email, password reset) by reading the messages through Mailpit's API (`http://127.0.0.1:8025/api/v1/messages`). When mail does not point at Mailpit, never start a flow that sends mail; mark it "not checked: mail is not going to Mailpit".
 
 An admin check needs an admin account. The commands cannot make one. Without an account the user supplies, it is not checked.
 
@@ -76,6 +107,7 @@ Large sizes are scaled down to fit the pane. Reset with the `desktop` preset whe
 4. **Play.** Log in on the local site with the test account and run each check. Read pages with `get_page_text` and `read_page`. Take screenshots only where layout or colour is the point. The layout shifts while images and panels load, so take a fresh screenshot or read the page before every click, and prefer `find` and refs over screen positions. Say what you are about to do in one short line before every long batch of actions, so the user is never left waiting without word. After an action that should change the screen (a level up, a hand-in, an inventory change), check that the screen updates without a reload. Reloading only confirms the server did it; a screen that stays stale is a finding.
 5. **Look and feel.** For every UI check: dark and light (use the site's theme toggle; if it cannot be found, toggling the `dark` class on the root element with the JS tool is a view-only fallback and is said in the report) at the sizes in "Screen sizes" below. Note anything unreadable, off-colour next to sibling cards, or clipped.
 6. **Report.** In plain words, short: one line per check (pass, fail, or not checked, with what was seen or why it could not be), then the characters and accounts created, then anything odd outside the checks. Write to Notion only when the caller names the entry, as one short paragraph.
+7. **Bugs.** One report per bug, never merged: the quest and step it happened on (when there is one), steps to reproduce, expected against actual, the evidence (page text, a screenshot, the network response) and a severity (high: blocks progress or loses data; medium: wrong result with a way round; low: cosmetic). Draft a Notion Bugs entry for each one and show the drafts to the user. Post a draft to Notion only on the user's yes for that bug.
 
 ## Hard rules
 
