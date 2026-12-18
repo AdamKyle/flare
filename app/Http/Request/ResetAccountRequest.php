@@ -25,8 +25,8 @@ class ResetAccountRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'race' => ['nullable', 'exists:game_races,id'],
-            'class' => ['nullable', new BaseGameClass],
+            'race' => ['nullable', 'integer', 'exists:game_races,id'],
+            'class' => ['nullable', 'integer', new BaseGameClass],
         ];
     }
 }
