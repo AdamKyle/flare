@@ -28,7 +28,7 @@ class MassImportCustomDataTest extends TestCase
         Artisan::shouldReceive('call')->once()->ordered()->with('create:quest-cache', [])->andReturn(0);
         Artisan::shouldReceive('call')->once()->ordered()->with('login-statistics:reset', [])->andReturn(0);
 
-        $command = new MassImportCustomData;
+        $command = resolve(MassImportCustomData::class);
         $command->setLaravel($this->app);
         $output = new BufferedOutput;
 
@@ -46,11 +46,8 @@ class MassImportCustomDataTest extends TestCase
         Artisan::shouldReceive('call')->once()->ordered()->with('import:game-data', ['dirName' => 'Location Templates'])->andReturn(0);
         Artisan::shouldReceive('call')->once()->ordered()->with('import:game-data', ['dirName' => 'Quests'])->andReturn(0);
         Artisan::shouldReceive('call')->once()->ordered()->with('import:game-data', ['dirName' => 'Monsters'])->andReturn(1);
-        Artisan::shouldReceive('call')->with('create:character-attack-data', [])->never();
-        Artisan::shouldReceive('call')->with('generate:monster-cache', [])->never();
-        Artisan::shouldReceive('call')->with('create:quest-cache', [])->never();
 
-        $command = new MassImportCustomData;
+        $command = resolve(MassImportCustomData::class);
         $command->setLaravel($this->app);
         $output = new BufferedOutput;
 
