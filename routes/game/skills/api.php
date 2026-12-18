@@ -1,6 +1,6 @@
 <?php
 
-Route::middleware(['auth', 'is.player.banned', 'is.character.who.they.say.they.are'])->group(function () {
+Route::middleware(['auth', 'throttle:100,1,skills', 'is.player.banned', 'is.character.who.they.say.they.are'])->group(function () {
 
     Route::get('/character/skills/{character}', ['uses' => 'Api\SkillsController@fetchSkills']);
     Route::get('/character/skill/{character}/{skill}', ['uses' => 'Api\SkillsController@skillInformation']);
@@ -63,17 +63,17 @@ Route::middleware(['auth', 'is.player.banned', 'is.character.who.they.say.they.a
             Route::post('/enchant/{character}', ['uses' => 'Api\EnchantingController@enchant']);
         });
 
-        Route::group(['middleware' => 'throttle:25,1'], function () {
+        Route::group(['middleware' => 'throttle:25,1,disenchanting'], function () {
             // Disenchant Item
             Route::post('/disenchant/{item}', ['uses' => 'Api\DisenchantingController@disenchant']);
         });
 
-        Route::group(['middleware' => 'throttle:25,1'], function () {
+        Route::group(['middleware' => 'throttle:25,1,alchemy'], function () {
             // Alchemy
             Route::post('/transmute/{character}', ['uses' => 'Api\AlchemyController@transmute']);
         });
 
-        Route::group(['middleware' => 'throttle:25,1'], function () {
+        Route::group(['middleware' => 'throttle:25,1,trinket-crafting'], function () {
             // Trinket Crafting
             Route::post('/trinket-craft/{character}', ['uses' => 'Api\TrinketCraftingController@craftTrinket']);
         });

@@ -1,6 +1,6 @@
 <?php
 
-Route::middleware(['auth', 'is.character.who.they.say.they.are', 'throttle:150,2'])->group(function () {
+Route::middleware(['auth', 'is.character.who.they.say.they.are', 'throttle:150,2,battle'])->group(function () {
 
     Route::middleware(['is.character.exploring'])->group(function () {
         Route::middleware(['is.character.dead', 'throttle:fighting'])->group(function () {
