@@ -6,18 +6,16 @@ use App\Flare\Jobs\RegisterMessage;
 use App\Flare\Models\GameClass;
 use App\Flare\Models\GameMap;
 use App\Flare\Models\GameRace;
-use App\Flare\Models\User;
 use App\Flare\Services\CanUserEnterSiteService;
+use App\Flare\Services\RegisterUserService;
 use App\Game\Character\CharacterCreation\Events\CreateCharacterEvent;
 use App\Game\Core\Rules\BaseGameClass;
 use App\Http\Controllers\Controller;
-use Exception;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Contracts\Validation\Validator as RequestValidator;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -31,9 +29,12 @@ class RegisterController extends Controller
 
     /**
      * @param CanUserEnterSiteService $canUserEnterSiteService
+     * @param RegisterUserService $registerUserService
      */
-    public function __construct(private readonly CanUserEnterSiteService $canUserEnterSiteService)
-    {
+    public function __construct(
+        private readonly CanUserEnterSiteService $canUserEnterSiteService,
+        private readonly RegisterUserService $registerUserService,
+    ) {
         $this->middleware('guest');
     }
 
@@ -51,38 +52,6 @@ class RegisterController extends Controller
             'name' => ['required', 'string', 'min:5', 'max:15', 'unique:characters', 'regex:/^[a-zA-Z0-9]+$/'],
             'race' => ['required', 'integer', Rule::exists('game_races', 'id')],
             'class' => ['required', 'integer', new BaseGameClass],
-        ]);
-    }
-
-    /**
-     * Create a new user instance after a valid registration.
-     *
-     * @param array $data
-     * @param string $ip
-     * @return User
-     *
-     * @throws Exception
-     */
-    private function create(array $data, string $ip): User
-    {
-        $user = User::where('ip_address', $ip)->where('is_banned', true)->first();
-
-        if ($user) {
-            $until = ! is_null($user->unbanned_at) ? $user->unbanned_at->format('l jS \\of F Y h:i:s A').' '.$user->unbanned_at->timezoneName.'.' : 'Forever.';
-
-            throw new Exception('You have been banned until: '.$until);
-        }
-
-        if (User::where('ip_address', $ip)->count() >= 10 && env('APP_ENV') !== 'local') {
-            throw new Exception('You cannot register anymore characters.');
-        }
-
-        return User::create([
-            'email' => $data['email'],
-            'password' => Hash::make($data['password']),
-            'ip_address' => $ip,
-            'last_logged_in' => now(),
-            'guide_enabled' => true,
         ]);
     }
 
@@ -108,11 +77,13 @@ class RegisterController extends Controller
             return redirect()->back()->with('error', 'I am sorry, right now the Registration and Login has been disabled while server maintenance and stability testing is taking place. We will be back up and running soon!');
         }
 
-        try {
-            $user = $this->create($request->all(), $request->ip());
-        } catch (Exception $exception) {
-            return redirect()->back()->with('error', $exception->getMessage());
+        $result = $this->registerUserService->registerUser($request->email, $request->password, $request->ip());
+
+        if ($result['status'] !== 200) {
+            return redirect()->back()->with('error', $result['message']);
         }
+
+        $user = $result['user'];
 
         event(new Registered($user));
 
