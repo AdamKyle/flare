@@ -2,6 +2,7 @@
 
 Route::middleware([
     'auth',
+    'throttle:100,1,passive-skills',
     'is.player.banned',
     'is.character.who.they.say.they.are',
 ])->group(function () {

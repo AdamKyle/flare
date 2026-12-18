@@ -2,7 +2,7 @@
 
 Route::group(['middleware' => [
     'auth',
-    'throttle:100,1',
+    'throttle:100,1,reincarnate',
     'is.character.who.they.say.they.are',
     'is.player.banned',
     'is.character.exploring',

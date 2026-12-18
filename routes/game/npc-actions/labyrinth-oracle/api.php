@@ -2,6 +2,7 @@
 
 Route::group(['middleware' => [
     'auth',
+    'throttle:100,1,labyrinth-oracle',
     'is.character.who.they.say.they.are',
     'is.character.dead',
     'is.character.exploring'],

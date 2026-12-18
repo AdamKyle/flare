@@ -1,10 +1,10 @@
 <?php
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'throttle:100,1,character-sheet'])->group(function () {
     Route::post('/character-timeout', ['uses' => 'Api\CharacterSheetController@globalTimeout']);
 });
 
-Route::group(['middleware' => ['auth', 'is.character.who.they.say.they.are']], function () {
+Route::group(['middleware' => ['auth', 'throttle:100,1,character-sheet', 'is.character.who.they.say.they.are']], function () {
     Route::get('/character-sheet/{character}', ['uses' => 'Api\CharacterSheetController@sheet']);
     Route::get('/character-sheet/{character}/active-boons', ['uses' => 'Api\CharacterSheetController@activeBoons']);
     Route::get('/character-sheet/{character}/factions', ['uses' => 'Api\CharacterSheetController@factions']);

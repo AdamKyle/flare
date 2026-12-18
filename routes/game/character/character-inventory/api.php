@@ -1,6 +1,6 @@
 <?php
 
-Route::group(['middleware' => ['auth', 'is.character.who.they.say.they.are']], function () {
+Route::group(['middleware' => ['auth', 'throttle:100,1,inventory', 'is.character.who.they.say.they.are']], function () {
     Route::get('/character/{character}/inventory', ['uses' => 'Api\CharacterInventoryController@inventory']);
     Route::get('/character/{character}/quest-items', ['uses' => 'Api\CharacterInventoryController@questItems']);
     Route::get('/character/{character}/usable-items', ['uses' => 'Api\CharacterInventoryController@usableItems']);

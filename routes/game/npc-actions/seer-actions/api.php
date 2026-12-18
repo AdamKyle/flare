@@ -1,6 +1,6 @@
 <?php
 
-Route::group(['middleware' => ['auth', 'is.character.who.they.say.they.are', 'is.character.dead', 'is.character.exploring']], function () {
+Route::group(['middleware' => ['auth', 'throttle:100,1,seer', 'is.character.who.they.say.they.are', 'is.character.dead', 'is.character.exploring']], function () {
     Route::get('/visit-seer-camp/{character}', ['uses' => 'Api\SeerCampController@visitCamp']);
     Route::get('/seer-camp/gems-to-remove/{character}', ['uses' => 'Api\SeerCampController@fetchItemsWithGems']);
     Route::get('/seer-camp/{character}/items', ['uses' => 'Api\SeerCampController@items']);
