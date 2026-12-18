@@ -21,7 +21,7 @@ Route::middleware(['auth', 'throttle:100,1,kingdoms', 'is.character.who.they.say
     Route::get('/kingdom/{kingdom}/{character}', ['as' => 'kingdom.character.info', 'uses' => 'Api\KingdomInformationController@getCharacterInfoForKingdom']);
 });
 
-Route::middleware(['auth', 'is.character.who.they.say.they.are', 'throttle:25,1'])->group(function () {
+Route::middleware(['auth', 'throttle:25,1,kingdom-logs', 'is.character.who.they.say.they.are'])->group(function () {
     Route::post('/kingdom/opened-log/{character}/{kingdomLog}', ['as' => 'kingdoms.update-log', 'uses' => 'Api\KingdomInformationController@updateLog']);
     Route::post('/kingdom/delete-log/{character}/{kingdomLog}', ['as' => 'game.kingdom.delete-log', 'uses' => 'Api\KingdomInformationController@deleteLog']);
     Route::post('/kingdom/batch-delete-logs/{character}', ['as' => 'game.kingdom.batch-delete-logs', 'uses' => 'Api\KingdomInformationController@batchDeleteLogs']);
@@ -47,18 +47,18 @@ Route::middleware(['auth', 'throttle:100,1,kingdoms', 'is.character.dead', 'is.c
     Route::post('/kingdoms/recruit-units/cancel', ['as' => 'kingdoms.recruit.units.cancel', 'uses' => 'Api\KingdomUnitsController@cancelRecruit']);
 });
 
-Route::middleware(['auth', 'is.character.dead', 'is.character.who.they.say.they.are', 'character.owns.kingdom', 'kingdom.automation.blocked', 'throttle:25,1'])->group(function () {
+Route::middleware(['auth', 'throttle:25,1,kingdom-treasury', 'is.character.dead', 'is.character.who.they.say.they.are', 'character.owns.kingdom', 'kingdom.automation.blocked'])->group(function () {
     Route::post('/kingdoms/embezzle/{kingdom}', ['as' => 'kingdom.embezzle', 'uses' => 'Api\KingdomTreasuryController@embezzle']);
     Route::post('/kingdoms/mass-embezzle/{character}', ['as' => 'kingdom.mass.embezzle', 'uses' => 'Api\KingdomTreasuryController@massEmbezzle']);
     Route::post('/kingdoms/deposit/{kingdom}', ['as' => 'kingdom.deposit', 'uses' => 'Api\KingdomTreasuryController@deposit']);
 });
 
-Route::middleware(['auth', 'is.character.dead', 'is.character.who.they.say.they.are', 'character.owns.kingdom', 'kingdom.automation.blocked', 'throttle:25,1'])->group(function () {
+Route::middleware(['auth', 'throttle:25,1,kingdom-gold-bars', 'is.character.dead', 'is.character.who.they.say.they.are', 'character.owns.kingdom', 'kingdom.automation.blocked'])->group(function () {
     Route::post('/kingdoms/purchase-gold-bars/{kingdom}', ['as' => 'kingdom.purchase.bars', 'uses' => 'Api\KingdomGoldBarsController@purchaseGoldBars']);
     Route::post('/kingdoms/withdraw-bars-as-gold/{kingdom}', ['as' => 'kingdom.withdraw.bars', 'uses' => 'Api\KingdomGoldBarsController@withdrawGoldBars']);
 });
 
-Route::middleware(['auth', 'is.character.dead', 'is.character.who.they.say.they.are', 'character.owns.kingdom', 'kingdom.automation.blocked', 'throttle:25,1'])->group(function () {
+Route::middleware(['auth', 'throttle:25,1,kingdom-steel', 'is.character.dead', 'is.character.who.they.say.they.are', 'character.owns.kingdom', 'kingdom.automation.blocked'])->group(function () {
     Route::post('/kingdoms/smelt-iron/{kingdom}', ['as' => 'kingdom.smelt.iron', 'uses' => 'Api\KingdomSteelController@smeltSteel']);
     Route::post('/kingdoms/cancel-smelting/{kingdom}', ['as' => 'kingdom.cancel.smelting', 'uses' => 'Api\KingdomSteelController@cancelSmelting']);
 });
@@ -107,6 +107,11 @@ Route::middleware([
     Route::post('/kingdom/capital-city/recruit-unit-requests/{character}/{kingdom}', ['as' => 'capital.city.recruit-unit-request', 'uses' => 'Api\CapitalCityManagementController@recruitUnits'])->middleware('kingdom.automation.blocked');
     Route::post('/kingdom/capital-city/cancel-building-request/{character}/{kingdom}', ['as' => 'capital.city-cancel-building-request', 'uses' => 'Api\CapitalCityManagementController@cancelBuildingOrdersOrders'])->middleware('kingdom.automation.blocked');
     Route::post('/kingdom/capital-city/cancel-unit-request/{character}/{kingdom}', ['as' => 'capital.city-cancel-unit-request', 'uses' => 'Api\CapitalCityManagementController@cancelUnitRecruitOrders'])->middleware('kingdom.automation.blocked');
-    Route::post('/kingdom/capital-city/deposit-gold-bars/{character}/{kingdom}', ['as' => 'capital.city.deposit.gold.bars', 'uses' => 'Api\CapitalCityManagementController@depositGoldBars'])->middleware('kingdom.automation.blocked');
-    Route::post('/kingdom/capital-city/withdraw-gold-bars/{character}/{kingdom}', ['as' => 'capital.city.withdraw.gold.bars', 'uses' => 'Api\CapitalCityManagementController@withDrawGoldBars'])->middleware('kingdom.automation.blocked');
+});
+
+Route::middleware([
+    'auth', 'throttle:25,1,kingdom-capital-gold-bars', 'is.character.who.they.say.they.are', 'character.owns.kingdom', 'kingdom.automation.blocked',
+])->group(function () {
+    Route::post('/kingdom/capital-city/deposit-gold-bars/{character}/{kingdom}', ['as' => 'capital.city.deposit.gold.bars', 'uses' => 'Api\CapitalCityManagementController@depositGoldBars']);
+    Route::post('/kingdom/capital-city/withdraw-gold-bars/{character}/{kingdom}', ['as' => 'capital.city.withdraw.gold.bars', 'uses' => 'Api\CapitalCityManagementController@withDrawGoldBars']);
 });

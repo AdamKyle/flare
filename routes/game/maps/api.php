@@ -1,6 +1,6 @@
 <?php
 
-Route::middleware(['auth', 'is.player.banned', 'is.character.who.they.say.they.are'])->group(function () {
+Route::middleware(['auth', 'throttle:100,1,maps', 'is.player.banned', 'is.character.who.they.say.they.are'])->group(function () {
 
     Route::get('/map/traverse-maps', ['uses' => 'Api\MapController@traverseMaps']);
 
