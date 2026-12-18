@@ -27,7 +27,7 @@ class MassImportCustomData extends Command
     protected $description = 'Imports Game Data in a specific way defined by the programmer';
 
     /**
-     * Run the 2.0 release import stages in order, stopping at the first stage that fails.
+     * Anonymise a local database first, then run the 2.0 release import stages in order, stopping at the first stage that fails.
      *
      * @return int
      *
@@ -35,6 +35,12 @@ class MassImportCustomData extends Command
      */
     public function handle(): int
     {
+        $exitCode = $this->anonymiseDevelopmentDatabase();
+
+        if ($exitCode !== self::SUCCESS) {
+            return $exitCode;
+        }
+
         $exitCode = $this->runStages([
             ['Import World Gems', 'import:game-data', ['dirName' => 'World Gems']],
             ['Import Location Templates', 'import:game-data', ['dirName' => 'Location Templates']],
@@ -60,6 +66,22 @@ class MassImportCustomData extends Command
             ['Create Quest cache', 'create:quest-cache', []],
             ['Reset login statistics', 'login-statistics:reset', []],
         ]);
+    }
+
+    /**
+     * Run the anonymise stage on a local install only, reporting it as skipped anywhere else.
+     *
+     * @return int
+     */
+    private function anonymiseDevelopmentDatabase(): int
+    {
+        if (config('app.env') !== 'local') {
+            $this->line('SKIPPED: Anonymise development database (not local)');
+
+            return self::SUCCESS;
+        }
+
+        return $this->runStage('Anonymise development database', 'anonymise:development-database');
     }
 
     /**
