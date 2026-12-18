@@ -36,7 +36,6 @@ use App\Console\DevelopmentCommands\ReincarnateCharacter;
 use App\Console\DevelopmentCommands\SetCharacterFaction;
 use App\Console\DevelopmentCommands\SetCharacterSkill;
 use App\Console\DevelopmentCommands\TestExploration;
-use App\Console\DevelopmentCommands\UpdateUsersForDevelopment;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Response;
@@ -74,7 +73,6 @@ class AppServiceProvider extends ServiceProvider
             CreateCharacter::class,
             CreateTestCharacters::class,
             MaxOutCharacter::class,
-            UpdateUsersForDevelopment::class,
             LevelCharacter::class,
             AssignTopEndGearToPlayer::class,
             ReincarnateCharacter::class,
