@@ -6,6 +6,8 @@ These rules are absolute. They apply to every prompt and every tool, including B
 
 - Never read, search, list, edit, or run commands against any path outside `/home/adam/Documents/flare`, for any reason.
 - This includes `~/.claude`, `/tmp`, other projects, and system paths. Use `vendor/` and `node_modules/` inside the project when framework or package source is needed.
+- One exception: the `play-test` skill keeps its working files (accounts, screenshots, the log zip) in `~/.claude/play-test/<date>/` and nowhere else, and deletes that folder once its Notion page is published.
+- Agents never write notes, plans, scratch files, screenshots or any other working files into the repository. Only the code the task changes goes in the repo.
 
 ## Work without asking
 

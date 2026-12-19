@@ -1,6 +1,6 @@
 ---
 name: play-test
-description: Use to see a built feature working in the real game, in the browser, as a player: sets up test characters with the project's own development commands, logs in on the local site, plays only the quick parts, checks light and dark and phone width, and reports pass, fail or not checked. Never edits code.
+description: Use to see a built feature working in the real game, in the browser, as a player: sets up test characters with the project's own development commands, logs in on the local site, plays only the quick parts, checks light and dark and phone width, and reports pass, fail or not checked. Also runs a full play-through as a new player until a wall, with notes on a dated Notion page. Never edits code.
 argument-hint: <what to check: a Notion entry URL, a feature name, or a list of checks>
 ---
 
@@ -33,12 +33,14 @@ New `DevelopmentCommands` commands that set a character's state are allowed once
 | `create:test-characters <password> <ClassName>` | one maxed-out character for that class (reincarnated, 4999 levels, top-end gear) with a random `@test.com` email | read. Always pass a class name. The class name is also the character name (`Test<Class>`), so a second run for the same class may collide. |
 | `create:character <email> <characterName> <password>` | a fresh level-1 character on the default map | read. race and class are prompts. NEVER pass `--no-interaction` to this command: the prompts then come back empty and it fails after creating the user row, leaving a user with no character. Run it through `mcp__terminal__run_in_terminal` with the answers piped and `SHELL_INTERACTIVE=1` (without it a piped command is treated as non-interactive), for example `printf '0\n0\n' | SHELL_INTERACTIVE=1 php artisan create:character <email> <name> <password>`. `0` picks the first listed race and class. The prompts print their options, so read the tab (`read_terminal`) to see what was chosen. Tested: it works. Use a new email each run (a duplicate email fails). |
 | `level:character <id> <levels>` | levels a character | read |
+| `set:character-faction <name> <map> <level> <pointsShort>` | sets one faction's level and points | read. Faction loyalty time only. |
+| `set:character-skill <name> <skill> <level> <xpShort>` | sets one skill's level and XP | read. Exploration time (combat skills) or batch-crafting-for-levels time (crafting skills) only. |
 | `max-out:character <name>` | max skills, factions, class ranks, currencies | read |
 | `reincarnate:character <name>`, `complete:guide-quest-for-character <name>`, `assign:top-end-gear <name>`, `give:player-unique-item <name>`, `give-player:ancenstor-item <name>`, `give-player:delve-location-quest-items <name>`, `max:out-characters-passive-skills <name>` | one character's state | signature only: read the file first |
 
 Never run: `anonymise:development-database` (rewrites every user not on the keep-list; the user runs it), `test:exploration` (starts exploration for many characters), `manage:events-for-development`, `manage:kingdom-resources`, `market-history:seed-for-type`, and `create:test-characters` without a class (creates one per class and takes a long time). A scenario that needs one of them is a question for the user first.
 
-Act only on characters this skill created. Names and logins live in `storage/app/play-test/accounts.md` (git-ignored, inside the project). Never use the user's own login or any account the skill did not create, and never repeat a password in chat. There is no delete command, so created characters stay; the report lists them.
+Act only on characters this skill created. Names and logins live in `~/.claude/play-test/<date>/accounts.md`, outside the repository (CLAUDE.md exception). Never use the user's own login or any account the skill did not create, and never repeat a password in chat. There is no delete command, so created characters stay; the report lists them.
 
 ## Think like a player
 
@@ -60,6 +62,26 @@ When the check is the game itself, or the caller asks for a new player's run, pl
 - Along the way, **explore** gear (equip, compare, unequip), crafting, enchanting, batch crafting and the inventory. Batch crafting is played for real, not set by a command.
 - **Commands only** for exploration, faction loyalty, delve, and level or skill time (see "What is never played"). Everything else is played.
 
+## Full play-through
+
+When the caller asks for a full play-through, play the game as a normal player for as long as the character can progress. Start with "A new player's start", then keep going after the guide quests.
+
+- **Goals after the guide quests,** chosen the way a player would: better gear (compare, equip, enchant, build a set), crafting and alchemy (train the skills, craft, batch craft, make potions), currencies (gold, gold dust, shards, copper coins), settling and building a kingdom, travelling between maps and unlocking other planes, and any quest the character can reach. Read the text on every screen.
+- **Read the code** only to understand how something is meant to work or why something keeps failing. Never to find a way around a rule.
+- **When stuck:** when the character keeps failing at the same thing or cannot move forward, find the cause from the screen, the battle messages and the code, list every way a player could get past it, and try them. Something missing or broken that does not stop progress is noted and play moves to another goal.
+- **The wall:** stop only when every remaining way to progress the character needs something that is not built. Write the chain of reasons: what was wanted, what blocked it, each way tried and why it failed.
+- **Never cheat.** Commands stand in for time only: exploration (levels, combat skill levels, and the gold and drops exploring gives: `level:character`, `set:character-skill` on combat skills), delve, faction loyalty (`set:character-faction`) and batch crafting done to level a crafting skill (`set:character-skill` on that skill). Batch crafting to make several items, making a set, or crafting one item is played on the screens. Never in a play-through: `max-out:character`, `assign:top-end-gear`, `create:test-characters`, `complete:guide-quest-for-character`, `reincarnate:character`, `max:out-characters-passive-skills`, or any command that gives items, gear or currency; tinker writes or any direct data change; calling the API outside the screens; changing requests, URLs or the page (JS tool) to skip a rule; working around rate limits, cooldowns, timers or checks. Being unable to pass something without these is a finding, not a reason to use them.
+- **Show me:** for every guide quest step, press "Show me" at 1920x1080, 1376x768, 820x1180 and 375x667 and check it points at the right thing at each size, then do the step.
+- **Screens:** check each new screen at the same four sizes. Anything broken gets a screenshot, the size and the page.
+
+### Notes and files
+
+- Working files (accounts, screenshots, the log zip) live only in `~/.claude/play-test/<date>/`. Nothing is written in the repository.
+- Notes go on one Notion page, "Play test <date>", under a private "Play tests" parent page (create the parent the first time). Sections: Bugs (one per bug: where, steps, expected against actual, evidence, severity), Missing, Broken UI (screenshot, size, page), Text and wording, Show me (pass or fail per step per size), Where it hit the wall, Characters created (names only, no passwords), Attachments.
+- Bugs stay on that page. Nothing is posted to the Bugs database.
+- Update the page as you go, at least after each guide quest and each goal, so nothing is lost if the run stops. When resumed, read the page first and carry on from it.
+- At the end: zip only the log lines written during the run (from `storage/logs`), save the zip in the working folder, attach it to the page with the screenshots, then delete `~/.claude/play-test/<date>/` once the page is published. Report a short summary and the link.
+
 ## What is never played
 
 Anything slow or timed: exploration, faction loyalty, delve, levelling and skill training time, cooldown waits. Set the state with a command instead. Crafting, enchanting and batch crafting are played.
@@ -79,7 +101,7 @@ Play-test plays one player, in the built-in browser, the way a normal person doe
 Safety, always:
 
 - Only the local site from `.env` (the "Where it may run" check). Never send a request to any other host.
-- Only test accounts this skill created, with `@test.com` emails and generated passwords kept in the git-ignored accounts file. Never an admin account, never the user's own login, never a password in chat or a report.
+- Only test accounts this skill created, with `@test.com` emails and generated passwords kept in the accounts file outside the repository. Never an admin account, never the user's own login, never a password in chat or a report.
 - Never work around CSRF, rate limits or any middleware. A route that refuses is a finding or a limit to report, not something to get around. Each game area allows a player 100 requests a minute (chat 25); a normal player never reaches that, so a refusal at a normal pace is a finding.
 - Each login posts a line to global chat and writes site statistics. That is expected.
 
@@ -107,11 +129,11 @@ Large sizes are scaled down to fit the pane. Reset with the `desktop` preset whe
 4. **Play.** Log in on the local site with the test account and run each check. Read pages with `get_page_text` and `read_page`. Take screenshots only where layout or colour is the point. The layout shifts while images and panels load, so take a fresh screenshot or read the page before every click, and prefer `find` and refs over screen positions. Say what you are about to do in one short line before every long batch of actions, so the user is never left waiting without word. After an action that should change the screen (a level up, a hand-in, an inventory change), check that the screen updates without a reload. Reloading only confirms the server did it; a screen that stays stale is a finding.
 5. **Look and feel.** For every UI check: dark and light (use the site's theme toggle; if it cannot be found, toggling the `dark` class on the root element with the JS tool is a view-only fallback and is said in the report) at the sizes in "Screen sizes" below. Note anything unreadable, off-colour next to sibling cards, or clipped.
 6. **Report.** In plain words, short: one line per check (pass, fail, or not checked, with what was seen or why it could not be), then the characters and accounts created, then anything odd outside the checks. Write to Notion only when the caller names the entry, as one short paragraph.
-7. **Bugs.** One report per bug, never merged: the quest and step it happened on (when there is one), steps to reproduce, expected against actual, the evidence (page text, a screenshot, the network response) and a severity (high: blocks progress or loses data; medium: wrong result with a way round; low: cosmetic). Draft a Notion Bugs entry for each one and show the drafts to the user. Post a draft to Notion only on the user's yes for that bug.
+7. **Bugs.** One report per bug, never merged: the quest and step it happened on (when there is one), steps to reproduce, expected against actual, the evidence (page text, a screenshot, the network response) and a severity (high: blocks progress or loses data; medium: wrong result with a way round; low: cosmetic). Draft a Notion Bugs entry for each one and show the drafts to the user. Post a draft to Notion only on the user's yes for that bug. In a full play-through, bugs go on the play-test page instead (see "Notes and files").
 
 ## Hard rules
 
-- No edits to repository files, except the accounts file under `storage/app/play-test/`. A defect found is reported, never fixed here.
+- No edits or new files in the repository. Working files go only in `~/.claude/play-test/<date>/`. A defect found is reported, never fixed here.
 - No git writes, no agents, no background tasks.
 - Local site only, test accounts only. Never sign out an existing session that is not yours, and never change another account's credentials.
 - No purchases or real-money flows; this is a local game, but a payment page is never completed.
