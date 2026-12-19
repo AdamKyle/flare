@@ -11,7 +11,7 @@ class RegisterUserService
     use ResponseBuilder;
 
     /**
-     * Create the new user unless their address is banned or already holds ten accounts.
+     * Create the new user unless their address is banned or, outside a local install, already holds ten accounts.
      *
      * @param string $email
      * @param string $password
@@ -26,7 +26,7 @@ class RegisterUserService
             return $this->errorResult('You have been banned until: '.$this->bannedUntil($bannedUser));
         }
 
-        if (User::where('ip_address', $ip)->count() >= 10 && env('APP_ENV') !== 'local') {
+        if (User::where('ip_address', $ip)->count() >= 10 && config('app.env') !== 'local') {
             return $this->errorResult('You cannot register anymore characters.');
         }
 
