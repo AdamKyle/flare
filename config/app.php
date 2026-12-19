@@ -98,8 +98,8 @@ return [
     | Accounts Kept By The Development Anonymiser
     |--------------------------------------------------------------------------
     |
-    | Comma separated emails whose users, characters and kingdoms the
-    | anonymise:development-database command leaves untouched.
+    | Comma separated emails whose users keep their real email address when
+    | the anonymise:development-database command runs.
     |
     */
 

@@ -4,7 +4,6 @@ namespace App\Providers;
 
 use App\Console\AfterDeployment\AddBatchCraftingSetToPlayers;
 use App\Console\AfterDeployment\AddHolyStacksToItems;
-use App\Console\AfterDeployment\AnonymiseDevelopmentDatabase;
 use App\Console\AfterDeployment\AssignNewNpcsToFactionLoyalty;
 use App\Console\AfterDeployment\BackfillCompletedPanelDismissals;
 use App\Console\AfterDeployment\CleanDanglingCharacterData;
@@ -20,6 +19,7 @@ use App\Console\AfterDeployment\RepairQuestFeatureRewards;
 use App\Console\AfterDeployment\RepairStuckExplorationLogs;
 use App\Console\AfterDeployment\ResetLoginStatistics;
 use App\Console\AfterDeployment\ResumeInterruptedRewardProcessing;
+use App\Console\DevelopmentCommands\AnonymiseDevelopmentDatabase;
 use App\Console\DevelopmentCommands\AssignTopEndGearToPlayer;
 use App\Console\DevelopmentCommands\CompleteGuideQuestForCharacter;
 use App\Console\DevelopmentCommands\CreateCharacter;
@@ -53,7 +53,6 @@ class AppServiceProvider extends ServiceProvider
         $this->commands([
             AddBatchCraftingSetToPlayers::class,
             AddHolyStacksToItems::class,
-            AnonymiseDevelopmentDatabase::class,
             BackfillCompletedPanelDismissals::class,
             AssignNewNpcsToFactionLoyalty::class,
             CleanDanglingCharacterData::class,
@@ -70,6 +69,7 @@ class AppServiceProvider extends ServiceProvider
             CreateGemWorlds::class,
             ResetLoginStatistics::class,
 
+            AnonymiseDevelopmentDatabase::class,
             CreateCharacter::class,
             CreateTestCharacters::class,
             MaxOutCharacter::class,
