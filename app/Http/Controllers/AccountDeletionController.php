@@ -52,6 +52,10 @@ class AccountDeletionController extends Controller
 
         $character = $user->character;
 
+        if (is_null($character)) {
+            return redirect()->back()->with('error', 'You have no character to reset.');
+        }
+
         $this->characterDeletion->deleteCharacterFromUser($character, [
             'race_id' => $request->race ?? $character->race->id,
             'class_id' => $request->class ?? $character->class->id,

@@ -4,6 +4,7 @@ namespace App\Flare\Services;
 
 use App\Flare\Models\User;
 use App\Game\Core\Traits\ResponseBuilder;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Hash;
 
 class RegisterUserService
@@ -11,7 +12,7 @@ class RegisterUserService
     use ResponseBuilder;
 
     /**
-     * Create the new user unless their address is banned or, outside a local install, already holds ten accounts.
+     * Create the new user unless their address is banned, the address already holds ten accounts outside a local install, or the email is already registered.
      *
      * @param string $email
      * @param string $password
@@ -30,13 +31,17 @@ class RegisterUserService
             return $this->errorResult('You cannot register anymore characters.');
         }
 
-        $user = User::create([
-            'email' => $email,
-            'password' => Hash::make($password),
-            'ip_address' => $ip,
-            'last_logged_in' => now(),
-            'guide_enabled' => true,
-        ]);
+        try {
+            $user = User::create([
+                'email' => $email,
+                'password' => Hash::make($password),
+                'ip_address' => $ip,
+                'last_logged_in' => now(),
+                'guide_enabled' => true,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            return $this->errorResult('That email address is already registered.');
+        }
 
         return $this->successResult(['user' => $user]);
     }
