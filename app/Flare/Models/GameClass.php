@@ -4,6 +4,7 @@ namespace App\Flare\Models;
 
 use App\Game\Character\Values\CharacterClass;
 use Database\Factories\GameClassFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,7 +15,7 @@ class GameClass extends Model
     use HasFactory;
 
     /**
-     * The attributes that are mass assignable.
+     * The attributes that are mass assignable; protected because the parent Model declares it.
      *
      * @var array
      */
@@ -41,7 +42,7 @@ class GameClass extends Model
     ];
 
     /**
-     * The attributes that should be cast to native types.
+     * The attributes that should be cast to native types; protected because the parent Model declares it.
      *
      * @var array
      */
@@ -104,7 +105,18 @@ class GameClass extends Model
     }
 
     /**
-     * Resolve the factory used to create new Class instances.
+     * Limit the query to Classes that need no other Class unlocked first.
+     *
+     * @param Builder $query
+     * @return Builder
+     */
+    public function scopeBaseClasses(Builder $query): Builder
+    {
+        return $query->whereNull('primary_required_class_id')->whereNull('secondary_required_class_id');
+    }
+
+    /**
+     * Resolve the factory used to create new Class instances; protected because the HasFactory trait declares it.
      *
      * @return GameClassFactory
      */

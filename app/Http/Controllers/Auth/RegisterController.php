@@ -105,9 +105,7 @@ class RegisterController extends Controller
     {
         return view('auth.register', [
             'races' => GameRace::pluck('name', 'id'),
-            'classes' => GameClass::whereNull('primary_required_class_id')
-                ->whereNull('secondary_required_class_id')
-                ->pluck('name', 'id'),
+            'classes' => GameClass::baseClasses()->pluck('name', 'id'),
         ]);
     }
 }

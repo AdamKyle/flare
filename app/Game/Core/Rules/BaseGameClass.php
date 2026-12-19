@@ -18,10 +18,7 @@ class BaseGameClass implements ValidationRule
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $isBaseClass = GameClass::whereKey($value)
-            ->whereNull('primary_required_class_id')
-            ->whereNull('secondary_required_class_id')
-            ->exists();
+        $isBaseClass = GameClass::baseClasses()->whereKey($value)->exists();
 
         if (! $isBaseClass) {
             $fail('The selected class is not available.');
