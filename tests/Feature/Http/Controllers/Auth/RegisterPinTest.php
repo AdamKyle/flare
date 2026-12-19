@@ -149,6 +149,8 @@ class RegisterPinTest extends TestCase
 
     public function test_refuses_a_registration_from_an_address_with_ten_accounts(): void
     {
+        config(['app.env' => 'production']);
+
         $this->createGameMap(['default' => true]);
         $this->createUsersWithIp(10, '127.0.0.1');
 
@@ -168,6 +170,8 @@ class RegisterPinTest extends TestCase
 
     public function test_registers_from_an_address_with_nine_accounts(): void
     {
+        config(['app.env' => 'production']);
+
         $this->createGameMap(['default' => true]);
         $this->createItem(['type' => 'sword', 'skill_level_required' => 1]);
         $this->createPassiveSkill();
