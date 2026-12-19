@@ -168,6 +168,31 @@ class RegisterPinTest extends TestCase
         $this->assertFalse(User::where('email', 'newplayer@test.com')->exists());
     }
 
+    public function test_registers_an_eleventh_account_from_one_address_on_a_local_install(): void
+    {
+        config(['app.env' => 'local']);
+
+        $this->createGameMap(['default' => true]);
+        $this->createItem(['type' => 'sword', 'skill_level_required' => 1]);
+        $this->createPassiveSkill();
+        $this->createGameSkill(['game_class_id' => null]);
+        $this->createUsersWithIp(10, '127.0.0.1');
+
+        $this->post('/register', [
+            'email' => 'newplayer@test.com',
+            'password' => 'password-one',
+            'password_confirmation' => 'password-one',
+            'name' => 'NewPlayer',
+            'race' => $this->race->id,
+            'class' => $this->class->id,
+        ]);
+
+        $user = User::where('email', 'newplayer@test.com')->first();
+
+        $this->assertNotNull($user);
+        $this->assertAuthenticatedAs($user);
+    }
+
     public function test_registers_from_an_address_with_nine_accounts(): void
     {
         config(['app.env' => 'production']);
