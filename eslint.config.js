@@ -7,7 +7,11 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import prettierPlugin from 'eslint-plugin-prettier';
 import unusedImports from 'eslint-plugin-unused-imports';
+import darkColorPair from './eslint-rules/dark-color-pair.js';
+import decorativeIconAriaHidden from './eslint-rules/decorative-icon-aria-hidden.js';
 import noEarlyReturnHook from './eslint-rules/no-early-return-before-hook.js';
+import noInlineJsxHandler from './eslint-rules/no-inline-jsx-handler.js';
+import propsTypeInOwnFile from './eslint-rules/props-type-in-own-file.js';
 
 export default [
   {
@@ -34,6 +38,14 @@ export default [
       'local-hooks': {
         rules: {
           'no-early-return-before-hook': noEarlyReturnHook,
+        },
+      },
+      'local-rules': {
+        rules: {
+          'dark-color-pair': darkColorPair,
+          'decorative-icon-aria-hidden': decorativeIconAriaHidden,
+          'no-inline-jsx-handler': noInlineJsxHandler,
+          'props-type-in-own-file': propsTypeInOwnFile,
         },
       },
     },
@@ -67,6 +79,14 @@ export default [
       'react-hooks/exhaustive-deps': 'warn',
 
       'local-hooks/no-early-return-before-hook': 'error',
+
+      // New rules start as warnings; each has a Bugs entry listing existing violations.
+      'local-rules/dark-color-pair': 'warn',
+      'local-rules/decorative-icon-aria-hidden': 'warn',
+      'local-rules/no-inline-jsx-handler': 'warn',
+      'local-rules/props-type-in-own-file': 'warn',
+      '@typescript-eslint/no-non-null-assertion': 'warn',
+      '@typescript-eslint/consistent-type-assertions': ['warn', { assertionStyle: 'never' }],
 
       'unused-imports/no-unused-vars': [
         'warn',
