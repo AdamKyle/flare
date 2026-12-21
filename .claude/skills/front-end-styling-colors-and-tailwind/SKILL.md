@@ -245,6 +245,8 @@ focus:outline-none focus:ring-2 focus:ring-danube-500 dark:focus:ring-danube-300
 
 Hover-only styling is not enough. Keyboard users need focus styling.
 
+Disabled states must be clear both visually and programmatically (the real `disabled` attribute or `aria-disabled`).
+
 ## Forbidden styling patterns
 
 Avoid:
