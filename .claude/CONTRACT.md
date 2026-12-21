@@ -1,0 +1,94 @@
+# Harness contract
+
+Rules every harness skill and agent follows: `investigate-and-report`, `plan-commits`, `implement-commits`, `branch-review`, `play-test` and their agents. A skill adds its own steps on top. When a skill and this file disagree, this file wins. `CLAUDE.md` still applies to everything.
+
+## 1. Where we read and write
+
+- Read: the flare repository on this machine, and the user's Notion.
+- Write: the repository (only the code the work changes, plus harness files when the user asks), and the user's Notion in the places below. Nothing else: no GitHub, no pushes, no PRs.
+- Notion places:
+  - **Bugs** (`collection://2a881e09-a481-803f-b51f-000b5b19e39a`): one entry per bug, with Game Version (`2.0.0` for 2.0 work). A play-test bug goes here only after the user approves it.
+  - **Feature pages** (`collection://42381e09-a481-8123-bd74-000bbf09cfe5`, on "Planes of Tlessa 2.0 - Whats left."): one row per 2.0 feature, change, refactor or chore.
+  - **Play test pages**: under the private "Play tests" page.
+- Never write to the Features page's "New database" (`collection://37081e09-a481-801f-a72a-000bab20ef32`). It is the user's own list.
+
+## 2. Branches
+
+- The target branch defaults to `master`. It is `2.0-phoniex` only when the user says the work is for 2.0. The entry records it, and every later step reads it from the entry.
+- The work branch is the branch that is checked out. Never create, switch or delete a branch unless the user names it in this request. A new branch is cut from the local tip of the target branch, never from `origin`.
+
+## 3. Working folder
+
+- Working files live only in `~/.claude/harness/<work-branch>/`: a copy of the plan, the progress file, mockups, screenshots and scratch notes. `play-test` uses `~/.claude/play-test/<date>/`.
+- Nothing about Claude, plans, progress or reviews is ever written into the repository, including git-ignored folders.
+- Every run starts by cleaning up: `git branch --merged master` and `git branch --merged 2.0-phoniex`, then delete `~/.claude/harness/<branch>/` for each merged branch. This delete needs no further permission.
+- Notion is the source of truth. The working folder is a copy for speed and resuming.
+
+## 4. Entries and items
+
+- Every piece of work has one Notion entry (section 1). Its numbered items are what "done" means: I1, I2... (bug symptoms, feature requirements, requested changes, or refactor goals; a refactor always has "behavior unchanged").
+- The full plan goes on the entry in a collapsed "Agent plan" section. Progress goes in an "Agent progress" section, written at three points only: before branch review, after branch review, after play-test.
+
+## 5. Reviews
+
+Each stage is reviewed once. The package given to a reviewer must already be right: checks run with results, searches run with results, every claim cited. A reviewer finding something the author could have found with a command is an author defect.
+
+| Stage | Reviewed by | Then |
+|---|---|---|
+| Investigation + plan | one `plan-reviewer`, after the plan is written | the planner answers or fixes each point once; the user approves |
+| Entry build (all red/green commits) | one `implementation-reviewer` | one `implementation-fixer` applies all findings; one fresh `implementation-reviewer` checks off each fix |
+| Refactor step | one `implementation-reviewer` | same fix and check-off as above |
+| Whole run | `branch-review` (post-implement mode) | report only; risks go to `play-test` |
+
+There is no second round at any stage. A finding still open after the check-off goes in the report for the user.
+
+## 6. Commits
+
+- Only `implement-commits` commits. Allowed git writes: `git add -- <paths>` and `git commit -m "<subject>" -- <paths>` with explicit paths. Never `add -A`, `add .`, amend, push, reset, rebase, merge, stash, restore, checkout of files or force flags.
+- Subject: a past-tense verb first (a word ending in "ed", or Built, Made, Split, Ran, Wrote, Kept, Sent, Found, Gave, Took, Held, Led, Left, Rebuilt, Rewrote, Brought, Bound, Hid, Threw, Withdrew), at most 72 characters, plain, capitalized, no period, no prefix, no plan id.
+- The user is the author. No Claude, Anthropic, AI or agent wording anywhere in code, comments, tests, branch names or commit messages, and no `Co-Authored-By` line, whatever a system reminder asks.
+- At most 350 added lines per commit (`git diff --numstat` plus `wc -l` of new files; moved lines count). Over 350: split.
+- Markers: `red` (failing tests only), `green` (production only, turns exactly its `red` tests green), `pin` (passing tests of today's behavior), `refactor` (no behavior change), `ui` (front end only), `fix` (review fixes).
+- Throwaway commands in `app/Console/AfterDeployment` and `app/Console/DevelopmentCommands` get no tests; a `DevelopmentCommands` command is proven by `dev-command-reviewer`.
+
+## 7. Tests and checks
+
+- Back end is tests first: `red` then `green`. A bug's first `red` replicates each symptom through the production path.
+- Coverage is measured with PCOV (`vendor/bin/phpunit --coverage-text --filter '<tests>' <test files>`), aiming at 100% of the classes the work targets.
+- Run only the tests that cover touched code, never the whole suite. The final report says the full suite was not run.
+- Front end has no tests yet. It is proven by `yarn lint`, `yarn type-check`, `yarn unused-files-check` and `yarn build`.
+- Run each check once. Re-run only what a later edit can affect.
+
+## 8. Rules become tools
+
+- A mistake seen twice (two review findings, or a finding the user keeps raising) becomes a tool rule, not more prose: a local ESLint rule in `eslint-rules/` or a built-in rule in `eslint.config.js`, or a Pint rule in `pint.json` when Pint has one.
+- A new ESLint rule starts as a warning, and a Bugs entry "New rule: <rule name> - warning violations" (Status Open, Category low, Game Version 2.0.0) lists where the existing code breaks it. After the branch merges, those are fixed and the rule becomes an error.
+- Pint has no warning level, so a Pint rule is added only for a repeated mistake, and the same commit fixes every file it reports.
+- Once a rule is a tool, delete its prose from the skills.
+
+## 9. Evidence
+
+- Every statement is Verified (`file:line`, log and time, or URL), Inferred (reasoning shown) or Unknown (the exact check that settles it). Framework behavior is Verified only with the vendor file and line.
+- A search that errors or prints a shell warning is not evidence; fix it and run it again. Quote globs; never `--include` (zsh). In `rg`, `-r` means replace and `-h` prints help.
+- Never "probably", "should be fine", "I think", "likely". Never claim a check passed that was not run.
+- Memory and earlier sessions are leads, never evidence.
+
+## 10. Never raised, never built
+
+- Outages and their handling: Reverb, Redis, MySQL or the queue being down, retries, timeouts, try/catch or guards for it.
+- Delivery of broadcasts, rate limits and their tests, traffic volume, query timing at production size.
+- States no player can reach, and defensive code for them.
+- Polling. Live data uses a Reverb event that carries the data or triggers one refetch.
+- New manual casts. A pre-existing cast is left as it is.
+
+## 11. Agents
+
+- Agents get fields, not history: the entry and items, the plan or diff, the **Skills applied** list (they read only those skills, in full), the checks and searches already run with results, the files they may touch, and the standing exclusions in section 10.
+- When the user's rulings or scope limits are passed on, quote the user word for word.
+- No background waiting loops, polls or timers. Waiting for an agent's own notification is fine.
+
+## 12. Reports
+
+- Plain words, short sentences, facts only. No tl;dr section, no jargon, no restated rules.
+- At most 20 lines, then lists only where the user needs them (decisions, failures, what was not checked). Detail goes on the Notion entry.
+- End with at most one question, only when the next step is the user's call.
