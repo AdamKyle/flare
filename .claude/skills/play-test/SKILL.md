@@ -1,14 +1,26 @@
 ---
 name: play-test
-description: Use to see a built feature working in the real game, in the browser, as a player: sets up test characters with the project's own development commands, logs in on the local site, plays only the quick parts, checks light and dark and phone width, and reports pass, fail or not checked. Also runs a full play-through as a new player until a wall, with notes on a dated Notion page. Never edits code.
-argument-hint: <what to check: a Notion entry URL, a feature name, or a list of checks>
+description: Plays the real game in the browser as a player, two ways. QA mode checks specific points (a branch review's risk list, or what a branch built or fixed). Full play-through plays the whole game as a new player until a wall, when the user asks. Sets up test characters with the project's development commands, checks light, dark and phone width, writes a dated Notion page first, and files bugs in Bugs only after the user approves them. Never edits code.
+argument-hint: <QA: an entry URL and risk list, or a list of checks; or "full play-through">
 ---
 
 # Play Test
 
+Follow `.claude/CONTRACT.md` (sections 1, 9, 10 and 12 apply; play-test makes no commits). This skill adds the steps below.
+
 ## Goal
 
-Look at a finished feature the way a player does and report what was seen. It never replaces the PHPUnit tests and never edits code. It reports only what it saw: pass, fail, or not checked, each with one line of evidence.
+Look at the game the way a player does and report only what was seen: pass, fail, or not checked, each with one line of evidence. It never replaces the PHPUnit tests and never edits code.
+
+## Two ways it starts
+
+- **QA mode:** after `branch-review` (called by `implement-commits` with the entry, the items and the risk list), or when the user names checks. Check each risk-list line and each item a player can see, and nothing else. Use "Steps" below.
+- **Full play-through:** when the user asks, for example after several branches merged. Use "A new player's start" and "Full play-through" below.
+
+## Pages and bugs
+
+- Every run writes its own dated Notion page first: "Play test <date>" (add " - <entry name>" in QA mode) under the private "Play tests" page. In QA mode the page has one line per check (pass, fail, not checked, with evidence), then the bugs.
+- Bugs stay on that page until the user has read it. Then, for each bug the user approves, create a Bugs entry (CONTRACT section 1: Status Open, a Category, Game Version `2.0.0` for 2.0) that links back to the play-test page. Never file a bug the user did not approve.
 
 ## Where it may run
 
@@ -78,7 +90,7 @@ When the caller asks for a full play-through, play the game as a normal player f
 
 - Working files (accounts, screenshots, the log zip) live only in `~/.claude/play-test/<date>/`. Nothing is written in the repository.
 - Notes go on one Notion page, "Play test <date>", under a private "Play tests" parent page (create the parent the first time). Sections: Bugs (one per bug: where, steps, expected against actual, evidence, severity), Missing, Broken UI (screenshot, size, page), Text and wording, Show me (pass or fail per step per size), Where it hit the wall, Characters created (names only, no passwords), Attachments.
-- Bugs stay on that page. Nothing is posted to the Bugs database.
+- Bugs stay on that page until the user approves them (see "Pages and bugs").
 - Update the page as you go, at least after each guide quest and each goal, so nothing is lost if the run stops. When resumed, read the page first and carry on from it.
 - At the end: zip only the log lines written during the run (from `storage/logs`), save the zip in the working folder, attach it to the page with the screenshots, then delete `~/.claude/play-test/<date>/` once the page is published. Report a short summary and the link.
 
@@ -128,8 +140,9 @@ Large sizes are scaled down to fit the pane. Reset with the `desktop` preset whe
 3. **Setup.** Run the commands the checks need. Record account names and generated test passwords in the accounts file. Passwords are generated here, never the user's.
 4. **Play.** Log in on the local site with the test account and run each check. Read pages with `get_page_text` and `read_page`. Take screenshots only where layout or colour is the point. The layout shifts while images and panels load, so take a fresh screenshot or read the page before every click, and prefer `find` and refs over screen positions. Say what you are about to do in one short line before every long batch of actions, so the user is never left waiting without word. After an action that should change the screen (a level up, a hand-in, an inventory change), check that the screen updates without a reload. Reloading only confirms the server did it; a screen that stays stale is a finding.
 5. **Look and feel.** For every UI check: dark and light (use the site's theme toggle; if it cannot be found, toggling the `dark` class on the root element with the JS tool is a view-only fallback and is said in the report) at the sizes in "Screen sizes" below. Note anything unreadable, off-colour next to sibling cards, or clipped.
-6. **Report.** In plain words, short: one line per check (pass, fail, or not checked, with what was seen or why it could not be), then the characters and accounts created, then anything odd outside the checks. Write to Notion only when the caller names the entry, as one short paragraph.
-7. **Bugs.** One report per bug, never merged: the quest and step it happened on (when there is one), steps to reproduce, expected against actual, the evidence (page text, a screenshot, the network response) and a severity (high: blocks progress or loses data; medium: wrong result with a way round; low: cosmetic). Draft a Notion Bugs entry for each one and show the drafts to the user. Post a draft to Notion only on the user's yes for that bug. In a full play-through, bugs go on the play-test page instead (see "Notes and files").
+6. **Page.** Write the play-test page (see "Pages and bugs"): one line per check (pass, fail, or not checked, with what was seen or why it could not be), the bugs, the characters created (names only), and anything odd outside the checks.
+7. **Bugs.** One per bug, never merged: the quest and step it happened on (when there is one), steps to reproduce, expected against actual, the evidence (page text, a screenshot, the network response) and a severity (high: blocks progress or loses data; medium: wrong result with a way round; low: cosmetic).
+8. **Report** (CONTRACT section 12): the page link, the counts of pass, fail and not checked, and the bugs by one-line title. Ask which bugs to file in Bugs. Only on the user's yes for a bug, create its entry.
 
 ## Hard rules
 
