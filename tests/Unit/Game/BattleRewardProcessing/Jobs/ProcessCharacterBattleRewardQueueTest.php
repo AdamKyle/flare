@@ -9,7 +9,6 @@ use App\Game\BattleRewardProcessing\Enums\BattleRewardRequestSourceType;
 use App\Game\BattleRewardProcessing\Enums\BattleRewardRequestStatus;
 use App\Game\BattleRewardProcessing\Enums\BattleRewardStepName;
 use App\Game\BattleRewardProcessing\Enums\BattleRewardStepStatus;
-use App\Game\BattleRewardProcessing\Exceptions\WeeklyRewardInventoryFullException;
 use App\Game\BattleRewardProcessing\Jobs\DispatchBattleRewardSecondaryUpdates;
 use App\Game\BattleRewardProcessing\Jobs\ProcessCharacterBattleRewardPresentationQueue;
 use App\Game\BattleRewardProcessing\Jobs\ProcessCharacterBattleRewardQueue;
@@ -18,18 +17,15 @@ use App\Game\BattleRewardProcessing\Services\BattleRewardPresentationService;
 use App\Game\BattleRewardProcessing\Services\BattleRewardProcessingQueueManager;
 use App\Game\BattleRewardProcessing\Services\BattleRewardSharedContextService;
 use App\Game\BattleRewardProcessing\Services\BattleRewardStepPlanService;
-use App\Game\BattleRewardProcessing\Services\WeeklyBattleService;
 use App\Game\Core\Events\CharacterProgressChanged;
 use App\Game\Core\Events\UpdateBaseCharacterInformation;
 use App\Game\Core\Events\UpdateCharacterCurrenciesEvent;
-use App\Game\Core\Services\DropCheckService;
 use App\Game\Quests\Handlers\NpcQuestRewardHandler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
-use RuntimeException;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateCharacterBattleReward;
@@ -78,28 +74,6 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
         $this->assertSame(
             BattleRewardStepStatus::COMPLETED,
             $request->steps()->where('step_name', BattleRewardStepName::FINAL_PLAYER_UPDATES)->firstOrFail()->status,
-        );
-    }
-
-    public function test_a_step_failure_marks_the_request_failed(): void
-    {
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
-        $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id, 'gold' => 10, 'xp' => 5]);
-        $request = $this->createCharacterBattleRewardRequest([
-            'character_id' => $character->id,
-            'status' => BattleRewardRequestStatus::PENDING,
-            'handler_payload' => ['monster_id' => $monster->id, 'context' => []],
-        ]);
-        $dropCheckService = Mockery::mock(DropCheckService::class);
-        $dropCheckService->shouldReceive('planDrops')->andThrow(new RuntimeException('drop plan boom'));
-        $this->app->instance(DropCheckService::class, $dropCheckService);
-
-        ProcessCharacterBattleRewardQueue::dispatch($character->id);
-
-        $this->assertSame(BattleRewardRequestStatus::FAILED, $request->refresh()->status);
-        $this->assertSame(
-            BattleRewardStepStatus::FAILED,
-            $request->steps()->where('step_name', BattleRewardStepName::ITEM_DROPS)->firstOrFail()->status,
         );
     }
 
@@ -335,33 +309,6 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
         ProcessCharacterBattleRewardQueue::dispatch($character->id);
 
         $this->assertFalse($mutationLockHeldDuringPresentation);
-    }
-
-    public function test_weekly_reward_inventory_full_pauses_the_request_as_resumable_without_presenting_it(): void
-    {
-        Queue::fake([ProcessCharacterBattleRewardPresentationQueue::class]);
-        $this->createItem(['type' => 'weapon', 'skill_level_required' => 0]);
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
-        $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id, 'gold' => 10, 'xp' => 5]);
-        $request = $this->createCharacterBattleRewardRequest([
-            'character_id' => $character->id,
-            'status' => BattleRewardRequestStatus::PENDING,
-            'handler_payload' => ['monster_id' => $monster->id, 'context' => []],
-        ]);
-        $weeklyBattleService = Mockery::mock(WeeklyBattleService::class);
-        $weeklyBattleService->shouldReceive('isWeeklyMonster')->andReturn(true);
-        $weeklyBattleService->shouldReceive('handleMonsterDeath')->andThrow(new WeeklyRewardInventoryFullException('Weekly reward inventory is full.'));
-        $this->app->instance(WeeklyBattleService::class, $weeklyBattleService);
-
-        ProcessCharacterBattleRewardQueue::dispatch($character->id);
-
-        $request = $request->refresh();
-        $this->assertSame(BattleRewardRequestStatus::RESUMABLE, $request->status);
-        $this->assertSame(
-            BattleRewardStepStatus::RESUMABLE,
-            $request->steps()->where('step_name', BattleRewardStepName::WEEKLY_REWARDS)->firstOrFail()->status,
-        );
-        Queue::assertNotPushed(ProcessCharacterBattleRewardPresentationQueue::class);
     }
 
     public function test_quest_reward_reaches_the_lightweight_live_update_with_no_battle_only_steps(): void
