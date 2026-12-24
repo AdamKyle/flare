@@ -18,26 +18,25 @@ use League\Fractal\Resource\Item;
 
 class UpdateKingdom
 {
-    private KingdomTransformer $kingdomTransformer;
-
-    private KingdomTableTransformer $kingdomTableTransformer;
-
-    private KingdomAttackLogsTransformer $kingdomAttackLogsTransformer;
-
-    private Manager $manager;
-
+    /**
+     * @param KingdomTransformer $kingdomTransformer
+     * @param KingdomTableTransformer $kingdomTableTransformer
+     * @param KingdomAttackLogsTransformer $kingdomAttackLogsTransformer
+     * @param Manager $manager
+     */
     public function __construct(
-        KingdomTransformer $kingdomTransformer,
-        KingdomTableTransformer $kingdomTableTransformer,
-        KingdomAttackLogsTransformer $kingdomAttackLogsTransformer,
-        Manager $manager,
-    ) {
-        $this->kingdomTransformer = $kingdomTransformer;
-        $this->kingdomTableTransformer = $kingdomTableTransformer;
-        $this->kingdomAttackLogsTransformer = $kingdomAttackLogsTransformer;
-        $this->manager = $manager;
-    }
+        private readonly KingdomTransformer $kingdomTransformer,
+        private readonly KingdomTableTransformer $kingdomTableTransformer,
+        private readonly KingdomAttackLogsTransformer $kingdomAttackLogsTransformer,
+        private readonly Manager $manager,
+    ) {}
 
+    /**
+     * Broadcast the kingdom's details to its owner and its current queues.
+     *
+     * @param Kingdom $kingdom
+     * @return void
+     */
     public function updateKingdom(Kingdom $kingdom): void
     {
         $character = $kingdom->character;
@@ -52,7 +51,10 @@ class UpdateKingdom
     }
 
     /**
-     * Updates all the characters kingdoms.
+     * Broadcast the character's kingdom table, capital first and then by map.
+     *
+     * @param Character $character
+     * @return void
      */
     public function updateKingdomAllKingdoms(Character $character): void
     {
@@ -66,7 +68,11 @@ class UpdateKingdom
     }
 
     /**
-     * Updates kingdom attack logs for a character.
+     * Broadcast the character's kingdom logs, newest first.
+     *
+     * @param Character $character
+     * @param bool $setCharacterId
+     * @return void
      */
     public function updateKingdomLogs(Character $character, bool $setCharacterId = false): void
     {
