@@ -8,6 +8,7 @@ use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Console\Command;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Throwable;
@@ -15,12 +16,27 @@ use Throwable;
 class CleanHistoricalSystemLogs extends Command
 {
     // delve_logs must remain because delve telemetry, monitoring and guide quest requirements read them, while kingdom_logs retains its dedicated seven-day command.
+    /**
+     * The console signature; protected because the parent Command declares it.
+     *
+     * @var string
+     */
     protected $signature = 'clean:historical-system-logs
                             {--dry-run : Count eligible records without deleting them}
                             {--batch-size=500 : Maximum records per deletion batch}';
 
+    /**
+     * The console description; protected because the parent Command declares it.
+     *
+     * @var string
+     */
     protected $description = 'Remove eligible historical operational logs older than 30 days.';
 
+    /**
+     * Count or delete the historical operational logs older than 30 days.
+     *
+     * @return int
+     */
     public function handle(): int
     {
         $batchSize = filter_var($this->option('batch-size'), FILTER_VALIDATE_INT);
@@ -61,6 +77,12 @@ class CleanHistoricalSystemLogs extends Command
         return self::SUCCESS;
     }
 
+    /**
+     * Count the eligible records in each cleaned table.
+     *
+     * @param CarbonInterface $cutoff
+     * @return array
+     */
     private function eligibleCounts(CarbonInterface $cutoff): array
     {
         return [
@@ -73,6 +95,13 @@ class CleanHistoricalSystemLogs extends Command
         ];
     }
 
+    /**
+     * Delete the eligible records in each cleaned table and return the deleted counts.
+     *
+     * @param CarbonInterface $cutoff
+     * @param int $batchSize
+     * @return array
+     */
     private function deleteEligibleRecords(CarbonInterface $cutoff, int $batchSize): array
     {
         $eligibleCounts = $this->eligibleCounts($cutoff);
@@ -140,11 +169,23 @@ class CleanHistoricalSystemLogs extends Command
         ];
     }
 
+    /**
+     * Query the failed jobs that failed before the cutoff.
+     *
+     * @param CarbonInterface $cutoff
+     * @return Builder
+     */
     private function failedJobsQuery(CarbonInterface $cutoff): Builder
     {
         return DB::table('failed_jobs')->where('failed_at', '<', $cutoff);
     }
 
+    /**
+     * Query the batch craftings that completed or were cancelled before the cutoff.
+     *
+     * @param CarbonInterface $cutoff
+     * @return Builder
+     */
     private function batchCraftingsQuery(CarbonInterface $cutoff): Builder
     {
         return DB::table('batch_craftings')
@@ -159,6 +200,12 @@ class CleanHistoricalSystemLogs extends Command
             });
     }
 
+    /**
+     * Query the completed or failed battle reward requests finished before the cutoff.
+     *
+     * @param CarbonInterface $cutoff
+     * @return Builder
+     */
     private function rewardRequestsQuery(CarbonInterface $cutoff): Builder
     {
         return DB::table('character_battle_reward_requests')
@@ -170,6 +217,12 @@ class CleanHistoricalSystemLogs extends Command
             ->where('completed_at', '<', $cutoff);
     }
 
+    /**
+     * Query the monitored system error occurrences that happened before the cutoff.
+     *
+     * @param CarbonInterface $cutoff
+     * @return Builder
+     */
     private function errorOccurrencesQuery(CarbonInterface $cutoff): Builder
     {
         return DB::table('monitored_system_error_occurrences')
@@ -177,6 +230,12 @@ class CleanHistoricalSystemLogs extends Command
             ->where('occurred_at', '<', $cutoff);
     }
 
+    /**
+     * Query the dismissed exploration warnings created before the cutoff whose exploration is not running.
+     *
+     * @param CarbonInterface $cutoff
+     * @return Builder
+     */
     private function explorationWarningsQuery(CarbonInterface $cutoff): Builder
     {
         return DB::table('exploration_warnings')
@@ -193,6 +252,12 @@ class CleanHistoricalSystemLogs extends Command
             ->select('exploration_warnings.id');
     }
 
+    /**
+     * Query the logs of faction loyalty automations completed before the cutoff that are not running.
+     *
+     * @param CarbonInterface $cutoff
+     * @return Builder
+     */
     private function factionLoyaltyAutomationLogsQuery(CarbonInterface $cutoff): Builder
     {
         return DB::table('faction_loyalty_automation_logs')
@@ -217,6 +282,14 @@ class CleanHistoricalSystemLogs extends Command
             ->select('faction_loyalty_automation_logs.id');
     }
 
+    /**
+     * Run one table's deletion behind a progress bar and return the deleted count.
+     *
+     * @param string $table
+     * @param int $eligibleCount
+     * @param Closure $delete
+     * @return int
+     */
     private function deleteWithProgress(string $table, int $eligibleCount, Closure $delete): int
     {
         $this->line($table);
@@ -229,6 +302,15 @@ class CleanHistoricalSystemLogs extends Command
         return $deleted;
     }
 
+    /**
+     * Delete the query's records from the table in batches and return the deleted count.
+     *
+     * @param Builder $query
+     * @param string $table
+     * @param int $batchSize
+     * @param ProgressBar $progressBar
+     * @return int
+     */
     private function deleteSimpleBatches(
         Builder $query,
         string $table,
@@ -236,34 +318,36 @@ class CleanHistoricalSystemLogs extends Command
         ProgressBar $progressBar,
     ): int {
         $deleted = 0;
+        $ids = $this->nextBatchIds($query, $table, $batchSize);
 
-        while (true) {
-            $ids = (clone $query)->orderBy($table.'.id')->limit($batchSize)->pluck('id');
-
-            if ($ids->isEmpty()) {
-                return $deleted;
-            }
-
+        while ($ids->isNotEmpty()) {
             $deletedInBatch = DB::table($table)->whereIn('id', $ids)->delete();
             $deleted += $deletedInBatch;
             $progressBar->advance($deletedInBatch);
+
+            $ids = $this->nextBatchIds($query, $table, $batchSize);
         }
+
+        return $deleted;
     }
 
+    /**
+     * Delete eligible battle reward requests with their messages and steps in batches and return the deleted count.
+     *
+     * @param CarbonInterface $cutoff
+     * @param int $batchSize
+     * @param ProgressBar $progressBar
+     * @return int
+     */
     private function deleteRewardRequestBatches(
         CarbonInterface $cutoff,
         int $batchSize,
         ProgressBar $progressBar,
     ): int {
         $deleted = 0;
+        $ids = $this->nextBatchIds($this->rewardRequestsQuery($cutoff), 'character_battle_reward_requests', $batchSize);
 
-        while (true) {
-            $ids = $this->rewardRequestsQuery($cutoff)->orderBy('id')->limit($batchSize)->pluck('id');
-
-            if ($ids->isEmpty()) {
-                return $deleted;
-            }
-
+        while ($ids->isNotEmpty()) {
             $deletedInBatch = DB::transaction(function () use ($ids): int {
                 DB::table('character_battle_reward_request_messages')
                     ->whereIn('character_battle_reward_request_id', $ids)
@@ -276,6 +360,23 @@ class CleanHistoricalSystemLogs extends Command
             });
             $deleted += $deletedInBatch;
             $progressBar->advance($deletedInBatch);
+
+            $ids = $this->nextBatchIds($this->rewardRequestsQuery($cutoff), 'character_battle_reward_requests', $batchSize);
         }
+
+        return $deleted;
+    }
+
+    /**
+     * Fetch the ids of the next batch of the query's records, lowest id first.
+     *
+     * @param Builder $query
+     * @param string $table
+     * @param int $batchSize
+     * @return Collection
+     */
+    private function nextBatchIds(Builder $query, string $table, int $batchSize): Collection
+    {
+        return (clone $query)->orderBy($table.'.id')->limit($batchSize)->pluck('id');
     }
 }
