@@ -5,11 +5,11 @@ namespace App\Flare\GameImporter\Console\Commands;
 use App\Admin\Import\LocationTemplates\LocationTemplatesImport;
 use App\Admin\LocationGems\Imports\LocationGemsImport;
 use App\Admin\MapGems\Imports\MapGemsImport;
+use App\Flare\GameImporter\Services\GameMapImportService;
 use App\Flare\GameImporter\Values\ExcelMapper;
 use App\Flare\Models\GameMap;
 use App\Game\Maps\Values\MapName;
 use Illuminate\Console\Command;
-use Illuminate\Http\File;
 use Illuminate\Support\Facades\File as FileFacade;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -30,6 +30,14 @@ class ImportGameData extends Command
      * @var string
      */
     protected $description = 'Imports Game Data';
+
+    /**
+     * @param GameMapImportService $gameMapImportService
+     */
+    public function __construct(private readonly GameMapImportService $gameMapImportService)
+    {
+        parent::__construct();
+    }
 
     /**
      * Import a single named directory, or run the full ordered game data import.
@@ -98,7 +106,7 @@ class ImportGameData extends Command
     {
         $this->line('Importing maps ...');
 
-        $this->importGameMaps();
+        $this->gameMapImportService->importGameMaps();
         $this->importWorldMapGems();
 
         $this->import($excelMapper, $files['Locations Give Items'], 'Locations Give Items');
@@ -285,61 +293,5 @@ class ImportGameData extends Command
 
         $this->importWorldMapGems();
         $this->importWorldLocationGems();
-    }
-
-    /**
-     * Create or update each Game Map record with its stored image path.
-     *
-     * @return void
-     */
-    private function importGameMaps(): void
-    {
-        $files = Storage::disk('data-maps')->allFiles();
-
-        $correctOrder = [
-            'Surface.png',
-            'Labyrinth.png',
-            'Dungeons.png',
-            'Shadow Plane.png',
-            'Hell.png',
-            'Purgatory.png',
-            'IcePlane.png',
-            'Twisted Memories.png',
-            'Delusional Memories.png',
-        ];
-
-        usort($files, function ($firstFile, $secondFile) use ($correctOrder) {
-            $firstIndex = array_search($firstFile, $correctOrder);
-            $secondIndex = array_search($secondFile, $correctOrder);
-
-            return $firstIndex - $secondIndex;
-        });
-
-        foreach ($files as $file) {
-            $fileName = pathinfo($file, PATHINFO_FILENAME);
-
-            $path = Storage::disk('maps')->putFile($fileName, new File(resource_path('maps').'/'.$file));
-
-            $mapValue = MapName::from($fileName);
-
-            $gameMap = GameMap::where('name', $fileName)->first();
-
-            if (! is_null($gameMap)) {
-                $gameMap->update([
-                    'path' => $path,
-                ]);
-
-                continue;
-            }
-
-            $gameMapData = array_merge([
-                'name' => $fileName,
-                'path' => $path,
-                'default' => $mapValue->isSurface(),
-                'kingdom_color' => MapName::kingdomColors()[$fileName],
-            ], (MapName::from($fileName))->getMapModifers());
-
-            GameMap::create($gameMapData);
-        }
     }
 }

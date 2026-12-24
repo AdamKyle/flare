@@ -2,13 +2,10 @@
 
 namespace App\Flare\GameImporter\Console\Commands;
 
-use App\Flare\Models\GameMap;
-use App\Game\Maps\Values\MapName;
+use App\Flare\GameImporter\Services\GameMapImportService;
 use Exception;
 use Illuminate\Console\Command;
-use Illuminate\Http\File;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Storage;
 
 class MassImportCustomData extends Command
 {
@@ -25,6 +22,14 @@ class MassImportCustomData extends Command
      * @var string
      */
     protected $description = 'Imports Game Data in a specific way defined by the programmer';
+
+    /**
+     * @param GameMapImportService $gameMapImportService
+     */
+    public function __construct(private readonly GameMapImportService $gameMapImportService)
+    {
+        parent::__construct();
+    }
 
     /**
      * Anonymise a local database first, then run the 2.0 release import stages in order, stopping at the first stage that fails.
@@ -146,72 +151,8 @@ class MassImportCustomData extends Command
     {
         $this->line('START: Import base Game Maps');
 
-        $this->importGameMaps();
+        $this->gameMapImportService->importGameMaps();
 
         $this->info('COMPLETE: Import base Game Maps');
-    }
-
-    /**
-     * Store each base Game Map image in progression order and create or update its Game Map record.
-     *
-     * @return void
-     *
-     * @throws Exception
-     */
-    private function importGameMaps(): void
-    {
-        $files = Storage::disk('data-maps')->allFiles();
-
-        $correctOrder = [
-            'Surface.png',
-            'Labyrinth.png',
-            'Dungeons.png',
-            'Shadow Plane.png',
-            'Hell.png',
-            'Purgatory.png',
-            'The Ice Plane.png',
-            'Twisted Memories.png',
-            'Delusional Memories.png',
-        ];
-
-        usort($files, fn (string $firstFile, string $secondFile): int => array_search($firstFile, $correctOrder) - array_search($secondFile, $correctOrder));
-
-        foreach ($files as $file) {
-            $this->importGameMap($file);
-        }
-    }
-
-    /**
-     * Store one base Game Map image and create or update its Game Map record.
-     *
-     * @param string $file
-     * @return void
-     *
-     * @throws Exception
-     */
-    private function importGameMap(string $file): void
-    {
-        $fileName = pathinfo($file, PATHINFO_FILENAME);
-
-        $path = Storage::disk('maps')->putFile($fileName, new File(resource_path('maps').'/'.$file));
-
-        $mapValue = MapName::from($fileName);
-
-        $gameMap = GameMap::where('name', $fileName)->first();
-
-        if (! is_null($gameMap)) {
-            $gameMap->update([
-                'path' => $path,
-            ]);
-
-            return;
-        }
-
-        GameMap::create(array_merge([
-            'name' => $fileName,
-            'path' => $path,
-            'default' => $mapValue->isSurface(),
-            'kingdom_color' => MapName::kingdomColors()[$fileName],
-        ], $mapValue->getMapModifers()));
     }
 }
