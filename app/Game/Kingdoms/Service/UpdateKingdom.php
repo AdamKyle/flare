@@ -12,7 +12,6 @@ use App\Game\Kingdoms\Events\UpdateKingdomTable;
 use App\Game\Kingdoms\Transformers\KingdomAttackLogsTransformer;
 use App\Game\Kingdoms\Transformers\KingdomTableTransformer;
 use App\Game\Kingdoms\Transformers\KingdomTransformer;
-use App\Game\Tops\Services\BroadcastTopsUpdateService;
 use League\Fractal\Manager;
 use League\Fractal\Resource\Collection;
 use League\Fractal\Resource\Item;
@@ -32,7 +31,6 @@ class UpdateKingdom
         KingdomTableTransformer $kingdomTableTransformer,
         KingdomAttackLogsTransformer $kingdomAttackLogsTransformer,
         Manager $manager,
-        private readonly BroadcastTopsUpdateService $broadcastTopsUpdateService,
     ) {
         $this->kingdomTransformer = $kingdomTransformer;
         $this->kingdomTableTransformer = $kingdomTableTransformer;
@@ -51,8 +49,6 @@ class UpdateKingdom
         event(new UpdateKingdomDetails($character->user, $kingdomData));
 
         event(new UpdateKingdomQueues($kingdom));
-
-        $this->broadcastTopsUpdateService->broadcastKingdomCurrentMonth();
     }
 
     /**
@@ -67,8 +63,6 @@ class UpdateKingdom
         $kingdomData = $this->manager->createData($kingdomData)->toArray();
 
         event(new UpdateKingdomTable($character->user, $kingdomData));
-
-        $this->broadcastTopsUpdateService->broadcastKingdomCurrentMonth();
     }
 
     /**

@@ -167,7 +167,6 @@ class RouteServiceProvider extends ServiceProvider
             ['api', $webWithPlayerActivity, 'App\Game\Reincarnate\Controllers', 'routes/game/reincarnate/api.php'],
             ['api', $webWithPlayerActivity, 'App\Game\ClassRanks\Controllers', 'routes/game/class-ranks/api.php'],
             ['api', $webWithPlayerActivity, 'App\Game\Factions\FactionLoyalty\Controllers', 'routes/game/factions/faction-loyalty/api.php'],
-            ['api', $webWithPlayerActivity, 'App\Game\Tops\Controllers', 'routes/game/tops/api.php'],
         ];
     }
 }

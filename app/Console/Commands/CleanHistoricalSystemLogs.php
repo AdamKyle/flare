@@ -14,7 +14,7 @@ use Throwable;
 
 class CleanHistoricalSystemLogs extends Command
 {
-    // delve_logs must remain because DelveTopsService reads them, while kingdom_logs retains its dedicated seven-day command.
+    // delve_logs must remain because delve telemetry, monitoring and guide quest requirements read them, while kingdom_logs retains its dedicated seven-day command.
     protected $signature = 'clean:historical-system-logs
                             {--dry-run : Count eligible records without deleting them}
                             {--batch-size=500 : Maximum records per deletion batch}';
