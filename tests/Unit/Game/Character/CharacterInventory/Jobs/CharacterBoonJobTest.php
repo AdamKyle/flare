@@ -27,7 +27,11 @@ class CharacterBoonJobTest extends TestCase
 
         $this->character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation();
 
-        Event::fake();
+        Event::fake([
+            ServerMessageEvent::class,
+            CharacterBoonsUpdateBroadcastEvent::class,
+            UpdateBaseCharacterInformation::class,
+        ]);
     }
 
     protected function tearDown(): void
