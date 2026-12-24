@@ -8,7 +8,6 @@ use App\Flare\Models\Item;
 use App\Game\Core\Currency\Services\CurrencyLimit;
 use App\Game\Core\Currency\Values\CurrencyCacheType;
 use App\Game\Core\Events\UpdateCharacterInventoryCountEvent;
-use App\Game\Core\Events\UpdateTopBarEvent;
 use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Kingdoms\Contracts\CharacterGoldBarDeposit;
 
@@ -163,7 +162,7 @@ class CharacterCurrencyCacheService
     }
 
     /**
-     * Broadcast the Character's refreshed inventory count and currencies.
+     * Broadcast the Character's refreshed inventory count.
      *
      * @param Character $character
      * @return void
@@ -173,7 +172,6 @@ class CharacterCurrencyCacheService
         $character = $character->refresh();
 
         event(new UpdateCharacterInventoryCountEvent($character));
-        event(new UpdateTopBarEvent($character));
     }
 
     /**

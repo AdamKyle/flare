@@ -11,7 +11,6 @@ use App\Game\BattleRewardProcessing\Enums\BattleRewardRequestPriority;
 use App\Game\BattleRewardProcessing\Enums\BattleRewardRequestSourceType;
 use App\Game\BattleRewardProcessing\Services\BattleRewardProcessingQueueManager;
 use App\Game\Core\Currency\Services\CurrencyLimit;
-use App\Game\Core\Events\UpdateTopBarEvent;
 use App\Game\Core\Traits\HandleCharacterLevelUp;
 use App\Game\GuideQuests\Events\ShowGuideQuestCompletedToast;
 use App\Game\GuideQuests\Services\Requirements\CraftingGuideQuestRequirementService;
@@ -100,8 +99,6 @@ class GuideQuestRewardService
         $this->announceCurrencyReward($character, $quest->gold_reward, 'Gold', $character->gold);
         $this->announceCurrencyReward($character, $quest->gold_dust_reward, 'Gold Dust', $character->gold_dust);
         $this->announceCurrencyReward($character, $quest->shards_reward, 'Shards', $character->shards);
-
-        event(new UpdateTopBarEvent($character));
     }
 
     /**

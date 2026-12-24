@@ -7,7 +7,6 @@ use App\Flare\Models\Character;
 use App\Game\Character\CharacterSheet\Events\UpdateCharacterBaseDetailsEvent;
 use App\Game\Core\Currency\Services\CurrencyLimit;
 use App\Game\Core\Events\UpdateCharacterInventoryCountEvent;
-use App\Game\Core\Events\UpdateTopBarEvent;
 use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Shop\Events\SellItemEvent;
 use App\Game\Skills\Services\DisenchantService;
@@ -162,7 +161,6 @@ class CharacterInventoryActionService
         }
 
         $character = $character->refresh();
-        event(new UpdateTopBarEvent($character));
         event(new UpdateCharacterInventoryCountEvent($character));
 
         return $this->successResult(['message' => 'Destroyed All Alchemy Items.']);

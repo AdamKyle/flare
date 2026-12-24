@@ -13,7 +13,6 @@ use App\Game\Character\CharacterInventory\Services\CharacterInventoryService;
 use App\Game\Character\CharacterInventory\Services\EquipItemService;
 use App\Game\Character\CharacterInventory\Transformers\CharacterInventoryCountTransformer;
 use App\Game\Core\Currency\Services\CurrencyLimit;
-use App\Game\Core\Events\UpdateTopBarEvent;
 use App\Game\Core\Items\Transformers\ItemTransformer;
 use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Messages\Events\ServerMessageEvent;
@@ -210,8 +209,6 @@ class ShopService
                 ],
             ]);
         }
-
-        event(new UpdateTopBarEvent($character));
 
         return $this->successResult([
             'message' => 'Sold all your items for a total of: '.number_format($totalSoldFor).' gold.',
