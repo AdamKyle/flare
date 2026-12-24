@@ -20,6 +20,11 @@ use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvi
 
 class EventsProvider extends ServiceProvider
 {
+    /**
+     * The Core event to listener map; protected because the parent EventServiceProvider declares it.
+     *
+     * @var array
+     */
     protected $listen = [
 
         // When the character levels up, update the top bar.
@@ -57,14 +62,4 @@ class EventsProvider extends ServiceProvider
             CharacterLevelUpListener::class,
         ],
     ];
-
-    /**
-     * Bootstrap services.
-     *
-     * @return void
-     */
-    public function boot()
-    {
-        parent::boot();
-    }
 }
