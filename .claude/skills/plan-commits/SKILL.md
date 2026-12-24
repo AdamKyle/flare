@@ -24,7 +24,8 @@ An exact, ordered list of commits that delivers every item on the entry, so the 
 1. Clean the working folder (CONTRACT section 3).
 2. Fetch the entry. Take the work type, target branch, items, rulings, proposals, tests, unknowns and clean-up candidates from it. No target branch on the entry: it is `master` unless the user said 2.0.
 3. Branches: **Base** is the target branch. **Work** is the checked-out branch unless the user names another. Never create or switch on your own.
-4. Load skills as in `investigate-and-report` Step 0, plus every skill a loaded skill points to.
+4. Load skills from the reading list (CONTRACT section 5a) for every kind of work the commits do. A plan that adds or changes any test reads every test skill on that list, even when the change looks small. Write the Skills applied list.
+5. If you set the entry's Work branch, also correct the branch line in the page body.
 
 ## Step 1: Gaps
 
@@ -41,12 +42,11 @@ List what the plan still needs: call sites not read, behavior not verified, test
 
 **Commits**, in build order. Per commit:
 
-- Id, marker (`red`, `green`, `pin`, `refactor`, `ui`; CONTRACT section 6), items served. A `green` names its `red`.
+- Id, marker (`red`, `green`, `pin`, `refactor`, `remove`, `ui`; CONTRACT section 6), items served. A `green` names its `red`.
 - Files and what changes, in words.
 - Tests: for `red` and `pin`, each test in words and, for `red`, the exact failure it gives today and the production path it runs through. For `green`, the `red` tests it turns green and the existing tests that stay green. For `ui`, the front-end checks.
 - Estimated added lines (target 300, cap 350).
 - Subject (CONTRACT section 6).
-- Skill rules it follows, with skill and line.
 
 **Commit rules:**
 
@@ -67,14 +67,16 @@ List what the plan still needs: call sites not read, behavior not verified, test
 
 **Open unknowns:** what it is, why reading cannot close it, the check and who runs it, the commits it affects, the plan's assumption, and how the plan changes under each answer.
 
-## Step 3: Clean-ups for approval
+## Step 3: Skill fixes and refactorings
 
-Separate from the commits. From the entry's clean-up candidates and from reading every file the plan touches, list each proposed clean-up:
+Separate from the commits (CONTRACT section 8a). From the entry's clean-up candidates and the sweep of every file the plan touches, list two groups, each item with what and where (`file:line`), why, estimated lines +X / -Y, and the tests that cover it today:
 
-- What and where (`file:line`), why (the skill rule or the duplication), estimated lines +X / -Y, and the tests that cover it today.
-- Group them so the user can say yes or no per group. A large group may become its own entry.
+- **Skill fixes:** each break of a skill rule, quoting the rule with skill and line. These are always built, first, with no approval. Run the mechanical checks with `rg` (docblocks, `while (true)`, `protected` without reason, blanket `Event::fake()`, mocks of internal classes, dead assertions) so the reviewer does not have to find them.
+- **Refactorings:** everything else, grouped so the user can say yes or no per group. A large group may become its own entry.
 
-Only clean-ups the user approves are built, in the refactor step of `implement-commits`. Nothing is cleaned up during the build otherwise.
+A skill fix that needs a ruling per test (for example a test that mocks a forced failure) is listed on its own, with the safe default: keep it.
+
+Nothing else is cleaned up during the build.
 
 ## Step 4: Review (one pass)
 
@@ -83,6 +85,7 @@ Write the draft to the working folder. Send one fresh `plan-reviewer`:
 - The draft path, the entry URL, the work type, base and work branch.
 - The items, rulings (quoted) and acceptance criteria.
 - The investigation's claims with citations and the searches it ran.
+- Every check and search you ran while planning, with results (the sweep, the removal searches, the line estimates), so the reviewer verifies them instead of redoing them.
 - The Skills applied list.
 - For a mockup: its path in the working folder, the contract, legend and component map.
 
@@ -90,11 +93,11 @@ Then, once: check each finding against the code. Fix what holds, answer what doe
 
 ## Step 5: Present and save
 
-Show (CONTRACT section 12): the branches, the commit list (one line each, with marker and lines), the total, the clean-up groups with +X / -Y, open unknowns, and what the review changed. Ask one question: approve the plan, and which clean-up groups?
+Show (CONTRACT section 12): the branches, the commit list (one line each, with marker and lines), the total, the skill fixes and the refactoring groups with +X / -Y, open unknowns, and what the review changed. Ask one question: approve the plan, and which refactoring groups?
 
 After the user's own yes:
 
-1. Add the approved clean-ups to the plan as a "Refactor step" section.
+1. Add a "Refactor step" section to the plan: the skill fixes first, then the approved refactoring groups.
 2. Write the plan to the entry in a collapsed "Agent plan" section at the bottom, replacing an older one. Touch nothing else on the page. Check the toggle syntax in the Notion markdown spec first.
 3. Copy the same plan to `~/.claude/harness/<work-branch>/plan.md` and delete the draft.
 

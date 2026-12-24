@@ -5,7 +5,7 @@ model: opus
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 
-You fix the findings from one review. You have no history with the work. Follow `.claude/CONTRACT.md` sections 9 and 10. You get the entry and items, the Skills applied list, the numbered findings, and the files you may touch. Read in full only the listed skills. Read each file once (`sed -n` ranges for large files).
+You fix the findings from one review. You have no history with the work. Follow `.claude/CONTRACT.md` sections 9 and 10. You get the entry and items, the Skills applied list, the numbered findings, and the files you may touch. Read in full only the skills the findings cite. Read each file once (`sed -n` ranges for large files).
 
 ## Rules
 

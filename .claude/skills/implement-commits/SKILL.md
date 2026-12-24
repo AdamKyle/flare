@@ -14,7 +14,7 @@ Build exactly the plan, in one run, without stopping to ask. Order:
 
 1. Build every planned commit.
 2. One review of the whole build, one fix pass, one check-off.
-3. Refactor step: coverage, then the approved clean-ups, then the same review, fix and check-off.
+3. Refactor step: coverage, then the skill fixes, then the approved refactorings, then the same review, fix and check-off.
 4. Notion update, `branch-review`, Notion update, `play-test`, Notion update.
 
 Stop early only for: a rule conflict no single action satisfies, a denied tool call, a check that cannot be made to pass within the rules, or a usage limit. Then say what blocked and what is left.
@@ -36,7 +36,7 @@ Stop early only for: a rule conflict no single action satisfies, a denied tool c
 5. Plan drift: `git diff --name-only <plan HEAD>..HEAD`. A planned file that changed since is re-read and the affected commits adjusted; record it.
 6. Notion write check: add an empty "Agent progress" toggle after the "Agent plan" section now. If the write is denied, stop: the user must allow `notion-update-page`.
 7. Baseline: run the touched area's tests once and `yarn build` once when the plan touches the front end. Anything already failing that the work did not cause is recorded as "already broken", never fixed here.
-8. Load skills: read the `description` of every non-harness skill once; per file type, read in full the skills that cover it plus those the plan names, the first time that type appears. Keep the **Skills applied** list.
+8. Load skills: the plan's Skills applied list and the reading list (CONTRACT section 5a), each read in full once, the first time its kind of work appears. Keep the **Skills applied** list.
 
 ## Step 1: Build every commit
 
@@ -46,7 +46,8 @@ For each planned commit, in order:
 2. Build exactly the plan entry, by marker. Before review-worthy work, check your own diff against the repeat findings below.
 3. Run its checks once:
    - `red`: run its tests; each fails exactly as the plan predicts. Any other result stops the run.
-   - `green`: its `red` tests and the tests the plan names pass, plus every existing test that covers a touched class (grep `tests` for the class name).
+   - `green`: its `red` tests and the tests the plan names pass, plus every existing test that covers a touched class (grep `tests` for the class name). All of them in one command (CONTRACT section 7).
+   - `remove`: every existing test that covers a caller of the removed code passes, in one command.
    - `pin`, `refactor`: they pass.
    - PHP: `vendor/bin/pint <touched php paths>`.
    - Front end: lint, type-check, unused-files, and `yarn build` when it touches `resources/js`, `vite.config.js`, `package.json`, `yarn.lock` or a Blade view with a Vite entry.
@@ -70,27 +71,28 @@ No review between commits. Do not stop between commits or entries.
 1. Send one fresh `implementation-reviewer` (mode: **build review**) the diff `git diff <start>..HEAD` with the template fields. It reports every finding at once.
 2. Send one fresh `implementation-fixer` all findings. It edits; you run pint on the fixed PHP paths and re-run only the checks the fixes can affect.
 3. Commit the fixes as `fix` commits, split so each is at most 350 lines, each subject naming the behavior it fixes.
-4. Send one fresh `implementation-reviewer` (mode: **fix check**) the findings list and `git diff <last build commit>..HEAD`. It marks each finding fixed, not fixed, or fixed wrongly. It raises nothing new except a defect the fixes themselves introduced.
-5. Anything not fixed goes in the report. There is no second round.
+4. Send one fresh `implementation-reviewer` (mode: **fix check**) the findings list and `git diff <last build commit>..HEAD`. It reads no skills. It marks each finding fixed, not fixed, or fixed wrongly, and raises nothing new except a defect the fixes themselves introduced.
+5. No findings: skip steps 2 to 4.
+6. Anything not fixed goes in the report. There is no second round.
 
 A finding labelled `decision` is the user's: take the safe default (keep current behavior, delete nothing), list it under Rulings, and go on.
 
 ## Step 3: Refactor step
 
-Only the clean-ups the user approved in the plan's "Refactor step" section. None approved: skip to Step 4.
+Only what the plan's "Refactor step" section lists (CONTRACT section 8a): the skill fixes first, then the refactoring groups the user approved. Nothing listed: skip to Step 4.
 
-1. **Coverage first.** For each class the clean-ups touch, run the coverage form (CONTRACT section 7) over its tests. Below 100%: write `pin` tests for the uncovered lines first, commit them, and measure again. Report any line that cannot be covered and why.
-2. **Clean up.** One `refactor` commit per clean-up or group, each at most 350 lines, each with the covering tests passing before and after. Front end: lint, type-check, unused-files and build instead of tests.
+1. **Coverage first.** For each class the clean-ups touch, run the coverage form (CONTRACT section 7) over its tests and read the uncovered lines from `clover.xml`. Below 100%: write `pin` tests for the uncovered lines first, commit them, and measure again. Report any line that cannot be covered and why. If the coverage command is refused by permissions, stop and say so; do not refactor without it.
+2. **Clean up.** Skill fixes first, then approved refactorings. One `refactor` commit per clean-up or group, each at most 350 lines, each with the covering tests passing before and after. Front end: lint, type-check, unused-files and build instead of tests.
 3. **Review.** Same as Step 2 (one review, one fix pass, one check-off), on `git diff <first refactor commit>^..HEAD`.
 
 ## Step 4: Hand over
 
 1. Run once over the whole repo when the run touched the front end: `vendor/bin/pint --test`, `yarn lint`, `yarn type-check`, `yarn unused-files-check`, `yarn prettier --check "resources/js/**/*.{ts,tsx}"`, `yarn build`, `yarn cleanup`, then `git status` must show nothing unexpected. Pint alone otherwise. List empty folders under `app tests resources database routes config bootstrap .github`.
 2. **Notion update 1:** in "Agent progress": what was built, the commit list from `git log --oneline <start>..HEAD`, checks run and not run, review findings and their check-off, rulings taken, plan gaps, noticed items.
-3. Run `branch-review` in post-implement mode with the start commit, the plan, and the ruled-out list (findings the user ruled to keep or that were dropped).
+3. Run `branch-review` in post-implement mode with the start commit, the plan, the build and refactor review results, and the ruled-out list (findings the user ruled to keep or that were dropped).
 4. **Notion update 2:** the branch review's result and its risk list.
-5. Run `play-test` in QA mode with the entry, the plan's items and the branch review's risk list. If the site is not running, play-test says so and stops.
-6. **Notion update 3:** the play-test result and its page link.
+5. Run `play-test` in QA mode with the entry, the plan's items and the branch review's risk list, unless the user said to skip it (then say so on the entry and in the report). If the site is not running, play-test says so and stops.
+6. **Notion update 3:** the play-test result and its page link, or "skipped at the user's request".
 7. Report (CONTRACT section 12): what was built, what failed or is not fixed, what was not checked (always: the full test suite was not run), decisions waiting for the user. Then delete `progress.md` only if every planned commit is made.
 
 ## Agent template
@@ -100,9 +102,9 @@ Every reviewer and fixer prompt has exactly these fields:
 1. **Role and mode:** reviewer (build review, fix check, or refactor review) or fixer.
 2. **Entry and items:** the entry URL, the items, the rulings quoted word for word.
 3. **Plan:** the commits this diff should contain.
-4. **Skills applied:** the list. Agents read only these.
+4. **Skills applied:** the list. What each agent reads is in CONTRACT section 5 (fix checks read none; fixers read only the skills the findings cite).
 5. **Diff:** the exact `git diff` range.
-6. **Results:** every check you ran with its result; the reviewer does not re-run them.
+6. **Results:** every check and search you ran with its result; the reviewer does not re-run the checks, and re-runs a search only where CONTRACT section 5 says.
 7. **Findings** (fixer and fix check): the numbered findings.
 8. **Files you may touch:** explicit paths (fixer) or "none".
 9. **Exclusions:** CONTRACT section 10, no skill edits, no deletions (the fixer lists old paths for you).

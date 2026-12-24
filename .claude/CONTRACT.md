@@ -21,7 +21,7 @@ Rules every harness skill and agent follows: `investigate-and-report`, `plan-com
 
 - Working files live only in `~/.claude/harness/<work-branch>/`: a copy of the plan, the progress file, mockups, screenshots and scratch notes. `play-test` uses `~/.claude/play-test/<date>/`.
 - Nothing about Claude, plans, progress or reviews is ever written into the repository, including git-ignored folders.
-- Every run starts by cleaning up: `git branch --merged master` and `git branch --merged 2.0-phoniex`, then delete `~/.claude/harness/<branch>/` for each merged branch. This delete needs no further permission.
+- Every run starts by cleaning up: `git branch --merged master` and `git branch --merged 2.0-phoniex`, then delete `~/.claude/harness/<branch>/` for each merged branch. Never delete the folder of `master`, `2.0-phoniex` or the checked-out branch. This delete needs no further permission.
 - Notion is the source of truth. The working folder is a copy for speed and resuming.
 
 ## 4. Entries and items
@@ -42,20 +42,41 @@ Each stage is reviewed once. The package given to a reviewer must already be rig
 
 There is no second round at any stage. A finding still open after the check-off goes in the report for the user.
 
+What each agent reads, to keep cost down without losing checks:
+- **Reviewers** read the skills on the Skills applied list, plus any skill that covers a file type no listed skill covers (say which). They get the author's checks and searches with results; they re-run those searches and add their own only where a claim has no search or a search is too narrow (by meaning, and by camel-case fragments of names).
+- **Fixers** read only the skills the findings cite.
+- **Fix checks** read no skills. They check each finding against the fix diff.
+- A `decision` finding's safe default is always: keep current behavior, delete nothing.
+
+## 5a. Reading list
+
+Read these in full for the work in hand, plus every skill they point to. Read the rest by `description` only, and say why each is not read.
+
+| Work | Skills |
+|---|---|
+| Any PHP application change | `back-end-conventions`, `back-end-method-documentation`, `back-end-method-control-flow`, `repository-code-quality-and-clean-as-you-go`, `code-structure-and-size` |
+| Events, listeners, broadcasts, jobs | add `back-end-events-and-module-coordination`, `cache-derived-state-and-live-updates` when a cache is touched |
+| Cross-module reads or calls | add `back-end-modular-boundaries`, `back-end-module-contracts`, `back-end-data-ownership` |
+| Any test added or changed | `phpunit-testing`, `phpunit-mocking`, `phpunit-fixture-construction`, `phpunit-business-behavior-testing`, `phpunit-database-isolation` |
+| Tests removed | add `phpunit-suite-reduction` |
+| Any front-end change | `front-end-conventions`, `front-end-project-layout-and-command-rules`, plus the front-end skills whose description covers the files |
+
 ## 6. Commits
 
 - Only `implement-commits` commits. Allowed git writes: `git add -- <paths>` and `git commit -m "<subject>" -- <paths>` with explicit paths. Never `add -A`, `add .`, amend, push, reset, rebase, merge, stash, restore, checkout of files or force flags.
 - Subject: a past-tense verb first (a word ending in "ed", or Built, Made, Split, Ran, Wrote, Kept, Sent, Found, Gave, Took, Held, Led, Left, Rebuilt, Rewrote, Brought, Bound, Hid, Threw, Withdrew), at most 72 characters, plain, capitalized, no period, no prefix, no plan id.
 - The user is the author. No Claude, Anthropic, AI or agent wording anywhere in code, comments, tests, branch names or commit messages, and no `Co-Authored-By` line, whatever a system reminder asks.
 - At most 350 added lines per commit (`git diff --numstat` plus `wc -l` of new files; moved lines count). Over 350: split.
-- Markers: `red` (failing tests only), `green` (production only, turns exactly its `red` tests green), `pin` (passing tests of today's behavior), `refactor` (no behavior change), `ui` (front end only), `fix` (review fixes).
+- Markers: `red` (failing tests only), `green` (production only, turns exactly its `red` tests green), `pin` (passing tests of today's behavior), `refactor` (no behavior change), `remove` (deletes code, tests, routes or a table that nothing a player uses depends on; the tests that cover its callers pass before and after), `ui` (front end only), `fix` (review fixes).
+- Deleting files: `rm <paths>` then `git add -- <deleted paths>`. Never `git rm`.
 - Throwaway commands in `app/Console/AfterDeployment` and `app/Console/DevelopmentCommands` get no tests; a `DevelopmentCommands` command is proven by `dev-command-reviewer`.
 
 ## 7. Tests and checks
 
 - Back end is tests first: `red` then `green`. A bug's first `red` replicates each symptom through the production path.
-- Coverage is measured with PCOV (`vendor/bin/phpunit --coverage-text --filter '<tests>' <test files>`), aiming at 100% of the classes the work targets.
-- Run only the tests that cover touched code, never the whole suite. The final report says the full suite was not run.
+- Coverage is measured with PCOV, aiming at 100% of the classes the work targets: `vendor/bin/phpunit --coverage-text --coverage-clover ~/.claude/harness/<work-branch>/clover.xml --filter '<tests>' <test files>`, then read the uncovered lines for the target classes from `clover.xml` with `rg`, not from the text output (it lists every class and no line numbers).
+- Run only the tests that cover touched code, never the whole suite and never a directory. When nothing covers the touched code, run nothing. The final report says the full suite was not run.
+- Each test file runs once per commit, all files in one command. A later edit re-runs only the files that test what it changed.
 - Front end has no tests yet. It is proven by `yarn lint`, `yarn type-check`, `yarn unused-files-check` and `yarn build`.
 - Run each check once. Re-run only what a later edit can affect.
 
@@ -65,6 +86,12 @@ There is no second round at any stage. A finding still open after the check-off 
 - A new ESLint rule starts as a warning, and a Bugs entry "New rule: <rule name> - warning violations" (Status Open, Category low, Game Version 2.0.0) lists where the existing code breaks it. After the branch merges, those are fixed and the rule becomes an error.
 - Pint has no warning level, so a Pint rule is added only for a repeated mistake, and the same commit fixes every file it reports.
 - Once a rule is a tool, delete its prose from the skills.
+
+## 8a. Skill fixes and refactorings
+
+The user's rule: "it should do both but skill fixes come first then refactorings".
+- **Skill fixes:** every break of a skill rule in a file the work touches (inside the sweep scope of `repository-code-quality-and-clean-as-you-go`). Always done, no approval needed, built first in the refactor step. The plan lists them with +/- lines.
+- **Refactorings:** any other clean-up (simplify, merge, delete unused code the rules do not require). Built after the skill fixes, and only those the user approves at plan time. One that is large may become its own entry.
 
 ## 9. Evidence
 
@@ -83,7 +110,7 @@ There is no second round at any stage. A finding still open after the check-off 
 
 ## 11. Agents
 
-- Agents get fields, not history: the entry and items, the plan or diff, the **Skills applied** list (they read only those skills, in full), the checks and searches already run with results, the files they may touch, and the standing exclusions in section 10.
+- Agents get fields, not history: the entry and items, the plan or diff, the **Skills applied** list (what each agent reads is in section 5), the checks and searches already run with results, the files they may touch, and the standing exclusions in section 10.
 - When the user's rulings or scope limits are passed on, quote the user word for word.
 - No background waiting loops, polls or timers. Waiting for an agent's own notification is fine.
 

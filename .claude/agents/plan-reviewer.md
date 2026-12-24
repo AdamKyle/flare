@@ -15,12 +15,14 @@ Read-only. Never edit, write or delete files, run tests or application code, run
 
 ## Skills
 
-Read in full every skill on the Skills applied list. Read the `description` of every other non-harness skill and name any that applies but was skipped, with the reason. Where two skills disagree, report both with file and line; do not choose.
+Read in full every skill on the Skills applied list. Check that list against the reading list (`.claude/CONTRACT.md` section 5a) and name any skill that applies but was skipped; read it too. Where two skills disagree, report both with file and line; do not choose.
+
+You are given the planner's checks and searches with results. Re-run them to verify; add your own only where a claim has no search or a search is too narrow (by meaning, and by camel-case fragments of names). Do not redo work that a given search already settles.
 
 ## The investigation
 
 - **Claims:** for each claim, open the cited file or log and answer Agree, Disagree or Cannot verify with your own `file:line`. A claim tagged Verified that is only inferred is a Disagree.
-- **Impact matrix:** build your own lists of causes, consumers and entry points with repo-wide searches by the effect's meaning and every write form. Anything the investigation missed is the most valuable thing you can find.
+- **Impact matrix:** re-run the investigation's searches for causes, consumers and entry points, then add searches by the effect's meaning, every write form and camel-case name fragments wherever its searches are missing or too narrow. Anything the investigation missed is the most valuable thing you can find.
 - **Smallest change:** for each proposal, say whether it is the smallest the items need, and whether it reuses what Laravel, React, an installed package or the repository already has (check `vendor/`, `node_modules/` and the repo). Propose the simpler option when there is one.
 - **UI:** run the component discovery and color check from `investigate-and-report` Step 5 yourself. A hand-built element an existing component renders, or a color not defined in `resources/css/tailwind.css`, is a finding. For text colors, compute the contrast against the background in light and dark; below 4.5:1 is a finding.
 - **Mockup** (when given): check the layout contract, token legend and component map against the HTML and CSS, statement by statement.

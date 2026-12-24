@@ -27,7 +27,7 @@ There is no reviewer here. The `plan-reviewer` checks this investigation and the
 1. Clean the working folder (CONTRACT section 3).
 2. Classify the work and say it: **Bug** (items are symptoms), **Feature** (items are requirements), **Change** (items are requested changes), **Refactor or chore** (items are goals; "behavior unchanged" is always one). Ask only if it is unclear.
 3. Target branch: `master` unless the user said 2.0. If it is not checked out, read files with `git show <branch>:<path>` and say so.
-4. Load skills: read the `description` of every `SKILL.md` under `.claude/skills/` except the five harness skills. Read in full each skill whose scope covers the work. Write the **Skills applied** list: each skill read with one line why, each skill not read with one line why not.
+4. Load skills from the reading list (CONTRACT section 5a) for the kinds of work the change will need. Write the **Skills applied** list: each skill read with one line why, each skill not read with one line why not.
 
 ## Step 1: Items
 
@@ -43,7 +43,7 @@ Quote the user's items in their own words and number them I1, I2... For a featur
 
 ## Step 3: Impact matrix
 
-Search by the effect's meaning, never only by the code already traced. Report each search and its result.
+Search by the effect's meaning, never only by the code already traced, and by camel-case fragments of names (a search for `tops` misses `GetRankTopRequest`; also search `Top`, `Rank`). For a removal, also find every type-hint of each removed class, since it decides commit order. Report each search and its result.
 
 1. **Causes:** every player action, feature, job, listener, command, admin tool, import and event that can produce the changed state. Search every write form (`->update(`, `::create(`, `->save()`, `fill`, `DB::table`, `relation()->update`, imports, seeders, commands, jobs, listeners).
 2. **Consumers:** every page, API, cache, broadcast, statistic, chart, dashboard, admin screen and command that reads it.
