@@ -44,7 +44,6 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_dispatching_the_processor_completes_a_pending_battle_request(): void
     {
-        Event::fake();
         $this->createItem(['type' => 'weapon', 'skill_level_required' => 0]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id, 'gold' => 10, 'xp' => 5]);
@@ -61,7 +60,6 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_dispatching_the_processor_resumes_a_request_with_already_completed_steps(): void
     {
-        Event::fake();
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id, 'gold' => 10, 'xp' => 5]);
         $request = $this->createCharacterBattleRewardRequest([
@@ -85,7 +83,6 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_a_step_failure_marks_the_request_failed(): void
     {
-        Event::fake();
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id, 'gold' => 10, 'xp' => 5]);
         $request = $this->createCharacterBattleRewardRequest([
@@ -108,7 +105,6 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_a_missing_monster_fails_the_request_at_the_job_boundary(): void
     {
-        Event::fake();
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $request = $this->createCharacterBattleRewardRequest([
             'character_id' => $character->id,
@@ -125,7 +121,6 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_a_future_source_request_fails_at_the_job_boundary(): void
     {
-        Event::fake();
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $request = $this->createCharacterBattleRewardRequest([
             'character_id' => $character->id,
@@ -143,7 +138,7 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_completed_reward_queues_secondary_updates_instead_of_dispatching_them_inside_the_processor(): void
     {
-        Event::fake();
+        Event::fake([UpdateBaseCharacterInformation::class, UpdateCharacterCurrenciesEvent::class]);
         Queue::fake([DispatchBattleRewardSecondaryUpdates::class]);
         $this->createItem(['type' => 'weapon', 'skill_level_required' => 0]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
@@ -166,7 +161,7 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_a_processor_slice_with_multiple_requests_flushes_secondary_updates_exactly_once(): void
     {
-        Event::fake();
+        Event::fake([UpdateBaseCharacterInformation::class, UpdateCharacterCurrenciesEvent::class]);
         $this->createItem(['type' => 'weapon', 'skill_level_required' => 0]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id, 'gold' => 10, 'xp' => 5]);
@@ -191,7 +186,7 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_secondary_updates_flush_before_a_processor_continuation_runs(): void
     {
-        Event::fake();
+        Event::fake([UpdateBaseCharacterInformation::class, UpdateCharacterCurrenciesEvent::class]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $quest = $this->createQuest();
 
@@ -229,7 +224,7 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_a_single_completed_request_dispatches_the_lightweight_live_update(): void
     {
-        Event::fake();
+        Event::fake([UpdateBaseCharacterInformation::class]);
         $this->createItem(['type' => 'weapon', 'skill_level_required' => 0]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id, 'gold' => 10, 'xp' => 5]);
@@ -247,7 +242,7 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_secondary_updates_flush_once_when_the_lane_drains_after_one_completed_request(): void
     {
-        Event::fake();
+        Event::fake([UpdateCharacterCurrenciesEvent::class]);
         $this->createItem(['type' => 'weapon', 'skill_level_required' => 0]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id, 'gold' => 10, 'xp' => 5]);
@@ -265,7 +260,7 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_completed_mutation_leaves_presentation_steps_for_the_presentation_lane(): void
     {
-        Event::fake();
+        Event::fake([UpdateBaseCharacterInformation::class]);
         Queue::fake([ProcessCharacterBattleRewardPresentationQueue::class]);
         $this->createItem(['type' => 'weapon', 'skill_level_required' => 0]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
@@ -295,7 +290,6 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_completed_mutation_dispatches_the_presentation_job_to_the_presentation_queue(): void
     {
-        Event::fake();
         Queue::fake([ProcessCharacterBattleRewardPresentationQueue::class]);
         $this->createItem(['type' => 'weapon', 'skill_level_required' => 0]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
@@ -317,7 +311,6 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_presentation_runs_only_after_the_mutation_processor_releases_its_lock(): void
     {
-        Event::fake();
         $this->createItem(['type' => 'weapon', 'skill_level_required' => 0]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id, 'gold' => 10, 'xp' => 5]);
@@ -346,7 +339,6 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_weekly_reward_inventory_full_pauses_the_request_as_resumable_without_presenting_it(): void
     {
-        Event::fake();
         Queue::fake([ProcessCharacterBattleRewardPresentationQueue::class]);
         $this->createItem(['type' => 'weapon', 'skill_level_required' => 0]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
@@ -374,7 +366,7 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_quest_reward_reaches_the_lightweight_live_update_with_no_battle_only_steps(): void
     {
-        Event::fake();
+        Event::fake([UpdateBaseCharacterInformation::class]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $quest = $this->createQuest([
             'reward_item' => null,
@@ -404,7 +396,7 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_guide_quest_reward_reaches_the_lightweight_live_update_with_no_battle_only_steps(): void
     {
-        Event::fake();
+        Event::fake([UpdateBaseCharacterInformation::class]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $guideQuest = $this->createGuideQuest([
             'gold_reward' => 0,
@@ -432,7 +424,7 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_a_processed_guide_quest_reward_reports_the_characters_progress_once(): void
     {
-        Event::fake();
+        Event::fake([CharacterProgressChanged::class]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $guideQuest = $this->createGuideQuest([
             'gold_reward' => 0,
@@ -476,7 +468,7 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_faction_loyalty_reward_retains_seven_steps_and_reaches_the_lightweight_live_update(): void
     {
-        Event::fake();
+        Event::fake([UpdateBaseCharacterInformation::class]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $request = $this->createCharacterBattleRewardRequest([
             'character_id' => $character->id,
@@ -508,7 +500,7 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_exploration_reward_emits_exploration_output_and_the_lightweight_live_update(): void
     {
-        Event::fake();
+        Event::fake([UpdateBaseCharacterInformation::class, ExplorationOutputUpdated::class]);
         $this->createItem(['type' => 'weapon', 'skill_level_required' => 0]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id, 'gold' => 10, 'xp' => 5]);
@@ -528,7 +520,7 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_delve_automation_reward_emits_delve_status_and_the_lightweight_live_update(): void
     {
-        Event::fake();
+        Event::fake([UpdateBaseCharacterInformation::class, DelveStatusUpdated::class]);
         $this->createItem(['type' => 'weapon', 'skill_level_required' => 0]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id, 'gold' => 10, 'xp' => 5]);

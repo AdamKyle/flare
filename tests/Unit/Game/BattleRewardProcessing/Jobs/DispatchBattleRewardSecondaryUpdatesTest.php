@@ -15,7 +15,7 @@ class DispatchBattleRewardSecondaryUpdatesTest extends TestCase
 
     public function test_dispatching_secondary_updates_emits_the_currency_event(): void
     {
-        Event::fake();
+        Event::fake([UpdateCharacterCurrenciesEvent::class]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
 
         DispatchBattleRewardSecondaryUpdates::dispatch($character->id)
@@ -27,7 +27,7 @@ class DispatchBattleRewardSecondaryUpdatesTest extends TestCase
 
     public function test_missing_character_secondary_update_finishes_without_dispatching_player_events(): void
     {
-        Event::fake();
+        Event::fake([UpdateCharacterCurrenciesEvent::class]);
 
         DispatchBattleRewardSecondaryUpdates::dispatch(999999999)
             ->onConnection('battle_reward_processing')

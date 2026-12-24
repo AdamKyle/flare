@@ -52,7 +52,7 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
                 'monster_id' => $monster->id,
             ])
             ->getCharacter();
-        Event::fake();
+        Event::fake([ServerMessageEvent::class, UpdateCharacterBaseDetailsEvent::class]);
 
         $this->factionLoyaltyBountyHandler->handleBounty($character, $monster);
 
@@ -69,7 +69,7 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
             ->assignFactionSystem()
             ->getCharacter();
 
-        Event::fake();
+        Event::fake([ServerMessageEvent::class, UpdateCharacterBaseDetailsEvent::class]);
 
         $this->createFactionLoyalty([
             'character_id' => $character->id,
@@ -92,7 +92,7 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
             ->assignFactionSystem()
             ->getCharacter();
 
-        Event::fake();
+        Event::fake([ServerMessageEvent::class, UpdateCharacterBaseDetailsEvent::class]);
 
         $factionLoyalty = $this->createFactionLoyalty([
             'character_id' => $character->id,
@@ -127,7 +127,7 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
             ->assignFactionSystem()
             ->getCharacter();
 
-        Event::fake();
+        Event::fake([ServerMessageEvent::class, UpdateCharacterBaseDetailsEvent::class]);
 
         $factionLoyalty = $this->createFactionLoyalty([
             'character_id' => $character->id,
@@ -168,7 +168,7 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
             ->assignFactionSystem()
             ->getCharacter();
 
-        Event::fake();
+        Event::fake([ServerMessageEvent::class, UpdateCharacterBaseDetailsEvent::class]);
 
         $factionLoyalty = $this->createFactionLoyalty([
             'character_id' => $character->id,
@@ -215,7 +215,7 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
             ->assignFactionSystem()
             ->getCharacter();
 
-        Event::fake();
+        Event::fake([ServerMessageEvent::class, UpdateCharacterBaseDetailsEvent::class]);
 
         $factionLoyalty = $this->createFactionLoyalty([
             'character_id' => $character->id,
@@ -264,7 +264,7 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
             ->assignFactionSystem()
             ->getCharacter();
 
-        Event::fake();
+        Event::fake([ServerMessageEvent::class, UpdateCharacterBaseDetailsEvent::class]);
 
         $factionLoyalty = $this->createFactionLoyalty([
             'character_id' => $character->id,
@@ -322,7 +322,7 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
             ->assignFactionSystem()
             ->getCharacter();
 
-        Event::fake();
+        Event::fake([ServerMessageEvent::class, UpdateCharacterBaseDetailsEvent::class]);
 
         $factionLoyalty = $this->createFactionLoyalty([
             'character_id' => $character->id,
@@ -381,7 +381,6 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
 
         $character->update(['gold' => 0, 'gold_dust' => 0, 'shards' => 0]);
 
-        Event::fake();
         Queue::fake();
 
         $this->createItem(['crafting_type' => 'weapon', 'skill_level_required' => 1, 'skill_level_trivial' => 50]);
@@ -452,7 +451,6 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
 
         $character->update(['gold' => 0, 'gold_dust' => 0, 'shards' => 0]);
 
-        Event::fake();
         Queue::fake();
 
         $this->createItem(['crafting_type' => 'weapon', 'skill_level_required' => 1, 'skill_level_trivial' => 50]);
@@ -525,7 +523,6 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
 
         $character = $character->refresh();
 
-        Event::fake();
         Queue::fake();
 
         $this->createItem(['crafting_type' => 'weapon', 'skill_level_required' => 1, 'skill_level_trivial' => 50]);
@@ -595,7 +592,6 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
 
         $character = $character->refresh();
 
-        Event::fake();
         Queue::fake();
 
         $this->createItem(['crafting_type' => 'weapon', 'skill_level_required' => 1, 'skill_level_trivial' => 50]);
@@ -666,7 +662,7 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
 
         $character = $character->refresh();
 
-        Event::fake();
+        Event::fake([ServerMessageEvent::class, UpdateCharacterBaseDetailsEvent::class]);
 
         $this->createItem([
             'crafting_type' => 'weapon',
@@ -757,7 +753,7 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
         $initialXpNext = $character->xp_next;
         $initialMapId = $character->map->game_map_id;
 
-        Event::fake();
+        Event::fake([ServerMessageEvent::class, UpdateCharacterBaseDetailsEvent::class]);
 
         $result = $this->factionLoyaltyBountyHandler->handleBounty($character, $monster);
 
@@ -792,7 +788,6 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
 
         $character = $character->refresh();
 
-        Event::fake();
         Queue::fake();
 
         $this->createItem(['crafting_type' => 'weapon', 'skill_level_required' => 1, 'skill_level_trivial' => 50]);
@@ -854,7 +849,6 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
             ->assignFactionSystem()
             ->getCharacter();
 
-        Event::fake();
         Queue::fake();
 
         $this->createItem(['crafting_type' => 'weapon', 'skill_level_required' => 1, 'skill_level_trivial' => 50]);
@@ -959,8 +953,6 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
             ]],
         ]);
 
-        Event::fake();
-
         $character = $this->factionLoyaltyBountyHandler->handleBounty($character->refresh(), $monster, 15);
 
         $task = $character->factionLoyalties->first()
@@ -1014,8 +1006,6 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
             ]],
         ]);
 
-        Event::fake();
-
         $character = $this->factionLoyaltyBountyHandler->handleBounty($character->refresh(), $monster, 25);
 
         $task = $character->factionLoyalties->first()
@@ -1068,8 +1058,6 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
                 'current_amount' => 0,
             ]],
         ]);
-
-        Event::fake();
 
         $character = $this->factionLoyaltyBountyHandler->handleBounty($character->refresh(), $monster, 5);
 
@@ -1127,8 +1115,6 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
                 'current_amount' => 0,
             ]],
         ]);
-
-        Event::fake();
 
         $character = $this->factionLoyaltyBountyHandler->handleBounty($character->refresh(), $monster, 5);
 
