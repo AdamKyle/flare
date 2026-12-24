@@ -36,13 +36,15 @@ List what the plan still needs: call sites not read, behavior not verified, test
 
 ## Step 2: Write the plan
 
-**Header:** work type, base and work branch, Start commit (current `HEAD` hash), Skills applied, Rulings (quoted word for word) with each deletion's authorization, the real `.env` values and gates the work depends on.
+Keep the plan light: it goes on Notion in full, the same text as the working-folder copy (the user: "Then they should not be that heavy"). One line per field, no nested lists, no restated rules, no "not applicable" lines.
+
+**Header:** work type, base and work branch, Start commit (current `HEAD` hash), Skills applied (names only), Rulings (quoted word for word) with each deletion's authorization, the real `.env` values and gates the work depends on.
 
 **Item table:** each item, the commits that deliver it, or "not delivered" with the reason.
 
 **Commits**, in build order. Per commit:
 
-- Id, marker (`red`, `green`, `pin`, `refactor`, `remove`, `ui`; CONTRACT section 6), items served. A `green` names its `red`.
+- Id, marker (`red`, `green`, `pin`, `refactor`, `remove`, `command`, `ui`; CONTRACT section 6), items served. A `green` names its `red`.
 - Files and what changes, in words.
 - Tests: for `red` and `pin`, each test in words and, for `red`, the exact failure it gives today and the production path it runs through. For `green`, the `red` tests it turns green and the existing tests that stay green. For `ui`, the front-end checks.
 - Estimated added lines (target 300, cap 350).
@@ -61,7 +63,7 @@ List what the plan still needs: call sites not read, behavior not verified, test
 - Removals name the repo-wide search that proves nothing else uses the code.
 - The repository works after every commit except a `red`, which is followed by its `green`.
 
-**Test strength**, planned now, not found in review. For every `red` or `pin`, list or say why not needed: an ordering test with three or more fixtures created out of order; a threshold at the exact boundary and one unit either side, at the finest precision; the negative case of every filter; every default value; every key in a whole-payload assertion; a configurable rule tested with two configured values on opposite sides, with the config pinned; every guard has a test that fails if the guard is removed.
+**Test strength**, planned now, not found in review. For every `red` or `pin`, list only the cases that apply, one line each: an ordering test with three or more fixtures created out of order; a threshold at the exact boundary and one unit either side, at the finest precision; the negative case of every filter; every default value; every key in a whole-payload assertion; a configurable rule tested with two configured values on opposite sides, with the config pinned; every guard has a test that fails if the guard is removed.
 
 **Visual siblings:** a `ui` commit that adds a visual variant names the nearest sibling variants with their light and dark values.
 
@@ -98,7 +100,7 @@ Show (CONTRACT section 12): the branches, the commit list (one line each, with m
 After the user's own yes:
 
 1. Add a "Refactor step" section to the plan: the skill fixes first, then the approved refactoring groups.
-2. Write the plan to the entry in a collapsed "Agent plan" section at the bottom, replacing an older one. Touch nothing else on the page. Check the toggle syntax in the Notion markdown spec first.
+2. Write the full plan to the entry in a collapsed "Agent plan" section at the bottom, replacing an older one: a `<details>` block with `<summary>Agent plan</summary>` (Notion turns it into a toggle). Touch nothing else on the page. No condensed copy.
 3. Copy the same plan to `~/.claude/harness/<work-branch>/plan.md` and delete the draft.
 
 ## Several entries

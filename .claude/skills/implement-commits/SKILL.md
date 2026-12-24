@@ -48,6 +48,7 @@ For each planned commit, in order:
    - `red`: run its tests; each fails exactly as the plan predicts. Any other result stops the run.
    - `green`: its `red` tests and the tests the plan names pass, plus every existing test that covers a touched class (grep `tests` for the class name). All of them in one command (CONTRACT section 7).
    - `remove`: every existing test that covers a caller of the removed code passes, in one command.
+   - `command`: no tests; pint, and the plan's run check or the user's local run proof.
    - `pin`, `refactor`: they pass.
    - PHP: `vendor/bin/pint <touched php paths>`.
    - Front end: lint, type-check, unused-files, and `yarn build` when it touches `resources/js`, `vite.config.js`, `package.json`, `yarn.lock` or a Blade view with a Vite entry.
@@ -69,7 +70,7 @@ No review between commits. Do not stop between commits or entries.
 ## Step 2: Review, fix, check off
 
 1. Send one fresh `implementation-reviewer` (mode: **build review**) the diff `git diff <start>..HEAD` with the template fields. It reports every finding at once.
-2. Send one fresh `implementation-fixer` all findings. It edits; you run pint on the fixed PHP paths and re-run only the checks the fixes can affect.
+2. A `fix` that changes one or two lines you apply yourself. Send one fresh `implementation-fixer` all other findings. It edits; you run pint on the fixed PHP paths and re-run only the checks the fixes can affect.
 3. Commit the fixes as `fix` commits, split so each is at most 350 lines, each subject naming the behavior it fixes.
 4. Send one fresh `implementation-reviewer` (mode: **fix check**) the findings list and `git diff <last build commit>..HEAD`. It reads no skills. It marks each finding fixed, not fixed, or fixed wrongly, and raises nothing new except a defect the fixes themselves introduced.
 5. No findings: skip steps 2 to 4.
@@ -100,7 +101,7 @@ Only what the plan's "Refactor step" section lists (CONTRACT section 8a): the sk
 Every reviewer and fixer prompt has exactly these fields:
 
 1. **Role and mode:** reviewer (build review, fix check, or refactor review) or fixer.
-2. **Entry and items:** the entry URL, the items, the rulings quoted word for word.
+2. **Entry and items:** the entry URL, the items, the rulings quoted word for word, and the "ruled out" list (rulings the user already took, never raised again).
 3. **Plan:** the commits this diff should contain.
 4. **Skills applied:** the list. What each agent reads is in CONTRACT section 5 (fix checks read none; fixers read only the skills the findings cite).
 5. **Diff:** the exact `git diff` range.

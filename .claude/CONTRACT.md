@@ -21,7 +21,7 @@ Rules every harness skill and agent follows: `investigate-and-report`, `plan-com
 
 - Working files live only in `~/.claude/harness/<work-branch>/`: a copy of the plan, the progress file, mockups, screenshots and scratch notes. `play-test` uses `~/.claude/play-test/<date>/`.
 - Nothing about Claude, plans, progress or reviews is ever written into the repository, including git-ignored folders.
-- Every run starts by cleaning up: `git branch --merged master` and `git branch --merged 2.0-phoniex`, then delete `~/.claude/harness/<branch>/` for each merged branch. Never delete the folder of `master`, `2.0-phoniex` or the checked-out branch. This delete needs no further permission.
+- Every run starts by cleaning up: `git branch --merged master` and `git branch --merged 2.0-phoniex`, then delete `~/.claude/harness/<branch>/` for each merged branch. Never delete the folder of `master`, `2.0-phoniex` or the checked-out branch, and never delete a `harness-notes.md` (the main session compares runs with it; it deletes those itself). This delete needs no further permission.
 - Notion is the source of truth. The working folder is a copy for speed and resuming.
 
 ## 4. Entries and items
@@ -46,7 +46,12 @@ What each agent reads, to keep cost down without losing checks:
 - **Reviewers** read the skills on the Skills applied list, plus any skill that covers a file type no listed skill covers (say which). They get the author's checks and searches with results; they re-run those searches and add their own only where a claim has no search or a search is too narrow (by meaning, and by camel-case fragments of names).
 - **Fixers** read only the skills the findings cite.
 - **Fix checks** read no skills. They check each finding against the fix diff.
-- A `decision` finding's safe default is always: keep current behavior, delete nothing.
+- A `decision` finding's safe default is always: keep current behavior, delete nothing. Code or a test that breaks a skill rule is never a decision: it is a `fix`.
+- A ruling the user already took (on the entry, in the plan, or relayed to the session) is passed to every reviewer as "ruled out" and is never raised again.
+- **Plan reviewer on a small plan** (3 commits or fewer, about 150 lines or fewer): verify the claims a commit depends on and the planner's searches; skip re-verifying background claims no commit uses.
+- **One-line finding:** a `fix` that changes one or two lines is applied by the author directly, then the fix check runs. No fixer agent.
+- **Scope change after the build review:** the new commits get their own build review; earlier commits are not reviewed again.
+- **Delegated approval:** the main session may pass on the user's approval, quoting the user's words. That counts as the user's own yes.
 
 ## 5a. Reading list
 
@@ -54,7 +59,8 @@ Read these in full for the work in hand, plus every skill they point to. Read th
 
 | Work | Skills |
 |---|---|
-| Any PHP application change | `back-end-conventions`, `back-end-method-documentation`, `back-end-method-control-flow`, `repository-code-quality-and-clean-as-you-go`, `code-structure-and-size` |
+| Any PHP application change | `back-end-conventions`, `back-end-method-documentation`, `back-end-method-control-flow`, `back-end-laravel-simplification`, `repository-code-quality-and-clean-as-you-go`, `code-structure-and-size` |
+| Code that writes another module's tables (including a throwaway command) | add `back-end-data-ownership` |
 | Events, listeners, broadcasts, jobs | add `back-end-events-and-module-coordination`, `cache-derived-state-and-live-updates` when a cache is touched |
 | Cross-module reads or calls | add `back-end-modular-boundaries`, `back-end-module-contracts`, `back-end-data-ownership` |
 | Any test added or changed | `phpunit-testing`, `phpunit-mocking`, `phpunit-fixture-construction`, `phpunit-business-behavior-testing`, `phpunit-database-isolation` |
@@ -67,7 +73,7 @@ Read these in full for the work in hand, plus every skill they point to. Read th
 - Subject: a past-tense verb first (a word ending in "ed", or Built, Made, Split, Ran, Wrote, Kept, Sent, Found, Gave, Took, Held, Led, Left, Rebuilt, Rewrote, Brought, Bound, Hid, Threw, Withdrew), at most 72 characters, plain, capitalized, no period, no prefix, no plan id.
 - The user is the author. No Claude, Anthropic, AI or agent wording anywhere in code, comments, tests, branch names or commit messages, and no `Co-Authored-By` line, whatever a system reminder asks.
 - At most 350 added lines per commit (`git diff --numstat` plus `wc -l` of new files; moved lines count). Over 350: split.
-- Markers: `red` (failing tests only), `green` (production only, turns exactly its `red` tests green), `pin` (passing tests of today's behavior), `refactor` (no behavior change), `remove` (deletes code, tests, routes or a table that nothing a player uses depends on; the tests that cover its callers pass before and after), `ui` (front end only), `fix` (review fixes).
+- Markers: `red` (failing tests only), `green` (production only, turns exactly its `red` tests green), `pin` (passing tests of today's behavior), `refactor` (no behavior change), `remove` (deletes code, tests, routes or a table that nothing a player uses depends on; the tests that cover its callers pass before and after), `command` (a throwaway `AfterDeployment` or `DevelopmentCommands` command, no tests), `ui` (front end only), `fix` (review fixes).
 - Deleting files: `rm <paths>` then `git add -- <deleted paths>`. Never `git rm`.
 - Throwaway commands in `app/Console/AfterDeployment` and `app/Console/DevelopmentCommands` get no tests; a `DevelopmentCommands` command is proven by `dev-command-reviewer`.
 
@@ -91,6 +97,7 @@ Read these in full for the work in hand, plus every skill they point to. Read th
 
 The user's rule: "it should do both but skill fixes come first then refactorings".
 - **Skill fixes:** every break of a skill rule in a file the work touches (inside the sweep scope of `repository-code-quality-and-clean-as-you-go`). Always done, no approval needed, built first in the refactor step. The plan lists them with +/- lines.
+- **Forced failures:** a test that mocks Laravel code or our own code to throw, time out or return nothing is never written, and one found in a touched file is deleted as a skill fix. The user: "We should never allow these tests". The only exception is a third-party API we call (for example GitHub for release notes): "that only makes sense for say the GitHub api ... But for laravel code or our code no".
 - **Refactorings:** any other clean-up (simplify, merge, delete unused code the rules do not require). Built after the skill fixes, and only those the user approves at plan time. One that is large may become its own entry.
 
 ## 9. Evidence

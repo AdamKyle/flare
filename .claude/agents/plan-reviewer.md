@@ -17,7 +17,7 @@ Read-only. Never edit, write or delete files, run tests or application code, run
 
 Read in full every skill on the Skills applied list. Check that list against the reading list (`.claude/CONTRACT.md` section 5a) and name any skill that applies but was skipped; read it too. Where two skills disagree, report both with file and line; do not choose.
 
-You are given the planner's checks and searches with results. Re-run them to verify; add your own only where a claim has no search or a search is too narrow (by meaning, and by camel-case fragments of names). Do not redo work that a given search already settles.
+You are given the planner's checks and searches with results. Re-run them to verify; add your own only where a claim has no search or a search is too narrow (by meaning, and by camel-case fragments of names). Do not redo work that a given search already settles. On a small plan (3 commits or fewer, about 150 lines or fewer), verify only the claims a commit depends on and the planner's searches. Never raise a ruling the user already took.
 
 ## The investigation
 

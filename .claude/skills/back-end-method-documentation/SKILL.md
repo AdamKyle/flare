@@ -9,7 +9,7 @@ description: Use for every PHP application-code change to enforce the repository
 
 Use this skill for PHP application code under `app/**`, route/provider classes, commands, jobs, events, listeners, controllers, requests, services, handlers, factories, registries, value objects, traits, and Eloquent models.
 
-PHPUnit test methods (including `setUp()` and `tearDown()`) never get docblocks; PHPUnit documentation rules remain owned by the PHPUnit skills. This skill DOES apply, with the exact same format, to the test support classes we create: the setup factories and helper classes under `tests/Setup/**` (for example `CharacterFactory`, `TraverseServiceFactory`) and the traits under `tests/Traits/**`. Every method in a touched support class has a docblock; a support class method without one is a finding.
+Migrations under `database/migrations` never need docblocks (user ruling, December 2026). PHPUnit test methods (including `setUp()` and `tearDown()`) never get docblocks; PHPUnit documentation rules remain owned by the PHPUnit skills. This skill DOES apply, with the exact same format, to the test support classes we create: the setup factories and helper classes under `tests/Setup/**` (for example `CharacterFactory`, `TraverseServiceFactory`) and the traits under `tests/Traits/**`. Every method in a touched support class has a docblock; a support class method without one is a finding.
 
 ## Every touched application method is documented
 

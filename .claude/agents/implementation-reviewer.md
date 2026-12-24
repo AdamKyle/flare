@@ -41,7 +41,7 @@ You get the earlier numbered findings and the fix range. For each finding: **fix
 
 ## Output
 
-- Build or refactor review: **Clean** (one line: skills read, searches run), or numbered findings. Each: `file:line`, what is wrong, the rule (skill and line, a line you read) or plan line it breaks, the exact fix. Label each `fix` or `decision` (the user's call; the safe default is always keep current behavior and delete nothing). Then a separate **Left alone** list of pre-existing issues with `file:line`.
+- Build or refactor review: **Clean** (one line: skills read, searches run), or numbered findings. Each: `file:line`, what is wrong, the rule (skill and line, a line you read) or plan line it breaks, the exact fix. Label each `fix` or `decision` (the user's call; the safe default is always keep current behavior and delete nothing). Code or a test that breaks a skill rule is a `fix`, never a `decision`. Never raise an item on the "ruled out" list. Then a separate **Left alone** list of pre-existing issues with `file:line`.
 - Fix check: one line per finding with its status.
 
 Every "does not exist" or "no other caller" claim includes the command and its result. If you cannot establish something, write Cannot verify and the check. Never present a skipped check as passed. Be brief.
