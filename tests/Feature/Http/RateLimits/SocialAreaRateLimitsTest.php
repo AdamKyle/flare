@@ -132,25 +132,6 @@ class SocialAreaRateLimitsTest extends TestCase
         $this->assertSame(100, RateLimiter::attempts('guide-quests'.sha1($this->character->user->id)));
     }
 
-    public function test_refuses_character_tops_once_the_players_tops_count_reaches_one_hundred(): void
-    {
-        RateLimiter::increment('tops'.sha1($this->character->user->id), 60, 100);
-
-        $response = $this->actingAs($this->character->user)->getJson('/api/game/tops/characters');
-
-        $response->assertStatus(429);
-    }
-
-    public function test_allows_the_hundredth_character_tops_request_in_a_minute(): void
-    {
-        RateLimiter::increment('tops'.sha1($this->character->user->id), 60, 99);
-
-        $response = $this->actingAs($this->character->user)->getJson('/api/game/tops/characters');
-
-        $this->assertNotSame(429, $response->getStatusCode());
-        $this->assertSame(100, RateLimiter::attempts('tops'.sha1($this->character->user->id)));
-    }
-
     public function test_refuses_global_event_goals_once_the_players_events_count_reaches_one_hundred(): void
     {
         RateLimiter::increment('events'.sha1($this->character->user->id), 60, 100);

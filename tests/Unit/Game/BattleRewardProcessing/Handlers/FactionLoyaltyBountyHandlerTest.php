@@ -421,8 +421,6 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
 
         $character = $this->factionLoyaltyBountyHandler->handleBounty($character->refresh(), $monster);
 
-        Event::assertNotDispatched(UpdateTopBarEvent::class);
-
         $this->assertEquals(2, $character->factionLoyalties->first()->factionLoyaltyNpcs->first()->current_level);
         $this->assertEquals(0, $character->gold);
         $this->assertEquals(0, $character->gold_dust);
@@ -493,8 +491,6 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
         ]);
 
         $character = $this->factionLoyaltyBountyHandler->handleBounty($character->refresh(), $monster);
-
-        Event::assertNotDispatched(UpdateTopBarEvent::class);
 
         $this->assertEquals(2, $character->factionLoyalties->first()->factionLoyaltyNpcs->first()->current_level);
         $this->assertEquals(0, $character->gold);
@@ -569,8 +565,6 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
 
         $character = $this->factionLoyaltyBountyHandler->handleBounty($character->refresh(), $monster);
 
-        Event::assertNotDispatched(UpdateTopBarEvent::class);
-
         $this->assertEquals(2, $character->factionLoyalties->first()->factionLoyaltyNpcs->first()->current_level);
         $this->assertEquals(CurrencyLimit::MAX_GOLD, $character->gold);
         $this->assertEquals(CurrencyLimit::MAX_GOLD_DUST, $character->gold_dust);
@@ -640,8 +634,6 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
         ]);
 
         $character = $this->factionLoyaltyBountyHandler->handleBounty($character->refresh(), $monster);
-
-        Event::assertNotDispatched(UpdateTopBarEvent::class);
 
         $this->assertEquals(25, $character->factionLoyalties->first()->factionLoyaltyNpcs->first()->current_level);
         $this->assertEquals(CurrencyLimit::MAX_GOLD, $character->gold);
@@ -839,8 +831,6 @@ class FactionLoyaltyBountyHandlerTest extends TestCase
         ]);
 
         $character = $this->factionLoyaltyBountyHandler->handleBounty($character->refresh(), $monster);
-
-        Event::assertNotDispatched(UpdateTopBarEvent::class);
 
         $this->assertEquals(0, $character->refresh()->xp);
 

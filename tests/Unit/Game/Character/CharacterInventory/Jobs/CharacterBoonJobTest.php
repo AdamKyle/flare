@@ -6,7 +6,6 @@ use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBui
 use App\Game\Character\CharacterInventory\Events\CharacterBoonsUpdateBroadcastEvent;
 use App\Game\Character\CharacterInventory\Jobs\CharacterBoonJob;
 use App\Game\Core\Events\UpdateBaseCharacterInformation;
-use App\Game\Core\Events\UpdateTopBarEvent;
 use App\Game\Messages\Events\ServerMessageEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
@@ -66,7 +65,6 @@ class CharacterBoonJobTest extends TestCase
 
         Event::assertDispatched(ServerMessageEvent::class);
         Event::assertDispatched(CharacterBoonsUpdateBroadcastEvent::class);
-        Event::assertNotDispatched(UpdateTopBarEvent::class);
         Event::assertNotDispatched(UpdateBaseCharacterInformation::class);
         Queue::assertPushed(CharacterAttackTypesCacheBuilder::class, 1);
 

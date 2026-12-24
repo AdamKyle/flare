@@ -4,7 +4,6 @@ namespace Tests\Unit\Game\BattleRewardProcessing\Jobs;
 
 use App\Game\BattleRewardProcessing\Jobs\DispatchBattleRewardSecondaryUpdates;
 use App\Game\Core\Events\UpdateCharacterCurrenciesEvent;
-use App\Game\Core\Events\UpdateTopBarEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
@@ -14,7 +13,7 @@ class DispatchBattleRewardSecondaryUpdatesTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_dispatching_secondary_updates_emits_the_currency_event_without_rebuilding_tops(): void
+    public function test_dispatching_secondary_updates_emits_the_currency_event(): void
     {
         Event::fake();
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
@@ -24,7 +23,6 @@ class DispatchBattleRewardSecondaryUpdatesTest extends TestCase
             ->onQueue('battle_reward_secondary');
 
         Event::assertDispatched(UpdateCharacterCurrenciesEvent::class);
-        Event::assertNotDispatched(UpdateTopBarEvent::class);
     }
 
     public function test_missing_character_secondary_update_finishes_without_dispatching_player_events(): void
@@ -35,7 +33,6 @@ class DispatchBattleRewardSecondaryUpdatesTest extends TestCase
             ->onConnection('battle_reward_processing')
             ->onQueue('battle_reward_secondary');
 
-        Event::assertNotDispatched(UpdateTopBarEvent::class);
         Event::assertNotDispatched(UpdateCharacterCurrenciesEvent::class);
     }
 }

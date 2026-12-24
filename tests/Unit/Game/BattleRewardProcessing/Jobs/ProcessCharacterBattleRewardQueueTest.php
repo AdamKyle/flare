@@ -22,7 +22,6 @@ use App\Game\BattleRewardProcessing\Services\WeeklyBattleService;
 use App\Game\Core\Events\CharacterProgressChanged;
 use App\Game\Core\Events\UpdateBaseCharacterInformation;
 use App\Game\Core\Events\UpdateCharacterCurrenciesEvent;
-use App\Game\Core\Events\UpdateTopBarEvent;
 use App\Game\Core\Services\DropCheckService;
 use App\Game\Quests\Handlers\NpcQuestRewardHandler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -159,7 +158,6 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
         $this->assertSame(BattleRewardRequestStatus::COMPLETED, $request->refresh()->status);
         Event::assertDispatched(UpdateBaseCharacterInformation::class);
-        Event::assertNotDispatched(UpdateTopBarEvent::class);
         Event::assertNotDispatched(UpdateCharacterCurrenciesEvent::class);
         Queue::assertPushed(DispatchBattleRewardSecondaryUpdates::class, function (DispatchBattleRewardSecondaryUpdates $job) use ($character): bool {
             return $job->uniqueId() === 'battle-reward-secondary:'.$character->id;
@@ -187,7 +185,6 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
         $this->assertSame(BattleRewardRequestStatus::COMPLETED, $firstRequest->refresh()->status);
         $this->assertSame(BattleRewardRequestStatus::COMPLETED, $secondRequest->refresh()->status);
-        Event::assertNotDispatched(UpdateTopBarEvent::class);
         Event::assertDispatchedTimes(UpdateCharacterCurrenciesEvent::class, 1);
         Event::assertDispatchedTimes(UpdateBaseCharacterInformation::class, 2);
     }
@@ -226,8 +223,7 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
         // One coalesced secondary currency flush for the first 50-request slice
         // (reaching MAX_REQUESTS with pending work remaining) and one for the
-        // continuation slice that processes the 51st request. Tops is never rebuilt.
-        Event::assertNotDispatched(UpdateTopBarEvent::class);
+        // continuation slice that processes the 51st request.
         Event::assertDispatchedTimes(UpdateCharacterCurrenciesEvent::class, 2);
     }
 
@@ -264,7 +260,6 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
         ProcessCharacterBattleRewardQueue::dispatch($character->id);
 
         $this->assertSame(BattleRewardRequestStatus::COMPLETED, $request->refresh()->status);
-        Event::assertNotDispatched(UpdateTopBarEvent::class);
         Event::assertDispatchedTimes(UpdateCharacterCurrenciesEvent::class, 1);
     }
 

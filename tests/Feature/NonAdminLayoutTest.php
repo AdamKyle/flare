@@ -50,7 +50,7 @@ class NonAdminLayoutTest extends TestCase
     {
         $character = (new CharacterFactory)->createBaseCharacter()->getCharacter();
 
-        $response = $this->actingAs($character->user)->call('GET', '/game/tops');
+        $response = $this->actingAs($character->user)->call('GET', '/tlessa-donations');
         $content = $response->getContent();
 
         $response->assertOk();

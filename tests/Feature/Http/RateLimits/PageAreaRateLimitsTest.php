@@ -28,25 +28,6 @@ class PageAreaRateLimitsTest extends TestCase
         $this->character = null;
     }
 
-    public function test_refuses_the_tops_page_once_the_players_game_pages_count_reaches_one_hundred(): void
-    {
-        RateLimiter::increment('game-pages'.sha1($this->character->user->id), 60, 100);
-
-        $response = $this->actingAs($this->character->user)->get('/game/tops');
-
-        $response->assertStatus(429);
-    }
-
-    public function test_allows_the_hundredth_tops_page_request_in_a_minute(): void
-    {
-        RateLimiter::increment('game-pages'.sha1($this->character->user->id), 60, 99);
-
-        $response = $this->actingAs($this->character->user)->get('/game/tops');
-
-        $this->assertNotSame(429, $response->getStatusCode());
-        $this->assertSame(100, RateLimiter::attempts('game-pages'.sha1($this->character->user->id)));
-    }
-
     public function test_refuses_the_game_page_once_the_players_game_pages_count_reaches_one_hundred(): void
     {
         RateLimiter::increment('game-pages'.sha1($this->character->user->id), 60, 100);
