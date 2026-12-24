@@ -44,6 +44,7 @@ class MassImportCustomData extends Command
         $exitCode = $this->runStages([
             ['Import World Gems', 'import:game-data', ['dirName' => 'World Gems']],
             ['Import Location Templates', 'import:game-data', ['dirName' => 'Location Templates']],
+            ['Reset Guide Quests', 'guide-quest-rebuild:remove-all-guide-quests', []],
             ['Import Quests', 'import:game-data', ['dirName' => 'Quests']],
             ['Import Monsters', 'import:game-data', ['dirName' => 'Monsters']],
             ['Remove racial stat bonuses', 'remove:racial-stat-bonuses', []],
