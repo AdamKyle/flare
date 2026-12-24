@@ -43,7 +43,12 @@ class GameMapImportService
             'Delusional Memories.png',
         ];
 
-        usort($files, fn (string $firstFile, string $secondFile): int => array_search($firstFile, $correctOrder) - array_search($secondFile, $correctOrder));
+        usort($files, function (string $firstFile, string $secondFile) use ($correctOrder): int {
+            $firstIndex = array_search($firstFile, $correctOrder);
+            $secondIndex = array_search($secondFile, $correctOrder);
+
+            return $firstIndex - $secondIndex;
+        });
 
         return $files;
     }
