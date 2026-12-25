@@ -111,6 +111,7 @@ class DisenchantManyServiceTest extends TestCase
         $this->assertGreaterThan(0, $result['disenchanted_item'][0]['gold_dust']);
         $this->assertSame(0, $character->inventory->slots()->whereIn('id', $slotIds)->count());
         $this->assertSame($goldDustBefore + $result['disenchanted_item'][0]['gold_dust'] + $result['disenchanted_item'][1]['gold_dust'], $character->fresh()->gold_dust);
+        $this->assertSame('Disenchanted items for: '.number_format($result['disenchanted_item'][0]['gold_dust'] + $result['disenchanted_item'][1]['gold_dust']).' Gold Dust', $result['message']);
         Event::assertDispatchedTimes(UpdateSkillEvent::class, 2);
     }
 
