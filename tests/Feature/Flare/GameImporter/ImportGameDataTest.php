@@ -7,6 +7,7 @@ use App\Admin\Kingdoms\Imports\KingdomsImport;
 use App\Admin\LocationGems\Imports\LocationGemsImport;
 use App\Admin\MapGems\Imports\MapGemsImport;
 use App\Flare\GameImporter\Values\ExcelMapper;
+use App\Flare\GemWorldGeneration\Values\GeneratedGemMapType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -218,6 +219,44 @@ class ImportGameDataTest extends TestCase
         $this->assertEquals(0.15, $shadowPlane->character_attack_reduction);
         $this->assertNull($shadowPlane->required_location_id);
         $this->assertTrue($shadowPlane->can_traverse);
+    }
+
+    public function test_full_import_skips_gem_world_maps(): void
+    {
+        Storage::fake('data-imports');
+        Storage::fake('data-maps');
+        Storage::disk('data-imports')->put('Locations Give Items/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Core Imports/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Skills/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Items/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Weapons/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Armour/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Affixes/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Kingdoms/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Kingdom Passive Skills/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Npcs/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Monsters/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Raids/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Quests/workbook.xlsx', 'contents');
+
+        Excel::shouldReceive('import')->times(18);
+
+        $shadowPlane = $this->createGameMap(['name' => 'Shadow Plane']);
+
+        $gemWorld = $this->createGameMap([
+            'name' => "A Child's Splintered Mind",
+            'xp_bonus' => 0.33,
+            'can_traverse' => false,
+            'generated_map_type' => GeneratedGemMapType::MAP_GEM->value,
+            'generated_parent_game_map_id' => $shadowPlane->id,
+        ]);
+
+        $this->artisan('import:game-data')->expectsOutput('All done! :D - Enjoy!')->assertExitCode(0);
+
+        $gemWorld->refresh();
+
+        $this->assertEquals(0.33, $gemWorld->xp_bonus);
+        $this->assertFalse($gemWorld->can_traverse);
     }
 
     public function test_kingdoms_directory_runs_the_kingdoms_import(): void
