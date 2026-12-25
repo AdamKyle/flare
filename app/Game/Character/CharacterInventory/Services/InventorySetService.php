@@ -473,7 +473,6 @@ class InventorySetService
      */
     public function isSetEquippable(InventorySet $inventorySet): bool
     {
-
         if ($inventorySet->slots->isEmpty()) {
             return true;
         }
