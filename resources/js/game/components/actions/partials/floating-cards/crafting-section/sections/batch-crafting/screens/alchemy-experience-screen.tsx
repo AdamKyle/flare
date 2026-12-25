@@ -74,21 +74,54 @@ const AlchemyExperienceScreen = (): ReactNode => {
     setListingPriceText(event.target.value);
   };
 
+  const renderAlchemySkill = (): ReactNode => {
+    if (!alchemySkill) {
+      return null;
+    }
+
+    return (
+      <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
+        <dt className="text-gray-600 dark:text-gray-400">Level</dt>
+        <dd>{alchemySkill.level}</dd>
+        <dt className="text-gray-600 dark:text-gray-400">Experience</dt>
+        <dd>
+          {alchemySkill.current_xp.toLocaleString()} /{' '}
+          {alchemySkill.next_level_xp.toLocaleString()}
+        </dd>
+      </dl>
+    );
+  };
+
+  const renderListingPrice = (): ReactNode => {
+    if (selectedDisposition !== BatchCraftingDisposition.LIST) {
+      return null;
+    }
+
+    return (
+      <div>
+        <label
+          htmlFor="alchemy-experience-listing-price"
+          className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
+        >
+          Listing Price
+        </label>
+        <input
+          id="alchemy-experience-listing-price"
+          type="number"
+          min={1}
+          value={listingPriceText}
+          onChange={handleListingPriceChange}
+          className="w-full rounded-md border border-gray-500 bg-white p-2 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+        />
+      </div>
+    );
+  };
+
   return (
     <div className="space-y-4">
       <h3 className="text-lg font-semibold">Alchemy For Experience</h3>
 
-      {alchemySkill && (
-        <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-          <dt className="text-gray-600 dark:text-gray-400">Level</dt>
-          <dd>{alchemySkill.level}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Experience</dt>
-          <dd>
-            {alchemySkill.current_xp.toLocaleString()} /{' '}
-            {alchemySkill.next_level_xp.toLocaleString()}
-          </dd>
-        </dl>
-      )}
+      {renderAlchemySkill()}
 
       <fieldset>
         <legend
@@ -106,24 +139,7 @@ const AlchemyExperienceScreen = (): ReactNode => {
         />
       </fieldset>
 
-      {selectedDisposition === BatchCraftingDisposition.LIST && (
-        <div>
-          <label
-            htmlFor="alchemy-experience-listing-price"
-            className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
-          >
-            Listing Price
-          </label>
-          <input
-            id="alchemy-experience-listing-price"
-            type="number"
-            min={1}
-            value={listingPriceText}
-            onChange={handleListingPriceChange}
-            className="w-full rounded-md border border-gray-500 bg-white p-2 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-          />
-        </div>
-      )}
+      {renderListingPrice()}
 
       {startError && <Alert variant={AlertVariant.DANGER}>{startError}</Alert>}
 

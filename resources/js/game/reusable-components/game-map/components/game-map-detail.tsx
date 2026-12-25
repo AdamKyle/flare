@@ -80,6 +80,85 @@ const GameMapDetail = ({
     );
   };
 
+  const renderDefinition = (
+    label: string,
+    value: ReactNode,
+    isVisible: boolean
+  ): ReactNode => {
+    if (!isVisible) {
+      return null;
+    }
+
+    return (
+      <>
+        <Dt>{label}</Dt>
+        <Dd>{value}</Dd>
+      </>
+    );
+  };
+
+  const renderEventRestriction = (): ReactNode => {
+    if (gameMap.event_restriction === null) {
+      return null;
+    }
+
+    return renderDefinition(
+      'Event restriction',
+      GAME_MAP_EVENT_TYPE_LABELS[gameMap.event_restriction],
+      true
+    );
+  };
+
+  const renderRequiredLocation = (): ReactNode => {
+    if (!gameMap.required_location) {
+      return null;
+    }
+
+    return renderDefinition(
+      'Required Location',
+      gameMap.required_location.name,
+      true
+    );
+  };
+
+  const renderKingdomColor = (): ReactNode => {
+    if (!gameMap.kingdom_color) {
+      return null;
+    }
+
+    return renderDefinition(
+      'Kingdom color',
+      <span
+        role="img"
+        aria-label={`Kingdom color ${gameMap.kingdom_color}`}
+        style={{ backgroundColor: gameMap.kingdom_color }}
+        className="border-glacier-300 dark:border-glacier-700 inline-block h-6 w-12 rounded-md border"
+      />,
+      true
+    );
+  };
+
+  const renderDescriptionSeparator = (): ReactNode => {
+    if (!hasFactsBelowDescription) {
+      return null;
+    }
+
+    return <Separator additional_css="col-span-full my-1" />;
+  };
+
+  const renderDescriptionSection = (): ReactNode => {
+    if (!gameMap.description) {
+      return null;
+    }
+
+    return (
+      <>
+        <div className="col-span-full">{renderDescription()}</div>
+        {renderDescriptionSeparator()}
+      </>
+    );
+  };
+
   const renderAccessConfiguration = (): ReactNode => {
     if (!hasAccessRows) {
       return null;
@@ -91,43 +170,11 @@ const GameMapDetail = ({
           Access and Configuration
         </h2>
         <Dl>
-          {gameMap.default && (
-            <>
-              <Dt>Default map</Dt>
-              <Dd>Yes</Dd>
-            </>
-          )}
-          {gameMap.can_traverse && (
-            <>
-              <Dt>Can traverse</Dt>
-              <Dd>Yes</Dd>
-            </>
-          )}
-          {gameMap.event_restriction !== null && (
-            <>
-              <Dt>Event restriction</Dt>
-              <Dd>{GAME_MAP_EVENT_TYPE_LABELS[gameMap.event_restriction]}</Dd>
-            </>
-          )}
-          {gameMap.required_location && (
-            <>
-              <Dt>Required Location</Dt>
-              <Dd>{gameMap.required_location.name}</Dd>
-            </>
-          )}
-          {gameMap.kingdom_color && (
-            <>
-              <Dt>Kingdom color</Dt>
-              <Dd>
-                <span
-                  role="img"
-                  aria-label={`Kingdom color ${gameMap.kingdom_color}`}
-                  style={{ backgroundColor: gameMap.kingdom_color }}
-                  className="border-glacier-300 dark:border-glacier-700 inline-block h-6 w-12 rounded-md border"
-                />
-              </Dd>
-            </>
-          )}
+          {renderDefinition('Default map', 'Yes', gameMap.default)}
+          {renderDefinition('Can traverse', 'Yes', gameMap.can_traverse)}
+          {renderEventRestriction()}
+          {renderRequiredLocation()}
+          {renderKingdomColor()}
         </Dl>
       </section>
     );
@@ -196,12 +243,7 @@ const GameMapDetail = ({
         />
       </div>
       <DetailGrid single_column={singleColumn}>
-        {gameMap.description && (
-          <div className="col-span-full">{renderDescription()}</div>
-        )}
-        {gameMap.description && hasFactsBelowDescription && (
-          <Separator additional_css="col-span-full my-1" />
-        )}
+        {renderDescriptionSection()}
         {renderAccessConfiguration()}
         {renderRequiredQuestItem()}
         {gemSection}

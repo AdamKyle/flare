@@ -136,6 +136,57 @@ const HolyOilsSelectedItemsScreen = (): ReactNode => {
     setTargetSlotIds((current) => toggleTargetSlotId(current, slotId));
   };
 
+  const renderLoadMoreTargets = (): ReactNode => {
+    if (!targetItems.canLoadMore) {
+      return null;
+    }
+
+    return (
+      <LinkButton
+        label="Load more"
+        variant={ButtonVariant.PRIMARY}
+        on_click={targetItems.onEndReached}
+      />
+    );
+  };
+
+  const renderEmptyTargets = (): ReactNode => {
+    if (targetItems.loading || targetItems.loadedItems.length > 0) {
+      return null;
+    }
+
+    return (
+      <p className="text-sm text-gray-600 dark:text-gray-400">
+        No eligible target items found.
+      </p>
+    );
+  };
+
+  const renderListingPrice = (): ReactNode => {
+    if (selectedDisposition !== BatchCraftingDisposition.LIST) {
+      return null;
+    }
+
+    return (
+      <div>
+        <label
+          htmlFor="holy-oils-selected-listing-price"
+          className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
+        >
+          Listing Price
+        </label>
+        <input
+          id="holy-oils-selected-listing-price"
+          type="number"
+          min={1}
+          value={listingPriceText}
+          onChange={handleListingPriceChange}
+          className="w-full rounded-md border border-gray-500 bg-white p-2 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+        />
+      </div>
+    );
+  };
+
   const renderTargetList = () => (
     <fieldset>
       <legend
@@ -156,18 +207,8 @@ const HolyOilsSelectedItemsScreen = (): ReactNode => {
             {item.name}
           </label>
         ))}
-        {targetItems.canLoadMore && (
-          <LinkButton
-            label="Load more"
-            variant={ButtonVariant.PRIMARY}
-            on_click={targetItems.onEndReached}
-          />
-        )}
-        {!targetItems.loading && targetItems.loadedItems.length === 0 && (
-          <p className="text-sm text-gray-600 dark:text-gray-400">
-            No eligible target items found.
-          </p>
-        )}
+        {renderLoadMoreTargets()}
+        {renderEmptyTargets()}
       </div>
     </fieldset>
   );
@@ -247,24 +288,7 @@ const HolyOilsSelectedItemsScreen = (): ReactNode => {
         />
       </fieldset>
 
-      {selectedDisposition === BatchCraftingDisposition.LIST && (
-        <div>
-          <label
-            htmlFor="holy-oils-selected-listing-price"
-            className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
-          >
-            Listing Price
-          </label>
-          <input
-            id="holy-oils-selected-listing-price"
-            type="number"
-            min={1}
-            value={listingPriceText}
-            onChange={handleListingPriceChange}
-            className="w-full rounded-md border border-gray-500 bg-white p-2 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-          />
-        </div>
-      )}
+      {renderListingPrice()}
 
       {renderTargetList()}
 

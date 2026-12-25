@@ -64,21 +64,29 @@ const TrinketryScreen = (): ReactNode => {
     }
   };
 
+  const renderTrinketrySkill = (): ReactNode => {
+    if (!trinketrySkill) {
+      return null;
+    }
+
+    return (
+      <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
+        <dt className="text-gray-600 dark:text-gray-400">Level</dt>
+        <dd>{trinketrySkill.level}</dd>
+        <dt className="text-gray-600 dark:text-gray-400">Experience</dt>
+        <dd>
+          {trinketrySkill.current_xp.toLocaleString()} /{' '}
+          {trinketrySkill.next_level_xp.toLocaleString()}
+        </dd>
+      </dl>
+    );
+  };
+
   return (
     <div className="space-y-4">
       <h3 className="text-lg font-semibold">Trinketry</h3>
 
-      {trinketrySkill && (
-        <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-          <dt className="text-gray-600 dark:text-gray-400">Level</dt>
-          <dd>{trinketrySkill.level}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Experience</dt>
-          <dd>
-            {trinketrySkill.current_xp.toLocaleString()} /{' '}
-            {trinketrySkill.next_level_xp.toLocaleString()}
-          </dd>
-        </dl>
-      )}
+      {renderTrinketrySkill()}
 
       <fieldset>
         <legend

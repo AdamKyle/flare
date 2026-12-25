@@ -72,6 +72,30 @@ const SpecialtyManagementCard = ({
     onClick(row.definition.id);
   };
 
+  const renderProgress = (): ReactNode => {
+    if (!row.progress) {
+      return null;
+    }
+
+    const { progress } = row;
+    const progressValue = progress.is_mastered ? 1 : progress.current_xp;
+    const progressMax = progress.is_mastered ? 1 : progress.required_xp;
+    const progressValueLabel = progress.is_mastered
+      ? 'Mastered'
+      : `${progress.current_xp} / ${progress.required_xp} XP`;
+
+    return (
+      <ProgressBar
+        value={progressValue}
+        max={progressMax}
+        size={ProgressBarSize.THIN}
+        label={`Specialty Level ${progress.level}`}
+        value_label={progressValueLabel}
+        variant={ProgressBarVariant.ARTIC}
+      />
+    );
+  };
+
   return (
     <button
       type="button"
@@ -100,20 +124,7 @@ const SpecialtyManagementCard = ({
         {' · '}Current Class Level {currentClassLevel}
       </span>
 
-      {row.progress && (
-        <ProgressBar
-          value={row.progress.is_mastered ? 1 : row.progress.current_xp}
-          max={row.progress.is_mastered ? 1 : row.progress.required_xp}
-          size={ProgressBarSize.THIN}
-          label={`Specialty Level ${row.progress.level}`}
-          value_label={
-            row.progress.is_mastered
-              ? 'Mastered'
-              : `${row.progress.current_xp} / ${row.progress.required_xp} XP`
-          }
-          variant={ProgressBarVariant.ARTIC}
-        />
-      )}
+      {renderProgress()}
     </button>
   );
 };

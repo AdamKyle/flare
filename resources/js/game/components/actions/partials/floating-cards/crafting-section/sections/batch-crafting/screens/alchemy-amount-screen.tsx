@@ -13,6 +13,7 @@ import { CurrencyDisplayMode } from '../../../../../../../../reusable-components
 import { CurrencyType } from '../../../../../../../../reusable-components/currency/enums/currency-type';
 import { useAlchemyItemsApi } from '../../alchemy/api/hooks/use-alchemy-items-api';
 import AlchemyItemOption from '../../alchemy/components/alchemy-item-option';
+import { AlchemyBagCapacityDefinition } from '../api/definitions/alchemy-amount-preview-definition';
 import { useAlchemyAmountPreview } from '../api/hooks/use-alchemy-amount-preview';
 import { useStartBatchCrafting } from '../api/hooks/use-start-batch-crafting';
 import BatchCraftingScreenManager from '../component-mapping/batch-crafting-screen-manager';
@@ -142,6 +143,50 @@ const AlchemyAmountScreen = (): ReactNode => {
     setListingPriceText(event.target.value);
   };
 
+  const renderAlchemyBagCapacity = (
+    capacity: AlchemyBagCapacityDefinition | null
+  ): ReactNode => {
+    if (!capacity) {
+      return null;
+    }
+
+    return (
+      <>
+        <dt className="text-gray-600 dark:text-gray-400">
+          Alchemy Bag Capacity
+        </dt>
+        <dd>
+          {capacity.current} / {capacity.max}
+        </dd>
+      </>
+    );
+  };
+
+  const renderListingPrice = (): ReactNode => {
+    if (selectedDisposition !== BatchCraftingDisposition.LIST) {
+      return null;
+    }
+
+    return (
+      <div>
+        <label
+          htmlFor="alchemy-amount-listing-price"
+          className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
+        >
+          Listing Price
+        </label>
+        <input
+          id="alchemy-amount-listing-price"
+          type="number"
+          min={1}
+          value={listingPriceText}
+          onChange={handleListingPriceChange}
+          className="w-full rounded-md border border-gray-500 bg-white p-2 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+        />
+      </div>
+    );
+  };
+
   const handleAmountChange = (event: ChangeEvent<HTMLInputElement>) => {
     setAmountText(event.target.value);
   };
@@ -236,17 +281,7 @@ const AlchemyAmountScreen = (): ReactNode => {
             show_label={false}
           />
         </dd>
-        {preview.alchemy_bag_capacity && (
-          <>
-            <dt className="text-gray-600 dark:text-gray-400">
-              Alchemy Bag Capacity
-            </dt>
-            <dd>
-              {preview.alchemy_bag_capacity.current} /{' '}
-              {preview.alchemy_bag_capacity.max}
-            </dd>
-          </>
-        )}
+        {renderAlchemyBagCapacity(preview.alchemy_bag_capacity)}
         {preview.blockers.map((blocker) => (
           <dd key={blocker} className="col-span-2">
             <Alert variant={AlertVariant.DANGER}>{blocker}</Alert>
@@ -276,24 +311,7 @@ const AlchemyAmountScreen = (): ReactNode => {
         />
       </fieldset>
 
-      {selectedDisposition === BatchCraftingDisposition.LIST && (
-        <div>
-          <label
-            htmlFor="alchemy-amount-listing-price"
-            className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
-          >
-            Listing Price
-          </label>
-          <input
-            id="alchemy-amount-listing-price"
-            type="number"
-            min={1}
-            value={listingPriceText}
-            onChange={handleListingPriceChange}
-            className="w-full rounded-md border border-gray-500 bg-white p-2 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-          />
-        </div>
-      )}
+      {renderListingPrice()}
 
       <fieldset>
         <legend

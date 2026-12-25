@@ -497,6 +497,23 @@ const Dropdown = ({
     );
   };
 
+  const renderClearButton = () => {
+    if (selectedValue === '' || disabled) {
+      return null;
+    }
+
+    return (
+      <button
+        type="button"
+        aria-label="Clear selection"
+        onClick={handleClearSelection}
+        className="absolute top-1/2 right-9 z-10 -translate-y-1/2 rounded p-2 text-gray-500 hover:text-gray-900 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-gray-300 dark:hover:text-white"
+      >
+        <i aria-hidden="true" className="fas fa-times" />
+      </button>
+    );
+  };
+
   const renderSearchInput = () => {
     if (!isSearchable) {
       return null;
@@ -638,16 +655,7 @@ const Dropdown = ({
             {renderIcon()}
           </span>
         </button>
-        {selectedValue !== '' && !disabled && (
-          <button
-            type="button"
-            aria-label="Clear selection"
-            onClick={handleClearSelection}
-            className="absolute top-1/2 right-9 z-10 -translate-y-1/2 rounded p-2 text-gray-500 hover:text-gray-900 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-gray-300 dark:hover:text-white"
-          >
-            <i aria-hidden="true" className="fas fa-times" />
-          </button>
-        )}
+        {renderClearButton()}
       </div>
 
       {renderDropdownList()}
