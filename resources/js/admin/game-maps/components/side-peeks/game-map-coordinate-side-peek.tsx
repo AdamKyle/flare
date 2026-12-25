@@ -214,6 +214,10 @@ const GameMapCoordinateSidePeek = ({
     return null;
   };
 
+  const handleShowView = (nextView: GameMapSidePeekView) => () => {
+    setView(nextView);
+  };
+
   const renderDefaultContent = (): ReactNode => (
     <div className="space-y-4 px-4">
       <p className="text-glacier-700 dark:text-glacier-300 text-sm">
@@ -225,28 +229,28 @@ const GameMapCoordinateSidePeek = ({
       <div className="flex flex-col gap-2">
         <button
           type="button"
-          onClick={() => setView(GameMapSidePeekView.CreateLocation)}
+          onClick={handleShowView(GameMapSidePeekView.CreateLocation)}
           className="focus-visible:ring-danube-400 bg-danube-700 hover:bg-danube-800 dark:bg-danube-700 dark:hover:bg-danube-800 rounded-md px-3 py-2 text-sm font-medium text-white focus:outline-none focus-visible:ring-2"
         >
           Create Location
         </button>
         <button
           type="button"
-          onClick={() => setView(GameMapSidePeekView.CreateNpc)}
+          onClick={handleShowView(GameMapSidePeekView.CreateNpc)}
           className="focus-visible:ring-glacier-400 border-glacier-300 text-glacier-700 hover:bg-glacier-50 dark:border-glacier-700 dark:text-glacier-200 dark:hover:bg-glacier-900 rounded-md border px-3 py-2 text-sm font-medium focus:outline-none focus-visible:ring-2"
         >
           Create NPC
         </button>
         <button
           type="button"
-          onClick={() => setView(GameMapSidePeekView.SelectLocationToMove)}
+          onClick={handleShowView(GameMapSidePeekView.SelectLocationToMove)}
           className="focus-visible:ring-glacier-400 border-glacier-300 text-glacier-700 hover:bg-glacier-50 dark:border-glacier-700 dark:text-glacier-200 dark:hover:bg-glacier-900 rounded-md border px-3 py-2 text-sm font-medium focus:outline-none focus-visible:ring-2"
         >
           Move Location Here
         </button>
         <button
           type="button"
-          onClick={() => setView(GameMapSidePeekView.SelectNpcToMove)}
+          onClick={handleShowView(GameMapSidePeekView.SelectNpcToMove)}
           className="focus-visible:ring-glacier-400 border-glacier-300 text-glacier-700 hover:bg-glacier-50 dark:border-glacier-700 dark:text-glacier-200 dark:hover:bg-glacier-900 rounded-md border px-3 py-2 text-sm font-medium focus:outline-none focus-visible:ring-2"
         >
           Move NPC Here

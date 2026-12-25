@@ -70,6 +70,19 @@ const DataTableTable = <TRow,>({
     return <i className="fas fa-sort-up" aria-hidden="true" />;
   };
 
+  const handleSortChange = (column: DataTableColumnDefinition<TRow>) => () => {
+    on_sort_change?.(resolveColumnSortKey(column));
+  };
+
+  const handleRowAction =
+    (row: TRow, action: DataTableActionDefinition<TRow>) => () => {
+      action.on_click(row);
+    };
+
+  const handleRowActivate = (row: TRow) => () => {
+    on_row_activate?.(row);
+  };
+
   const renderHeaderContent = (
     column: DataTableColumnDefinition<TRow>
   ): ReactNode => {
@@ -87,7 +100,7 @@ const DataTableTable = <TRow,>({
     return (
       <button
         type="button"
-        onClick={() => on_sort_change(resolveColumnSortKey(column))}
+        onClick={handleSortChange(column)}
         aria-label={sortActionLabel}
         className="focus-visible:ring-brand-600 dark:focus-visible:ring-brand-400 inline-flex items-center gap-1 rounded-sm font-semibold focus:outline-none focus-visible:ring-2"
       >
@@ -147,7 +160,7 @@ const DataTableTable = <TRow,>({
       <button
         key={action.key}
         type="button"
-        onClick={() => action.on_click(row)}
+        onClick={handleRowAction(row, action)}
         aria-label={actionAriaLabel}
         className="focus-visible:ring-brand-600 dark:focus-visible:ring-brand-400 ml-2 rounded-sm text-sm font-medium text-gray-700 hover:text-gray-900 hover:underline focus:outline-none focus-visible:ring-2 dark:text-gray-300 dark:hover:text-gray-100"
       >
@@ -178,7 +191,7 @@ const DataTableTable = <TRow,>({
       <>
         <button
           type="button"
-          onClick={() => on_row_activate(row)}
+          onClick={handleRowActivate(row)}
           className="focus-visible:ring-brand-600 dark:focus-visible:ring-brand-400 w-full rounded-sm text-left font-semibold text-gray-900 hover:underline focus:outline-none focus-visible:ring-2 dark:text-gray-100"
         >
           <span>{column.value(row)}</span>

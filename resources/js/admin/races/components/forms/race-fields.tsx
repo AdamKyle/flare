@@ -12,6 +12,10 @@ const RaceFields = ({
   errors,
   on_change: onChange,
 }: RaceFieldsProps): ReactNode => {
+  const handleImageChange = (file: File | null) => {
+    onChange('image', file);
+  };
+
   return (
     <div className="space-y-4">
       <FieldWrapper id="race-name" label="Name" required error={errors.name}>
@@ -42,7 +46,7 @@ const RaceFields = ({
         <div className="h-64 w-full">
           <ImageUploader
             initialImageUrl={state.current_image_url}
-            onFileChange={(file) => onChange('image', file)}
+            onFileChange={handleImageChange}
             className="h-full"
           />
         </div>

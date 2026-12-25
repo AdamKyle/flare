@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { ChangeEvent, ReactNode } from 'react';
 
 import FieldWrapper from 'ui/forms/field-wrapper';
 import NumberFieldProps from 'ui/forms/types/number-field-props';
@@ -16,6 +16,10 @@ const NumberField = ({
   max,
   placeholder,
 }: NumberFieldProps): ReactNode => {
+  const handleValueChange = (event: ChangeEvent<HTMLInputElement>) => {
+    on_change(event.target.value);
+  };
+
   return (
     <FieldWrapper
       id={id}
@@ -37,7 +41,7 @@ const NumberField = ({
           required={required}
           aria-describedby={describedBy}
           aria-invalid={!!error}
-          onChange={(event) => on_change(event.target.value)}
+          onChange={handleValueChange}
           className="focus:ring-danube-500 w-full rounded-sm border border-gray-500 bg-white p-2 text-gray-900 focus:ring-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
         />
       )}

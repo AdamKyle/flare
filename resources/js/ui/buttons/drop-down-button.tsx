@@ -17,7 +17,7 @@ const DropDownButton = <T,>({
     'dark:bg-gray-400 dark:hover:bg-gray-400 hover:text-gray-800 text-gray-600 dark:text-gray-800 ' +
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 dark:focus-visible:ring-gray-600 my-1';
 
-  const handleSelect = (value: T) => {
+  const handleSelect = (value: T) => () => {
     on_select(value);
   };
 
@@ -35,9 +35,7 @@ const DropDownButton = <T,>({
         <button
           key={dataItem.aria_label}
           type="button"
-          onClick={() => {
-            handleSelect(dataItem.value);
-          }}
+          onClick={handleSelect(dataItem.value)}
           className={resolvedItemClassName}
           role="menuitem"
           aria-label={dataItem.aria_label}

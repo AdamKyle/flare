@@ -22,6 +22,10 @@ const TreeList = <TData,>({
 }: TreeListProps<TData>): ReactNode => {
   const availableNodes = nodes.filter((node) => node.is_available);
 
+  const handleNodeActivate = (node: TreeNodeDefinition<TData>) => () => {
+    onNodeActivate?.(node);
+  };
+
   const renderItem = (node: TreeNodeDefinition<TData>): ReactNode => {
     const content = renderListNode ? renderListNode(node) : renderNode(node);
 
@@ -32,7 +36,7 @@ const TreeList = <TData,>({
     return (
       <button
         type="button"
-        onClick={() => onNodeActivate(node)}
+        onClick={handleNodeActivate(node)}
         aria-label={node.accessibility_label}
         className="focus-visible:ring-danube-500 dark:focus-visible:ring-danube-300 w-full rounded-md text-left focus:outline-none focus-visible:ring-2"
       >

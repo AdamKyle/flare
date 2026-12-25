@@ -16,6 +16,11 @@ const GameMapEntitySelector = ({
     entity.label.toLowerCase().includes(searchText.trim().toLowerCase())
   );
 
+  const handleSelectEntity =
+    (entityId: Parameters<typeof onSelect>[0]) => () => {
+      onSelect(entityId);
+    };
+
   const renderEmptyState = (): ReactNode => {
     if (entities.length > 0) {
       return (
@@ -43,7 +48,7 @@ const GameMapEntitySelector = ({
           <li key={entity.id}>
             <button
               type="button"
-              onClick={() => onSelect(entity.id)}
+              onClick={handleSelectEntity(entity.id)}
               className="focus-visible:ring-glacier-400 border-glacier-200 hover:bg-glacier-50 dark:border-glacier-700 dark:hover:bg-glacier-900 flex w-full items-center justify-between gap-2 rounded-md border p-2 text-left text-sm focus:outline-none focus-visible:ring-2"
             >
               <span className="text-glacier-900 dark:text-glacier-100">

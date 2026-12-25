@@ -27,6 +27,15 @@ const LocationDetailBody = ({
   on_open_quest_item: onOpenQuestItem,
   on_open_map: onOpenMap,
 }: LocationDetailBodyProps): ReactNode => {
+  const handleOpenMap = () => {
+    onOpenMap?.(location.game_map.id);
+  };
+
+  const handleOpenRelatedItem =
+    (item: Parameters<typeof onOpenRelatedItem>[0]) => () => {
+      onOpenRelatedItem(item);
+    };
+
   const renderMap = (): ReactNode => {
     if (!onOpenMap) {
       return location.game_map.name;
@@ -35,7 +44,7 @@ const LocationDetailBody = ({
     return (
       <button
         type="button"
-        onClick={() => onOpenMap(location.game_map.id)}
+        onClick={handleOpenMap}
         className={relatedItemButtonClasses}
       >
         {location.game_map.name}
@@ -80,7 +89,7 @@ const LocationDetailBody = ({
     return (
       <button
         type="button"
-        onClick={() => onOpenRelatedItem(requiredQuestItem)}
+        onClick={handleOpenRelatedItem(requiredQuestItem)}
         className={relatedItemButtonClasses}
       >
         {requiredQuestItem.name}
@@ -98,7 +107,7 @@ const LocationDetailBody = ({
     return (
       <button
         type="button"
-        onClick={() => onOpenRelatedItem(questRewardItem)}
+        onClick={handleOpenRelatedItem(questRewardItem)}
         className={relatedItemButtonClasses}
       >
         {questRewardItem.name}

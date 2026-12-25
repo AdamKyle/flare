@@ -37,6 +37,15 @@ const ManageGuideQuestsTextContent = ({
       value.filter((block) => block.id !== id)
     );
 
+  const handleImageChange =
+    (id: string) => (file: GuideQuestContentBlockDefinition['image_url']) => {
+      updateBlock(id, { image_url: file });
+    };
+
+  const handleImageDelete = (id: string) => () => {
+    updateBlock(id, { image_url: null });
+  };
+
   return (
     <div className="w-full space-y-4">
       {value.map((block) => (
@@ -49,10 +58,8 @@ const ManageGuideQuestsTextContent = ({
               initialImageUrl={
                 typeof block.image_url === 'string' ? block.image_url : null
               }
-              onFileChange={(file) =>
-                updateBlock(block.id, { image_url: file })
-              }
-              onDelete={() => updateBlock(block.id, { image_url: null })}
+              onFileChange={handleImageChange(block.id)}
+              onDelete={handleImageDelete(block.id)}
             />
             <MarkDownEditor
               id={block.id}

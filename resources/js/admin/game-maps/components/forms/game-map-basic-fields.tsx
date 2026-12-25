@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { ChangeEvent, ReactNode } from 'react';
 
 import GameMapImageField from './game-map-image-field';
 import GameMapBasicFieldsProps from '../../types/game-map-basic-fields-props';
@@ -15,6 +15,10 @@ const GameMapBasicFields = ({
   game_map_id: gameMapId,
   on_change: onChange,
 }: GameMapBasicFieldsProps): ReactNode => {
+  const handleKingdomColorChange = (event: ChangeEvent<HTMLInputElement>) => {
+    onChange('kingdom_color', event.target.value);
+  };
+
   return (
     <div className="space-y-4">
       <FieldWrapper
@@ -61,7 +65,7 @@ const GameMapBasicFields = ({
             id="game-map-kingdom-color"
             type="color"
             value={state.kingdom_color}
-            onChange={(event) => onChange('kingdom_color', event.target.value)}
+            onChange={handleKingdomColorChange}
             aria-describedby={describedBy}
             aria-invalid={!!errors.kingdom_color}
             className="border-glacier-300 dark:border-glacier-700 dark:bg-glacier-900 h-10 w-20 rounded-sm border bg-white p-1"

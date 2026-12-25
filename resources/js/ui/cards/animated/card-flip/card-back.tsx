@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { MouseEvent } from 'react';
 
 import CardBackProps from './types/card-back-props';
 
@@ -11,6 +11,10 @@ const CardBack = ({
   on_click_link,
   is_active = true,
 }: CardBackProps) => {
+  const handleActionAreaClick = (event: MouseEvent<HTMLDivElement>) => {
+    event.stopPropagation();
+  };
+
   const renderSecondaryAction = () => {
     if (!on_click_link) {
       return null;
@@ -19,7 +23,7 @@ const CardBack = ({
     return (
       <div
         className="pointer-events-auto mt-3 flex justify-center pb-1"
-        onClick={(event) => event.stopPropagation()}
+        onClick={handleActionAreaClick}
       >
         <LinkButton
           label={link_title}

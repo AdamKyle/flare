@@ -24,6 +24,11 @@ const ItemUsageCard = ({
   error,
   on_open_related_entity: onOpenRelatedEntity,
 }: ItemUsageCardProps): ReactNode => {
+  const handleOpenRelatedEntity =
+    (relatedEntity: ItemUsageRelatedEntityDefinition) => () => {
+      onOpenRelatedEntity?.(relatedEntity.resource, relatedEntity.id);
+    };
+
   const renderRelatedEntity = (
     blockerKey: string,
     relatedEntity: ItemUsageRelatedEntityDefinition
@@ -41,9 +46,7 @@ const ItemUsageCard = ({
       <li key={key}>
         <button
           type="button"
-          onClick={() =>
-            onOpenRelatedEntity(relatedEntity.resource, relatedEntity.id)
-          }
+          onClick={handleOpenRelatedEntity(relatedEntity)}
           className="text-danube-700 hover:text-danube-600 dark:text-danube-200 dark:hover:text-danube-100 decoration-danube-400 dark:decoration-danube-500 focus-visible:ring-danube-400 rounded-sm underline underline-offset-2 focus:outline-none focus-visible:ring-2"
         >
           {relatedEntity.name}

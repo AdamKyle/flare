@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import React, {
+  ChangeEvent,
   KeyboardEvent,
   MouseEvent,
   UIEvent,
@@ -426,6 +427,14 @@ const Dropdown = ({
     return render_item_content(item);
   };
 
+  const handleItemClick = (item: DropdownItem) => () => {
+    handleSelectItem(item);
+  };
+
+  const handleSearchInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+    handleSearchChange(event.target.value);
+  };
+
   const renderItems = () =>
     displayItems.map((item, index) => (
       <li
@@ -435,7 +444,7 @@ const Dropdown = ({
         aria-label={render_item_content ? item.label : undefined}
         aria-selected={selectedValue === item.value}
         tabIndex={-1}
-        onClick={() => handleSelectItem(item)}
+        onClick={handleItemClick(item)}
         className={clsx(
           'mx-1 my-1 cursor-pointer rounded-lg px-4 py-3 break-words whitespace-normal transition-colors duration-100',
           focusedIndex === index
@@ -499,7 +508,7 @@ const Dropdown = ({
           id={searchId}
           type="text"
           value={searchTerm}
-          onChange={(e) => handleSearchChange(e.target.value)}
+          onChange={handleSearchInputChange}
           placeholder={search_placeholder ?? 'Search...'}
           aria-label={search_placeholder ?? 'Search'}
           className="w-full rounded-md border border-gray-500 bg-transparent px-3 py-2 text-sm text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:text-gray-100 dark:placeholder-gray-400"

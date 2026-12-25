@@ -18,6 +18,22 @@ const DataTablePagination = ({
     on_page_change(clampedPage);
   };
 
+  const handleFirstPage = () => {
+    requestPageChange(1);
+  };
+
+  const handlePreviousPage = () => {
+    requestPageChange(current_page - 1);
+  };
+
+  const handleNextPage = () => {
+    requestPageChange(current_page + 1);
+  };
+
+  const handleLastPage = () => {
+    requestPageChange(total_pages);
+  };
+
   return (
     <nav
       aria-label="Table pagination"
@@ -34,7 +50,7 @@ const DataTablePagination = ({
       <div className="flex max-w-full flex-wrap items-center justify-center gap-2">
         <button
           type="button"
-          onClick={() => requestPageChange(1)}
+          onClick={handleFirstPage}
           disabled={isFirstPage}
           aria-label="First page"
           className="focus-visible:ring-brand-600 dark:focus-visible:ring-brand-400 rounded-md border border-gray-300 px-2 py-1 text-sm text-gray-700 focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200"
@@ -43,7 +59,7 @@ const DataTablePagination = ({
         </button>
         <button
           type="button"
-          onClick={() => requestPageChange(current_page - 1)}
+          onClick={handlePreviousPage}
           disabled={isFirstPage}
           aria-label="Previous page"
           className="focus-visible:ring-brand-600 dark:focus-visible:ring-brand-400 rounded-md border border-gray-300 px-3 py-1 text-sm text-gray-700 focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200"
@@ -52,7 +68,7 @@ const DataTablePagination = ({
         </button>
         <button
           type="button"
-          onClick={() => requestPageChange(current_page + 1)}
+          onClick={handleNextPage}
           disabled={isLastPage}
           aria-label="Next page"
           className="focus-visible:ring-brand-600 dark:focus-visible:ring-brand-400 rounded-md border border-gray-300 px-3 py-1 text-sm text-gray-700 focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200"
@@ -61,7 +77,7 @@ const DataTablePagination = ({
         </button>
         <button
           type="button"
-          onClick={() => requestPageChange(total_pages)}
+          onClick={handleLastPage}
           disabled={isLastPage}
           aria-label="Last page"
           className="focus-visible:ring-brand-600 dark:focus-visible:ring-brand-400 rounded-md border border-gray-300 px-2 py-1 text-sm text-gray-700 focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200"

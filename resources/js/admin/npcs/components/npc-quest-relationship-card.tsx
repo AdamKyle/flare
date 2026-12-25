@@ -14,6 +14,14 @@ const NpcQuestRelationshipCard = ({
 }: NpcQuestRelationshipCardProps): ReactNode => {
   const secondaryTextStyles = secondaryTextVariantStyles(CardVariant.QUEST);
 
+  const handleOpenItem = (item: NpcQuestRelatedItemDefinition) => () => {
+    onOpenItem(item.id, item.name);
+  };
+
+  const handleOpenQuest = () => {
+    onOpenQuest?.(quest.id);
+  };
+
   const renderItemLink = (
     label: string,
     item: NpcQuestRelatedItemDefinition | null
@@ -27,7 +35,7 @@ const NpcQuestRelationshipCard = ({
         <span>{label}:</span>
         <button
           type="button"
-          onClick={() => onOpenItem(item.id, item.name)}
+          onClick={handleOpenItem(item)}
           className={`text-danube-700 hover:text-danube-600 decoration-danube-400 dark:text-danube-700 dark:hover:text-danube-600 dark:decoration-danube-400 font-medium underline underline-offset-2 ${questCardFocusRingStyles()}`}
         >
           {item.name}
@@ -54,7 +62,7 @@ const NpcQuestRelationshipCard = ({
     return (
       <button
         type="button"
-        onClick={() => onOpenQuest(quest.id)}
+        onClick={handleOpenQuest}
         aria-label={`Open Quest details for ${quest.name}`}
         className={`flex w-full items-center gap-2 text-left ${questCardFocusRingStyles()}`}
       >

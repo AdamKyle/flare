@@ -35,6 +35,10 @@ const QuestStructureFields = ({
     );
   };
 
+  const handleRemoveFromChain = (id: number) => () => {
+    removeFromChain(id);
+  };
+
   return (
     <div className="space-y-4">
       <FieldWrapper
@@ -121,7 +125,7 @@ const QuestStructureFields = ({
                     <button
                       type="button"
                       aria-label={`Remove ${chainQuestNames[index]} from the required chain`}
-                      onClick={() => removeFromChain(id)}
+                      onClick={handleRemoveFromChain(id)}
                       className="font-semibold"
                     >
                       ×

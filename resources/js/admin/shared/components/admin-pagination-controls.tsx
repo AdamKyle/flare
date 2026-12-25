@@ -10,6 +10,14 @@ export default function AdminPaginationControls<T>({
   const currentPage = response?.meta.pagination.current_page ?? 1;
   const totalPages = response?.meta.pagination.total_pages ?? 1;
 
+  const handlePreviousPage = () => {
+    on_page_change(currentPage - 1);
+  };
+
+  const handleNextPage = () => {
+    on_page_change(currentPage + 1);
+  };
+
   return (
     <nav
       className="mt-4 flex flex-wrap items-center justify-between gap-2"
@@ -23,7 +31,7 @@ export default function AdminPaginationControls<T>({
           type="button"
           className="rounded border border-gray-300 px-3 py-2 text-sm disabled:opacity-50 dark:border-gray-600"
           disabled={currentPage <= 1}
-          onClick={() => on_page_change(currentPage - 1)}
+          onClick={handlePreviousPage}
           aria-label={`Load previous ${label} page`}
         >
           Previous
@@ -32,7 +40,7 @@ export default function AdminPaginationControls<T>({
           type="button"
           className="rounded border border-gray-300 px-3 py-2 text-sm disabled:opacity-50 dark:border-gray-600"
           disabled={currentPage >= totalPages}
-          onClick={() => on_page_change(currentPage + 1)}
+          onClick={handleNextPage}
           aria-label={`Load next ${label} page`}
         >
           Next

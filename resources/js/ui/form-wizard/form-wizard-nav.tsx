@@ -128,11 +128,15 @@ const FormWizardNav = ({
     );
   };
 
+  const handleDotClick = (index: number) => () => {
+    on_dot_click(index);
+  };
+
   const renderDot = (dot_view: DotViewModel) => (
     <button
       key={`dot-${dot_view.index}`}
       type="button"
-      onClick={() => on_dot_click(dot_view.index)}
+      onClick={handleDotClick(dot_view.index)}
       disabled={!!is_loading}
       aria-current={dot_view.is_active ? 'step' : undefined}
       aria-label={dot_view.aria_label}

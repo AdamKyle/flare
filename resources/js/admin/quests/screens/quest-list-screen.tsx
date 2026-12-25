@@ -126,6 +126,12 @@ const QuestListScreen = (): ReactNode => {
     }
   };
 
+  const handleFileInputChange = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    void handleFileSelected(event);
+  };
+
   const renderContent = (): ReactNode => {
     if (optionsLoading) {
       return <InfiniteLoader />;
@@ -197,7 +203,7 @@ const QuestListScreen = (): ReactNode => {
           accept=".xlsx,.xls"
           className="sr-only"
           aria-label="Import Quests workbook"
-          onChange={(event) => void handleFileSelected(event)}
+          onChange={handleFileInputChange}
         />
 
         {renderContent()}

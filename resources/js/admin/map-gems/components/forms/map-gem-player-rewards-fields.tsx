@@ -21,6 +21,13 @@ const MapGemPlayerRewardsFields = ({
     })
   );
 
+  const handleRemoveCraftingSkill = (skillId: number) => () => {
+    onChange(
+      'crafting_skill_ids',
+      state.crafting_skill_ids.filter((id) => id !== skillId)
+    );
+  };
+
   return (
     <div className="space-y-4">
       <MapGemRangeField
@@ -101,12 +108,7 @@ const MapGemPlayerRewardsFields = ({
               <li key={skillId}>
                 <button
                   type="button"
-                  onClick={() =>
-                    onChange(
-                      'crafting_skill_ids',
-                      state.crafting_skill_ids.filter((id) => id !== skillId)
-                    )
-                  }
+                  onClick={handleRemoveCraftingSkill(skillId)}
                   className="bg-glacier-100 text-glacier-800 hover:bg-glacier-200 dark:bg-glacier-800 dark:text-glacier-100 dark:hover:bg-glacier-700 rounded-full px-3 py-1 text-xs font-medium focus:outline-none focus-visible:ring-2"
                   aria-label={`Remove ${skillItem?.label ?? 'crafting skill'}`}
                 >

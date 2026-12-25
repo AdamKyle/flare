@@ -119,6 +119,10 @@ const TabsList = ({
     </span>
   );
 
+  const handleTabClick = (tabIndex: number) => () => {
+    onSelect(tabIndex);
+  };
+
   const renderTab = (
     tabItem: TabItemPresentation,
     tabIndex: number
@@ -146,7 +150,7 @@ const TabsList = ({
           'rounded-md border border-transparent px-2 py-1 text-center text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 sm:px-3 sm:py-1.5 sm:text-sm',
           tabStateClassName
         )}
-        onClick={() => onSelect(tabIndex)}
+        onClick={handleTabClick(tabIndex)}
         type="button"
         data-guide-target={tabItem.data_guide_target}
       >

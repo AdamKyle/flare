@@ -110,6 +110,12 @@ const MonsterListScreen = (): ReactNode => {
   const totalPages = response?.meta.pagination.total_pages ?? 0;
   const totalRecords = response?.meta.pagination.total ?? 0;
 
+  const handleFileInputChange = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    void handleFileSelected(event);
+  };
+
   const renderFilters = (): ReactNode => {
     if (mapOptionsLoading) {
       return <InfiniteLoader />;
@@ -184,7 +190,7 @@ const MonsterListScreen = (): ReactNode => {
           accept=".xlsx,.xls"
           className="sr-only"
           aria-label="Import Monsters workbook"
-          onChange={(event) => void handleFileSelected(event)}
+          onChange={handleFileInputChange}
         />
         <AdminAnchorButton
           href="/admin/monsters/export"

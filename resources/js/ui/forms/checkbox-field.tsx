@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { ChangeEvent, ReactNode } from 'react';
 
 import CheckboxFieldProps from 'ui/forms/types/checkbox-field-props';
 
@@ -15,6 +15,10 @@ const CheckboxField = ({
   const errorId = error ? `${id}-error` : undefined;
   const describedBy =
     [descriptionId, errorId].filter(Boolean).join(' ') || undefined;
+
+  const handleCheckedChange = (event: ChangeEvent<HTMLInputElement>) => {
+    on_change(event.target.checked);
+  };
 
   const renderDescription = () => {
     if (!description) {
@@ -57,7 +61,7 @@ const CheckboxField = ({
           disabled={disabled}
           aria-describedby={describedBy}
           aria-invalid={!!error}
-          onChange={(event) => on_change(event.target.checked)}
+          onChange={handleCheckedChange}
           className="text-danube-600 focus:ring-danube-500 dark:text-danube-400 dark:focus:ring-danube-300 h-4 w-4 rounded-sm border-gray-500 focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700"
         />
         <label
