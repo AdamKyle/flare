@@ -14,23 +14,24 @@ use App\Game\Core\Events\UpdateCharacterInventoryCountEvent;
 use App\Game\Core\Items\Values\ItemType;
 use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Npcs\Actions\LabyrinthOracle\Events\LabyrinthOracleUpdate;
-use Exception;
-use Psr\SimpleCache\InvalidArgumentException;
 
 class InventorySetService
 {
     use ResponseBuilder;
 
-    private SetHandsValidation $setHandsValidation;
-
+    /**
+     * @param SetHandsValidation $setHandsValidation
+     */
     public function __construct(
-        SetHandsValidation $setHandsValidation
-    ) {
-        $this->setHandsValidation = $setHandsValidation;
-    }
+        private readonly SetHandsValidation $setHandsValidation,
+    ) {}
 
     /**
-     * Allows us to add an item to an inventory set.
+     * Move an inventory slot's item into the inventory set and recalculate whether the set can be equipped.
+     *
+     * @param InventorySet $inventorySet
+     * @param InventorySlot $slot
+     * @return void
      */
     public function assignItemToSet(InventorySet $inventorySet, InventorySlot $slot): void
     {
@@ -45,7 +46,6 @@ class InventorySetService
 
         $inventorySet = $inventorySet->refresh();
 
-        // Is the inventory set still considered equippable?
         $inventorySet->update([
             'can_be_equipped' => $this->isSetEquippable($inventorySet),
         ]);
@@ -53,6 +53,13 @@ class InventorySetService
         $slot->delete();
     }
 
+    /**
+     * Return the item counts per type of the inventory set when the character owns it.
+     *
+     * @param Character $character
+     * @param InventorySet $inventorySet
+     * @return array
+     */
     public function fetchSetEquippablityDetails(Character $character, InventorySet $inventorySet): array
     {
         if ($inventorySet->character_id !== $character->id) {
@@ -75,7 +82,11 @@ class InventorySetService
     }
 
     /**
-     * Put an item into the characters inventory set.
+     * Put an item into the inventory set and recalculate whether the set can be equipped.
+     *
+     * @param InventorySet $set
+     * @param Item $item
+     * @return SetSlot|null
      */
     public function putItemIntoSet(InventorySet $set, Item $item): ?SetSlot
     {
@@ -90,7 +101,6 @@ class InventorySetService
 
         $set = $set->refresh();
 
-        // Is the inventory set still considered equippable?
         $set->update([
             'can_be_equipped' => $this->isSetEquippable($set),
         ]);
@@ -99,7 +109,14 @@ class InventorySetService
     }
 
     /**
-     * Move an item to a set.
+     * Move an inventory slot's item into one of the character's inventory sets.
+     *
+     * @param Character $character
+     * @param int $slotId
+     * @param int $setId
+     * @param bool $fireEvents
+     * @param bool $isLast
+     * @return array|null
      */
     public function moveItemToSet(Character $character, int $slotId, int $setId, bool $fireEvents = true, bool $isLast = false): ?array
     {
@@ -128,49 +145,52 @@ class InventorySetService
 
             event(new UpdateCharacterInventoryCountEvent($character));
 
-            if (is_null($inventorySet->name)) {
-                $index = $character->inventorySets->search(function ($set) use ($setId) {
-                    return $set->id === $setId;
-                });
-
-                return $this->successResult([
-                    'message' => $itemName.' Has been moved to: Set '.$index + 1,
-                ]);
-            }
-
             return $this->successResult([
-                'message' => $itemName.' Has been moved to: '.$inventorySet->name,
+                'message' => $itemName.' Has been moved to: '.$this->resolveMovedToSetName($character, $inventorySet),
             ]);
         }
 
-        if ($isLast) {
-
-            if (is_null($inventorySet->name)) {
-                $index = $character->inventorySets->search(function ($set) use ($setId) {
-                    return $set->id === $setId;
-                });
-
-                $setName = 'Set '.$index + 1;
-            } else {
-                $setName = $inventorySet->name;
-            }
-
-            event(new UpdateCharacterInventoryCountEvent($character));
-
-            return $this->successResult([
-                'message' => $itemName.' Has been moved to: '.$setName,
-                'moved_to_set_name' => $setName,
-            ]);
+        if (! $isLast) {
+            return null;
         }
 
-        return null;
+        $setName = $this->resolveMovedToSetName($character, $inventorySet);
+
+        event(new UpdateCharacterInventoryCountEvent($character));
+
+        return $this->successResult([
+            'message' => $itemName.' Has been moved to: '.$setName,
+            'moved_to_set_name' => $setName,
+        ]);
     }
 
     /**
-     * Allows us to remove an item from the set.
+     * Return the set's name, or its position label when the set has no name.
      *
-     * - Must own the inventory set
-     * - Inventory set cannot be equipped.
+     * @param Character $character
+     * @param InventorySet $inventorySet
+     * @return string
+     */
+    private function resolveMovedToSetName(Character $character, InventorySet $inventorySet): string
+    {
+        if (! is_null($inventorySet->name)) {
+            return $inventorySet->name;
+        }
+
+        $index = $character->inventorySets->search(function ($set) use ($inventorySet) {
+            return $set->id === $inventorySet->id;
+        });
+
+        return 'Set '.$index + 1;
+    }
+
+    /**
+     * Move an item from the character's unequipped inventory set back into their inventory.
+     *
+     * @param Character $character
+     * @param int $inventorySetId
+     * @param int $slotIdToRemove
+     * @return array
      */
     public function removeItemFromInventorySet(Character $character, int $inventorySetId, int $slotIdToRemove): array
     {
@@ -217,7 +237,11 @@ class InventorySetService
     }
 
     /**
-     * Empty a characters set.
+     * Move the items of the character's inventory set back into their inventory.
+     *
+     * @param Character $character
+     * @param InventorySet $inventorySet
+     * @return array
      */
     public function emptySet(Character $character, InventorySet $inventorySet): array
     {
@@ -237,7 +261,6 @@ class InventorySetService
 
         $itemsRemoved = 0;
 
-        // Only grab the amount of items your inventory can hold.
         foreach ($inventorySet->slots as $slot) {
             if ($this->putItemFromInventorySetBackIntoCharacterInventory($character, $inventorySet, $slot->item)) {
                 $itemsRemoved += 1;
@@ -269,6 +292,14 @@ class InventorySetService
         ]);
     }
 
+    /**
+     * Move an item from the inventory set back into the character's inventory when the inventory is not full.
+     *
+     * @param Character $character
+     * @param InventorySet $inventorySet
+     * @param Item $item
+     * @return bool
+     */
     public function putItemFromInventorySetBackIntoCharacterInventory(Character $character, InventorySet $inventorySet, Item $item): bool
     {
         if ($character->isInventoryFull()) {
@@ -296,11 +327,11 @@ class InventorySetService
     }
 
     /**
-     * Equips an inventory set.
+     * Equip the inventory set in place of the character's currently equipped items and return the refreshed character.
      *
-     * Removes the existing equipped items.
-     *
-     * Return s a refreshed character.
+     * @param Character $character
+     * @param InventorySet $inventorySet
+     * @return Character
      */
     public function equipInventorySet(Character $character, InventorySet $inventorySet): Character
     {
@@ -373,7 +404,10 @@ class InventorySetService
     }
 
     /**
-     * Can un equip a set.
+     * Unequip the inventory set and every one of its slots.
+     *
+     * @param InventorySet $inventorySet
+     * @return void
      */
     public function unEquipInventorySet(InventorySet $inventorySet): void
     {
@@ -440,7 +474,10 @@ class InventorySetService
     }
 
     /**
-     * Checks to see if the set is equippable.
+     * Determine whether the inventory set's items obey the set equipping rules.
+     *
+     * @param InventorySet $inventorySet
+     * @return bool
      */
     public function isSetEquippable(InventorySet $inventorySet): bool
     {
@@ -449,7 +486,6 @@ class InventorySetService
             return true;
         }
 
-        // Bail early as our hands are invalid.
         if (! $this->setHandsValidation->isInventorySetHandPositionsValid($inventorySet)) {
             return false;
         }
@@ -457,28 +493,23 @@ class InventorySetService
         $validArmour = ['body', 'leggings', 'feet', 'sleeves', 'helmet', 'gloves'];
 
         foreach ($validArmour as $armourType) {
-            // If any of the armour we have in the set doesn't match the count of 1.
             if (! $this->hasArmour($inventorySet, $armourType)) {
                 return false;
             }
         }
 
-        // Bail if we have more than one trinket.
         if (! $this->hasTrinkets($inventorySet)) {
             return false;
         }
 
-        // Bail if we have more than two rings.
         if (! $this->hasRings($inventorySet)) {
             return false;
         }
 
-        // Bail if we have more than two spells of either type.
         if (! $this->hasSpells($inventorySet)) {
             return false;
         }
 
-        // Bail if we have more than one artifact.
         if (! $this->hasArtifacts($inventorySet)) {
             return false;
         }
@@ -487,7 +518,10 @@ class InventorySetService
     }
 
     /**
-     * Unequip a character set.
+     * Unequip the character's equipped inventory set and rebuild their attack data cache.
+     *
+     * @param Character $character
+     * @return array
      */
     public function unequipSet(Character $character): array
     {
@@ -512,7 +546,11 @@ class InventorySetService
     }
 
     /**
-     * Equip set.
+     * Equip the character's inventory set when it is allowed and rebuild their attack data cache.
+     *
+     * @param Character $character
+     * @param InventorySet $inventorySet
+     * @return array
      */
     public function equipSet(Character $character, InventorySet $inventorySet): array
     {
@@ -553,9 +591,10 @@ class InventorySetService
     }
 
     /**
-     * Updates the character stats.
+     * Dispatch the attack data cache rebuild for the refreshed character.
      *
-     * @throws Exception|InvalidArgumentException
+     * @param Character $character
+     * @return void
      */
     protected function updateCharacterAttackDataCache(Character $character): void
     {
@@ -563,9 +602,11 @@ class InventorySetService
     }
 
     /**
-     * Is the type of armour being passed in a count of 1?
+     * Determine whether the inventory set holds at most one piece of the armour type.
      *
-     * If you have more than one piece of armour it's a no.
+     * @param InventorySet $inventorySet
+     * @param string $type
+     * @return bool
      */
     protected function hasArmour(InventorySet $inventorySet, string $type): bool
     {
@@ -581,7 +622,10 @@ class InventorySetService
     }
 
     /**
-     * Do you only have a max of 2 rings or less?
+     * Determine whether the inventory set holds at most two rings.
+     *
+     * @param InventorySet $inventorySet
+     * @return bool
      */
     protected function hasRings(InventorySet $inventorySet): bool
     {
@@ -597,7 +641,10 @@ class InventorySetService
     }
 
     /**
-     * Do you have at most one trinket?
+     * Determine whether the inventory set holds at most one trinket.
+     *
+     * @param InventorySet $inventorySet
+     * @return bool
      */
     protected function hasTrinkets(InventorySet $inventorySet): bool
     {
@@ -613,7 +660,10 @@ class InventorySetService
     }
 
     /**
-     * Do you have at most one artifact?
+     * Determine whether the inventory set holds at most one artifact.
+     *
+     * @param InventorySet $inventorySet
+     * @return bool
      */
     public function hasArtifacts(InventorySet $inventorySet): bool
     {
@@ -629,9 +679,12 @@ class InventorySetService
     }
 
     /**
-     * Rename inventory set.
+     * Rename the character's inventory set when none of their other sets already has that name.
      *
-     * - name cannot match any other set name.
+     * @param Character $character
+     * @param int|string $setId
+     * @param string $setName
+     * @return array
      */
     public function renameInventorySet(Character $character, $setId, string $setName): array
     {
@@ -660,9 +713,11 @@ class InventorySetService
     }
 
     /**
-     * Take what ever is equipped and save it to a set. Equip that set.
+     * Move the character's equipped items into their empty inventory set and mark that set equipped.
      *
-     * - Set must be empty to save equipped to it.
+     * @param Character $character
+     * @param int $setId
+     * @return array
      */
     public function saveEquippedItemsToSet(Character $character, int $setId): array
     {
@@ -714,10 +769,9 @@ class InventorySetService
     }
 
     /**
-     * Do you have spells?
+     * Determine whether the inventory set holds one healing and one damage spell at most, or up to two spells of one kind.
      *
-     * Valid: 1 Heal, 1 Damage or 2 Heal no Damage or 2 Damage no Heal.
-     *
+     * @param InventorySet $inventorySet
      * @return bool
      */
     protected function hasSpells(InventorySet $inventorySet)
@@ -749,6 +803,12 @@ class InventorySetService
         return true;
     }
 
+    /**
+     * Determine whether the inventory set holds at most one unique, mythic or cosmic item in total.
+     *
+     * @param InventorySet $inventorySet
+     * @return bool
+     */
     protected function containsValidSpecialTypeAmount(InventorySet $inventorySet): bool
     {
         $amountOfUniques = $inventorySet->slots->filter(function ($slot) {
@@ -801,7 +861,13 @@ class InventorySetService
     }
 
     /**
-     * Set the position of equipment, except armour.
+     * Add the slot's equip data at the default position, or at the opposite position when the default is taken.
+     *
+     * @param SetSlot $slot
+     * @param array $data
+     * @param string $defaultPosition
+     * @param string $oppositePosition
+     * @return array
      */
     protected function setPositionEquipData(SetSlot $slot, array $data, string $defaultPosition, string $oppositePosition): array
     {
@@ -827,7 +893,12 @@ class InventorySetService
     }
 
     /**
-     * Set the position of the armour.
+     * Add the slot's equip data at the armour position.
+     *
+     * @param SetSlot $slot
+     * @param array $data
+     * @param string $position
+     * @return array
      */
     protected function setArmourEquipData(SetSlot $slot, array $data, string $position): array
     {
