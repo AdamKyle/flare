@@ -178,12 +178,12 @@ class DisenchantManyService
     }
 
     /**
-     * Decide whether the character's disenchanting roll meets the skill's difficulty check.
+     * Decide whether the character's disenchanting roll meets the skill's difficulty check; protected as the random-roll test seam.
      *
      * @param Skill $skill
      * @return bool
      */
-    private function rollOutcome(Skill $skill): bool
+    protected function rollOutcome(Skill $skill): bool
     {
         $characterRoll = $this->skillCheckService->characterRoll($skill);
         $dcCheck = $this->skillCheckService->getDCCheck($skill);
