@@ -122,4 +122,6 @@ After the user's own yes:
 
 ## Several entries
 
-When the user names several entries or "everything that is left", plan them in one pass: every commit of every entry in build order, ordered by dependency (an entry whose files an earlier one changes comes after it), shared files named. One review covers the set. Each entry still gets its own "Agent plan" section.
+When the user names several entries or "everything that is left", plan them in one pass: every commit of every entry in build order, ordered by dependency (an entry whose files an earlier one changes comes after it), shared files named. One review covers the set. The full plan goes in the first entry's "Agent plan" section; every other entry's "Agent plan" holds only its own commits and a link to the first entry.
+
+A lint-rule entry (fixing a rule's violations): the violation list is the linter's JSON output (CONTRACT section 7), per rule and file. The plan's commits cover every line in it, and the sweep of those files is the mechanical checks only (CONTRACT section 5, Lint-only work).

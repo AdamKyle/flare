@@ -138,7 +138,7 @@ When adding a side-peek, complete all steps:
 2. Create its props interface in a local `types` or `definitions` folder.
 3. Add a key to `SidePeekComponentRegistrationEnum`.
 4. Add the key/props pair to `SidePeekComponentPropsMap`.
-5. Add the component and typed props placeholder to `SidePeekComponentRegistry`.
+5. Add the component to `SidePeekComponentRegistry`. No props placeholder and no `as` cast: the props are typed by `SidePeekComponentPropsMap` and arrive with the emit.
 6. Create/open through a local hook that uses `useSidePeekEmitter`.
 7. Emit `SidePeek.SIDE_PEEK` with the enum key and full typed props.
 8. Include `title`, `is_open`, close behavior, and footer props as required by the base side-peek flow.

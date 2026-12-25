@@ -55,6 +55,8 @@ What each agent reads, to keep cost down without losing checks:
 - **A fix that is only a command run** (a gate the author had not reported, with no file change) needs no fix commit and no fix check; the report gives the command and its result.
 - **Scope change after the build review:** the new commits get their own build review; earlier commits are not reviewed again.
 - **Delegated approval:** the main session may pass on the user's approval, quoting the user's words. That counts as the user's own yes.
+- **Briefs:** every file path, class or line the main session puts in a brief is checked in the code first (`rg -l` or `ls`). A path from memory or an entry is not quoted unchecked.
+- **Lint-only work** (an entry whose job is fixing a lint rule's violations): the list of what to fix is the linter's own output, not a hand search, and each touched file gets only the mechanical checks (CONTRACT 8a, plan-commits Step 3), not a whole-file sweep. Build and refactor reviewers check the diff against the rule and the mechanical checks, not every skill rule in every touched file.
 
 ## 5a. Reading list
 
@@ -75,7 +77,7 @@ Read these in full for the work in hand, plus every skill they point to. Read th
 
 Who reads what:
 - **Investigation** reads only what decides where the code goes and how data flows (for front end: conventions, project layout, and the "only when touched" skills for the areas involved). Work that exists only if a ruling goes one way is left to the planner.
-- **Planner and builder** read the full rows for the work.
+- **Planner and builder** read the full rows for the work. An "only when the work touches it" skill is read in full, not by its description, as soon as any planned commit touches a file in its area.
 - A skill on the list that points to another skill: read that one too, and add it to Skills applied. Not for a row that says "only": that row is the whole list.
 - Moving code counts as touching it: code moved into or out of a hook, form, event call or API call pulls that area's skill.
 
@@ -97,6 +99,7 @@ Who reads what:
 - Run only the tests that cover touched code, never the whole suite and never a directory. When nothing covers the touched code, run nothing. The final report says the full suite was not run.
 - Each test file runs once per commit, all files in one command. A later edit re-runs only the files that test what it changed.
 - Front end has no tests yet. It is proven by `yarn lint`, `yarn type-check`, `yarn unused-files-check` and `yarn build`.
+- Whole-repo lint output is too large to read in the tool window. To list violations, write JSON to the working folder and count with `jq`: `yarn eslint -f json -o ~/.claude/harness/<work-branch>/lint.json "resources/js/**/*.{ts,tsx}"`, then `jq '[.[].messages[] | .ruleId] | group_by(.) | map({rule: .[0], count: length})' ~/.claude/harness/<work-branch>/lint.json`. For a pass/fail gate, `yarn lint --quiet` and the exit result are enough.
 - Run each check once. Re-run only what a later edit can affect.
 
 ## 8. Rules become tools
