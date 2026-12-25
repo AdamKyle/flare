@@ -21,6 +21,11 @@ class DisenchantManyService
 {
     use ResponseBuilder;
 
+    /**
+     * @param SkillCheckService $skillCheckService
+     * @param RandomNumberGenerator $randomNumberGenerator
+     * @param ChanceCalculator $chanceCalculator
+     */
     public function __construct(
         private readonly SkillCheckService $skillCheckService,
         private readonly RandomNumberGenerator $randomNumberGenerator,
@@ -28,14 +33,13 @@ class DisenchantManyService
     ) {}
 
     /**
-     * Disenchant many items and return a summary payload.
+     * Disenchant the selected enchanted inventory slots and return the per-item summary.
      *
-     * @param array{ids?: array<int|string>, exclude?: array<int|string>} $params
-     * @return array{
-     *   status:int,
-     *   message:string,
-     *   disenchanted_item: array<int, array{name:string,status:string,gold_dust:int}>
-     * }
+     * @param Manager $manager
+     * @param CharacterInventoryCountTransformer $characterInventoryCountTransformer
+     * @param Character $character
+     * @param array $params
+     * @return array
      */
     public function disenchantMany(Manager $manager, CharacterInventoryCountTransformer $characterInventoryCountTransformer, Character $character, array $params): array
     {
@@ -45,7 +49,7 @@ class DisenchantManyService
             return $this->successResult([
                 'message' => 'No eligible items to disenchant.',
                 'disenchanted_item' => [],
-                'inventory_count' => $manager->createData(new Item($character, $characterInventoryCountTransformer))->toArray()['data'],
+                'inventory_count' => $this->inventoryCount($manager, $characterInventoryCountTransformer, $character),
             ]);
         }
 
@@ -89,15 +93,29 @@ class DisenchantManyService
         return $this->successResult([
             'message' => 'Disenchanted items for: '.number_format($totalGoldDustAwarded).' Gold Dust',
             'disenchanted_item' => $perItemSummaries,
-            'inventory_count' => $manager->createData(new Item($character, $characterInventoryCountTransformer))->toArray()['data'],
+            'inventory_count' => $this->inventoryCount($manager, $characterInventoryCountTransformer, $character),
         ]);
     }
 
     /**
-     * Fetch eligible inventory slots based on filters and constraints.
+     * Return the character's flat bag counts.
      *
-     * @param array{ids?: array<int|string>, exclude?: array<int|string>} $params
-     * @return EloquentCollection<int, InventorySlot>
+     * @param Manager $manager
+     * @param CharacterInventoryCountTransformer $characterInventoryCountTransformer
+     * @param Character $character
+     * @return array
+     */
+    private function inventoryCount(Manager $manager, CharacterInventoryCountTransformer $characterInventoryCountTransformer, Character $character): array
+    {
+        return $manager->createData(new Item($character, $characterInventoryCountTransformer))->toArray()['data'];
+    }
+
+    /**
+     * Fetch the selected unequipped enchanted inventory slots that may be disenchanted.
+     *
+     * @param Character $character
+     * @param array $params
+     * @return EloquentCollection
      */
     private function fetchEligibleSlots(Character $character, array $params): EloquentCollection
     {
@@ -112,9 +130,10 @@ class DisenchantManyService
     }
 
     /**
-     * Build the base query for eligible inventory slots.
+     * Build the query for the character's unequipped enchanted inventory slots that may be disenchanted.
      *
-     * @return Builder<InventorySlot>
+     * @param Character $character
+     * @return Builder
      */
     private function baseSlotsQuery(Character $character): Builder
     {
@@ -131,9 +150,11 @@ class DisenchantManyService
     }
 
     /**
-     * Apply to include/exclude item_id filters on the base query.
+     * Limit the slot query to the selected slot ids, or to every slot but the excluded ones.
      *
-     * @param array{ids?: array<int|string>, exclude?: array<int|string>} $params
+     * @param Builder $query
+     * @param array $params
+     * @return void
      */
     private function applyIncludeExcludeFilters(Builder $query, array $params): void
     {
@@ -157,7 +178,10 @@ class DisenchantManyService
     }
 
     /**
-     * Determine pass/fail via character roll vs. DC check.
+     * Decide whether the character's disenchanting roll meets the skill's difficulty check.
+     *
+     * @param Skill $skill
+     * @return bool
      */
     private function rollOutcome(Skill $skill): bool
     {
@@ -172,7 +196,14 @@ class DisenchantManyService
     }
 
     /**
-     * Award and apply gold dust for a single item, mutating the running total (capped).
+     * Return the gold dust one item awards and add it to the capped running total.
+     *
+     * @param bool $passed
+     * @param int $runningGoldDustTotal
+     * @param int $maxGoldDust
+     * @param Skill $skill
+     * @param int $interestDcThreshold
+     * @return int
      */
     private function awardForItem(
         bool $passed,
@@ -206,6 +237,10 @@ class DisenchantManyService
 
     /**
      * Cap a value at the provided maximum.
+     *
+     * @param int $value
+     * @param int $cap
+     * @return int
      */
     private function capAt(int $value, int $cap): int
     {
@@ -217,7 +252,10 @@ class DisenchantManyService
     }
 
     /**
-     * Compute base gold dust for a pass, including skill bonus.
+     * Roll the base gold dust for a passed disenchant, including the skill bonus.
+     *
+     * @param Skill $skill
+     * @return int
      */
     private function computeBaseGoldDust(Skill $skill): int
     {
@@ -228,8 +266,10 @@ class DisenchantManyService
     }
 
     /**
-     * Check if the interest roll passes (to award +5%).
-     * Made protected to allow Mockery stubbing in tests.
+     * Decide whether the interest roll passes, awarding 5% more gold dust; protected as the random-roll test seam.
+     *
+     * @param int $interestDcThreshold
+     * @return bool
      */
     protected function passesInterest(int $interestDcThreshold): bool
     {
@@ -239,9 +279,12 @@ class DisenchantManyService
     }
 
     /**
-     * Build the per-item summary array for the response.
+     * Build the per-item summary for the response.
      *
-     * @return array{name:string,status:string,gold_dust:int}
+     * @param InventorySlot $slot
+     * @param bool $passed
+     * @param int $awarded
+     * @return array
      */
     private function buildItemSummary(InventorySlot $slot, bool $passed, int $awarded): array
     {
@@ -253,9 +296,13 @@ class DisenchantManyService
     }
 
     /**
-     * Persist final state and clean up processed slots.
+     * Delete the processed slots and save the character's capped gold dust.
      *
-     * @param array<int,int> $processedSlotIds
+     * @param Character $character
+     * @param array $processedSlotIds
+     * @param int $finalGoldDustTotal
+     * @param int $maxGoldDust
+     * @return void
      */
     private function finalize(
         Character $character,
@@ -273,7 +320,10 @@ class DisenchantManyService
     }
 
     /**
-     * Resolve the character's Disenchanting skill; returns an empty Skill if missing.
+     * Return the character's Disenchanting skill, or an empty skill when the character has none.
+     *
+     * @param Character $character
+     * @return Skill
      */
     private function getDisenchantingSkill(Character $character): Skill
     {
