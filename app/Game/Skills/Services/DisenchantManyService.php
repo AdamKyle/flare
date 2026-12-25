@@ -308,21 +308,15 @@ class DisenchantManyService
     }
 
     /**
-     * Return the character's Disenchanting skill, or an empty skill when the character has none.
+     * Return the character's Disenchanting skill.
      *
      * @param Character $character
      * @return Skill
      */
     private function getDisenchantingSkill(Character $character): Skill
     {
-        $skill = $character->skills->first(static function ($skillCandidate) {
+        return $character->skills->first(static function ($skillCandidate) {
             return $skillCandidate->type()->isDisenchanting();
         });
-
-        if ($skill instanceof Skill) {
-            return $skill;
-        }
-
-        return new Skill();
     }
 }
