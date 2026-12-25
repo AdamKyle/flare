@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 
 import { GameDataContext } from '../game-data-context';
 import GameDataProviderProps from './types/game-data-provider-props';
@@ -240,15 +240,7 @@ const GameDataProvider = (props: GameDataProviderProps) => {
     });
   };
 
-  const userIdForWire = useMemo(() => {
-    const userId = gameData?.character?.user_id;
-
-    if (!userId) {
-      return 0;
-    }
-
-    return userId;
-  }, [gameData?.character]);
+  const userIdForWire = gameData?.character?.user_id ?? 0;
 
   const {
     listening: monsterListening,

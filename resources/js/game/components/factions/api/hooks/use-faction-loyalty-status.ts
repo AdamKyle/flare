@@ -88,31 +88,28 @@ export const useFactionLoyaltyStatus = ({
     };
   }, [fetchInfo]);
 
-  const handleFactionLoyaltyUpdate = useCallback(
-    (event: FactionLoyaltyUpdateEventDefinition) => {
-      setInfo(event.factionLoyalty);
-      setError(null);
-      setLiveUpdateCount((currentCount) => currentCount + 1);
-    },
-    []
-  );
+  const handleFactionLoyaltyUpdate = (
+    event: FactionLoyaltyUpdateEventDefinition
+  ) => {
+    setInfo(event.factionLoyalty);
+    setError(null);
+    setLiveUpdateCount((currentCount) => currentCount + 1);
+  };
 
-  const applyWarningState = useCallback(
-    (warningState: FactionLoyaltyWarningStateDefinition) => {
-      updateCharacter({
-        faction_loyalty_warning_notices: warningState.warning_notices,
-      });
-    },
-    [updateCharacter]
-  );
+  const applyWarningState = (
+    warningState: FactionLoyaltyWarningStateDefinition
+  ) => {
+    updateCharacter({
+      faction_loyalty_warning_notices: warningState.warning_notices,
+    });
+  };
 
-  const handleWarningState = useCallback(
-    (warningState: FactionLoyaltyWarningStateDefinition) => {
-      applyWarningState(warningState);
-      setLiveUpdateCount((currentCount) => currentCount + 1);
-    },
-    [applyWarningState]
-  );
+  const handleWarningState = (
+    warningState: FactionLoyaltyWarningStateDefinition
+  ) => {
+    applyWarningState(warningState);
+    setLiveUpdateCount((currentCount) => currentCount + 1);
+  };
 
   useWebsocket<FactionLoyaltyUpdateEventDefinition>({
     url: FactionLoyaltyWebSocketChannels.UPDATE,
@@ -132,9 +129,9 @@ export const useFactionLoyaltyStatus = ({
     enabled: userId > 0,
   });
 
-  const refetch = useCallback(() => {
+  const refetch = () => {
     void fetchInfo();
-  }, [fetchInfo]);
+  };
 
   return {
     info,
