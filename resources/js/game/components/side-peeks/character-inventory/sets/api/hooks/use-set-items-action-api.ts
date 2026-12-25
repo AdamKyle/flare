@@ -7,7 +7,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import UseSetActionApiParams from './definitions/use-set-action-api-params';
 import UseSetItemsActionApiDefinition from './definitions/use-set-items-action-api-definition';
 import { SetItemAction } from '../../enums/set-item-action';
-import { resolveSetItemActionUrl } from '../../utils/resolve-set-item-action-url';
+import {
+  isSelectedSetItemAction,
+  resolveSetItemActionUrl,
+} from '../../utils/resolve-set-item-action-url';
 import SetActionResponseDefinition from '../definitions/set-action-response-definition';
 import SetItemsActionRequestDefinition from '../definitions/set-items-action-request-definition';
 import { resolveSetActionError } from '../utils/resolve-set-action-error';
@@ -46,10 +49,10 @@ export const useSetItemsActionApi = ({
       const controller = new AbortController();
       abortControllerRef.current = controller;
 
-      const request: SetItemsActionRequestDefinition = {
-        set_id: setId,
-        slot_ids: slotIds,
-      };
+      const sendsSlotIds = isSelectedSetItemAction(action);
+      const request: SetItemsActionRequestDefinition = sendsSlotIds
+        ? { set_id: setId, slot_ids: slotIds }
+        : { set_id: setId };
 
       setLoading(true);
       setError(null);

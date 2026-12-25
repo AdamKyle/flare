@@ -15,5 +15,29 @@ export const resolveSetItemActionUrl = (
       SetItemAction.DISENCHANT_SELECTED,
       () => CharacterInventoryApiUrls.CHARACTER_SET_DISENCHANT_SELECTED
     )
+    .with(
+      SetItemAction.DESTROY_SELECTED,
+      () => CharacterInventoryApiUrls.CHARACTER_SET_DESTROY_SELECTED
+    )
+    .with(
+      SetItemAction.SELL_ALL,
+      () => CharacterInventoryApiUrls.CHARACTER_SET_SELL_ALL
+    )
+    .with(
+      SetItemAction.DISENCHANT_ALL,
+      () => CharacterInventoryApiUrls.CHARACTER_SET_DISENCHANT_ALL
+    )
+    .with(
+      SetItemAction.DESTROY_ALL,
+      () => CharacterInventoryApiUrls.CHARACTER_SET_DESTROY_ALL
+    )
     .exhaustive();
+};
+
+export const isSelectedSetItemAction = (action: SetItemAction): boolean => {
+  return (
+    action === SetItemAction.SELL_SELECTED ||
+    action === SetItemAction.DISENCHANT_SELECTED ||
+    action === SetItemAction.DESTROY_SELECTED
+  );
 };
