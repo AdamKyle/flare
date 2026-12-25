@@ -15,13 +15,18 @@ class GemShopService
 {
     use ResponseBuilder;
 
-    private CharacterGemBagService $characterGemBagService;
+    /**
+     * @param CharacterGemBagService $characterGemBagService
+     */
+    public function __construct(private readonly CharacterGemBagService $characterGemBagService) {}
 
-    public function __construct(CharacterGemBagService $characterGemBagService)
-    {
-        $this->characterGemBagService = $characterGemBagService;
-    }
-
+    /**
+     * Sell one of the character's gem stacks for currencies.
+     *
+     * @param Character $character
+     * @param int $gemBagSlotId
+     * @return array
+     */
     public function sellGem(Character $character, int $gemBagSlotId): array
     {
         $gemBagSlot = $character->gemBag->gemSlots->find($gemBagSlotId);
@@ -32,84 +37,63 @@ class GemShopService
 
         $cost = $this->getCurrencyBack($gemBagSlot);
 
-        $newGoldDust = $cost['gold_dust'] + $character->gold_dust;
-        $newShards = $cost['shards'] + $character->shards;
-        $newCopperCoins = $cost['copper_coins'] + $character->copper_coins;
-
-        if ($newGoldDust >= CurrencyLimit::MAX_GOLD_DUST) {
-            $newGoldDust = CurrencyLimit::MAX_GOLD_DUST;
-        }
-
-        if ($newShards >= CurrencyLimit::MAX_SHARDS) {
-            $newShards = CurrencyLimit::MAX_SHARDS;
-        }
-
-        if ($newCopperCoins >= CurrencyLimit::MAX_COPPER) {
-            $newCopperCoins = CurrencyLimit::MAX_COPPER;
-        }
-
-        $character->update([
-            'gold_dust' => $newGoldDust,
-            'shards' => $newShards,
-            'copper_coins' => $newCopperCoins,
-        ]);
-
         $gemBagSlot->delete();
 
-        $character = $character->refresh();
-
-        event(new UpdateCharacterCurrenciesEvent($character));
-        event(new UpdateCharacterInventoryCountEvent($character));
+        $character = $this->addCappedCurrencies($character, $cost);
 
         $message = 'You sold the gem for: '.number_format($cost['gold_dust']).' Gold Dust, '.
             number_format($cost['shards']).' Shards and '.number_format($cost['copper_coins']).' Copper Coins.';
 
         return $this->successResult([
-            'gems' => $this->characterGemBagService->getGems($character->refresh()),
+            'gems' => $this->characterGemBagService->getGems($character),
             'message' => $message,
         ]);
     }
 
+    /**
+     * Sell every gem stack in the character's Gem Bag for currencies.
+     *
+     * @param Character $character
+     * @return array
+     */
     public function sellAllGems(Character $character): array
     {
-
-        $newGoldDust = 0;
-        $newShards = 0;
-        $newCopperCoins = 0;
+        $earned = ['gold_dust' => 0, 'shards' => 0, 'copper_coins' => 0];
 
         foreach ($character->gemBag->gemSlots as $slot) {
             $cost = $this->getCurrencyBack($slot);
 
-            $newGoldDust += $cost['gold_dust'];
-            $newShards += $cost['shards'];
-            $newCopperCoins += $cost['copper_coins'];
+            $earned['gold_dust'] += $cost['gold_dust'];
+            $earned['shards'] += $cost['shards'];
+            $earned['copper_coins'] += $cost['copper_coins'];
 
             $slot->delete();
         }
 
-        $message = 'You sold the gems for: '.number_format($newGoldDust).' Gold Dust, '.
-            number_format($newShards).' Shards and '.number_format($newCopperCoins).' Copper Coins.';
+        $character = $this->addCappedCurrencies($character, $earned);
 
-        $newGoldDust += $character->gold_dust;
-        $newShards += $character->shards;
-        $newCopperCoins += $character->copper_coins;
+        $message = 'You sold the gems for: '.number_format($earned['gold_dust']).' Gold Dust, '.
+            number_format($earned['shards']).' Shards and '.number_format($earned['copper_coins']).' Copper Coins.';
 
-        if ($newGoldDust >= CurrencyLimit::MAX_GOLD_DUST) {
-            $newGoldDust = CurrencyLimit::MAX_GOLD_DUST;
-        }
+        return $this->successResult([
+            'gems' => $this->characterGemBagService->getGems($character),
+            'message' => $message,
+        ]);
+    }
 
-        if ($newShards >= CurrencyLimit::MAX_SHARDS) {
-            $newShards = CurrencyLimit::MAX_SHARDS;
-        }
-
-        if ($newCopperCoins >= CurrencyLimit::MAX_COPPER) {
-            $newCopperCoins = CurrencyLimit::MAX_COPPER;
-        }
-
+    /**
+     * Add the earned currencies to the character, capped at each currency limit, and send the updates.
+     *
+     * @param Character $character
+     * @param array $earned
+     * @return Character
+     */
+    private function addCappedCurrencies(Character $character, array $earned): Character
+    {
         $character->update([
-            'gold_dust' => $newGoldDust,
-            'shards' => $newShards,
-            'copper_coins' => $newCopperCoins,
+            'gold_dust' => min($earned['gold_dust'] + $character->gold_dust, CurrencyLimit::MAX_GOLD_DUST),
+            'shards' => min($earned['shards'] + $character->shards, CurrencyLimit::MAX_SHARDS),
+            'copper_coins' => min($earned['copper_coins'] + $character->copper_coins, CurrencyLimit::MAX_COPPER),
         ]);
 
         $character = $character->refresh();
@@ -117,13 +101,16 @@ class GemShopService
         event(new UpdateCharacterCurrenciesEvent($character));
         event(new UpdateCharacterInventoryCountEvent($character));
 
-        return $this->successResult([
-            'gems' => $this->characterGemBagService->getGems($character->refresh()),
-            'message' => $message,
-        ]);
+        return $character;
     }
 
-    protected function getCurrencyBack(GemBagSlot $gemBagSlot): array
+    /**
+     * Return the currencies a gem stack sells for.
+     *
+     * @param GemBagSlot $gemBagSlot
+     * @return array
+     */
+    private function getCurrencyBack(GemBagSlot $gemBagSlot): array
     {
         $cost = (new GemTierValue($gemBagSlot->gem->tier))->maxForTier()['cost'];
 
