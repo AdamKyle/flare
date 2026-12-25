@@ -488,6 +488,29 @@ class InventorySetServiceTest extends TestCase
         $this->assertTrue($this->inventorySetService->isSetEquippable($set->fresh()));
     }
 
+    public function test_is_set_equippable_returns_false_when_more_than_one_unique_item_via_suffix(): void
+    {
+        $character = $this->character->getCharacter();
+        $set = $this->createInventorySet(['character_id' => $character->id]);
+        $suffix = $this->createItemAffix(['randomly_generated' => true]);
+        $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $this->createItem(['type' => 'ring', 'item_suffix_id' => $suffix->id])->id]);
+        $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $this->createItem(['type' => 'ring', 'item_suffix_id' => $suffix->id])->id]);
+
+        $this->assertFalse($this->inventorySetService->isSetEquippable($set->fresh()));
+    }
+
+    public function test_is_set_equippable_returns_true_for_items_with_affixes_that_are_not_randomly_generated(): void
+    {
+        $character = $this->character->getCharacter();
+        $set = $this->createInventorySet(['character_id' => $character->id]);
+        $prefix = $this->createItemAffix(['randomly_generated' => false]);
+        $suffix = $this->createItemAffix(['randomly_generated' => false]);
+        $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $this->createItem(['type' => 'ring', 'item_prefix_id' => $prefix->id, 'item_suffix_id' => $suffix->id])->id]);
+        $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $this->createItem(['type' => 'ring', 'item_prefix_id' => $prefix->id, 'item_suffix_id' => $suffix->id])->id]);
+
+        $this->assertTrue($this->inventorySetService->isSetEquippable($set->fresh()));
+    }
+
     public function test_is_set_equippable_returns_false_when_more_than_one_artifact(): void
     {
         $character = $this->character->getCharacter();
