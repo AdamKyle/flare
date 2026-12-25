@@ -176,6 +176,32 @@ class MultiInventoryActionInventoryServiceTest extends TestCase
         $this->assertSame(0, $set->refresh()->slots()->count());
     }
 
+    public function test_equip_many_items_returns_the_refusal_when_a_second_unique_is_selected(): void
+    {
+        $equippedUnique = $this->createItem([
+            'type' => 'helmet',
+            'item_prefix_id' => $this->createItemAffix(['randomly_generated' => true])->id,
+        ]);
+        $selectedUnique = $this->createItem([
+            'type' => 'body',
+            'item_prefix_id' => $this->createItemAffix(['randomly_generated' => true])->id,
+        ]);
+        $character = (new CharacterFactory)
+            ->createBaseCharacter()
+            ->givePlayerLocation()
+            ->inventoryManagement()
+            ->giveItem($equippedUnique, true, 'helmet')
+            ->giveItem($selectedUnique)
+            ->getCharacter();
+        $slotId = $character->inventory->slots()->where('item_id', $selectedUnique->id)->first()->id;
+
+        $result = $this->multiInventoryActionService->equipManyItems($character, [$slotId]);
+
+        $this->assertSame(422, $result['status']);
+        $this->assertSame('Cannot equip another unique.', $result['message']);
+        $this->assertFalse($character->inventory->slots()->where('id', $slotId)->first()->equipped);
+    }
+
     public function test_equip_many_items_equips_matching_items(): void
     {
         $item = $this->createItem(['type' => 'body']);

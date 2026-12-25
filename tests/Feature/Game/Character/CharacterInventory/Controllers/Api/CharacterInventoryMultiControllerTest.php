@@ -36,17 +36,20 @@ class CharacterInventoryMultiControllerTest extends TestCase
     public function test_equip_selected_equips_matching_items(): void
     {
         $item = $this->createItem(['type' => 'body']);
-        $character = $this->character->inventoryManagement()->giveItem($item)->getCharacter();
+        $otherItem = $this->createItem(['type' => 'helmet']);
+        $character = $this->character->inventoryManagement()->giveItem($item)->giveItem($otherItem)->getCharacter();
         $slotId = $character->inventory->slots()->where('item_id', $item->id)->first()->id;
+        $otherSlotId = $character->inventory->slots()->where('item_id', $otherItem->id)->first()->id;
 
         $response = $this->actingAs($character->user)
             ->postJson('/api/character/'.$character->id.'/inventory/equip-selected', [
                 'mode' => 'include',
-                'slot_ids' => [$slotId],
+                'ids' => [$slotId],
             ]);
 
         $response->assertOk();
         $this->assertTrue($character->inventory->slots()->where('id', $slotId)->first()->equipped);
+        $this->assertFalse($character->inventory->slots()->where('id', $otherSlotId)->first()->equipped);
     }
 
     public function test_equip_selected_is_blocked_by_faction_loyalty_automation(): void
