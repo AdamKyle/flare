@@ -78,14 +78,6 @@ const UsableItems = ({
     legal_use_count: detailLegalUseCount,
   });
 
-  useEffect(() => {
-    if (!initial_filter) {
-      return;
-    }
-
-    setFilters({ [initial_filter]: true });
-  }, [initial_filter, setFilters]);
-
   const handleUseSuccess = useCallback(
     (source: UsableItemUseSource | null): void => {
       setRefresh((previousValue) => !previousValue);
@@ -99,14 +91,9 @@ const UsableItems = ({
     [setRefresh, resetQuantity]
   );
 
-  const handleGemScrollActivated = (source: UsableItemUseSource): void => {
+  const handleCurrencyCacheUsed = (): void => {
     setRefresh((previousValue) => !previousValue);
-
-    if (source === UsableItemUseSource.DETAIL) {
-      setItemToView(null);
-    }
-
-    resetQuantity();
+    setItemToView(null);
   };
 
   const {
@@ -122,11 +109,6 @@ const UsableItems = ({
     on_success: handleUseSuccess,
   });
 
-  const handleCurrencyCacheUsed = (): void => {
-    setRefresh((previousValue) => !previousValue);
-    setItemToView(null);
-  };
-
   const {
     usingSlotId: usingCacheSlotId,
     error: cacheError,
@@ -137,24 +119,24 @@ const UsableItems = ({
     onSuccess: handleCurrencyCacheUsed,
   });
 
-  useEffect(() => {
-    if (!initial_item) {
-      return;
-    }
-
-    setItemToView(initial_item);
-  }, [initial_item]);
-
   const debouncedSetSearchText = useMemo(
     () => debounce((value: string) => setSearchText(value), 300),
     [setSearchText]
   );
 
-  useEffect(() => {
-    return () => {
-      debouncedSetSearchText.cancel();
-    };
-  }, [debouncedSetSearchText]);
+  const { handleScroll: handleInventoryScroll } = useInfiniteScroll({
+    on_end_reached: onEndReached,
+  });
+
+  const handleGemScrollActivated = (source: UsableItemUseSource): void => {
+    setRefresh((previousValue) => !previousValue);
+
+    if (source === UsableItemUseSource.DETAIL) {
+      setItemToView(null);
+    }
+
+    resetQuantity();
+  };
 
   const handleSearch = (value: string) => {
     debouncedSetSearchText(value.trim());
@@ -175,9 +157,23 @@ const UsableItems = ({
     resetQuantity();
   };
 
-  const { handleScroll: handleInventoryScroll } = useInfiniteScroll({
-    on_end_reached: onEndReached,
-  });
+  const handleAlchemyItemsDestroyed = (successMessage: string): void => {
+    setDestroyMessage(successMessage);
+    setItemToView(null);
+    setRefresh((previousValue) => !previousValue);
+  };
+
+  const handleCloseDestroyMessage = (): void => {
+    setDestroyMessage(null);
+  };
+
+  const handleUseCurrencyCache = (slotId: number): void => {
+    void submitCurrencyCacheUse(slotId);
+  };
+
+  const handleDetailGemScrollActivated = (): void => {
+    handleGemScrollActivated(UsableItemUseSource.DETAIL);
+  };
 
   const detailOptions: SidePeekOptionDefinition[] = useMemo(
     () =>
@@ -212,6 +208,28 @@ const UsableItems = ({
 
   useSidePeekOptions(detailOptions);
 
+  useEffect(() => {
+    if (!initial_filter) {
+      return;
+    }
+
+    setFilters({ [initial_filter]: true });
+  }, [initial_filter, setFilters]);
+
+  useEffect(() => {
+    if (!initial_item) {
+      return;
+    }
+
+    setItemToView(initial_item);
+  }, [initial_item]);
+
+  useEffect(() => {
+    return () => {
+      debouncedSetSearchText.cancel();
+    };
+  }, [debouncedSetSearchText]);
+
   if (error) {
     return (
       <div className={'p-4'}>
@@ -227,16 +245,6 @@ const UsableItems = ({
       </div>
     );
   }
-
-  const handleAlchemyItemsDestroyed = (successMessage: string): void => {
-    setDestroyMessage(successMessage);
-    setItemToView(null);
-    setRefresh((previousValue) => !previousValue);
-  };
-
-  const handleCloseDestroyMessage = (): void => {
-    setDestroyMessage(null);
-  };
 
   const renderDestroyMessage = () => {
     if (destroyMessage === null) {
@@ -267,14 +275,6 @@ const UsableItems = ({
         on_destroyed={handleAlchemyItemsDestroyed}
       />
     );
-  };
-
-  const handleUseCurrencyCache = (slotId: number): void => {
-    void submitCurrencyCacheUse(slotId);
-  };
-
-  const handleDetailGemScrollActivated = (): void => {
-    handleGemScrollActivated(UsableItemUseSource.DETAIL);
   };
 
   const renderUsableItemView = () => {
