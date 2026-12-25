@@ -82,10 +82,15 @@ class MultiInventoryActionSetServiceTest extends TestCase
         Event::fake([UpdateBaseCharacterInformation::class]);
 
         $item = $this->createItem(['cost' => 100]);
-        $character = $this->character;
+        $character = (new CharacterFactory)
+            ->createBaseCharacter()
+            ->inventorySetManagement()
+            ->createInventorySets()
+            ->putItemInSet($item, 0)
+            ->getCharacter();
         $startingGold = $character->gold;
-        $set = $this->createInventorySet(['character_id' => $character->id]);
-        $slot = $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $item->id]);
+        $set = $character->inventorySets()->first();
+        $slot = $set->slots()->first();
 
         $this->multiInventoryActionService->sellManySetSlots($character, $set, [$slot->id]);
 

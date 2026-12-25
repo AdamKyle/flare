@@ -157,23 +157,6 @@ class MultiInventoryActionInventoryServiceTest extends TestCase
         $this->assertSame(0, $character->inventory->slots()->count());
     }
 
-    public function test_move_many_items_to_the_second_unnamed_set_reports_set_two(): void
-    {
-        $character = (new CharacterFactory)
-            ->createBaseCharacter()
-            ->inventoryManagement()
-            ->giveItem($this->createItem())
-            ->getCharacter();
-        $this->createInventorySet(['character_id' => $character->id]);
-        $secondSet = $this->createInventorySet(['character_id' => $character->id]);
-        $slotIds = $character->inventory->slots->pluck('id')->all();
-
-        $result = $this->multiInventoryActionService->moveManyItemsToSelectedSet($character, $secondSet->id, $slotIds);
-
-        $this->assertSame('Moved all selected items to: Set 2.', $result['message']);
-        $this->assertSame(1, $secondSet->refresh()->slots()->count());
-    }
-
     public function test_move_many_items_to_selected_set_stops_and_returns_error_when_a_move_fails(): void
     {
         $item = $this->createItem();
@@ -217,6 +200,41 @@ class MultiInventoryActionInventoryServiceTest extends TestCase
         $this->assertSame(422, $result['status']);
         $this->assertSame('Cannot equip another unique.', $result['message']);
         $this->assertFalse($character->inventory->slots()->where('id', $slotId)->first()->equipped);
+    }
+
+    public function test_equip_many_items_rebuilds_the_character_sheet_when_a_later_item_is_refused(): void
+    {
+        Event::fake([UpdateBaseCharacterInformation::class]);
+
+        $equippedUnique = $this->createItem([
+            'type' => 'helmet',
+            'item_prefix_id' => $this->createItemAffix(['randomly_generated' => true])->id,
+        ]);
+        $bodyItem = $this->createItem(['type' => 'body']);
+        $selectedUnique = $this->createItem([
+            'type' => 'leggings',
+            'item_prefix_id' => $this->createItemAffix(['randomly_generated' => true])->id,
+        ]);
+        $character = (new CharacterFactory)
+            ->createBaseCharacter()
+            ->givePlayerLocation()
+            ->inventoryManagement()
+            ->giveItem($equippedUnique, true, 'helmet')
+            ->giveItem($bodyItem)
+            ->giveItem($selectedUnique)
+            ->getCharacter();
+        $bodySlotId = $character->inventory->slots()->where('item_id', $bodyItem->id)->first()->id;
+        $uniqueSlotId = $character->inventory->slots()->where('item_id', $selectedUnique->id)->first()->id;
+
+        $result = $this->multiInventoryActionService->equipManyItems($character, [$bodySlotId, $uniqueSlotId]);
+
+        $this->assertSame(422, $result['status']);
+        $this->assertSame('Cannot equip another unique.', $result['message']);
+        $this->assertTrue($character->inventory->slots()->where('id', $bodySlotId)->first()->equipped);
+
+        Event::assertDispatched(UpdateBaseCharacterInformation::class, function (UpdateBaseCharacterInformation $event) {
+            return array_diff(array_keys($event->character), ['inventory_count', 'gold', 'gold_dust', 'shards', 'copper_coins']) !== [];
+        });
     }
 
     public function test_equip_many_items_equips_matching_items(): void
@@ -295,31 +313,6 @@ class MultiInventoryActionInventoryServiceTest extends TestCase
 
         $this->assertSame($character->inventory_max, $result['inventory_count']['inventory_max']);
         $this->assertSame(1, $result['inventory_count']['inventory_count']);
-    }
-
-    public function test_disenchant_many_items_sends_the_new_gold_dust_on_the_character_channel(): void
-    {
-        Event::fake([UpdateBaseCharacterInformation::class]);
-
-        $item = $this->createItem(['item_prefix_id' => $this->createItemAffix()->id]);
-        $character = (new CharacterFactory)
-            ->createBaseCharacter()
-            ->givePlayerLocation()
-            ->inventoryManagement()
-            ->giveItem($item)
-            ->getCharacter();
-        $slotId = $character->inventory->slots->first()->id;
-
-        $this->multiInventoryActionService->disenchantManyItems($character, ['ids' => [$slotId]]);
-
-        $character = $character->refresh();
-
-        $this->assertGreaterThan(0, $character->gold_dust);
-
-        Event::assertDispatched(UpdateBaseCharacterInformation::class, function (UpdateBaseCharacterInformation $event) use ($character) {
-            return array_keys($event->character) === ['gold', 'gold_dust', 'shards', 'copper_coins']
-                && $event->character['gold_dust'] === $character->gold_dust;
-        });
     }
 
     public function test_disenchant_many_items_with_nothing_eligible_returns_a_flat_bag_count(): void

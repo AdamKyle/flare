@@ -33,15 +33,14 @@ class UpdateCharacterCurrenciesListenerTest extends TestCase
     {
         Event::fake([UpdateBaseCharacterInformation::class]);
 
-        $character = $this->character->getCharacter();
-        $character->update([
+        $character = $this->character->updateCharacter([
             'gold' => 1000,
             'gold_dust' => 200,
             'shards' => 30,
             'copper_coins' => 4,
-        ]);
+        ])->getCharacter();
 
-        event(new UpdateCharacterCurrenciesEvent($character->refresh()));
+        event(new UpdateCharacterCurrenciesEvent($character));
 
         Event::assertDispatched(UpdateBaseCharacterInformation::class, function (UpdateBaseCharacterInformation $event) {
             return $event->character === [

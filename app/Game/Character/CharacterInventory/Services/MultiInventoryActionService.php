@@ -87,14 +87,12 @@ class MultiInventoryActionService
                 $this->equipItem($character, $toEquipItem);
             }
         } catch (EquipItemException $exception) {
+            $this->rebuildEquippedCharacter($character);
+
             return $this->errorResult($exception->getMessage());
         }
 
-        $character = $character->refresh();
-
-        CharacterAttackTypesCacheBuilder::dispatch($character);
-
-        event(new UpdateCharacterInventoryCountEvent($character));
+        $character = $this->rebuildEquippedCharacter($character);
 
         $characterInventoryService = $this->characterInventoryService->setCharacter($character);
 
@@ -392,5 +390,22 @@ class MultiInventoryActionService
         $this->equipItemService->setRequest($equipParams)
             ->setCharacter($character)
             ->replaceItem();
+    }
+
+    /**
+     * Rebuild the attack data and send the bag count for a character whose equipped gear changed.
+     *
+     * @param Character $character
+     * @return Character
+     */
+    private function rebuildEquippedCharacter(Character $character): Character
+    {
+        $character = $character->refresh();
+
+        CharacterAttackTypesCacheBuilder::dispatch($character);
+
+        event(new UpdateCharacterInventoryCountEvent($character));
+
+        return $character;
     }
 }

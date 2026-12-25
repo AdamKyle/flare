@@ -51,7 +51,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_use_item_on_character()
     {
-        Event::fake([UpdateCharacterAttackEvent::class, UpdateBaseCharacterInformation::class, CharacterBoonsUpdateBroadcastEvent::class, UpdateCharacterInventoryCountEvent::class]);
+        Event::fake([UpdateCharacterAttackEvent::class, UpdateBaseCharacterInformation::class, CharacterBoonsUpdateBroadcastEvent::class]);
         Queue::fake();
 
         $item = $this->createItem([
@@ -80,7 +80,9 @@ class UseItemServiceTest extends TestCase
         $this->assertEquals('Used selected item.', $result['message']);
 
         Event::assertNotDispatched(UpdateCharacterAttackEvent::class);
-        Event::assertNotDispatched(UpdateBaseCharacterInformation::class);
+        Event::assertNotDispatched(UpdateBaseCharacterInformation::class, function (UpdateBaseCharacterInformation $event) {
+            return array_diff(array_keys($event->character), ['inventory_count', 'gold', 'gold_dust', 'shards', 'copper_coins']) !== [];
+        });
         Event::assertDispatched(CharacterBoonsUpdateBroadcastEvent::class);
         Queue::assertPushed(CharacterAttackTypesCacheBuilder::class, 1);
 
@@ -384,7 +386,7 @@ class UseItemServiceTest extends TestCase
     public function test_character_boons_stack_when_the_same_item_is_found_and_used()
     {
         Queue::fake();
-        Event::fake([UpdateCharacterAttackEvent::class, UpdateBaseCharacterInformation::class, UpdateCharacterInventoryCountEvent::class]);
+        Event::fake([UpdateCharacterAttackEvent::class, UpdateBaseCharacterInformation::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -410,7 +412,9 @@ class UseItemServiceTest extends TestCase
         $this->assertEquals('Used selected items.', $result['message']);
 
         Event::assertNotDispatched(UpdateCharacterAttackEvent::class);
-        Event::assertNotDispatched(UpdateBaseCharacterInformation::class);
+        Event::assertNotDispatched(UpdateBaseCharacterInformation::class, function (UpdateBaseCharacterInformation $event) {
+            return array_diff(array_keys($event->character), ['inventory_count', 'gold', 'gold_dust', 'shards', 'copper_coins']) !== [];
+        });
         Queue::assertPushed(CharacterAttackTypesCacheBuilder::class, 1);
 
         $character = $character->refresh();

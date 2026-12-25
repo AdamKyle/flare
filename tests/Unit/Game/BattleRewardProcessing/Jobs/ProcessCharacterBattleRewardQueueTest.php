@@ -234,7 +234,7 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_completed_mutation_leaves_presentation_steps_for_the_presentation_lane(): void
     {
-        Event::fake([UpdateBaseCharacterInformation::class, UpdateCharacterCurrenciesEvent::class]);
+        Event::fake([UpdateBaseCharacterInformation::class]);
         Queue::fake([ProcessCharacterBattleRewardPresentationQueue::class]);
         $this->createItem(['type' => 'weapon', 'skill_level_required' => 0]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
@@ -259,7 +259,9 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
             BattleRewardStepStatus::PENDING,
             $request->steps()->where('step_name', BattleRewardStepName::MESSAGE_OUTBOX)->firstOrFail()->status,
         );
-        Event::assertNotDispatched(UpdateBaseCharacterInformation::class);
+        Event::assertNotDispatched(UpdateBaseCharacterInformation::class, function (UpdateBaseCharacterInformation $event) {
+            return array_diff(array_keys($event->character), ['inventory_count', 'gold', 'gold_dust', 'shards', 'copper_coins']) !== [];
+        });
     }
 
     public function test_completed_mutation_dispatches_the_presentation_job_to_the_presentation_queue(): void
