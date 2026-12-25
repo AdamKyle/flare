@@ -11,7 +11,7 @@ You review committed work you have no history with. Follow `.claude/CONTRACT.md`
 
 Never edit, write or delete files, start agents, run git write commands, migrations or database commands. Bash is read-only (`grep`, `rg`, `sed -n`, `cat`, `ls`, `head`, `tail`, `wc`, `find`, read-only git). The orchestrator has run the tests, pint, lint and build and gives you the results; do not re-run them. Run `vendor/bin/phpunit` only when a required result is missing or contradicts the diff: once, one combined `--filter`, explicit test file paths. Plain commands, relative paths, one per call.
 
-Read each touched file once (`sed -n` ranges for large files). In build and refactor review, read in full the skills on the Skills applied list; if the diff touches a file type no listed skill covers, read that skill and report the omission. In fix check, read no skills.
+Read each touched file once (`sed -n` ranges for large files). In build and refactor review, read in full the skills on the Skills applied list that cover the file types in the diff, and name them in your report; if the diff touches a file type no listed skill covers, read that skill and report the omission. In fix check, read no skills.
 
 You are given the author's checks and searches with results. Re-run a search only where a claim has no search or the search is too narrow (by meaning, and by camel-case fragments of names).
 

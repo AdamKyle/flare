@@ -55,7 +55,11 @@ Keep the plan light: it goes on Notion in full, the same text as the working-fol
 - Back end is `red` then `green`, pair by pair. A `red` touches only tests; a `green` touches no tests.
 - Bug: the first `red` replicates every symptom through the production path.
 - Refactor with no behavior change: a `pin` first (or name the existing tests that pin it).
-- A method with no direct test whose logic a commit rewrites gets a `pin` first.
+- A method with no direct test whose logic a commit rewrites gets a `pin` first. Before planning a pin, check the code can run: search for every dispatch of the event, call of the method or route to it. Code nothing reaches is a removal candidate, not a pin.
+- Before calling a broadcast, query or method a duplicate, compare what each sends or returns (the transformer keys, the columns). Different payloads are not duplicates.
+- Before changing a method's visibility, check it is not the protected random-number seam a test needs (`phpunit-mocking` exception 2).
+- Before calling a line uncoverable, check whether a fixed-state fixture (a max-level skill, a full inventory, a set flag) reaches it.
+- When a handler is added beside an existing one for the same state (for example a delete next to an add that sets a flag), plan what the new one does to that state.
 - An existing test the change will break is retargeted first in a test-only `pin` or `refactor`.
 - Throwaway commands: one production commit that also registers the command. A `DevelopmentCommands` commit carries a run check: the throwaway character, the exact call, the expected output, the database change (table, column, before and after), and the refusal case (a non-`@test.com` character).
 - Front end: `ui` commits proven by `yarn lint`, `yarn type-check`, `yarn unused-files-check`, `yarn build`. A guest page names its bootstrap import and the logged-out render proof.
@@ -76,7 +80,9 @@ Separate from the commits (CONTRACT section 8a). From the entry's clean-up candi
 - **Skill fixes:** each break of a skill rule, quoting the rule with skill and line. These are always built, first, with no approval. Run the mechanical checks with `rg` so the reviewer does not have to find them: docblocks, `while (true)`, `protected` without reason, blanket `Event::fake()` or `Queue::fake()`, mocks of internal classes, dead assertions; for every public method of a swept class, `rg -n -- "->name\(|::name\("` to find methods nothing calls; near-duplicate methods (same body shape under different names); string literals that match an existing enum's values; and when a claim rests on an enum or constant, open its cases.
 - **Refactorings:** everything else, grouped so the user can say yes or no per group. A large group may become its own entry.
 
-A skill fix that needs a ruling per test (for example a test that mocks a forced failure) is listed on its own, with the safe default: keep it.
+A forced-failure test is deleted as a skill fix (CONTRACT section 8a), not kept. A skill fix's own added lines do not widen the sweep of its file.
+
+Lay out the skill fixes and refactoring groups as commits, like the main ones: id, marker, files, tests to run, estimated lines, subject.
 
 Nothing else is cleaned up during the build.
 

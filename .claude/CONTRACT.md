@@ -23,7 +23,7 @@ Rules every harness skill and agent follows: `investigate-and-report`, `plan-com
 - Before the work branch exists (an investigation), use `~/.claude/harness/<entry-slug>/` and keep using it for that entry.
 - Working files live only in `~/.claude/harness/<work-branch>/`: a copy of the plan, the progress file, mockups, screenshots and scratch notes. `play-test` uses `~/.claude/play-test/<date>/`.
 - Nothing about Claude, plans, progress or reviews is ever written into the repository, including git-ignored folders.
-- Every run starts by cleaning up: `git branch --merged master` and `git branch --merged 2.0-phoniex`, then delete `~/.claude/harness/<branch>/` for each merged branch. An entry-slug folder counts as merged once its entry's Work branch is merged. Never delete the folder of `master`, `2.0-phoniex` or the checked-out branch, and never delete a `harness-notes.md` (the main session compares runs with it; it deletes those itself). This delete needs no further permission.
+- Every run starts by cleaning up: `git branch --merged master` and `git branch --merged 2.0-phoniex`, then delete `~/.claude/harness/<branch>/` for each merged branch. An entry-slug folder counts as merged once its entry's Work branch is merged. Never delete the folder of `master`, `2.0-phoniex` or the checked-out branch, and never delete a `harness-notes.md` (the main session compares runs with it; it deletes those itself). A folder left holding only `harness-notes.md` stays. This delete needs no further permission.
 - Notion is the source of truth. The working folder is a copy for speed and resuming.
 
 ## 4. Entries and items
@@ -45,12 +45,14 @@ Each stage is reviewed once. The package given to a reviewer must already be rig
 There is no second round at any stage. A finding still open after the check-off goes in the report for the user.
 
 What each agent reads, to keep cost down without losing checks:
-- **Reviewers** read the skills on the Skills applied list, plus any skill that covers a file type no listed skill covers (say which). They get the author's checks and searches with results; they re-run those searches and add their own only where a claim has no search or a search is too narrow (by meaning, and by camel-case fragments of names).
+- **Reviewers** read the skills on the Skills applied list that cover the file types in front of them (the plan reviewer: the files the plan's commits touch; build reviewers: the files in the diff), plus any skill that covers a file type no listed skill covers (say which). A reviewer's report names each skill it read in full; a partial read is said as partial. They get the author's checks and searches with results; they re-run those searches and add their own only where a claim has no search or a search is too narrow (by meaning, and by camel-case fragments of names).
 - **No fixer agents.** The author already has the skills and files loaded, so the author applies every finding, verifying each against the real code first, then runs the checks the fixes can affect. The fresh-eyes check stays: the fix check.
 - **Fix checks** read no skills. They check each finding against the fix diff.
 - A `decision` finding's safe default is always: keep current behavior, delete nothing. Code or a test that breaks a skill rule is never a decision: it is a `fix`.
 - A ruling the user already took (on the entry, in the plan, or relayed to the session) is passed to every reviewer as "ruled out" and is never raised again.
-- **Plan reviewer on a small plan** (3 commits or fewer, about 150 lines or fewer): verify the claims a commit depends on and the planner's searches; skip re-verifying background claims no commit uses.
+- **Plan reviewer, every plan:** verify the claims a commit depends on and the planner's searches; skip re-verifying background claims no commit uses.
+- **One session per job.** The main session runs investigate, plan, build and review for one entry in one session, so the skills are read once. A fresh session is started only when the old one is near its context limit.
+- **A fix that is only a command run** (a gate the author had not reported, with no file change) needs no fix commit and no fix check; the report gives the command and its result.
 - **Scope change after the build review:** the new commits get their own build review; earlier commits are not reviewed again.
 - **Delegated approval:** the main session may pass on the user's approval, quoting the user's words. That counts as the user's own yes.
 
@@ -67,13 +69,14 @@ Read these in full for the work in hand, plus every skill they point to. Read th
 | Any test added or changed | `phpunit-testing`, `phpunit-mocking`, `phpunit-fixture-construction`, `phpunit-business-behavior-testing`, `phpunit-database-isolation` |
 | Tests removed | add `phpunit-suite-reduction` |
 | Tests only lose lines (a removed assertion, key or test, nothing added) | only `phpunit-testing` and `phpunit-suite-reduction` |
-| Any front-end change (core) | `front-end-conventions`, `front-end-project-layout-and-command-rules`, `front-end-components-and-rendering`, `front-end-styling-colors-and-tailwind`, `front-end-accessibility-and-screen-readers`, `front-end-quality-gates-and-review-checklist` |
-| Front end, only when the work touches it | API calls: `front-end-api-hooks-and-data-flow`. Character data or websockets: `front-end-game-data-and-websockets`. Screens or side peeks: `front-end-screen-manager-and-side-peeks`. Forms: `front-end-forms-validation-and-errors`. `resources/js/ui`: `front-end-shared-ui-components`. New folders or files: `front-end-feature-layout`. Types and definitions: `front-end-type-safety-and-derived-values`. Hooks and utils: `front-end-utility-hooks-and-pure-utils`. Layout and breakpoints: `front-end-mobile-first-responsive-layout`. Loading and motion: `front-end-performance-motion-and-loading`. Icons and markdown: `front-end-icons-markdown-and-rich-content`. Admin: `front-end-admin-features`. Providers: `front-end-architecture-and-providers`. Shared game data views: `front-end-factual-presentation-and-context-adapters`. Comments: `front-end-comments-and-documentation`. |
+| Any front-end change (core) | `front-end-conventions`, `front-end-project-layout-and-command-rules`, `front-end-components-and-rendering`, `front-end-quality-gates-and-review-checklist` |
+| Front-end change a player can see (markup, classes, text) | add `front-end-styling-colors-and-tailwind`, `front-end-accessibility-and-screen-readers` |
+| Front end, only when the work touches it | API calls: `front-end-api-hooks-and-data-flow`. Character data or websockets: `front-end-game-data-and-websockets`. Screens or side peeks: `front-end-screen-manager-and-side-peeks`. Forms: `front-end-forms-validation-and-errors`. `resources/js/ui`: `front-end-shared-ui-components`. Any new file or folder: `front-end-feature-layout`. Types and definitions: `front-end-type-safety-and-derived-values`. Hooks and utils: `front-end-utility-hooks-and-pure-utils`. Layout and breakpoints: `front-end-mobile-first-responsive-layout`. Loading and motion: `front-end-performance-motion-and-loading`. Icons and markdown: `front-end-icons-markdown-and-rich-content`. Admin: `front-end-admin-features`. Providers, including `GameDataProvider`: `front-end-architecture-and-providers`. Shared game data views: `front-end-factual-presentation-and-context-adapters`. Comments: `front-end-comments-and-documentation`. |
 
 Who reads what:
 - **Investigation** reads only what decides where the code goes and how data flows (for front end: conventions, project layout, and the "only when touched" skills for the areas involved). Work that exists only if a ruling goes one way is left to the planner.
 - **Planner and builder** read the full rows for the work.
-- A skill on the list that points to another skill: read that one too, and add it to Skills applied.
+- A skill on the list that points to another skill: read that one too, and add it to Skills applied. Not for a row that says "only": that row is the whole list.
 - Moving code counts as touching it: code moved into or out of a hook, form, event call or API call pulls that area's skill.
 
 ## 6. Commits
@@ -90,7 +93,7 @@ Who reads what:
 ## 7. Tests and checks
 
 - Back end is tests first: `red` then `green`. A bug's first `red` replicates each symptom through the production path.
-- Coverage is measured with PCOV, aiming at 100% of the classes the work targets: `vendor/bin/phpunit --coverage-text --coverage-clover ~/.claude/harness/<work-branch>/clover.xml --filter '<tests>' <test files>`, then read the uncovered lines for the target classes from `clover.xml` with `rg`, not from the text output (it lists every class and no line numbers).
+- Coverage is measured with PCOV, aiming at 100% of the classes the work targets: `vendor/bin/phpunit --coverage-text --coverage-clover ~/.claude/harness/<work-branch>/clover.xml --filter '<tests>' <test files>`, then read the uncovered lines for the target classes from `clover.xml`, not from the text output (it lists every class and no line numbers): `rg -n "file name=.*<Class>\.php" clover.xml` for the block's line, then `sed -n` on that block only. Pick the tests by what actually runs the class (coverage), not by test file names.
 - Run only the tests that cover touched code, never the whole suite and never a directory. When nothing covers the touched code, run nothing. The final report says the full suite was not run.
 - Each test file runs once per commit, all files in one command. A later edit re-runs only the files that test what it changed.
 - Front end has no tests yet. It is proven by `yarn lint`, `yarn type-check`, `yarn unused-files-check` and `yarn build`.
@@ -124,7 +127,7 @@ The user's rule: "it should do both but skill fixes come first then refactorings
 - Delivery of broadcasts, rate limits and their tests, traffic volume, query timing at production size.
 - States no player can reach, and defensive code for them.
 - Polling. Live data uses a Reverb event that carries the data or triggers one refetch.
-- New manual casts. A pre-existing cast is left as it is.
+- New manual casts (`(int)`, `(string)`, `intval()` and the like). A function that changes a value, such as `round()`, is not a cast. A pre-existing cast is left as it is.
 
 ## 11. Agents
 

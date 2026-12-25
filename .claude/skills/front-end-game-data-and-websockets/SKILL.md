@@ -62,7 +62,7 @@ interface UseWebsocketParams<T> {
 Rules:
 
 - define payload type `T`;
-- use `ChannelType.PRIVATE` or `ChannelType.PUBLIC`;
+- use the `ChannelType` that matches how the backend broadcasts the event: `PRIVATE`, `PUBLIC`, or `PRESENCE` (for example announcements and their deletes go out on a presence channel);
 - use URL templates with params;
 - use `enabled` to avoid subscribing before IDs/data are available;
 - unsubscribe through the hook cleanup;

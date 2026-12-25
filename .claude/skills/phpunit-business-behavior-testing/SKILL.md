@@ -28,7 +28,7 @@ Prefer assertions about observable application outcomes such as:
 - currency/inventory/XP/progression mutations;
 - validation or rejection specific to application rules;
 - idempotency, retries, recovery, cancellation, or completion;
-- required dispatch/broadcast/logging side effects owned by the subject;
+- required dispatch and broadcast side effects owned by the subject (asserted with a selective `Event::fake`); logging is never faked or asserted, logs fall through (`phpunit-mocking`);
 - normalized import/export row content owned by project code;
 - meaningful optional/conditional transformer output.
 
