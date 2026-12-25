@@ -34,14 +34,6 @@ const UsableItemDetailView = ({
   const slotId = item.slot_id;
   const isSpecialItem = item.holy_level !== null || item.damages_kingdoms;
 
-  const handleUseCache = (): void => {
-    if (slotId === null) {
-      return;
-    }
-
-    on_use_cache(slotId);
-  };
-
   const renderSpecialGuidance = () => {
     if (!isSpecialItem) {
       return null;
@@ -78,7 +70,7 @@ const UsableItemDetailView = ({
         currency_cache_type={item.currency_cache_type}
         cache_amount={item.cache_amount}
         is_using={using_cache_slot_id === slotId}
-        on_use={handleUseCache}
+        on_use={() => on_use_cache(slotId)}
       />
     );
   };
