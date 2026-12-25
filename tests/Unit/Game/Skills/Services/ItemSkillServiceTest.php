@@ -363,6 +363,45 @@ class ItemSkillServiceTest extends TestCase
         $this->assertFalse($childItemSkillProgression->is_training);
     }
 
+    public function test_training_a_max_level_skill_is_refused_and_resets_its_progress(): void
+    {
+        $itemSkill = $this->createItemSkill(['name' => 'maxed', 'max_level' => 10]);
+        $item = $this->createItem(['type' => 'artifact', 'item_skill_id' => $itemSkill->id]);
+        $itemSkillProgression = $this->createItemSkillProgression([
+            'item_id' => $item->id,
+            'item_skill_id' => $itemSkill->id,
+            'current_level' => 10,
+            'current_kill' => 5,
+            'is_training' => true,
+        ]);
+        $character = $this->character->inventoryManagement()->giveItem($item->refresh(), true, 'artifact')->getCharacter();
+
+        $result = $this->itemSkillService->trainSkill($character, $item->id, $itemSkillProgression->id);
+
+        $itemSkillProgression = $itemSkillProgression->refresh();
+
+        $this->assertSame(422, $result['status']);
+        $this->assertSame('This item skill is already at max level.', $result['message']);
+        $this->assertSame(10, $itemSkillProgression->current_level);
+        $this->assertSame(0, $itemSkillProgression->current_kill);
+        $this->assertFalse($itemSkillProgression->is_training);
+    }
+
+    public function test_child_skill_cannot_train_when_the_item_has_no_parent_progression(): void
+    {
+        $parentSkill = $this->createItemSkill(['name' => 'parent', 'max_level' => 10]);
+        $childSkill = $this->createItemSkill(['name' => 'child', 'max_level' => 10, 'parent_id' => $parentSkill->id, 'parent_level_needed' => 4]);
+        $item = $this->createItem(['type' => 'artifact', 'item_skill_id' => $parentSkill->id]);
+        $childProgression = $this->createItemSkillProgression(['item_id' => $item->id, 'item_skill_id' => $childSkill->id]);
+        $character = $this->character->inventoryManagement()->giveItem($item->refresh(), true, 'artifact')->getCharacter();
+
+        $result = $this->itemSkillService->trainSkill($character, $item->id, $childProgression->id);
+
+        $this->assertSame(422, $result['status']);
+        $this->assertSame('You must train the parent skill first.', $result['message']);
+        $this->assertFalse($childProgression->fresh()->is_training);
+    }
+
     public function test_child_skill_cannot_use_parent_progression_from_another_artifact(): void
     {
         $parentSkill = $this->createItemSkill(['name' => 'parent', 'max_level' => 10]);
