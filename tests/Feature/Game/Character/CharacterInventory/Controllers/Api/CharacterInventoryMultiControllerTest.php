@@ -43,7 +43,6 @@ class CharacterInventoryMultiControllerTest extends TestCase
 
         $response = $this->actingAs($character->user)
             ->postJson('/api/character/'.$character->id.'/inventory/equip-selected', [
-                'mode' => 'include',
                 'ids' => [$slotId],
             ]);
 
@@ -67,7 +66,6 @@ class CharacterInventoryMultiControllerTest extends TestCase
 
         $response = $this->actingAs($character->user)
             ->postJson('/api/character/'.$character->id.'/inventory/equip-selected', [
-                'mode' => 'include',
                 'ids' => [$slotId],
             ]);
 
@@ -100,7 +98,6 @@ class CharacterInventoryMultiControllerTest extends TestCase
 
         $response = $this->actingAs($character->user)
             ->postJson('/api/character/'.$character->id.'/inventory/destroy-selected', [
-                'mode' => 'include',
                 'ids' => [$slotId],
             ]);
 
@@ -116,7 +113,6 @@ class CharacterInventoryMultiControllerTest extends TestCase
 
         $response = $this->actingAs($character->user)
             ->postJson('/api/character/'.$character->id.'/inventory/sell-selected', [
-                'mode' => 'include',
                 'ids' => [$slotId],
             ]);
 
@@ -133,7 +129,6 @@ class CharacterInventoryMultiControllerTest extends TestCase
 
         $response = $this->actingAs($character->user)
             ->postJson('/api/character/'.$character->id.'/inventory/disenchant-selected', [
-                'mode' => 'include',
                 'ids' => [$slotId],
             ]);
 
@@ -371,7 +366,6 @@ class CharacterInventoryMultiControllerTest extends TestCase
 
         $response = $this->actingAs($character->user)
             ->postJson('/api/character/'.$character->id.'/inventory/destroy-selected', [
-                'mode' => 'include',
                 'ids' => [],
             ]);
 
@@ -389,7 +383,6 @@ class CharacterInventoryMultiControllerTest extends TestCase
 
         $response = $this->actingAs($character->user)
             ->postJson('/api/character/'.$character->id.'/inventory/sell-selected', [
-                'mode' => 'include',
                 'ids' => [],
             ]);
 
@@ -407,7 +400,6 @@ class CharacterInventoryMultiControllerTest extends TestCase
 
         $response = $this->actingAs($character->user)
             ->postJson('/api/character/'.$character->id.'/inventory/disenchant-selected', [
-                'mode' => 'include',
                 'ids' => [],
             ]);
 

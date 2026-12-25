@@ -43,7 +43,7 @@ const GenericItemList = ({
   }, [isSelectAllIndeterminate]);
 
   const updateSelection = (nextIds: number[]): void => {
-    const nextSelection: ItemSelectedType = { mode: 'include', ids: nextIds };
+    const nextSelection: ItemSelectedType = { ids: nextIds };
 
     setSelectedIds(nextIds);
     on_selection_change?.(nextSelection);

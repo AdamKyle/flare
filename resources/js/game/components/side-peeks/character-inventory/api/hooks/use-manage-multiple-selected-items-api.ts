@@ -50,7 +50,6 @@ export const useManageMultipleSelectedItemsApi =
           >(
             url,
             {
-              mode: params.mode,
               ids: params.ids,
             },
             { signal: controller.signal }

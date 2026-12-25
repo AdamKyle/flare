@@ -24,22 +24,19 @@ class InventoryMultiRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'mode' => 'required|in:include',
             'ids' => 'nullable|array',
             'ids.*' => 'integer',
         ];
     }
 
     /**
-     * Get the validation messages for the selection mode and ids.
+     * Get the validation messages for the ids.
      *
      * @return array
      */
     public function messages(): array
     {
         return [
-            'mode.required' => 'The selection mode is required.',
-            'mode.in' => 'The selection mode must be include.',
             'ids.array' => 'The ids field must be an array of integers.',
             'ids.*.integer' => 'Each value in ids must be an integer.',
         ];
