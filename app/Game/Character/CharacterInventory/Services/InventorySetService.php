@@ -596,7 +596,7 @@ class InventorySetService
      * @param InventorySet $inventorySet
      * @return bool
      */
-    private function hasSpells(InventorySet $inventorySet)
+    private function hasSpells(InventorySet $inventorySet): bool
     {
         $healingSpells = collect($inventorySet->slots->filter(function ($slot) {
             return $slot->item->type === 'spell-healing';
