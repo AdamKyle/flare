@@ -56,10 +56,10 @@ const AffixStatsReductionSection = ({
         right={
           <span className="inline-flex items-center gap-2 whitespace-nowrap">
             <i
-              className="fas fa-chevron-down text-rose-600"
+              className="fas fa-chevron-down text-rose-600 dark:text-rose-400"
               aria-hidden="true"
             />
-            <span className="font-semibold text-rose-700 tabular-nums">
+            <span className="font-semibold text-rose-700 tabular-nums dark:text-rose-400">
               {formatSignedPercent(numericValue)}
             </span>
           </span>

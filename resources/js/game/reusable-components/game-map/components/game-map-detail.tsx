@@ -188,7 +188,7 @@ const GameMapDetail = ({
         splitLayout ? 'grid md:grid-cols-2' : 'flex flex-col'
       )}
     >
-      <div className="border-glacier-200 bg-glacier-950 dark:border-glacier-800 aspect-square w-full overflow-hidden rounded-md border">
+      <div className="border-glacier-200 bg-glacier-950 dark:border-glacier-800 dark:bg-glacier-950 aspect-square w-full overflow-hidden rounded-md border">
         <img
           src={gameMap.map_url}
           alt={`${gameMap.name} map`}

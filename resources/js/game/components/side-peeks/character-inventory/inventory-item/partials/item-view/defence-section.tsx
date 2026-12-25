@@ -25,7 +25,10 @@ const DefenceSection = ({ ac, baseAcMod }: DefenceSectionProps) => {
     }
 
     return (
-      <i className="fas fa-chevron-up text-emerald-600" aria-hidden="true" />
+      <i
+        className="fas fa-chevron-up text-emerald-600 dark:text-emerald-400"
+        aria-hidden="true"
+      />
     );
   };
 
@@ -51,7 +54,7 @@ const DefenceSection = ({ ac, baseAcMod }: DefenceSectionProps) => {
         right={
           <span className="ml-4 inline-flex items-center gap-2 whitespace-nowrap">
             {renderUpIcon(baseMod)}
-            <span className="font-semibold text-emerald-700 tabular-nums">
+            <span className="font-semibold text-emerald-700 tabular-nums dark:text-emerald-400">
               {formatSignedPercent(baseMod)}
             </span>
           </span>

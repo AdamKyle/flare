@@ -7,13 +7,16 @@ const Legend = () => {
       <span className="flex items-center gap-3">
         <span className="flex items-center gap-1">
           <i
-            className="fas fa-chevron-up text-emerald-600"
+            className="fas fa-chevron-up text-emerald-600 dark:text-emerald-400"
             aria-hidden="true"
           />
           <span>gain</span>
         </span>
         <span className="flex items-center gap-1">
-          <i className="fas fa-chevron-down text-rose-600" aria-hidden="true" />
+          <i
+            className="fas fa-chevron-down text-rose-600 dark:text-rose-400"
+            aria-hidden="true"
+          />
           <span>loss</span>
         </span>
       </span>

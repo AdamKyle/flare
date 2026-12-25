@@ -58,7 +58,7 @@ const CheckboxField = ({
           aria-describedby={describedBy}
           aria-invalid={!!error}
           onChange={(event) => on_change(event.target.checked)}
-          className="text-danube-600 focus:ring-danube-500 h-4 w-4 rounded-sm border-gray-500 focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700"
+          className="text-danube-600 focus:ring-danube-500 dark:text-danube-400 dark:focus:ring-danube-300 h-4 w-4 rounded-sm border-gray-500 focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700"
         />
         <label
           htmlFor={id}

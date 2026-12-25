@@ -152,7 +152,7 @@ const renderChange = (
           <span className="text-glacier-500 dark:text-glacier-400">
             {formatValue(change.base_value, change.display_type)}
           </span>
-          <span className="text-glacier-500 mx-1">→</span>
+          <span className="text-glacier-500 dark:text-glacier-300 mx-1">→</span>
           <span className={effectiveClassName}>
             {formatValue(change.effective_value, change.display_type)}
           </span>

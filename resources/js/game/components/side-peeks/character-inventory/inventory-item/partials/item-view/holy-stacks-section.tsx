@@ -32,7 +32,10 @@ const HolyStacksSection = ({
     }
 
     return (
-      <i className="fas fa-chevron-up text-emerald-600" aria-hidden="true" />
+      <i
+        className="fas fa-chevron-up text-emerald-600 dark:text-emerald-400"
+        aria-hidden="true"
+      />
     );
   };
 
@@ -105,7 +108,7 @@ const HolyStacksSection = ({
         right={
           <span className="inline-flex items-center gap-2">
             {renderUpIcon(attributeBonus)}
-            <span className="font-semibold text-emerald-700 tabular-nums">
+            <span className="font-semibold text-emerald-700 tabular-nums dark:text-emerald-400">
               {formatPercent(Number(attributeBonus))}
             </span>
           </span>
@@ -133,7 +136,7 @@ const HolyStacksSection = ({
         right={
           <span className="inline-flex items-center gap-2">
             {renderUpIcon(devouringDarknessBonus)}
-            <span className="font-semibold text-emerald-700 tabular-nums">
+            <span className="font-semibold text-emerald-700 tabular-nums dark:text-emerald-400">
               {formatPercent(Number(devouringDarknessBonus))}
             </span>
           </span>

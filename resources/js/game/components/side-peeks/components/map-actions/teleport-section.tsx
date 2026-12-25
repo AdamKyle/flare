@@ -59,7 +59,7 @@ const TeleportSection = ({
         <span className="text-gray-800 dark:text-gray-200">
           Time Out value:
         </span>
-        <span className="text-danube-600 hover:text-danube-500">
+        <span className="text-danube-600 hover:text-danube-500 dark:text-danube-300 dark:hover:text-danube-200">
           {time_out_value} (Minutes)
         </span>
       </div>
