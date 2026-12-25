@@ -308,12 +308,17 @@ class InventorySetServiceTest extends TestCase
     {
         $character = $this->character->getCharacter();
         $set = $this->createInventorySet(['character_id' => $character->id, 'name' => 'Stash']);
-        $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $this->createItem()->id]);
+        $firstItem = $this->createItem();
+        $secondItem = $this->createItem();
+        $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $firstItem->id]);
+        $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $secondItem->id]);
 
         $result = $this->inventorySetService->emptySet($character, $set);
 
         $this->assertSame(200, $result['status']);
-        $this->assertStringContainsString('Stash', $result['message']);
+        $this->assertSame('Removed 2 of 2 items from Stash. If all items were not moved over, it is because your inventory became full.', $result['message']);
+        $this->assertSame(0, $set->slots()->count());
+        $this->assertEqualsCanonicalizing([$firstItem->id, $secondItem->id], $character->inventory->slots()->whereIn('item_id', [$firstItem->id, $secondItem->id])->pluck('item_id')->all());
     }
 
     public function test_empty_set_succeeds_for_an_unnamed_set(): void
