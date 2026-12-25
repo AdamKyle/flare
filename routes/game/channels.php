@@ -50,16 +50,6 @@ Broadcast::channel('update-character-base-details-{userId}', function ($user, $u
     return $user->id === (int) $userId;
 });
 
-// When the player levels up the top bar should reflect that.
-Broadcast::channel('update-currencies-{userId}', function ($user, $userId) {
-    return $user->id === (int) $userId;
-});
-
-// When the player's inventory count updates.
-Broadcast::channel('update-inventory-count-{userId}', function ($user, $userId) {
-    return $user->id === (int) $userId;
-});
-
 // When the characters factions update.
 Broadcast::channel('update-factions-{userId}', function ($user, $userId) {
     return $user->id === (int) $userId;
