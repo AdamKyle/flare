@@ -643,6 +643,17 @@ class InventorySetServiceTest extends TestCase
         $this->assertStringContainsString('Stash', $result['message']);
     }
 
+    public function test_equip_set_names_an_unnamed_set_by_its_position(): void
+    {
+        $character = $this->character->getCharacter();
+        $this->createInventorySet(['character_id' => $character->id, 'name' => 'Stash']);
+        $set = $this->createInventorySet(['character_id' => $character->id]);
+
+        $result = $this->inventorySetService->equipSet($character->refresh(), $set);
+
+        $this->assertSame('Set 2 is now equipped', $result['message']);
+    }
+
     public function test_rename_inventory_set_returns_error_when_set_does_not_exist(): void
     {
         $character = $this->character->getCharacter();
@@ -737,6 +748,18 @@ class InventorySetServiceTest extends TestCase
 
         $this->assertSame(200, $result['status']);
         $this->assertStringContainsString('Stash', $result['message']);
+    }
+
+    public function test_save_equipped_items_to_set_names_an_unnamed_set_by_its_position(): void
+    {
+        $item = $this->createItem(['type' => 'body']);
+        $character = $this->character->inventoryManagement()->giveItem($item, true, 'body')->getCharacter();
+        $this->createInventorySet(['character_id' => $character->id, 'name' => 'Stash']);
+        $set = $this->createInventorySet(['character_id' => $character->id]);
+
+        $result = $this->inventorySetService->saveEquippedItemsToSet($character->refresh(), $set->id);
+
+        $this->assertSame('Set 2 is now equipped (equipment has been moved to the set).', $result['message']);
     }
 
     public function test_normalize_equipped_set_slot_positions_leaves_armour_positions_unchanged(): void
