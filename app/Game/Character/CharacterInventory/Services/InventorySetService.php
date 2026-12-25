@@ -11,6 +11,9 @@ use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBui
 use App\Game\Character\CharacterInventory\Validations\SetHandsValidation;
 use App\Game\Character\CharacterSheet\Events\UpdateCharacterBaseDetailsEvent;
 use App\Game\Core\Events\UpdateCharacterInventoryCountEvent;
+use App\Game\Core\Items\Values\ArmourType;
+use App\Game\Core\Items\Values\EquippablePositionType;
+use App\Game\Core\Items\Values\ItemDefaultPosition;
 use App\Game\Core\Items\Values\ItemType;
 use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Npcs\Actions\LabyrinthOracle\Events\LabyrinthOracleUpdate;
@@ -44,11 +47,7 @@ class InventorySetService
             'item_id' => $slot->item_id,
         ]);
 
-        $inventorySet = $inventorySet->refresh();
-
-        $inventorySet->update([
-            'can_be_equipped' => $this->isSetEquippable($inventorySet),
-        ]);
+        $this->refreshEquippability($inventorySet);
 
         $slot->delete();
     }
@@ -99,11 +98,7 @@ class InventorySetService
             'item_id' => $item->id,
         ]);
 
-        $set = $set->refresh();
-
-        $set->update([
-            'can_be_equipped' => $this->isSetEquippable($set),
-        ]);
+        $this->refreshEquippability($set);
 
         return $setSlot;
     }
@@ -289,13 +284,24 @@ class InventorySetService
 
         $slotWithItem->delete();
 
-        $inventorySet = $inventorySet->refresh();
+        $this->refreshEquippability($inventorySet);
+
+        return true;
+    }
+
+    /**
+     * Reload the inventory set and save whether its items can now be equipped.
+     *
+     * @param InventorySet $inventorySet
+     * @return void
+     */
+    private function refreshEquippability(InventorySet $inventorySet): void
+    {
+        $inventorySet->refresh();
 
         $inventorySet->update([
             'can_be_equipped' => $this->isSetEquippable($inventorySet),
         ]);
-
-        return true;
     }
 
     /**
@@ -333,33 +339,38 @@ class InventorySetService
      */
     private function addSlotEquipData(SetSlot $slot, array $data): array
     {
+        $armourPosition = ItemDefaultPosition::tryFrom($slot->item->default_position ?? '');
+
+        if (! is_null($armourPosition)) {
+            return $this->setFixedEquipData($slot, $data, $armourPosition->value);
+        }
+
+        return match (ItemType::tryFrom($slot->item->type)) {
+            ItemType::BOW, ItemType::HAMMER, ItemType::STAVE => $this->setFixedEquipData($slot, $data, EquippablePositionType::LEFT_HAND->value),
+            ItemType::RING => $this->setPositionEquipData($slot, $data, EquippablePositionType::RING_ONE->value, EquippablePositionType::RING_TWO->value),
+            ItemType::SPELL_DAMAGE, ItemType::SPELL_HEALING => $this->setPositionEquipData($slot, $data, EquippablePositionType::SPELL_ONE->value, EquippablePositionType::SPELL_TWO->value),
+            ItemType::TRINKET => $this->setFixedEquipData($slot, $data, EquippablePositionType::TRINKET->value),
+            ItemType::ARTIFACT => $this->setFixedEquipData($slot, $data, EquippablePositionType::ARTIFACT->value),
+            default => $this->addHandEquipData($slot, $data),
+        };
+    }
+
+    /**
+     * Add the slot's equip data to a free hand when its item is a weapon or shield.
+     *
+     * @param SetSlot $slot
+     * @param array $data
+     * @return array
+     */
+    private function addHandEquipData(SetSlot $slot, array $data): array
+    {
         $type = $slot->item->type;
 
-        if (in_array($slot->item->default_position, ['body', 'leggings', 'feet', 'sleeves', 'helmet', 'gloves'])) {
-            return $this->setFixedEquipData($slot, $data, $slot->item->default_position);
+        if (! in_array($type, ItemType::validWeapons()) && $type !== ArmourType::SHIELD->value) {
+            return $data;
         }
 
-        if (in_array($type, ['bow', 'hammer', 'stave'])) {
-            return $this->setFixedEquipData($slot, $data, 'left-hand');
-        }
-
-        if (in_array($type, ItemType::validWeapons()) || $type === 'shield') {
-            return $this->setPositionEquipData($slot, $data, 'left-hand', 'right-hand');
-        }
-
-        if ($type === 'ring') {
-            return $this->setPositionEquipData($slot, $data, 'ring-one', 'ring-two');
-        }
-
-        if ($type === 'spell-damage' || $type === 'spell-healing') {
-            return $this->setPositionEquipData($slot, $data, 'spell-one', 'spell-two');
-        }
-
-        if ($type === 'trinket' || $type === 'artifact') {
-            return $this->setFixedEquipData($slot, $data, $type);
-        }
-
-        return $data;
+        return $this->setPositionEquipData($slot, $data, EquippablePositionType::LEFT_HAND->value, EquippablePositionType::RIGHT_HAND->value);
     }
 
     /**
@@ -409,19 +420,17 @@ class InventorySetService
             return false;
         }
 
-        $validArmour = ['body', 'leggings', 'feet', 'sleeves', 'helmet', 'gloves'];
-
-        foreach ($validArmour as $armourType) {
-            if (! $this->holdsAtMost($inventorySet, $armourType, 1)) {
+        foreach (ItemDefaultPosition::cases() as $armourPosition) {
+            if (! $this->holdsAtMost($inventorySet, $armourPosition->value, 1)) {
                 return false;
             }
         }
 
-        if (! $this->holdsAtMost($inventorySet, 'trinket', 1)) {
+        if (! $this->holdsAtMost($inventorySet, ItemType::TRINKET->value, 1)) {
             return false;
         }
 
-        if (! $this->holdsAtMost($inventorySet, 'ring', 2)) {
+        if (! $this->holdsAtMost($inventorySet, ItemType::RING->value, 2)) {
             return false;
         }
 
@@ -429,7 +438,7 @@ class InventorySetService
             return false;
         }
 
-        if (! $this->holdsAtMost($inventorySet, 'artifact', 1)) {
+        if (! $this->holdsAtMost($inventorySet, ItemType::ARTIFACT->value, 1)) {
             return false;
         }
 
@@ -506,9 +515,21 @@ class InventorySetService
      */
     private function holdsAtMost(InventorySet $inventorySet, string $type, int $limit): bool
     {
+        return $this->countOfType($inventorySet, $type) <= $limit;
+    }
+
+    /**
+     * Count the items of the type in the inventory set.
+     *
+     * @param InventorySet $inventorySet
+     * @param string $type
+     * @return int
+     */
+    private function countOfType(InventorySet $inventorySet, string $type): int
+    {
         return $inventorySet->slots->filter(function ($slot) use ($type) {
             return $slot->item->type === $type;
-        })->count() <= $limit;
+        })->count();
     }
 
     /**
@@ -598,27 +619,22 @@ class InventorySetService
      */
     private function hasSpells(InventorySet $inventorySet): bool
     {
-        $healingSpells = collect($inventorySet->slots->filter(function ($slot) {
-            return $slot->item->type === 'spell-healing';
-        }));
+        $healingSpellCount = $this->countOfType($inventorySet, ItemType::SPELL_HEALING->value);
+        $damageSpellCount = $this->countOfType($inventorySet, ItemType::SPELL_DAMAGE->value);
 
-        $damageSpells = collect($inventorySet->slots->filter(function ($slot) {
-            return $slot->item->type === 'spell-damage';
-        }));
-
-        if ($damageSpells->count() > 2) {
+        if ($damageSpellCount > 2) {
             return false;
         }
 
-        if ($healingSpells->count() > 2) {
+        if ($healingSpellCount > 2) {
             return false;
         }
 
-        if ($healingSpells->count() > 1 && $damageSpells->count() >= 1) {
+        if ($healingSpellCount > 1 && $damageSpellCount >= 1) {
             return false;
         }
 
-        if ($healingSpells->count() >= 1 && $damageSpells->count() > 1) {
+        if ($healingSpellCount >= 1 && $damageSpellCount > 1) {
             return false;
         }
 
