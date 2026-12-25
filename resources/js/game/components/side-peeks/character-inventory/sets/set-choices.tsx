@@ -18,6 +18,7 @@ const SetChoices = ({
   on_preselected_set_resolved,
   set_equipped_set_name,
   dont_show_equipped_set,
+  dont_show_batch_crafting_set,
   initial_set_id,
   initial_set_name,
 }: SetChoicesProps) => {
@@ -28,20 +29,16 @@ const SetChoices = ({
     });
 
   const setOptions = useMemo((): DropdownItem[] => {
-    if (dont_show_equipped_set) {
-      return data
-        .filter((set) => !set.equipped)
-        .map((set: SetOptionDefinition) => ({
-          label: set.name,
-          value: set.set_id,
-        }));
-    }
-
-    return data.map((set: SetOptionDefinition) => ({
-      label: set.name,
-      value: set.set_id,
-    }));
-  }, [data, dont_show_equipped_set]);
+    return data
+      .filter((set) => !dont_show_equipped_set || !set.equipped)
+      .filter(
+        (set) => !dont_show_batch_crafting_set || !set.is_batch_crafting_set
+      )
+      .map((set: SetOptionDefinition) => ({
+        label: set.name,
+        value: set.set_id,
+      }));
+  }, [data, dont_show_equipped_set, dont_show_batch_crafting_set]);
 
   const preSelectedSetOption = useMemo((): DropdownItem | undefined => {
     const equippedSet = data.find((set: SetOptionDefinition) => set.equipped);

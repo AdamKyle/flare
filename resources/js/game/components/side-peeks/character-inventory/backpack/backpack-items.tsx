@@ -17,8 +17,11 @@ import { GuideTargets } from '../../../guide-quests/walkthrough/registry/guide-t
 import GenericItemList from '../../components/items/generic-item-list';
 import { CharacterInventoryApiUrls } from '../api/enums/character-inventory-api-urls';
 import { useManageMultipleSelectedItemsApi } from '../api/hooks/use-manage-multiple-selected-items-api';
+import { useEquipmentManagementRestriction } from '../hooks/use-equipment-management-restriction';
 import InventoryItemDetailStack from '../inventory-item/inventory-item-detail-stack';
+import { useMoveSelectedItemsApi } from './api/hooks/use-move-selected-items-api';
 import BackpackItemsProps from './types/backpack-items-props';
+import SetOptionDefinition from '../sets/definitions/set-options-definition';
 import { ItemSelectedType } from '../types/item-selected-type';
 
 import InventoryCountDefinition from 'game-data/api-data-definitions/character/inventory-counts-definition';
@@ -50,6 +53,14 @@ const resolveSelectedEquippableItemsOption = (
     return SelectedEquippableItemsOptions.DISENCHANT;
   }
 
+  if (value === SelectedEquippableItemsOptions.EQUIP) {
+    return SelectedEquippableItemsOptions.EQUIP;
+  }
+
+  if (value === SelectedEquippableItemsOptions.MOVE) {
+    return SelectedEquippableItemsOptions.MOVE;
+  }
+
   return null;
 };
 
@@ -71,6 +82,10 @@ const BackpackItems = ({
   const [equippedItemSuccessMessage, setEquippedItemSuccessMessage] = useState<
     string | null
   >(null);
+  const [moveTargetSet, setMoveTargetSet] =
+    useState<SetOptionDefinition | null>(null);
+
+  const { is_restricted } = useEquipmentManagementRestriction();
 
   const {
     data,
@@ -137,8 +152,64 @@ const BackpackItems = ({
     setRefresh((prev) => !prev);
   };
 
+  const handleSelectionMoveOrEquipSuccess = (message: string): void => {
+    setActionSelected(null);
+    setIsSelectionDisabled(false);
+    setCloseSuccessMessage(false);
+    setSelection(null);
+    setMoveTargetSet(null);
+    setEquippedItemSuccessMessage(message);
+    setRefresh((prev) => !prev);
+    on_equipment_changed?.();
+  };
+
+  const handleEquipSelectedSuccess = (): void => {
+    handleSelectionMoveOrEquipSuccess('Equipped the selected items.');
+  };
+
+  const moveSelectedItemsApi = useMoveSelectedItemsApi({
+    character_id: character.id,
+    on_success: handleSelectionMoveOrEquipSuccess,
+  });
+
+  const handleEquipSelected = (selectedItems: ItemSelectedType): void => {
+    setCloseSuccessMessage(true);
+
+    handleSelection({
+      character_id: character.id,
+      onSuccess: handleEquipSelectedSuccess,
+      apiParams: selectedItems,
+      url: CharacterInventoryApiUrls.CHARACTER_EQUIP_SELECTED,
+    });
+  };
+
+  const handleMoveSelected = (selectedItems: ItemSelectedType): void => {
+    if (moveTargetSet === null) {
+      return;
+    }
+
+    setCloseSuccessMessage(true);
+
+    void moveSelectedItemsApi.moveSelectedItems({
+      set_id: moveTargetSet.set_id,
+      slot_ids: selectedItems.ids,
+    });
+  };
+
   const handleActionSectionSubmission = () => {
     if (!selection) {
+      return;
+    }
+
+    if (actionSelected === SelectedEquippableItemsOptions.EQUIP) {
+      handleEquipSelected(selection);
+
+      return;
+    }
+
+    if (actionSelected === SelectedEquippableItemsOptions.MOVE) {
+      handleMoveSelected(selection);
+
       return;
     }
 
@@ -199,6 +270,7 @@ const BackpackItems = ({
   const onActionBarClose = () => {
     setActionSelected(null);
     setIsSelectionDisabled(false);
+    setMoveTargetSet(null);
     setCloseSuccessMessage(true);
   };
 
@@ -232,7 +304,16 @@ const BackpackItems = ({
     on_end_reached: onEndReached,
   });
 
-  if (error || multipleSelectionError) {
+  const equipSelectedOptions: DropdownItem[] = is_restricted
+    ? []
+    : [
+        {
+          label: 'Equip Selected',
+          value: SelectedEquippableItemsOptions.EQUIP,
+        },
+      ];
+
+  if (error) {
     return (
       <div className={'p-4'}>
         <GameDataError />
@@ -279,12 +360,24 @@ const BackpackItems = ({
 
     return (
       <BackPackSelectionActions
+        character_id={character.id}
         action_type={actionSelected}
         on_action_bar_close={onActionBarClose}
         on_submit_action={handleActionSectionSubmission}
-        is_loading={multipleSelectionLoading}
+        on_move_set_change={setMoveTargetSet}
+        is_loading={multipleSelectionLoading || moveSelectedItemsApi.loading}
       />
     );
+  };
+
+  const renderSelectionError = () => {
+    const selectionError = multipleSelectionError ?? moveSelectedItemsApi.error;
+
+    if (!selectionError) {
+      return null;
+    }
+
+    return <ApiErrorAlert apiError={selectionError.message} />;
   };
 
   const renderSelectionActions = () => {
@@ -305,6 +398,11 @@ const BackpackItems = ({
         label: 'Disenchant Selected',
         value: SelectedEquippableItemsOptions.DISENCHANT,
       },
+      ...equipSelectedOptions,
+      {
+        label: 'Move Selected',
+        value: SelectedEquippableItemsOptions.MOVE,
+      },
     ];
 
     return (
@@ -316,7 +414,37 @@ const BackpackItems = ({
           disabled={isSelectionDisabled}
         />
         {renderActionBarForSelection()}
+        {renderSelectionError()}
       </div>
+    );
+  };
+
+  const renderTargetedEquipRestriction = () => {
+    if (targetedEquip.restriction_message === null) {
+      return null;
+    }
+
+    return (
+      <Alert variant={AlertVariant.WARNING}>
+        {targetedEquip.restriction_message}
+      </Alert>
+    );
+  };
+
+  const renderTargetedEquipError = () => {
+    if (targetedEquip.error === null) {
+      return null;
+    }
+
+    return <ApiErrorAlert apiError={targetedEquip.error.message} />;
+  };
+
+  const renderTargetedEquipNotice = () => {
+    return (
+      <>
+        {renderTargetedEquipRestriction()}
+        {renderTargetedEquipError()}
+      </>
     );
   };
 
@@ -344,18 +472,7 @@ const BackpackItems = ({
           ]
         : undefined;
     const notice =
-      target_position === undefined ? undefined : (
-        <>
-          {targetedEquip.restriction_message !== null && (
-            <Alert variant={AlertVariant.WARNING}>
-              {targetedEquip.restriction_message}
-            </Alert>
-          )}
-          {targetedEquip.error !== null && (
-            <ApiErrorAlert apiError={targetedEquip.error.message} />
-          )}
-        </>
-      );
+      target_position === undefined ? undefined : renderTargetedEquipNotice();
 
     return (
       <InventoryItemDetailStack

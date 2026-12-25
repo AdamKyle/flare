@@ -2,16 +2,65 @@ import React from 'react';
 
 import { SelectedEquippableItemsOptions } from './enums/selected-equippable-items-options';
 import BackPackSelectionActionsProps from './types/back-pack-selection-actions-props';
+import SetChoices from '../sets/set-choices';
 
 import ActionBox from 'ui/action-boxes/action-box';
 import { ActionBoxVariant } from 'ui/action-boxes/enums/action-box-varient';
 
 const BackPackSelectionActions = ({
+  character_id,
   on_submit_action,
   on_action_bar_close,
+  on_move_set_change,
   action_type,
   is_loading,
 }: BackPackSelectionActionsProps) => {
+  const handleMoveSetSelectionClear = (): void => {
+    on_move_set_change(null);
+  };
+
+  const renderEquipSelected = () => {
+    if (action_type !== SelectedEquippableItemsOptions.EQUIP) {
+      return null;
+    }
+
+    return (
+      <>
+        <h4 className="mb-2 font-bold text-rose-950 dark:text-rose-950">
+          Equip the selected items?
+        </h4>
+        <p className="text-rose-800 dark:text-rose-900">
+          Each selected item goes into the first free matching slot, replacing
+          what is there. Items that break the equip rules stop the equipping.
+        </p>
+      </>
+    );
+  };
+
+  const renderMoveSelected = () => {
+    if (action_type !== SelectedEquippableItemsOptions.MOVE) {
+      return null;
+    }
+
+    return (
+      <>
+        <h4 className="mb-2 font-bold text-rose-950 dark:text-rose-950">
+          Move the selected items to a set
+        </h4>
+        <p className="mb-2 text-rose-800 dark:text-rose-900">
+          Choose the set to move the selected items into.
+        </p>
+        <SetChoices
+          character_id={character_id}
+          on_set_change={on_move_set_change}
+          on_set_selection_clear={handleMoveSetSelectionClear}
+          dont_show_equipped_set
+          dont_show_batch_crafting_set
+        />
+      </>
+    );
+  };
+
   const renderSellAllAction = () => {
     if (action_type !== SelectedEquippableItemsOptions.SELL) {
       return null;
@@ -80,6 +129,8 @@ const BackPackSelectionActions = ({
       {renderSellAllAction()}
       {renderDestroyAll()}
       {renderDisenchantAll()}
+      {renderEquipSelected()}
+      {renderMoveSelected()}
     </ActionBox>
   );
 };
