@@ -1,5 +1,5 @@
 import ApiErrorAlert from 'api-handler/components/api-error-alert';
-import React, { ReactNode, useState } from 'react';
+import React, { FormEvent, ReactNode, useState } from 'react';
 
 import RenameSetFormProps from './types/rename-set-form-props';
 import { validateSetName } from '../utils/validate-set-name';
@@ -27,7 +27,9 @@ const RenameSetForm = ({
     setSetName(value);
   };
 
-  const handleSave = (): void => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+
     const validationError = validateSetName(setName);
 
     setFieldError(validationError);
@@ -66,7 +68,7 @@ const RenameSetForm = ({
   };
 
   return (
-    <div className="flex flex-col gap-2">
+    <form className="flex flex-col gap-2" onSubmit={handleSubmit}>
       <label
         htmlFor={RENAME_SET_INPUT_ID}
         className="text-sm font-medium text-gray-900 dark:text-gray-100"
@@ -89,7 +91,7 @@ const RenameSetForm = ({
         <Button
           label={is_saving ? 'Saving...' : 'Save Name'}
           variant={ButtonVariant.SUCCESS}
-          on_click={handleSave}
+          type="submit"
           disabled={is_saving}
           aria_busy={is_saving}
         />
@@ -100,7 +102,7 @@ const RenameSetForm = ({
           disabled={is_saving}
         />
       </div>
-    </div>
+    </form>
   );
 };
 

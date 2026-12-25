@@ -7,7 +7,6 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from 'react';
 
@@ -15,13 +14,13 @@ import SetItemsResponseDefinition from './api/definitions/set-items-response-def
 import { useEmptySetApi } from './api/hooks/use-empty-set-api';
 import { useEquipSetApi } from './api/hooks/use-equip-set-api';
 import { useRemoveItemFromSetApi } from './api/hooks/use-remove-item-from-set-api';
-import { useRenameSetApi } from './api/hooks/use-rename-set-api';
-import { useSaveEquippedAsSetApi } from './api/hooks/use-save-equipped-as-set-api';
 import { useUnequipSetApi } from './api/hooks/use-unequip-set-api';
 import RenameSetForm from './components/rename-set-form';
 import SetItemsActions from './components/set-items-actions';
 import SetStatusNotices from './components/set-status-notices';
 import SetOptionDefinition from './definitions/set-options-definition';
+import { useRenameSet } from './hooks/use-rename-set';
+import { useSaveEquippedSet } from './hooks/use-save-equipped-set';
 import SetChoices from './set-choices';
 import SetsProps from './types/sets-props';
 import { buildSetFooterOptions } from './utils/build-set-footer-options';
@@ -69,10 +68,8 @@ const Sets = ({
   const [setChoicesKey, setSetChoicesKey] = useState(0);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [duplicateItemId, setDuplicateItemId] = useState<number | null>(null);
-  const [isRenaming, setIsRenaming] = useState(false);
   const [selectedSlotIds, setSelectedSlotIds] = useState<number[]>([]);
-
-  const renamedSetNameRef = useRef('');
+  const [itemListKey, setItemListKey] = useState(0);
 
   const {
     data,
@@ -174,41 +171,21 @@ const Sets = ({
     on_success: handleRemoveItemSuccess,
   });
 
-  const handleRenameSuccess = useCallback(
-    (message: string): void => {
-      const renamedTo = renamedSetNameRef.current;
-
-      setIsRenaming(false);
-      setSelectedSet((previousSet) =>
-        previousSet === null ? null : { ...previousSet, name: renamedTo }
-      );
-      handleSetActionSuccess(message);
-    },
-    [handleSetActionSuccess]
-  );
-
-  const renameSetApi = useRenameSetApi({
+  const renameSet = useRenameSet({
     character_id,
-    on_success: handleRenameSuccess,
+    selected_set: selectedSet,
+    set_selected_set: setSelectedSet,
+    on_success: handleSetActionSuccess,
   });
 
-  const [hasSavedEquipped, setHasSavedEquipped] = useState(false);
-
-  const handleSaveEquippedSuccess = useCallback(
-    (message: string): void => {
-      setHasSavedEquipped(true);
-      handleEquipmentActionSuccess(message);
-    },
-    [handleEquipmentActionSuccess]
-  );
-
-  const saveEquippedAsSetApi = useSaveEquippedAsSetApi({
+  const saveEquippedSet = useSaveEquippedSet({
     character_id,
-    on_success: handleSaveEquippedSuccess,
+    has_equipped_items,
+    is_set_equipped,
+    on_success: handleEquipmentActionSuccess,
   });
 
-  const canSaveEquippedGear =
-    has_equipped_items && !is_set_equipped && !hasSavedEquipped;
+  const canSaveEquippedGear = saveEquippedSet.can_save_equipped_gear;
 
   const availability = useMemo(
     () => resolveSetActionAvailability(selectedSet, canSaveEquippedGear),
@@ -218,7 +195,8 @@ const Sets = ({
   const { equipSet, loading: isEquipping } = equipSetApi;
   const { unequipSet, loading: isUnequipping } = unequipSetApi;
   const { emptySet, loading: isEmptying } = emptySetApi;
-  const { saveEquippedAsSet, loading: isSavingEquipped } = saveEquippedAsSetApi;
+  const { saveEquippedAsSet, is_saving: isSavingEquipped } = saveEquippedSet;
+  const { is_renaming: isRenaming, startRenaming, stopRenaming } = renameSet;
 
   const footerOptions = useMemo((): SidePeekOptionDefinition[] => {
     if (selectedSet === null || slotId !== null || isRenaming) {
@@ -237,7 +215,7 @@ const Sets = ({
       on_equip: () => void equipSet(setId),
       on_unequip: () => void unequipSet(),
       on_empty: () => void emptySet(setId),
-      on_rename: () => setIsRenaming(true),
+      on_rename: startRenaming,
       on_save_equipped: () => void saveEquippedAsSet(setId),
     });
   }, [
@@ -254,17 +232,20 @@ const Sets = ({
     unequipSet,
     emptySet,
     saveEquippedAsSet,
+    startRenaming,
   ]);
 
   useSidePeekOptions(footerOptions);
 
   const onSearch = (value: string) => {
+    setSelectedSlotIds([]);
+    setItemListKey((previousKey) => previousKey + 1);
     debouncedSetSearchText(value.trim());
   };
 
   const handleSetChange = (set: SetOptionDefinition) => {
     setSuccessMessage(null);
-    setIsRenaming(false);
+    stopRenaming();
     setSelectedSlotIds([]);
     selectSet(set);
   };
@@ -290,23 +271,6 @@ const Sets = ({
     );
   };
 
-  const handleRenameSave = (setName: string): void => {
-    if (selectedSet === null) {
-      return;
-    }
-
-    renamedSetNameRef.current = setName;
-
-    void renameSetApi.renameSet({
-      set_id: selectedSet.set_id,
-      set_name: setName,
-    });
-  };
-
-  const handleRenameCancel = (): void => {
-    setIsRenaming(false);
-  };
-
   const renderRenameForm = (): ReactNode => {
     if (!isRenaming || selectedSet === null) {
       return null;
@@ -315,17 +279,17 @@ const Sets = ({
     return (
       <RenameSetForm
         current_name={selectedSet.name}
-        is_saving={renameSetApi.loading}
-        server_error={renameSetApi.error?.message ?? null}
-        on_save={handleRenameSave}
-        on_cancel={handleRenameCancel}
+        is_saving={renameSet.is_saving}
+        server_error={renameSet.server_error}
+        on_save={renameSet.saveSetName}
+        on_cancel={stopRenaming}
       />
     );
   };
 
   const handleClearSetSelection = () => {
     setSuccessMessage(null);
-    setIsRenaming(false);
+    stopRenaming();
     setSelectedSet(null);
     setSelectedSetId(null);
     setFilters({});
@@ -373,7 +337,7 @@ const Sets = ({
       equipSetApi.error ??
       unequipSetApi.error ??
       emptySetApi.error ??
-      saveEquippedAsSetApi.error;
+      saveEquippedSet.error;
 
     if (actionError === null) {
       return null;
@@ -440,7 +404,7 @@ const Sets = ({
 
     return (
       <GenericItemList
-        key={`${selectedSetId}-${setChoicesKey}`}
+        key={`${selectedSetId}-${setChoicesKey}-${itemListKey}`}
         items={data}
         is_quest_items={false}
         is_selectable={canSelectSetItems}
