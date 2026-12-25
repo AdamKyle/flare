@@ -3,7 +3,6 @@
 namespace App\Game\Core\Listeners;
 
 use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilder;
-use App\Game\Character\CharacterAttack\Events\UpdateCharacterAttackEvent;
 use App\Game\Character\CharacterSheet\Events\UpdateCharacterBaseDetailsEvent;
 use App\Game\Core\Events\CharacterLevelUpEvent;
 use App\Game\Core\Services\CharacterService;
@@ -41,7 +40,6 @@ class CharacterLevelUpListener
                 CharacterAttackTypesCacheBuilder::dispatch($character->refresh());
 
                 event(new UpdateCharacterBaseDetailsEvent($character));
-                event(new UpdateCharacterAttackEvent($character));
             }
         } else {
             event(new UpdateCharacterBaseDetailsEvent($event->character));

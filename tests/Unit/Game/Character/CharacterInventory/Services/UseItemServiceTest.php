@@ -5,7 +5,6 @@ namespace Tests\Unit\Game\Character\CharacterInventory\Services;
 use App\Flare\Models\AlchemyBagSlot;
 use App\Game\Automation\Values\AutomationType;
 use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilder;
-use App\Game\Character\CharacterAttack\Events\UpdateCharacterAttackEvent;
 use App\Game\Character\CharacterInventory\Events\CharacterBoonsUpdateBroadcastEvent;
 use App\Game\Character\CharacterInventory\Jobs\CharacterBoonJob;
 use App\Game\Character\CharacterInventory\Services\UseItemService;
@@ -52,7 +51,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_use_item_on_character()
     {
-        Event::fake([UpdateCharacterAttackEvent::class, UpdateBaseCharacterInformation::class, CharacterBoonsUpdateBroadcastEvent::class]);
+        Event::fake([UpdateBaseCharacterInformation::class, CharacterBoonsUpdateBroadcastEvent::class]);
         Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
@@ -80,7 +79,6 @@ class UseItemServiceTest extends TestCase
         $this->assertEquals(200, $result['status']);
         $this->assertEquals('Used selected item.', $result['message']);
 
-        Event::assertNotDispatched(UpdateCharacterAttackEvent::class);
         Event::assertNotDispatched(UpdateBaseCharacterInformation::class, function (UpdateBaseCharacterInformation $event) {
             return array_diff(array_keys($event->character), ['inventory_count', 'gold', 'gold_dust', 'shards', 'copper_coins']) !== [];
         });
@@ -133,7 +131,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_do_not_go_over_max_amount()
     {
-        Event::fake([UpdateCharacterAttackEvent::class, CharacterBoonsUpdateBroadcastEvent::class]);
+        Event::fake([CharacterBoonsUpdateBroadcastEvent::class]);
         Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
@@ -172,7 +170,6 @@ class UseItemServiceTest extends TestCase
         $this->assertEquals(422, $result['status']);
         $this->assertEquals('You can only have a maximum of ten boons applied. Check active boons to see which ones you have. You can always cancel one by clicking on the row.', $result['message']);
 
-        Event::assertNotDispatched(UpdateCharacterAttackEvent::class);
         Event::assertNotDispatched(CharacterBoonsUpdateBroadcastEvent::class);
 
         $this->assertNotEmpty($character->boons);
@@ -181,7 +178,6 @@ class UseItemServiceTest extends TestCase
 
     public function test_do_not_use_item_when_would_go_above_max_eight_hours()
     {
-        Event::fake([UpdateCharacterAttackEvent::class]);
         Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
@@ -220,8 +216,6 @@ class UseItemServiceTest extends TestCase
 
         $this->assertEquals(422, $result['status']);
         $this->assertEquals('Cannot use requested item. Items may stack to a multiple of 10 or a max of 8 hours. Non stacking items cannot be used more then once, while another one is running.', $result['message']);
-
-        Event::assertNotDispatched(UpdateCharacterAttackEvent::class);
 
         $this->assertNotEmpty($character->boons);
         $this->assertEquals(1, AlchemyBagSlot::where('alchemy_bag_id', $character->alchemyBag->id)->where('item_id', $item->id)->count());
@@ -279,7 +273,6 @@ class UseItemServiceTest extends TestCase
 
     public function test_do_not_use_item_when_item_does_not_stack()
     {
-        Event::fake([UpdateCharacterAttackEvent::class]);
         Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
@@ -319,15 +312,12 @@ class UseItemServiceTest extends TestCase
         $this->assertEquals(422, $result['status']);
         $this->assertEquals('Cannot use requested item. Items may stack to a multiple of 10 or a max of 8 hours. Non stacking items cannot be used more then once, while another one is running.', $result['message']);
 
-        Event::assertNotDispatched(UpdateCharacterAttackEvent::class);
-
         $this->assertNotEmpty($character->boons);
         $this->assertEquals(1, AlchemyBagSlot::where('alchemy_bag_id', $character->alchemyBag->id)->where('item_id', $item->id)->count());
     }
 
     public function test_player_does_not_have_item()
     {
-        Event::fake([UpdateCharacterAttackEvent::class]);
         Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
@@ -347,8 +337,6 @@ class UseItemServiceTest extends TestCase
 
         $this->assertEquals(422, $result['status']);
         $this->assertEquals('Could not find the selected items you wanted to use in your inventory. Are you sure you have them?', $result['message']);
-
-        Event::assertNotDispatched(UpdateCharacterAttackEvent::class);
 
         $this->assertEmpty($character->boons);
     }
@@ -388,7 +376,7 @@ class UseItemServiceTest extends TestCase
     public function test_character_boons_stack_when_the_same_item_is_found_and_used()
     {
         Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
-        Event::fake([UpdateCharacterAttackEvent::class, UpdateBaseCharacterInformation::class]);
+        Event::fake([UpdateBaseCharacterInformation::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -413,7 +401,6 @@ class UseItemServiceTest extends TestCase
         $this->assertEquals(200, $result['status']);
         $this->assertEquals('Used selected items.', $result['message']);
 
-        Event::assertNotDispatched(UpdateCharacterAttackEvent::class);
         Event::assertNotDispatched(UpdateBaseCharacterInformation::class, function (UpdateBaseCharacterInformation $event) {
             return array_diff(array_keys($event->character), ['inventory_count', 'gold', 'gold_dust', 'shards', 'copper_coins']) !== [];
         });
@@ -428,7 +415,6 @@ class UseItemServiceTest extends TestCase
     public function test_do_not_go_above_the_max_time()
     {
         Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
-        Event::fake([UpdateCharacterAttackEvent::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -455,7 +441,6 @@ class UseItemServiceTest extends TestCase
         $this->assertEquals(200, $result['status']);
         $this->assertEquals('Used selected items. Some items were not able to be used because of the amount of boons you have. You can check your Alchemy Bag to see which ones are left.', $result['message']);
 
-        Event::assertNotDispatched(UpdateCharacterAttackEvent::class);
         Queue::assertPushed(CharacterAttackTypesCacheBuilder::class, 1);
 
         $boons = $character->boons;
@@ -469,7 +454,6 @@ class UseItemServiceTest extends TestCase
     public function test_do_not_go_above_the_max_amount()
     {
         Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
-        Event::fake([UpdateCharacterAttackEvent::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -496,7 +480,6 @@ class UseItemServiceTest extends TestCase
         $this->assertEquals(200, $result['status']);
         $this->assertEquals('Used selected items. Some items were not able to be used because of the amount of boons you have. You can check your Alchemy Bag to see which ones are left.', $result['message']);
 
-        Event::assertNotDispatched(UpdateCharacterAttackEvent::class);
         Queue::assertPushed(CharacterAttackTypesCacheBuilder::class, 1);
 
         $boons = $character->boons;
@@ -510,7 +493,6 @@ class UseItemServiceTest extends TestCase
     public function test_takes_existing_boons_into_consideration()
     {
         Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
-        Event::fake([UpdateCharacterAttackEvent::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -548,7 +530,6 @@ class UseItemServiceTest extends TestCase
         $this->assertEquals(200, $result['status']);
         $this->assertEquals('Used selected items. Some items were not able to be used because of the amount of boons you have. You can check your Alchemy Bag to see which ones are left.', $result['message']);
 
-        Event::assertNotDispatched(UpdateCharacterAttackEvent::class);
         Queue::assertPushed(CharacterAttackTypesCacheBuilder::class, 1);
 
         $boons = $character->boons;
@@ -563,7 +544,6 @@ class UseItemServiceTest extends TestCase
     public function test_cannot_assign_boons_when_you_are_max()
     {
         Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
-        Event::fake([UpdateCharacterAttackEvent::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -601,8 +581,6 @@ class UseItemServiceTest extends TestCase
         $this->assertEquals(422, $result['status']);
         $this->assertEquals('You can only have a maximum of ten boons applied. Check active boons to see which ones you have. You can always cancel one by clicking on the row.', $result['message']);
 
-        Event::assertNotDispatched(UpdateCharacterAttackEvent::class);
-
         $this->assertEquals(10, $character->boons->sum('amount_used'));
     }
 
@@ -623,7 +601,6 @@ class UseItemServiceTest extends TestCase
     public function test_cannot_apply_boons_that_do_not_exist()
     {
         Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
-        Event::fake([UpdateCharacterAttackEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -634,15 +611,12 @@ class UseItemServiceTest extends TestCase
         $this->assertEquals(422, $result['status']);
         $this->assertEquals('Could not find the selected items you wanted to use in your inventory. Are you sure you have them?', $result['message']);
 
-        Event::assertNotDispatched(UpdateCharacterAttackEvent::class);
-
         $this->assertEquals(0, $character->boons->sum('amount_used'));
     }
 
     public function test_can_apply_multiple_stacks()
     {
         Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
-        Event::fake([UpdateCharacterAttackEvent::class]);
 
         $itemOne = $this->createItem([
             'usable' => true,
@@ -685,7 +659,6 @@ class UseItemServiceTest extends TestCase
         $this->assertEquals(200, $result['status']);
         $this->assertEquals('Used selected items.', $result['message']);
 
-        Event::assertNotDispatched(UpdateCharacterAttackEvent::class);
         Queue::assertPushed(CharacterAttackTypesCacheBuilder::class, 1);
 
         $boons = $character->boons;

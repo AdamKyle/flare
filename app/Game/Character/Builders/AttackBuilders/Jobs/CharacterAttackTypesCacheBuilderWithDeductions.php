@@ -5,7 +5,6 @@ namespace App\Game\Character\Builders\AttackBuilders\Jobs;
 use App\Flare\Models\Character;
 use App\Flare\Models\Inventory;
 use App\Game\Character\Builders\AttackBuilders\Services\BuildCharacterAttackTypes;
-use App\Game\Character\CharacterAttack\Events\UpdateCharacterAttackEvent;
 use App\Game\Character\Exceptions\MissingInventoryException;
 use App\Game\Core\Traits\UpdateMarketBoard;
 use Exception;
@@ -64,17 +63,5 @@ class CharacterAttackTypesCacheBuilderWithDeductions implements ShouldQueue
 
             return;
         }
-
-        $this->updateCharacterStats($this->character);
-    }
-
-    /**
-     * Update the character attack stats
-     *
-     * @return void
-     */
-    protected function updateCharacterStats(Character $character)
-    {
-        event(new UpdateCharacterAttackEvent($character, false));
     }
 }

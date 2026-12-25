@@ -25,7 +25,6 @@ class BroadcastServiceProvider extends ServiceProvider
         require base_path('routes/admin/npcs/channels.php');
         require base_path('routes/game/channels.php');
         require base_path('routes/game/character/character-inventory/channels.php');
-        require base_path('routes/game/character/character-attack/channels.php');
         require base_path('routes/game/automation/channels.php');
         require base_path('routes/game/automation/exploration/channels.php');
         require base_path('routes/game/automation/delve/channels.php');

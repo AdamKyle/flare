@@ -5,7 +5,6 @@ namespace App\Game\Core\Controllers;
 use App\Flare\Models\GameClass;
 use App\Flare\Models\GameRace;
 use App\Flare\Models\User;
-use App\Game\Character\CharacterAttack\Events\UpdateCharacterAttackEvent;
 use App\Game\Character\Values\NameTag;
 use App\Game\Core\Requests\CosmeticTextRequest;
 use App\Game\Core\Requests\NameTagRequest;
@@ -127,8 +126,6 @@ class SettingsController extends Controller
         $user->update([
             'disable_attack_type_popover' => $request->has('disable_attack_type_popover') ? $request->disable_attack_type_popover : false,
         ]);
-
-        event(new UpdateCharacterAttackEvent($user->refresh()->character));
 
         return redirect()->back()->with('success', 'Updated Attack Popover Preferences');
     }

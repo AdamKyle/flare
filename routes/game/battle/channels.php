@@ -15,11 +15,6 @@ Broadcast::channel('update-map-actions-{userId}', function ($user, $userId) {
     return $user->id === (int) $userId;
 });
 
-// When character attack stats are to be updated.
-Broadcast::channel('update-character-attack-{userId}', function ($user, $userId) {
-    return $user->id === (int) $userId;
-});
-
 // When we update a characters base stats.
 Broadcast::channel('update-character-base-stats-{userId}', function ($user, $userId) {
     return $user->id === (int) $userId;

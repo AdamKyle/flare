@@ -288,7 +288,6 @@ return [
          */
         App\Game\Core\Providers\EventsProvider::class,
         App\Game\Battle\Providers\EventsProvider::class,
-        App\Game\Character\CharacterAttack\Providers\EventsProvider::class,
         App\Game\Character\CharacterCreation\Providers\EventsProvider::class,
         App\Game\Skills\Providers\EventsProvider::class,
 

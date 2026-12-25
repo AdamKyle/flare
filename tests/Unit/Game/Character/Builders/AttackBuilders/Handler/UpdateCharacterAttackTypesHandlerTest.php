@@ -3,9 +3,7 @@
 namespace Tests\Unit\Game\Character\Builders\AttackBuilders\Handler;
 
 use App\Game\Character\Builders\AttackBuilders\Handler\UpdateCharacterAttackTypesHandler;
-use App\Game\Character\CharacterAttack\Events\UpdateCharacterAttackEvent;
 use Cache;
-use Event;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
@@ -37,17 +35,6 @@ class UpdateCharacterAttackTypesHandlerTest extends TestCase
 
         $this->character = null;
         $this->updateCharacterAttackTypesHandler = null;
-    }
-
-    public function test_update_character_attack_cache()
-    {
-        Event::fake();
-
-        $character = $this->character->equipBasicAttackLoadout()->getCharacter();
-
-        $this->updateCharacterAttackTypesHandler->updateCache($character);
-
-        Event::assertDispatched(UpdateCharacterAttackEvent::class);
     }
 
     public function test_update_character_attack_cache_is_created()

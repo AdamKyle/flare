@@ -4,10 +4,8 @@ namespace Tests\Unit\Game\Character\Builders\AttackBuilders\Jobs;
 
 use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilderWithDeductions;
 use App\Game\Character\Builders\AttackBuilders\Services\BuildCharacterAttackTypes;
-use App\Game\Character\CharacterAttack\Events\UpdateCharacterAttackEvent;
 use App\Game\Character\Exceptions\MissingInventoryException;
 use Cache;
-use Event;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Log;
 use Mockery;
@@ -25,10 +23,8 @@ class CharacterAttackTypesCacheBuilderWithDeductionsTest extends TestCase
         parent::setUp();
     }
 
-    public function test_handle_builds_the_attack_cache_and_dispatches_update_event(): void
+    public function test_handle_builds_the_attack_cache(): void
     {
-        Event::fake();
-
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->equipBasicAttackLoadout()->getCharacter();
 
         Cache::forget('character-attack-data-'.$character->id);
@@ -36,9 +32,6 @@ class CharacterAttackTypesCacheBuilderWithDeductionsTest extends TestCase
         CharacterAttackTypesCacheBuilderWithDeductions::dispatch($character, 0.1);
 
         $this->assertNotNull(Cache::get('character-attack-data-'.$character->id));
-        Event::assertDispatched(UpdateCharacterAttackEvent::class, function (UpdateCharacterAttackEvent $event) use ($character): bool {
-            return $event->character->id === $character->id && $event->ignoreReductions === false;
-        });
     }
 
     public function test_handle_flags_user_for_deletion_when_inventory_is_missing(): void
