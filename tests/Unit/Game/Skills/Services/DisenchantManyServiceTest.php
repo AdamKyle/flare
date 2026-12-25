@@ -7,6 +7,7 @@ use App\Game\Core\Chance\ChanceCalculator;
 use App\Game\Core\Chance\RandomNumberGenerator;
 use App\Game\Core\Currency\Services\CurrencyLimit;
 use App\Game\Core\Events\UpdateBaseCharacterInformation;
+use App\Game\Skills\Events\UpdateSkillEvent;
 use App\Game\Skills\Services\DisenchantManyService;
 use App\Game\Skills\Services\SkillCheckService;
 use App\Game\Skills\Values\SkillTypeValue;
@@ -74,42 +75,49 @@ class DisenchantManyServiceTest extends TestCase
 
     public function test_disenchant_many_succeeds_and_removes_processed_slots(): void
     {
+        Event::fake([UpdateSkillEvent::class]);
+
         $prefix = $this->createItemAffix();
         $item = $this->createItem(['item_prefix_id' => $prefix->id]);
+        $secondItem = $this->createItem(['item_prefix_id' => $prefix->id]);
         $baseSkill = $this->createGameSkill(['type' => SkillTypeValue::DISENCHANTING, 'skill_bonus_per_level' => 0.0]);
         $character = $this->character
-            ->inventoryManagement()->giveItem($item)
+            ->inventoryManagement()->giveItem($item)->giveItem($secondItem)
             ->getCharacterFactory()
             ->assignSkill($baseSkill, 1)
             ->getCharacter();
         $goldDustBefore = $character->gold_dust;
-        $slotId = $character->inventory->slots()->where('item_id', $item->id)->first()->id;
+        $slotIds = $character->inventory->slots()->whereIn('item_id', [$item->id, $secondItem->id])->pluck('id')->all();
 
         $disenchantManyService = Mockery::mock(DisenchantManyService::class, [
             resolve(SkillCheckService::class),
             resolve(RandomNumberGenerator::class),
             resolve(ChanceCalculator::class),
         ])->makePartial()->shouldAllowMockingProtectedMethods();
-        $disenchantManyService->shouldReceive('rollOutcome')->once()->andReturn(true);
-        $disenchantManyService->shouldReceive('passesInterest')->once()->andReturn(false);
+        $disenchantManyService->shouldReceive('rollOutcome')->twice()->andReturn(true);
+        $disenchantManyService->shouldReceive('passesInterest')->twice()->andReturn(false);
 
         $result = $disenchantManyService->disenchantMany(
             new Manager(),
             new CharacterInventoryCountTransformer(),
             $character,
-            ['ids' => [$slotId]]
+            ['ids' => $slotIds]
         );
 
         $this->assertSame(200, $result['status']);
-        $this->assertCount(1, $result['disenchanted_item']);
+        $this->assertCount(2, $result['disenchanted_item']);
         $this->assertSame('passed', $result['disenchanted_item'][0]['status']);
+        $this->assertSame('passed', $result['disenchanted_item'][1]['status']);
         $this->assertGreaterThan(0, $result['disenchanted_item'][0]['gold_dust']);
-        $this->assertSame(0, $character->inventory->slots()->where('id', $slotId)->count());
-        $this->assertSame($goldDustBefore + $result['disenchanted_item'][0]['gold_dust'], $character->fresh()->gold_dust);
+        $this->assertSame(0, $character->inventory->slots()->whereIn('id', $slotIds)->count());
+        $this->assertSame($goldDustBefore + $result['disenchanted_item'][0]['gold_dust'] + $result['disenchanted_item'][1]['gold_dust'], $character->fresh()->gold_dust);
+        Event::assertDispatchedTimes(UpdateSkillEvent::class, 2);
     }
 
     public function test_disenchant_many_records_a_failed_attempt_with_minimum_gold_dust(): void
     {
+        Event::fake([UpdateSkillEvent::class]);
+
         $prefix = $this->createItemAffix();
         $item = $this->createItem(['item_prefix_id' => $prefix->id]);
         $baseSkill = $this->createGameSkill(['type' => SkillTypeValue::DISENCHANTING, 'skill_bonus_per_level' => 0.0]);
@@ -137,6 +145,7 @@ class DisenchantManyServiceTest extends TestCase
         $this->assertSame('failed', $result['disenchanted_item'][0]['status']);
         $this->assertSame(1, $result['disenchanted_item'][0]['gold_dust']);
         $this->assertSame(0, $character->inventory->slots()->where('id', $slotId)->count());
+        Event::assertNotDispatched(UpdateSkillEvent::class);
     }
 
     public function test_disenchant_many_awards_zero_gold_dust_once_the_cap_is_reached(): void
