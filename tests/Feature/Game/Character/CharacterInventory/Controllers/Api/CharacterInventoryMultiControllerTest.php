@@ -65,7 +65,7 @@ class CharacterInventoryMultiControllerTest extends TestCase
         $response = $this->actingAs($character->user)
             ->postJson('/api/character/'.$character->id.'/inventory/equip-selected', [
                 'mode' => 'include',
-                'slot_ids' => [$slotId],
+                'ids' => [$slotId],
             ]);
 
         $response->assertStatus(422);
