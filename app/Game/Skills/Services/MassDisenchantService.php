@@ -155,10 +155,6 @@ class MassDisenchantService
      */
     private function giveXpToSkill(Skill $skill, int $leftOver, string $leveledType): Skill
     {
-        if ($skill->level >= $skill->baseSkill->max_level) {
-            return $this->normalizeMaxLevelSkill($skill, $leveledType);
-        }
-
         while ($leftOver >= $skill->xp_max && $skill->level < $skill->baseSkill->max_level) {
             $leftOver -= $skill->xp_max;
             $this->levelUpSkill($skill, $leveledType);
