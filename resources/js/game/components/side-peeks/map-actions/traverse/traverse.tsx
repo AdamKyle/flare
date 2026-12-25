@@ -137,7 +137,9 @@ export const Traverse = ({ character_data }: TraversePropsDefinition) => {
     let map: UseFetchTraversableMapsResponse | null = mapDetails;
 
     if (!map && !selectedMap) {
-      map = data.find((m) => m.id === character_data.game_map_id) || null;
+      map =
+        data.find((gameMap) => gameMap.id === character_data.game_map_id) ||
+        null;
     }
 
     if (!map || !map.map_required_item) {
@@ -174,7 +176,9 @@ export const Traverse = ({ character_data }: TraversePropsDefinition) => {
     let map: UseFetchTraversableMapsResponse | null = mapDetails;
 
     if (!map && !selectedMap) {
-      map = data.find((m) => m.id === character_data.game_map_id) || null;
+      map =
+        data.find((gameMap) => gameMap.id === character_data.game_map_id) ||
+        null;
     }
 
     if (!map) {

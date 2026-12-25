@@ -52,17 +52,17 @@ const TABLE_PAGE = 10;
 const MAX_X_LABELS = 8;
 
 function sparseLabels(periods: string[]): number[] {
-  const n = periods.length;
-  if (n <= MAX_X_LABELS) {
-    return periods.map((_, i) => i);
+  const periodCount = periods.length;
+  if (periodCount <= MAX_X_LABELS) {
+    return periods.map((_, index) => index);
   }
-  const step = Math.ceil(n / MAX_X_LABELS);
+  const step = Math.ceil(periodCount / MAX_X_LABELS);
   const indices: number[] = [];
-  for (let i = 0; i < n; i += step) {
-    indices.push(i);
+  for (let index = 0; index < periodCount; index += step) {
+    indices.push(index);
   }
-  if (indices[indices.length - 1] !== n - 1) {
-    indices.push(n - 1);
+  if (indices[indices.length - 1] !== periodCount - 1) {
+    indices.push(periodCount - 1);
   }
   return indices;
 }
@@ -89,16 +89,16 @@ function shortLabel(period: string): string {
 }
 
 function InlineSvgChart({ points }: ChartPointsProps) {
-  const periods = points.map((p) => p.period);
+  const periods = points.map((point) => point.period);
   const maxValue = points.reduce(
-    (acc, p) =>
+    (maximum, point) =>
       Math.max(
-        acc,
-        p.completed,
-        p.failed,
-        p.pending,
-        p.processing,
-        p.resumable ?? 0
+        maximum,
+        point.completed,
+        point.failed,
+        point.pending,
+        point.processing,
+        point.resumable ?? 0
       ),
     0
   );
@@ -106,10 +106,10 @@ function InlineSvgChart({ points }: ChartPointsProps) {
   const yMax = yTicks[yTicks.length - 1] ?? 4;
   const xLabelIndices = useMemo(() => sparseLabels(periods), [periods]);
 
-  const xPos = (i: number) =>
-    PAD_L + (i / Math.max(periods.length - 1, 1)) * INNER_W;
-  const yPos = (v: number) =>
-    PAD_T + INNER_H - (v / Math.max(yMax, 1)) * INNER_H;
+  const xPos = (index: number) =>
+    PAD_L + (index / Math.max(periods.length - 1, 1)) * INNER_W;
+  const yPos = (value: number) =>
+    PAD_T + INNER_H - (value / Math.max(yMax, 1)) * INNER_H;
 
   return (
     <svg
@@ -161,17 +161,17 @@ function InlineSvgChart({ points }: ChartPointsProps) {
         );
       })}
 
-      {xLabelIndices.map((i) => (
+      {xLabelIndices.map((labelIndex) => (
         <text
-          key={i}
-          x={xPos(i)}
+          key={labelIndex}
+          x={xPos(labelIndex)}
           y={PAD_T + INNER_H + 16}
           textAnchor="middle"
           fontSize={9}
           fill="currentColor"
           opacity={0.65}
         >
-          {shortLabel(periods[i] ?? '')}
+          {shortLabel(periods[labelIndex] ?? '')}
         </text>
       ))}
 
@@ -310,10 +310,21 @@ export default function StatusVolumeChart({
   points,
 }: StatusVolumeChartProps) {
   const total = points.reduce(
-    (acc, p) => acc + p.completed + p.failed + p.pending + p.processing,
+    (sum, point) =>
+      sum + point.completed + point.failed + point.pending + point.processing,
     0
   );
-  const summary = `${title}: ${total} total requests — completed ${points.reduce((a, p) => a + p.completed, 0)}, failed ${points.reduce((a, p) => a + p.failed, 0)}, pending ${points.reduce((a, p) => a + p.pending, 0)}, processing ${points.reduce((a, p) => a + p.processing, 0)}.`;
+  const completedTotal = points.reduce(
+    (sum, point) => sum + point.completed,
+    0
+  );
+  const failedTotal = points.reduce((sum, point) => sum + point.failed, 0);
+  const pendingTotal = points.reduce((sum, point) => sum + point.pending, 0);
+  const processingTotal = points.reduce(
+    (sum, point) => sum + point.processing,
+    0
+  );
+  const summary = `${title}: ${total} total requests — completed ${completedTotal}, failed ${failedTotal}, pending ${pendingTotal}, processing ${processingTotal}.`;
 
   return (
     <RewardQueueCard title={title} description={description}>

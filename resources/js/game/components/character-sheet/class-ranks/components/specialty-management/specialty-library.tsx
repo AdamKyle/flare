@@ -78,7 +78,9 @@ const SpecialtyLibrary = ({
         (classRank) =>
           classRank.game_class_id !== currentGameClassId && !classRank.is_locked
       )
-      .sort((a, b) => a.class_name.localeCompare(b.class_name));
+      .sort((firstRank, secondRank) =>
+        firstRank.class_name.localeCompare(secondRank.class_name)
+      );
 
     const orderedRanks = currentRank
       ? [currentRank, ...otherUnlockedRanks]
@@ -102,15 +104,15 @@ const SpecialtyLibrary = ({
     .filter((row) => !row.is_equipped)
     .filter((row) => row.definition.game_class_id === selectedClassId)
     .filter((row) => matchesStatusFilter(row, statusFilter))
-    .sort((a, b) => {
+    .sort((firstRow, secondRow) => {
       const priorityComparison =
-        resolveRowSortPriority(a) - resolveRowSortPriority(b);
+        resolveRowSortPriority(firstRow) - resolveRowSortPriority(secondRow);
 
       if (priorityComparison !== 0) {
         return priorityComparison;
       }
 
-      return a.definition.name.localeCompare(b.definition.name);
+      return firstRow.definition.name.localeCompare(secondRow.definition.name);
     });
 
   const handleSelectStatus = (item: DropdownItem) => {
