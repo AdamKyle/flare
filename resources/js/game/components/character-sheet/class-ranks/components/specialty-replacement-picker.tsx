@@ -7,6 +7,10 @@ const SpecialtyReplacementPicker = ({
   selected_id: selectedId,
   on_select: onSelect,
 }: SpecialtyReplacementPickerProps): ReactNode => {
+  const handleSelect = (specialtyId: Parameters<typeof onSelect>[0]) => () => {
+    onSelect(specialtyId);
+  };
+
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-1 text-sm font-semibold text-gray-900 dark:text-gray-100">
@@ -26,7 +30,7 @@ const SpecialtyReplacementPicker = ({
               type="radio"
               name="specialty-replacement"
               checked={selectedId === specialEquipped.id}
-              onChange={() => onSelect(specialEquipped.id)}
+              onChange={handleSelect(specialEquipped.id)}
               className="text-danube-600 focus:ring-danube-500 dark:text-danube-400 dark:focus:ring-danube-300 h-4 w-4"
             />
             <span className="text-sm text-gray-900 dark:text-gray-100">

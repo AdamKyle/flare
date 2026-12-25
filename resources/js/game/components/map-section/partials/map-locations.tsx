@@ -3,10 +3,14 @@ import React from 'react';
 import MapLocationProps from './types/map-location-props';
 
 const MapLocations = ({ mapIcons, onClick, zoom }: MapLocationProps) => {
+  const handleIconClick = (icon: Parameters<typeof onClick>[0]) => () => {
+    onClick(icon);
+  };
+
   return mapIcons.map((icon, id) => (
     <button
       key={id}
-      onClick={() => onClick(icon)}
+      onClick={handleIconClick(icon)}
       aria-label={icon.alt || 'Map Icon'}
       className="absolute"
       style={{

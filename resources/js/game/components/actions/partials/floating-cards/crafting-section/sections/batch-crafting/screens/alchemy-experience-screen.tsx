@@ -1,4 +1,4 @@
-import React, { ReactNode, useState } from 'react';
+import React, { ChangeEvent, ReactNode, useState } from 'react';
 
 import { useStartBatchCrafting } from '../api/hooks/use-start-batch-crafting';
 import BatchCraftingScreenManager from '../component-mapping/batch-crafting-screen-manager';
@@ -67,6 +67,10 @@ const AlchemyExperienceScreen = (): ReactNode => {
     }
   };
 
+  const handleListingPriceChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setListingPriceText(event.target.value);
+  };
+
   return (
     <div className="space-y-4">
       <h3 className="text-lg font-semibold">Alchemy For Experience</h3>
@@ -112,7 +116,7 @@ const AlchemyExperienceScreen = (): ReactNode => {
             type="number"
             min={1}
             value={listingPriceText}
-            onChange={(event) => setListingPriceText(event.target.value)}
+            onChange={handleListingPriceChange}
             className="w-full rounded-md border border-gray-500 bg-white p-2 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
           />
         </div>

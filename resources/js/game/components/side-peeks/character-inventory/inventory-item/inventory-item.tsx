@@ -204,6 +204,10 @@ const InventoryItem = ({
     });
   };
 
+  const handleViewHolyStacks = () => {
+    setShouldViewHolyStacks(true);
+  };
+
   const renderEquipItem = () => {
     if (!viewingEquip) {
       return null;
@@ -460,7 +464,7 @@ const InventoryItem = ({
       applied={Number(item.holy_stacks_applied ?? 0)}
       attributeBonus={Number(item.holy_stack_stat_bonus ?? 0)}
       devouringDarknessBonus={Number(item.holy_stack_devouring_darkness ?? 0)}
-      onClickApplied={() => setShouldViewHolyStacks(true)}
+      onClickApplied={handleViewHolyStacks}
     />,
     <DuplicateGemAbilityWarning
       key="duplicate-gem-abilities"

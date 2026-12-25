@@ -16,6 +16,10 @@ const CraftItemList = ({
   handle_scroll,
   onSelect,
 }: CraftItemListProps): ReactNode => {
+  const handleSelectItem = (item: Parameters<typeof onSelect>[0]) => () => {
+    onSelect(item);
+  };
+
   if (items.length === 0) {
     return (
       <p className="py-6 text-center text-sm text-gray-600 dark:text-gray-300">
@@ -31,7 +35,7 @@ const CraftItemList = ({
           <button
             key={item.id}
             type="button"
-            onClick={() => onSelect(item)}
+            onClick={handleSelectItem(item)}
             aria-pressed={selectedItem?.id === item.id}
             className={clsx(
               'w-full rounded-md border p-3 text-left transition-colors',

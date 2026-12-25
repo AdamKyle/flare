@@ -1,5 +1,12 @@
 import { debounce } from 'lodash';
-import React, { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  ChangeEvent,
+  ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import CurrencyDisplay from '../../../../../../../../reusable-components/currency/currency-display';
 import { CurrencyDisplayMode } from '../../../../../../../../reusable-components/currency/enums/currency-display-mode';
@@ -126,6 +133,14 @@ const AlchemyAmountScreen = (): ReactNode => {
     if (started) {
       navigation.resetTo(BatchCraftingScreenNames.RUNNING, {});
     }
+  };
+
+  const handleListingPriceChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setListingPriceText(event.target.value);
+  };
+
+  const handleAmountChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setAmountText(event.target.value);
   };
 
   const renderItemOption = (option: DropdownItem): ReactNode => {
@@ -271,7 +286,7 @@ const AlchemyAmountScreen = (): ReactNode => {
             type="number"
             min={1}
             value={listingPriceText}
-            onChange={(event) => setListingPriceText(event.target.value)}
+            onChange={handleListingPriceChange}
             className="w-full rounded-md border border-gray-500 bg-white p-2 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
           />
         </div>
@@ -318,7 +333,7 @@ const AlchemyAmountScreen = (): ReactNode => {
           max={2000}
           step={1}
           value={amountText}
-          onChange={(event) => setAmountText(event.target.value)}
+          onChange={handleAmountChange}
           className="w-full rounded-md border border-gray-500 bg-white p-2 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
         />
       </div>

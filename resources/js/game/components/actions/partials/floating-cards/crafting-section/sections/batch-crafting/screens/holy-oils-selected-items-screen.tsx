@@ -1,5 +1,12 @@
 import { debounce } from 'lodash';
-import React, { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  ChangeEvent,
+  ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import CurrencyDisplay from '../../../../../../../../reusable-components/currency/currency-display';
 import { CurrencyDisplayMode } from '../../../../../../../../reusable-components/currency/enums/currency-display-mode';
@@ -118,6 +125,14 @@ const HolyOilsSelectedItemsScreen = (): ReactNode => {
     }
   };
 
+  const handleListingPriceChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setListingPriceText(event.target.value);
+  };
+
+  const handleToggleTarget = (slotId: number) => () => {
+    setTargetSlotIds((current) => toggleTargetSlotId(current, slotId));
+  };
+
   const renderTargetList = () => (
     <fieldset>
       <legend
@@ -132,11 +147,7 @@ const HolyOilsSelectedItemsScreen = (): ReactNode => {
             <input
               type="checkbox"
               checked={targetSlotIds.includes(item.slot_id)}
-              onChange={() =>
-                setTargetSlotIds((current) =>
-                  toggleTargetSlotId(current, item.slot_id)
-                )
-              }
+              onChange={handleToggleTarget(item.slot_id)}
               aria-labelledby="holy-oils-target-legend"
             />
             {item.name}
@@ -246,7 +257,7 @@ const HolyOilsSelectedItemsScreen = (): ReactNode => {
             type="number"
             min={1}
             value={listingPriceText}
-            onChange={(event) => setListingPriceText(event.target.value)}
+            onChange={handleListingPriceChange}
             className="w-full rounded-md border border-gray-500 bg-white p-2 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
           />
         </div>

@@ -12,12 +12,16 @@ const CorruptedLocationDetails = ({
 }: CorruptedLocationProps) => {
   const label = 'Is Location Corrupted?';
 
+  const handleInfoClick = () => {
+    handle_on_info_click(LocationInfoTypes.CORRUPTED);
+  };
+
   return (
     <>
       <Dt>
         <button
           type="button"
-          onClick={() => handle_on_info_click(LocationInfoTypes.CORRUPTED)}
+          onClick={handleInfoClick}
           className="rounded p-1 text-gray-500 hover:text-gray-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none dark:text-gray-400 dark:hover:text-gray-200"
           aria-label={`More info about ${label}`}
         >

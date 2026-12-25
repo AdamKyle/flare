@@ -9,6 +9,10 @@ const DelveQuestItemsSection = ({
   quest_items: questItems,
   on_view_quest_item: onViewQuestItem,
 }: DelveQuestItemsSectionProps): ReactNode => {
+  const handleViewQuestItem = (questItemId: number) => () => {
+    onViewQuestItem(questItemId);
+  };
+
   const renderQuestItem = (questItem: DelveQuestItemDefinition) => (
     <li
       key={questItem.id}
@@ -16,7 +20,7 @@ const DelveQuestItemsSection = ({
     >
       <button
         type="button"
-        onClick={() => onViewQuestItem(questItem.id)}
+        onClick={handleViewQuestItem(questItem.id)}
         aria-label={`View ${questItem.name} details`}
         className="text-danube-700 hover:text-danube-600 dark:text-danube-200 dark:hover:text-danube-100 decoration-danube-400 dark:decoration-danube-500 focus-visible:ring-danube-400 rounded-sm text-left font-medium underline underline-offset-2 focus:outline-none focus-visible:ring-2"
       >

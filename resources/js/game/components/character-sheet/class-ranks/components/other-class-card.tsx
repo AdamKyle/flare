@@ -33,6 +33,10 @@ const OtherClassCard = ({
   const isLocked = visualState === ClassRankVisualState.LOCKED;
   const isMastered = visualState === ClassRankVisualState.MASTERED;
 
+  const handleClick = () => {
+    onClick(classRank.game_class_id);
+  };
+
   const renderRequirementSummary = (): ReactNode => {
     if (!isLocked || !classRank.unlock_progress) {
       return null;
@@ -82,7 +86,7 @@ const OtherClassCard = ({
   return (
     <button
       type="button"
-      onClick={() => onClick(classRank.game_class_id)}
+      onClick={handleClick}
       aria-label={`View ${classRank.class_name} Class`}
       className={`focus:outline-none focus-visible:ring-2 ${resolveCardStyles(
         visualState

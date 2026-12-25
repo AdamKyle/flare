@@ -8,6 +8,10 @@ import Dl from 'ui/dl/dl';
 import Dt from 'ui/dl/dt';
 
 const NpcDetail = ({ npc, navigation }: NpcDetailProps): ReactNode => {
+  const handleOpenMap = () => {
+    navigation?.on_open_map?.(npc.game_map.id);
+  };
+
   const renderMap = (): ReactNode => {
     if (!navigation?.on_open_map) {
       return npc.game_map.name;
@@ -16,7 +20,7 @@ const NpcDetail = ({ npc, navigation }: NpcDetailProps): ReactNode => {
     return (
       <button
         type="button"
-        onClick={() => navigation.on_open_map?.(npc.game_map.id)}
+        onClick={handleOpenMap}
         className="text-danube-700 hover:text-danube-600 dark:text-danube-200 dark:hover:text-danube-100 decoration-danube-400 dark:decoration-danube-500 focus-visible:ring-danube-400 rounded-sm font-medium underline underline-offset-2 focus:outline-none focus-visible:ring-2"
       >
         {npc.game_map.name}

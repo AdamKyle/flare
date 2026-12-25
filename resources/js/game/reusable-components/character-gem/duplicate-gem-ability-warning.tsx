@@ -20,6 +20,10 @@ const DuplicateGemAbilityWarning = ({
 }: DuplicateGemAbilityWarningProps): ReactNode => {
   const isSetContext = context === DuplicateGemAbilityWarningContext.SET;
 
+  const handleOpenItem = (itemId: number) => () => {
+    onOpenItem(itemId);
+  };
+
   const renderItemLinks = (
     items: DuplicateGemAbilityItemDefinition[]
   ): ReactNode => (
@@ -28,7 +32,7 @@ const DuplicateGemAbilityWarning = ({
         <button
           key={item.item_id}
           type="button"
-          onClick={() => onOpenItem(item.item_id)}
+          onClick={handleOpenItem(item.item_id)}
           className={clsx(
             'focus-visible:ring-brand-600 dark:focus-visible:ring-brand-400 block w-fit rounded-sm font-medium underline underline-offset-2 focus:outline-none focus-visible:ring-2',
             planeTextItemColors(item)

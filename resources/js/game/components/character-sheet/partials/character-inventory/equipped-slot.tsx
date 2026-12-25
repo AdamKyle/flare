@@ -18,6 +18,10 @@ const EquippedSlot = (props: EquippedSlotProps): ReactNode => {
 
   const slotLabel = `${positionName}: ${itemName}`;
 
+  const handleOpenEmptySlot = () => {
+    on_open_empty_slot(equip_position, empty_slot_item_types);
+  };
+
   if (!equipped_item) {
     return (
       <button
@@ -27,9 +31,7 @@ const EquippedSlot = (props: EquippedSlotProps): ReactNode => {
           'focus:ring-2 focus:ring-gray-600 focus:ring-offset-2 ' +
           'hover:bg-gray-200 dark:hover:bg-gray-700 dark:focus:ring-gray-500'
         }
-        onClick={() =>
-          on_open_empty_slot(equip_position, empty_slot_item_types)
-        }
+        onClick={handleOpenEmptySlot}
         aria-label={`${positionName}: Nothing Equipped. Choose equipment`}
         title={slotLabel}
       >

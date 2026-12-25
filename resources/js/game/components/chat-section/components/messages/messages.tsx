@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { ChangeEvent, useCallback, useRef, useState } from 'react';
 
 import MessagesProps from './definitions/message-props';
 import {
@@ -131,6 +131,14 @@ const Messages = ({
 
   const chatRows = chat.map(buildChatRowViewModel);
 
+  const handleSenderClick = (senderName: string) => () => {
+    handleStartPrivateMessage(senderName);
+  };
+
+  const handleTextChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setText(event.target.value);
+  };
+
   const renderTimestamp = (rowView: ChatRowViewModel) => {
     if (rowView.created_at === null) {
       return null;
@@ -155,7 +163,7 @@ const Messages = ({
             'focus:ring-danube-300 cursor-pointer text-left font-bold underline focus:ring-2 focus:outline-none',
             rowView.sender_class_name
           )}
-          onClick={() => handleStartPrivateMessage(rowView.sender_name)}
+          onClick={handleSenderClick(rowView.sender_name)}
           aria-label={`Send a private message to ${rowView.sender_name}`}
         >
           {rowView.location_tag} {rowView.name_label}
@@ -226,7 +234,7 @@ const Messages = ({
                 : 'Type your message'
             }
             value={text}
-            onChange={(event) => setText(event.target.value)}
+            onChange={handleTextChange}
             onKeyDown={handleInputKeyDown}
             className="flex-grow rounded-md border border-gray-300 p-2 dark:border-gray-600"
             disabled={!!is_silenced}

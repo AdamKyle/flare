@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import React, { ReactNode } from 'react';
+import React, { ChangeEvent, ReactNode } from 'react';
 
 import ReadOnlyItemCard from './read-only-item-card';
 import GenericItemComponentProps from './types/generic-item-component-props';
@@ -28,6 +28,10 @@ const GenericItem = ({
     }
 
     on_click(item);
+  };
+
+  const handleSelectedChange = (event: ChangeEvent<HTMLInputElement>) => {
+    on_item_selected?.(item.slot_id, event.target.checked);
   };
 
   const getAttack = (equippableItem: EquippableItemWithBase): number =>
@@ -86,9 +90,7 @@ const GenericItem = ({
           id={checkboxId}
           type="checkbox"
           checked={!!is_selected}
-          onChange={(event) =>
-            on_item_selected?.(item.slot_id, event.target.checked)
-          }
+          onChange={handleSelectedChange}
           className="accent-danube-600 dark:accent-danube-500 focus-visible:ring-danube-500 dark:focus-visible:ring-danube-400 h-6 w-6 shrink-0 rounded-md border-2 border-gray-700 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none dark:border-gray-300 dark:focus-visible:ring-offset-gray-900"
           aria-describedby={detailsId}
           disabled={is_selection_disabled}
