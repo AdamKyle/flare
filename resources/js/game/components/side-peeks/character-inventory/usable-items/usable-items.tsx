@@ -3,16 +3,16 @@ import { AnimatePresence } from 'framer-motion';
 import { debounce } from 'lodash';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { useUseAlchemyItemApi } from './api/hooks/use-use-alchemy-item-api';
 import { useUseCurrencyCacheApi } from './api/hooks/use-use-currency-cache-api';
-import { useUseManyAlchemyItemsApi } from './api/hooks/use-use-many-alchemy-items-api';
 import CurrencyCacheUsableItemAction from './components/currency-cache-usable-item-action';
 import DestroyAlchemyActions from './components/destroy-alchemy-actions';
 import GemScrollUsableItemAction from './components/gem-scroll-usable-item-action';
 import SpecialUsableItemGuidance from './components/special-usable-item-guidance';
 import UsableItemsFilters from './components/usable-items-filters';
+import { UsableItemUseSource } from './enums/usable-item-use-source';
 import { useUsableItemDetailQuantity } from './hooks/use-usable-item-detail-quantity';
 import { useUsableItemFilters } from './hooks/use-usable-item-filters';
+import { useUsableItemUseActions } from './hooks/use-usable-item-use-actions';
 import UsableItemsProps from './types/usable-items-props';
 import UsableItem from './usable-item';
 import { buildUsableItemDetailOptions } from './utils/build-usable-item-detail-options';
@@ -48,9 +48,6 @@ const UsableItems = ({
   const [itemToView, setItemToView] = useState<BaseUsableItemDefinition | null>(
     initial_item ?? null
   );
-  const [mutationSource, setMutationSource] = useState<
-    'list' | 'detail' | null
-  >(null);
   const [destroyMessage, setDestroyMessage] = useState<string | null>(null);
 
   const {
@@ -95,21 +92,23 @@ const UsableItems = ({
     setFilters({ [initial_filter]: true });
   }, [initial_filter, setFilters]);
 
-  const handleUseSuccess = useCallback((): void => {
+  const handleUseSuccess = useCallback(
+    (source: UsableItemUseSource | null): void => {
+      setRefresh((previousValue) => !previousValue);
+
+      if (source === UsableItemUseSource.DETAIL) {
+        setItemToView(null);
+      }
+
+      resetQuantity();
+    },
+    [setRefresh, resetQuantity]
+  );
+
+  const handleGemScrollActivated = (source: UsableItemUseSource): void => {
     setRefresh((previousValue) => !previousValue);
 
-    if (mutationSource === 'detail') {
-      setItemToView(null);
-    }
-
-    resetQuantity();
-    setMutationSource(null);
-  }, [mutationSource, setRefresh, resetQuantity]);
-
-  const handleGemScrollActivated = (source: 'list' | 'detail'): void => {
-    setRefresh((previousValue) => !previousValue);
-
-    if (source === 'detail') {
+    if (source === UsableItemUseSource.DETAIL) {
       setItemToView(null);
     }
 
@@ -117,22 +116,16 @@ const UsableItems = ({
   };
 
   const {
-    using,
+    isMutating,
+    usingSlotId,
     error: useError,
     successMessage: useSuccessMessage,
-    useAlchemyItem: submitAlchemyItemUse,
-  } = useUseAlchemyItemApi({
-    characterId: character_id,
-    onSuccess: handleUseSuccess,
-  });
-
-  const {
-    using: usingMany,
-    error: useManyError,
-    useManyItems: submitManyItemsUse,
-  } = useUseManyAlchemyItemsApi({
-    characterId: character_id,
-    onSuccess: handleUseSuccess,
+    submitUseOne,
+    submitUseAll,
+    submitUseQuantity,
+  } = useUsableItemUseActions({
+    character_id,
+    on_success: handleUseSuccess,
   });
 
   const handleCurrencyCacheUsed = (): void => {
@@ -149,8 +142,6 @@ const UsableItems = ({
     characterId: character_id,
     onSuccess: handleCurrencyCacheUsed,
   });
-
-  const [actingSlotId, setActingSlotId] = useState<number | null>(null);
 
   useEffect(() => {
     if (!initial_item) {
@@ -194,35 +185,6 @@ const UsableItems = ({
     on_end_reached: onEndReached,
   });
 
-  const handleUseOne = useCallback(
-    (slotId: number, source: 'list' | 'detail'): void => {
-      setActingSlotId(slotId);
-      setMutationSource(source);
-      void submitAlchemyItemUse(slotId, false);
-    },
-    [submitAlchemyItemUse]
-  );
-
-  const handleUseAll = useCallback(
-    (slotId: number, source: 'list' | 'detail'): void => {
-      setActingSlotId(slotId);
-      setMutationSource(source);
-      void submitAlchemyItemUse(slotId, true);
-    },
-    [submitAlchemyItemUse]
-  );
-
-  const handleUseQuantity = useCallback(
-    (slotId: number, quantity: number, source: 'list' | 'detail'): void => {
-      setActingSlotId(slotId);
-      setMutationSource(source);
-      void submitManyItemsUse(Array(quantity).fill(slotId));
-    },
-    [submitManyItemsUse]
-  );
-
-  const usingSlotId = using || usingMany ? actingSlotId : null;
-
   const detailOptions: SidePeekOptionDefinition[] = useMemo(
     () =>
       buildUsableItemDetailOptions({
@@ -230,11 +192,13 @@ const UsableItems = ({
         legal_use_count: detailLegalUseCount,
         is_quantity_mode: detailQuantityMode,
         quantity: detailQuantity,
-        is_mutating: using || usingMany,
-        on_use_one: (slotId) => handleUseOne(slotId, 'detail'),
-        on_use_all: (slotId) => handleUseAll(slotId, 'detail'),
+        is_mutating: isMutating,
+        on_use_one: (slotId) =>
+          submitUseOne(slotId, UsableItemUseSource.DETAIL),
+        on_use_all: (slotId) =>
+          submitUseAll(slotId, UsableItemUseSource.DETAIL),
         on_use_quantity: (slotId, quantity) =>
-          handleUseQuantity(slotId, quantity, 'detail'),
+          submitUseQuantity(slotId, quantity, UsableItemUseSource.DETAIL),
         on_start_quantity_mode: startQuantityMode,
         on_cancel_quantity_mode: resetQuantity,
       }),
@@ -243,11 +207,10 @@ const UsableItems = ({
       detailLegalUseCount,
       detailQuantityMode,
       detailQuantity,
-      using,
-      usingMany,
-      handleUseOne,
-      handleUseAll,
-      handleUseQuantity,
+      isMutating,
+      submitUseOne,
+      submitUseAll,
+      submitUseQuantity,
       startQuantityMode,
       resetQuantity,
     ]
@@ -344,7 +307,7 @@ const UsableItems = ({
         on_change={handleDetailQuantityChange}
         min={1}
         max={detailLegalUseCount}
-        disabled={using || usingMany}
+        disabled={isMutating}
       />
     );
   };
@@ -362,7 +325,9 @@ const UsableItems = ({
       <GemScrollUsableItemAction
         item={itemToView}
         character_id={character_id}
-        on_activated={() => handleGemScrollActivated('detail')}
+        on_activated={() =>
+          handleGemScrollActivated(UsableItemUseSource.DETAIL)
+        }
       />
     );
   };
@@ -406,15 +371,13 @@ const UsableItems = ({
   };
 
   const renderUseFeedback = () => {
-    const useFailure = useError ?? useManyError;
-
-    if (!useFailure && !useSuccessMessage) {
+    if (!useError && !useSuccessMessage) {
       return null;
     }
 
     return (
-      <Alert variant={useFailure ? AlertVariant.DANGER : AlertVariant.SUCCESS}>
-        {useFailure ?? useSuccessMessage}
+      <Alert variant={useError ? AlertVariant.DANGER : AlertVariant.SUCCESS}>
+        {useError ?? useSuccessMessage}
       </Alert>
     );
   };
@@ -474,12 +437,18 @@ const UsableItems = ({
             active_boons={activeBoons}
             using_slot_id={usingSlotId}
             character_id={character_id}
-            on_use_one={(slotId) => handleUseOne(slotId, 'list')}
-            on_use_quantity={(slotId, quantity) =>
-              handleUseQuantity(slotId, quantity, 'list')
+            on_use_one={(slotId) =>
+              submitUseOne(slotId, UsableItemUseSource.LIST)
             }
-            on_use_all={(slotId) => handleUseAll(slotId, 'list')}
-            on_gem_scroll_activated={() => handleGemScrollActivated('list')}
+            on_use_quantity={(slotId, quantity) =>
+              submitUseQuantity(slotId, quantity, UsableItemUseSource.LIST)
+            }
+            on_use_all={(slotId) =>
+              submitUseAll(slotId, UsableItemUseSource.LIST)
+            }
+            on_gem_scroll_activated={() =>
+              handleGemScrollActivated(UsableItemUseSource.LIST)
+            }
             using_cache_slot_id={usingCacheSlotId}
             on_use_cache={handleUseCurrencyCache}
           />
