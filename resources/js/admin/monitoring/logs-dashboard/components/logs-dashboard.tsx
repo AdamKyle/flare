@@ -1,4 +1,10 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, {
+  ChangeEvent,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import SeverityBadge from './severity-badge';
 import { SidePeekComponentRegistrationEnum } from '../../../../game/components/side-peeks/base/component-registration/side-peek-component-registration-enum';
@@ -81,6 +87,64 @@ export default function LogsDashboard() {
     setPage(1);
   };
 
+  const handleSelectFile = (fileKey: string) => () => {
+    setSelectedFile(fileKey);
+    setPage(1);
+  };
+
+  const handleShowAllSeverities = () => {
+    setSeverityFilter('');
+  };
+
+  const handleSelectSeverity = (severity: string) => () => {
+    setSeverityFilter(severity);
+  };
+
+  const handleSelectDateRange = (days: number) => () => {
+    const from = new Date();
+    from.setDate(from.getDate() - days);
+
+    setFilters({
+      ...filters,
+      date_from: from.toISOString().slice(0, 10),
+      date_to: new Date().toISOString().slice(0, 10),
+    });
+    setPage(1);
+  };
+
+  const handleClearDateRange = () => {
+    setFilters({
+      ...filters,
+      date_from: '',
+      date_to: '',
+    });
+    setPage(1);
+  };
+
+  const handleSeverityChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    setSeverityFilter(event.target.value);
+  };
+
+  const handleDateFromChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setFilters({
+      ...filters,
+      date_from: event.target.value,
+    });
+    setPage(1);
+  };
+
+  const handleDateToChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setFilters({
+      ...filters,
+      date_to: event.target.value,
+    });
+    setPage(1);
+  };
+
+  const handleSelectBugRange = (days: number) => () => {
+    setBugRange(days);
+  };
+
   const openLogEntrySidePeek = useCallback(
     async (entry: LogEntry) => {
       setDetailError('');
@@ -119,6 +183,14 @@ export default function LogsDashboard() {
     },
     [sidePeekEmitter]
   );
+
+  const handleOpenLogEntry = (entry: LogEntry) => () => {
+    void openLogEntrySidePeek(entry);
+  };
+
+  const handleOpenBugReport = (bug: SystemBugReport) => () => {
+    openBugReportSidePeek(bug);
+  };
 
   const handlePoll = useCallback(
     (payload: LogsPollResponseDefinition) => {
@@ -167,30 +239,29 @@ export default function LogsDashboard() {
       <section className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:p-5 dark:border-gray-700 dark:bg-gray-900">
         <h2 className="mb-3 text-lg font-semibold">Log Files</h2>
         <div className="flex flex-wrap gap-2">
-          {files.map((f) => (
+          {files.map((file) => (
             <button
               type="button"
-              key={f.key}
-              disabled={!f.exists}
-              onClick={() => {
-                setSelectedFile(f.key);
-                setPage(1);
-              }}
+              key={file.key}
+              disabled={!file.exists}
+              onClick={handleSelectFile(file.key)}
               className={[
                 'rounded border px-3 py-1.5 text-sm transition-colors',
-                selectedFile === f.key
+                selectedFile === file.key
                   ? 'border-indigo-500 bg-indigo-50 font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200'
                   : 'border-gray-300 bg-white dark:border-gray-600 dark:bg-gray-800',
-                !f.exists ? 'cursor-not-allowed opacity-40' : '',
+                !file.exists ? 'cursor-not-allowed opacity-40' : '',
               ].join(' ')}
             >
-              {f.label}
-              {f.exists && (
+              {file.label}
+              {file.exists && (
                 <span className="ml-1.5 text-xs text-gray-500 dark:text-gray-400">
-                  {(f.size_bytes / 1024).toFixed(1)}KB
+                  {(file.size_bytes / 1024).toFixed(1)}KB
                 </span>
               )}
-              {!f.exists && <span className="ml-1.5 text-xs">(missing)</span>}
+              {!file.exists && (
+                <span className="ml-1.5 text-xs">(missing)</span>
+              )}
             </button>
           ))}
         </div>
@@ -202,7 +273,7 @@ export default function LogsDashboard() {
             <button
               type="button"
               className="rounded-lg border border-gray-200 bg-white p-4 text-left shadow-sm dark:border-gray-700 dark:bg-gray-900"
-              onClick={() => setSeverityFilter('')}
+              onClick={handleShowAllSeverities}
             >
               <span className="text-sm text-gray-700 dark:text-gray-400">
                 Total
@@ -211,17 +282,19 @@ export default function LogsDashboard() {
                 {summary.total}
               </span>
             </button>
-            {Object.entries(summary.by_severity).map(([sev, cnt]) => (
+            {Object.entries(summary.by_severity).map(([severity, count]) => (
               <button
                 type="button"
-                key={sev}
+                key={severity}
                 className="rounded-lg border border-gray-200 bg-white p-4 text-left shadow-sm dark:border-gray-700 dark:bg-gray-900"
-                onClick={() => setSeverityFilter(sev)}
+                onClick={handleSelectSeverity(severity)}
               >
                 <span className="text-sm text-gray-700 dark:text-gray-400">
-                  {sev}
+                  {severity}
                 </span>
-                <span className="mt-1 block text-2xl font-semibold">{cnt}</span>
+                <span className="mt-1 block text-2xl font-semibold">
+                  {count}
+                </span>
               </button>
             ))}
           </section>
@@ -255,40 +328,20 @@ export default function LogsDashboard() {
                 { label: '30d', days: 30 },
                 { label: '6m', days: 180 },
                 { label: '1y', days: 365 },
-              ].map(({ label, days }) => {
-                const from = new Date();
-                from.setDate(from.getDate() - days);
-                const fromStr = from.toISOString().slice(0, 10);
-                const toStr = new Date().toISOString().slice(0, 10);
-                return (
-                  <button
-                    type="button"
-                    key={label}
-                    className="rounded border border-gray-300 px-3 py-1 text-xs hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800"
-                    onClick={() => {
-                      setFilters({
-                        ...filters,
-                        date_from: fromStr,
-                        date_to: toStr,
-                      });
-                      setPage(1);
-                    }}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
+              ].map(({ label, days }) => (
+                <button
+                  type="button"
+                  key={label}
+                  className="rounded border border-gray-300 px-3 py-1 text-xs hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800"
+                  onClick={handleSelectDateRange(days)}
+                >
+                  {label}
+                </button>
+              ))}
               <button
                 type="button"
                 className="rounded border border-gray-300 px-3 py-1 text-xs hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800"
-                onClick={() => {
-                  setFilters({
-                    ...filters,
-                    date_from: '',
-                    date_to: '',
-                  });
-                  setPage(1);
-                }}
+                onClick={handleClearDateRange}
               >
                 All time
               </button>
@@ -299,18 +352,12 @@ export default function LogsDashboard() {
                 <select
                   className="mt-1 w-full rounded border border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
                   value={filters.severity}
-                  onChange={(e) => {
-                    setFilters({
-                      ...filters,
-                      severity: e.target.value,
-                    });
-                    setPage(1);
-                  }}
+                  onChange={handleSeverityChange}
                 >
                   <option value="">All severities</option>
-                  {SEVERITIES.filter(Boolean).map((s) => (
-                    <option key={s} value={s}>
-                      {s.charAt(0).toUpperCase() + s.slice(1)}
+                  {SEVERITIES.filter(Boolean).map((severity) => (
+                    <option key={severity} value={severity}>
+                      {severity.charAt(0).toUpperCase() + severity.slice(1)}
                     </option>
                   ))}
                 </select>
@@ -321,13 +368,7 @@ export default function LogsDashboard() {
                   className="mt-1 w-full rounded border border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
                   type="date"
                   value={filters.date_from}
-                  onChange={(e) => {
-                    setFilters({
-                      ...filters,
-                      date_from: e.target.value,
-                    });
-                    setPage(1);
-                  }}
+                  onChange={handleDateFromChange}
                 />
               </label>
               <label className="text-sm font-medium">
@@ -336,13 +377,7 @@ export default function LogsDashboard() {
                   className="mt-1 w-full rounded border border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
                   type="date"
                   value={filters.date_to}
-                  onChange={(e) => {
-                    setFilters({
-                      ...filters,
-                      date_to: e.target.value,
-                    });
-                    setPage(1);
-                  }}
+                  onChange={handleDateToChange}
                 />
               </label>
             </div>
@@ -386,7 +421,7 @@ export default function LogsDashboard() {
                           className="text-left underline decoration-dotted underline-offset-2 disabled:cursor-wait disabled:opacity-60"
                           disabled={loadingDetailId === entry.detail_id}
                           aria-label={`View log detail: ${entry.message}`}
-                          onClick={() => void openLogEntrySidePeek(entry)}
+                          onClick={handleOpenLogEntry(entry)}
                         >
                           {loadingDetailId === entry.detail_id
                             ? 'Loading detail… '
@@ -440,7 +475,7 @@ export default function LogsDashboard() {
                       ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200'
                       : 'border-gray-300 dark:border-gray-600',
                   ].join(' ')}
-                  onClick={() => setBugRange(days)}
+                  onClick={handleSelectBugRange(days)}
                 >
                   {days}d
                 </button>
@@ -491,7 +526,7 @@ export default function LogsDashboard() {
                         <button
                           type="button"
                           className="text-left underline decoration-dotted underline-offset-2"
-                          onClick={() => openBugReportSidePeek(bug)}
+                          onClick={handleOpenBugReport(bug)}
                           aria-label={`View bug report: ${bug.title}`}
                         >
                           {bug.title}
