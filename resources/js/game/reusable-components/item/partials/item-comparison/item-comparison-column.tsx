@@ -32,8 +32,7 @@ const ItemComparisonColumn = ({
   showAdvancedChildUnderTop,
   showHeaderSection = true,
 }: ItemComparisonColumnProps) => {
-  const adjustments = row?.comparison?.adjustments as
-    ItemAdjustments | undefined;
+  const adjustments: ItemAdjustments | undefined = row?.comparison?.adjustments;
 
   if (!adjustments) {
     return null;
@@ -43,10 +42,12 @@ const ItemComparisonColumn = ({
     if (!showAdvancedChildUnderTop) {
       return [];
     }
-    return [
+    const forceCoreZeroKeys: NumericAdjustmentKey[] = [
       'total_defence_adjustment',
       'total_healing_adjustment',
-    ] as NumericAdjustmentKey[];
+    ];
+
+    return forceCoreZeroKeys;
   };
 
   const hasCoreTotals = hasAnyNonZeroAdjustment(adjustments, TOP_FIELDS);

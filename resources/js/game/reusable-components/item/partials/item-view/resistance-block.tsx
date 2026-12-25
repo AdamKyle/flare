@@ -21,13 +21,7 @@ const ResistanceBlock = ({ item }: { item: EquippableItemWithBase }) => {
   }
 
   const { spellEvasion, affixDamageReduction, healingReduction } =
-    getRingResistances(
-      item as unknown as {
-        spell_evasion?: number | null;
-        affix_damage_reduction?: number | null;
-        healing_reduction?: number | null;
-      }
-    );
+    getRingResistances(item);
 
   if (spellEvasion <= 0 && affixDamageReduction <= 0 && healingReduction <= 0) {
     return null;

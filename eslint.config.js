@@ -80,13 +80,13 @@ export default [
 
       'local-hooks/no-early-return-before-hook': 'error',
 
-      // New rules start as warnings; each has a Bugs entry listing existing violations.
+      // Rules added from repeated review findings.
       'local-rules/dark-color-pair': 'error',
       'local-rules/decorative-icon-aria-hidden': 'error',
       'local-rules/no-inline-jsx-handler': 'error',
       'local-rules/props-type-in-own-file': 'error',
       '@typescript-eslint/no-non-null-assertion': 'error',
-      '@typescript-eslint/consistent-type-assertions': ['warn', { assertionStyle: 'never' }],
+      '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
 
       'unused-imports/no-unused-vars': [
         'warn',

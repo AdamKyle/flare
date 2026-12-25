@@ -135,9 +135,9 @@ const isPartialPositionRecord = (
     return false;
   }
 
-  return Object.keys(value).every(
-    (key) =>
-      Object.values(Position).includes(key as Position) &&
-      typeof (value as Record<string, unknown>)[key] === 'string'
+  return Object.entries(value).every(
+    ([key, entry]) =>
+      Object.values(Position).some((position) => position === key) &&
+      typeof entry === 'string'
   );
 };

@@ -79,14 +79,14 @@ const AdjustmentGroup = ({
     renderAsPercent?: boolean,
     useCustomMessage?: boolean
   ) => {
-    const customText = useCustomMessage
+    const toolTipLabel = useCustomMessage
       ? buildCustomMessage(label, numericValue)
-      : undefined;
+      : label;
 
     return (
       <Dt>
         <StatToolTip
-          label={useCustomMessage ? (customText as string) : label}
+          label={toolTipLabel}
           value={numericValue}
           renderAsPercent={renderAsPercent}
           align="left"
@@ -112,7 +112,7 @@ const AdjustmentGroup = ({
       return null;
     }
 
-    const rawChildValue = adjustments[child.key] as number | null | undefined;
+    const rawChildValue: number | null | undefined = adjustments[child.key];
 
     if (rawChildValue == null) {
       return null;
@@ -123,7 +123,7 @@ const AdjustmentGroup = ({
     }
 
     const numericChildValue = Number(rawChildValue);
-    const renderAsPercent = isBaseModKey(child.key as NumericAdjustmentKey);
+    const renderAsPercent = isBaseModKey(child.key);
     const id = `child-${String(parentKey)}-${String(child.key)}`;
 
     return (
@@ -151,8 +151,8 @@ const AdjustmentGroup = ({
   return (
     <Dl>
       {fields.map(({ key, label }) => {
-        const numericKey = key as NumericAdjustmentKey;
-        const rawValue = adjustments[numericKey] as number | null | undefined;
+        const numericKey: NumericAdjustmentKey = key;
+        const rawValue: number | null | undefined = adjustments[numericKey];
 
         if (!shouldRenderField(numericKey, rawValue)) {
           return null;

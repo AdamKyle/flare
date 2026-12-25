@@ -73,15 +73,16 @@ const CharacterQuests = (): ReactNode => {
     }
 
     const visibleMapIds = options.game_maps.map((gameMap) => gameMap.id);
+    const isCurrentMapVisible =
+      typeof currentGameMapId === 'number' &&
+      visibleMapIds.includes(currentGameMapId);
 
     if (!hasInitializedMapRef.current) {
       hasInitializedMapRef.current = true;
       previousCharacterMapIdRef.current = currentGameMapId;
 
       setGameMapId(
-        visibleMapIds.includes(currentGameMapId as number)
-          ? currentGameMapId
-          : options.default_game_map_id
+        isCurrentMapVisible ? currentGameMapId : options.default_game_map_id
       );
 
       return;
@@ -92,9 +93,7 @@ const CharacterQuests = (): ReactNode => {
     }
 
     setGameMapId(
-      visibleMapIds.includes(currentGameMapId as number)
-        ? currentGameMapId
-        : options.default_game_map_id
+      isCurrentMapVisible ? currentGameMapId : options.default_game_map_id
     );
   }, [options, currentGameMapId, gameMapId]);
 

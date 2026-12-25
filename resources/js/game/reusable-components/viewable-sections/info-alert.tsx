@@ -6,7 +6,10 @@ import { Alert } from 'ui/alerts/alert';
 import { AlertVariant } from 'ui/alerts/enums/alert-variant';
 
 const InfoAlerts = ({ messages }: InfoAlertsProps) => {
-  const visible = (messages || []).filter(Boolean) as string[];
+  const visible = (messages || []).filter(
+    (message): message is string =>
+      typeof message === 'string' && message.length > 0
+  );
 
   if (visible.length === 0) {
     return null;

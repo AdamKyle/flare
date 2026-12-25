@@ -104,7 +104,11 @@ export const Traverse = ({ character_data }: TraversePropsDefinition) => {
   const handleViewQuestItem = (
     item: BaseQuestItemDefinition | EquippableItemWithBase
   ) => {
-    setQuestItemToView(item as BaseQuestItemDefinition);
+    if (!('can_drop' in item)) {
+      return;
+    }
+
+    setQuestItemToView(item);
   };
 
   const handleCloseQuestItemToView = () => {

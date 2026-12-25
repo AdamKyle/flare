@@ -192,8 +192,7 @@ const MonsterSection = ({
     (monster) => monster.id === selectedMonsterId
   );
   const currentIndex = matchedMonsterIndex === -1 ? 0 : matchedMonsterIndex;
-  const selectedMonster = monsters[currentIndex] as
-    MonsterDefinition | undefined;
+  const selectedMonster: MonsterDefinition | undefined = monsters[currentIndex];
   const monsterName = selectedMonster ? selectedMonster.name : null;
 
   useEffect(() => {

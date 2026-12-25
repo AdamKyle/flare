@@ -3,6 +3,7 @@ import { BatchCraftingDisposition } from '../../enums/batch-crafting-disposition
 import { BatchCraftingOutputDestination } from '../../enums/batch-crafting-output-destination';
 import { BatchCraftingType } from '../../enums/batch-crafting-type';
 import { CraftAndEnchantBatchMode } from '../../enums/craft-and-enchant-batch-mode';
+import { CraftSetPosition } from '../../enums/craft-set-position';
 
 export interface CraftAndEnchantSetEnchantmentEntryDefinition {
   prefix_id: number | null;
@@ -10,10 +11,7 @@ export interface CraftAndEnchantSetEnchantmentEntryDefinition {
 }
 
 export type CraftAndEnchantSetEnchantmentsDefinition = Partial<
-  Record<
-    keyof CraftSetPositionsDefinition,
-    CraftAndEnchantSetEnchantmentEntryDefinition
-  >
+  Record<CraftSetPosition, CraftAndEnchantSetEnchantmentEntryDefinition>
 >;
 
 export interface CraftAndEnchantSetProgressDefinition {

@@ -43,9 +43,7 @@ const PrimaryStatBlock = ({ item }: { item: EquippableItemWithBase }) => {
       return null;
     }
 
-    const chance = getResurrectionChance(
-      item as unknown as { resurrection_chance?: number | null }
-    );
+    const chance = getResurrectionChance(item);
 
     return (
       <div className="mt-4">

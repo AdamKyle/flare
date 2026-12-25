@@ -105,7 +105,7 @@ const AdjustmentGroup = ({
       return null;
     }
 
-    const rawChildValue = adjustments[child.key] as number | null | undefined;
+    const rawChildValue: number | null | undefined = adjustments[child.key];
     if (rawChildValue == null) {
       return null;
     }
@@ -155,7 +155,7 @@ const AdjustmentGroup = ({
   return (
     <Dl>
       {fields.map(({ key, label }) => {
-        const rawValue = adjustments[key] as number | null | undefined;
+        const rawValue: number | null | undefined = adjustments[key];
 
         if (!shouldRenderField(key, rawValue)) {
           return null;

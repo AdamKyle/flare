@@ -114,20 +114,14 @@ export const buildCraftAndEnchantSetRequest = ({
 
   const enchantmentEntries: CraftAndEnchantSetEnchantmentsDefinition = {};
 
-  Object.entries(selectedPositions).forEach(([positionKey, item]) => {
-    if (typeof item?.value !== 'number') {
+  Object.values(CraftSetPosition).forEach((position) => {
+    if (typeof selectedPositions[position]?.value !== 'number') {
       return;
     }
 
-    const position = positionKey as CraftSetPosition;
     const entry = enchantments[position];
 
-    // CraftSetPosition enum values are defined identically to
-    // CraftSetPositionsDefinition's keys; String() drops the nominal enum
-    // type so the literal union cast below is a single, sound assertion.
-    const key = String(position) as keyof CraftSetPositionsDefinition;
-
-    enchantmentEntries[key] = {
+    enchantmentEntries[position] = {
       prefix_id:
         typeof entry?.prefix?.value === 'number' ? entry.prefix.value : null,
       suffix_id:

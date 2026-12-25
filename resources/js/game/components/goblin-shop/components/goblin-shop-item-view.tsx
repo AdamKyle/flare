@@ -132,7 +132,7 @@ const GoblinShopItemView = ({ item, on_close }: GoblinShopItemViewProps) => {
         <div className="w-full">
           <div className="mb-2">
             <h2
-              className={`text-xl font-semibold break-words ${planeTextItemColors(item as never)}`}
+              className={`text-xl font-semibold break-words ${planeTextItemColors(item)}`}
             >
               {item.name}
             </h2>
