@@ -150,7 +150,7 @@ class InventorySetService
                     return $set->id === $setId;
                 });
 
-                $setName = 'Set '.$index;
+                $setName = 'Set '.$index + 1;
             } else {
                 $setName = $inventorySet->name;
             }
