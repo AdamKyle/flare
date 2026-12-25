@@ -356,13 +356,15 @@ class InventorySetServiceTest extends TestCase
         $shield = $this->createItem(['type' => 'shield']);
         $bow = $this->createItem(['type' => 'bow']);
         $ring = $this->createItem(['type' => 'ring']);
+        $secondRing = $this->createItem(['type' => 'ring']);
         $spell = $this->createItem(['type' => 'spell-damage']);
+        $secondSpell = $this->createItem(['type' => 'spell-healing']);
         $trinket = $this->createItem(['type' => 'trinket']);
         $artifact = $this->createItem(['type' => 'artifact']);
         $armour = $this->createItem(['type' => 'body', 'default_position' => 'body']);
 
         $this->createInventorySetSlotsForItems($set, [
-            $weapon->id, $shield->id, $bow->id, $ring->id, $spell->id, $trinket->id, $artifact->id, $armour->id,
+            $weapon->id, $shield->id, $bow->id, $ring->id, $secondRing->id, $spell->id, $secondSpell->id, $trinket->id, $artifact->id, $armour->id,
         ]);
 
         $this->inventorySetService->equipInventorySet($character, $set);
@@ -370,7 +372,15 @@ class InventorySetServiceTest extends TestCase
         $this->assertTrue($set->fresh()->is_equipped);
         $equippedSlots = $set->fresh()->slots()->where('equipped', true)->get();
 
-        $this->assertSame(8, $equippedSlots->count());
+        $this->assertSame(10, $equippedSlots->count());
+        $this->assertSame('left-hand', $equippedSlots->firstWhere('item_id', $weapon->id)->position);
+        $this->assertSame('right-hand', $equippedSlots->firstWhere('item_id', $shield->id)->position);
+        $this->assertSame('left-hand', $equippedSlots->firstWhere('item_id', $bow->id)->position);
+        $this->assertSame('ring-one', $equippedSlots->firstWhere('item_id', $ring->id)->position);
+        $this->assertSame('ring-two', $equippedSlots->firstWhere('item_id', $secondRing->id)->position);
+        $this->assertSame('spell-one', $equippedSlots->firstWhere('item_id', $spell->id)->position);
+        $this->assertSame('spell-two', $equippedSlots->firstWhere('item_id', $secondSpell->id)->position);
+        $this->assertSame('body', $equippedSlots->firstWhere('item_id', $armour->id)->position);
         $this->assertSame('trinket', $equippedSlots->firstWhere('item_id', $trinket->id)->position);
         $this->assertSame('artifact', $equippedSlots->firstWhere('item_id', $artifact->id)->position);
         $this->assertTrue($equippedSlots->firstWhere('item_id', $artifact->id)->equipped);
