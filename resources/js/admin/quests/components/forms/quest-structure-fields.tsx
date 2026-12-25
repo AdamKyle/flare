@@ -39,6 +39,35 @@ const QuestStructureFields = ({
     removeFromChain(id);
   };
 
+  const renderQuestChain = (): ReactNode => {
+    if (chainQuestNames.length === 0) {
+      return null;
+    }
+
+    return (
+      <ul className="flex flex-wrap gap-2">
+        {state.required_quest_chain.map((id, index) => (
+          <li
+            key={id}
+            className="bg-danube-100 text-danube-800 dark:bg-danube-200 dark:text-danube-900 flex items-center gap-2 rounded-full px-3 py-1 text-sm"
+          >
+            <span>
+              {index + 1}. {chainQuestNames[index]}
+            </span>
+            <button
+              type="button"
+              aria-label={`Remove ${chainQuestNames[index]} from the required chain`}
+              onClick={handleRemoveFromChain(id)}
+              className="font-semibold"
+            >
+              ×
+            </button>
+          </li>
+        ))}
+      </ul>
+    );
+  };
+
   return (
     <div className="space-y-4">
       <FieldWrapper
@@ -112,28 +141,7 @@ const QuestStructureFields = ({
               on_select={(item) => addToChain(parseNumberOption(item.value))}
               selection_placeholder="Add a required Quest…"
             />
-            {chainQuestNames.length > 0 && (
-              <ul className="flex flex-wrap gap-2">
-                {state.required_quest_chain.map((id, index) => (
-                  <li
-                    key={id}
-                    className="bg-danube-100 text-danube-800 dark:bg-danube-200 dark:text-danube-900 flex items-center gap-2 rounded-full px-3 py-1 text-sm"
-                  >
-                    <span>
-                      {index + 1}. {chainQuestNames[index]}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label={`Remove ${chainQuestNames[index]} from the required chain`}
-                      onClick={handleRemoveFromChain(id)}
-                      className="font-semibold"
-                    >
-                      ×
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {renderQuestChain()}
           </div>
         )}
       </FieldWrapper>

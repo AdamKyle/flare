@@ -168,6 +168,66 @@ const LocationDetailBody = ({
     );
   };
 
+  const renderDefinition = (
+    label: string,
+    value: ReactNode,
+    isVisible: boolean
+  ): ReactNode => {
+    if (!isVisible) {
+      return null;
+    }
+
+    return (
+      <>
+        <Dt>{label}</Dt>
+        <Dd>{value}</Dd>
+      </>
+    );
+  };
+
+  const renderLocationType = (): ReactNode => {
+    if (location.type === null) {
+      return null;
+    }
+
+    return renderDefinition('Type', LOCATION_TYPE_LABELS[location.type], true);
+  };
+
+  const renderDescription = (): ReactNode => {
+    if (!location.description) {
+      return null;
+    }
+
+    return (
+      <section>
+        <h3 className="text-glacier-900 dark:text-glacier-100 mb-1 text-sm font-semibold">
+          Description
+        </h3>
+        <div className="text-glacier-700 dark:text-glacier-300 min-w-0 text-sm break-words">
+          <ReactMarkdown>{location.description}</ReactMarkdown>
+        </div>
+      </section>
+    );
+  };
+
+  const renderQuestItemsCard = (): ReactNode => {
+    if (location.quest_item_drop_count <= 0) {
+      return null;
+    }
+
+    return (
+      <Card>
+        <section>
+          <h2 className="text-glacier-900 dark:text-glacier-100 mb-2 text-sm font-semibold">
+            Quest Items Dropped Here ({location.quest_item_drop_count})
+          </h2>
+          {renderDropModeNotice()}
+          <div className="mt-2">{renderQuestItems()}</div>
+        </section>
+      </Card>
+    );
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-glacier-900 dark:text-glacier-100 text-xl font-semibold">
@@ -183,12 +243,7 @@ const LocationDetailBody = ({
             <Dl>
               <Dt>Map</Dt>
               <Dd>{renderMap()}</Dd>
-              {location.type !== null && (
-                <>
-                  <Dt>Type</Dt>
-                  <Dd>{LOCATION_TYPE_LABELS[location.type]}</Dd>
-                </>
-              )}
+              {renderLocationType()}
               <Dt>Coordinates</Dt>
               <Dd>
                 X {location.x}, Y {location.y}
@@ -196,80 +251,50 @@ const LocationDetailBody = ({
             </Dl>
           </section>
 
-          {location.description && (
-            <section>
-              <h3 className="text-glacier-900 dark:text-glacier-100 mb-1 text-sm font-semibold">
-                Description
-              </h3>
-              <div className="text-glacier-700 dark:text-glacier-300 min-w-0 text-sm break-words">
-                <ReactMarkdown>{location.description}</ReactMarkdown>
-              </div>
-            </section>
-          )}
+          {renderDescription()}
 
           <section>
             <h3 className="text-glacier-900 dark:text-glacier-100 mb-2 text-sm font-semibold">
               Rules
             </h3>
             <Dl>
-              {location.is_port && (
-                <>
-                  <Dt>Is Port</Dt>
-                  <Dd>Yes</Dd>
-                </>
+              {renderDefinition('Is Port', 'Yes', location.is_port)}
+              {renderDefinition(
+                'Players May Enter',
+                'Yes',
+                location.can_players_enter
               )}
-              {location.can_players_enter && (
-                <>
-                  <Dt>Players May Enter</Dt>
-                  <Dd>Yes</Dd>
-                </>
+              {renderDefinition(
+                'Auto Battle Allowed',
+                'Yes',
+                location.can_auto_battle
               )}
-              {location.can_auto_battle && (
-                <>
-                  <Dt>Auto Battle Allowed</Dt>
-                  <Dd>Yes</Dd>
-                </>
+              {renderDefinition(
+                'Required Quest Item',
+                renderRequiredQuestItem(),
+                location.required_quest_item !== null
               )}
-              {location.required_quest_item && (
-                <>
-                  <Dt>Required Quest Item</Dt>
-                  <Dd>{renderRequiredQuestItem()}</Dd>
-                </>
+              {renderDefinition(
+                'Quest Reward Item',
+                renderQuestRewardItem(),
+                location.quest_reward_item !== null
               )}
-              {location.quest_reward_item && (
-                <>
-                  <Dt>Quest Reward Item</Dt>
-                  <Dd>{renderQuestRewardItem()}</Dd>
-                </>
+              {renderDefinition(
+                'Hours to Drop',
+                location.hours_to_drop,
+                location.hours_to_drop !== null
               )}
-              {location.hours_to_drop !== null && (
-                <>
-                  <Dt>Hours to Drop</Dt>
-                  <Dd>{location.hours_to_drop}</Dd>
-                </>
-              )}
-              {location.minutes_between_delve_fights !== null && (
-                <>
-                  <Dt>Minutes Between Delve Fights</Dt>
-                  <Dd>{location.minutes_between_delve_fights}</Dd>
-                </>
+              {renderDefinition(
+                'Minutes Between Delve Fights',
+                location.minutes_between_delve_fights,
+                location.minutes_between_delve_fights !== null
               )}
             </Dl>
           </section>
         </div>
       </Card>
 
-      {location.quest_item_drop_count > 0 && (
-        <Card>
-          <section>
-            <h2 className="text-glacier-900 dark:text-glacier-100 mb-2 text-sm font-semibold">
-              Quest Items Dropped Here ({location.quest_item_drop_count})
-            </h2>
-            {renderDropModeNotice()}
-            <div className="mt-2">{renderQuestItems()}</div>
-          </section>
-        </Card>
-      )}
+      {renderQuestItemsCard()}
     </div>
   );
 };

@@ -88,11 +88,19 @@ const LoadedGuideQuestForm = ({
     on_change: guideQuestForm.update_field,
   };
 
+  const renderSaveError = (): ReactNode => {
+    if (!guideQuestForm.save_error) {
+      return null;
+    }
+
+    return (
+      <ApiErrorAlert apiError={guideQuestForm.save_error.message} closable />
+    );
+  };
+
   return (
     <>
-      {guideQuestForm.save_error && (
-        <ApiErrorAlert apiError={guideQuestForm.save_error.message} closable />
-      )}
+      {renderSaveError()}
       <FormWizard
         total_steps={14}
         name="Create / Edit Guide Quest"

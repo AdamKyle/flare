@@ -16,6 +16,18 @@ const RaceFields = ({
     onChange('image', file);
   };
 
+  const renderImageError = (): ReactNode => {
+    if (!errors.image) {
+      return null;
+    }
+
+    return (
+      <p role="alert" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+        {errors.image}
+      </p>
+    );
+  };
+
   return (
     <div className="space-y-4">
       <FieldWrapper id="race-name" label="Name" required error={errors.name}>
@@ -50,14 +62,7 @@ const RaceFields = ({
             className="h-full"
           />
         </div>
-        {errors.image && (
-          <p
-            role="alert"
-            className="mt-1 text-xs text-rose-600 dark:text-rose-400"
-          >
-            {errors.image}
-          </p>
-        )}
+        {renderImageError()}
       </div>
     </div>
   );

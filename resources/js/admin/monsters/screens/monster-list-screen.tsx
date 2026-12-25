@@ -116,6 +116,31 @@ const MonsterListScreen = (): ReactNode => {
     void handleFileSelected(event);
   };
 
+  const importLabel = importing ? 'Importing…' : 'Import';
+
+  const renderLocationTypeFilter = (): ReactNode => {
+    if (!showLocationTypeFilter) {
+      return null;
+    }
+
+    return (
+      <div className="w-full max-w-xs">
+        <Dropdown
+          id="monster-location-type-filter"
+          aria_label="Filter by Location Type"
+          searchable
+          items={locationTypeItems}
+          pre_selected_item={locationTypeItems.find(
+            (item) => item.value === locationType
+          )}
+          on_select={(item) => setLocationType(parseNumberOption(item.value))}
+          on_clear={() => setLocationType(null)}
+          selection_placeholder="All Location Types"
+        />
+      </div>
+    );
+  };
+
   const renderFilters = (): ReactNode => {
     if (mapOptionsLoading) {
       return <InfiniteLoader />;
@@ -159,27 +184,10 @@ const MonsterListScreen = (): ReactNode => {
           />
         </div>
 
-        {showLocationTypeFilter && (
-          <div className="w-full max-w-xs">
-            <Dropdown
-              id="monster-location-type-filter"
-              aria_label="Filter by Location Type"
-              searchable
-              items={locationTypeItems}
-              pre_selected_item={locationTypeItems.find(
-                (item) => item.value === locationType
-              )}
-              on_select={(item) =>
-                setLocationType(parseNumberOption(item.value))
-              }
-              on_clear={() => setLocationType(null)}
-              selection_placeholder="All Location Types"
-            />
-          </div>
-        )}
+        {renderLocationTypeFilter()}
 
         <Button
-          label={importing ? 'Importing…' : 'Import'}
+          label={importLabel}
           variant={ButtonVariant.PRIMARY}
           on_click={handleImportClick}
           disabled={importing}

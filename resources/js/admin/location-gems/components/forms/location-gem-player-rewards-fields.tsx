@@ -28,6 +28,37 @@ const LocationGemPlayerRewardsFields = ({
     );
   };
 
+  const renderCraftingSkill = (skillId: number): ReactNode => {
+    const skillItem = craftingSkillItems.find(
+      (item) => Number(item.value) === skillId
+    );
+
+    return (
+      <li key={skillId}>
+        <button
+          type="button"
+          onClick={handleRemoveCraftingSkill(skillId)}
+          className="bg-glacier-100 text-glacier-800 hover:bg-glacier-200 dark:bg-glacier-800 dark:text-glacier-100 dark:hover:bg-glacier-700 rounded-full px-3 py-1 text-xs font-medium focus:outline-none focus-visible:ring-2"
+          aria-label={`Remove ${skillItem?.label ?? 'crafting skill'}`}
+        >
+          {skillItem?.label ?? skillId} ×
+        </button>
+      </li>
+    );
+  };
+
+  const renderCraftingSkills = (): ReactNode => {
+    if (state.crafting_skill_ids.length === 0) {
+      return null;
+    }
+
+    return (
+      <ul className="flex flex-wrap gap-2">
+        {state.crafting_skill_ids.map(renderCraftingSkill)}
+      </ul>
+    );
+  };
+
   return (
     <div className="space-y-4">
       <LocationGemRangeField
@@ -97,28 +128,7 @@ const LocationGemPlayerRewardsFields = ({
         )}
       </FieldWrapper>
 
-      {state.crafting_skill_ids.length > 0 && (
-        <ul className="flex flex-wrap gap-2">
-          {state.crafting_skill_ids.map((skillId) => {
-            const skillItem = craftingSkillItems.find(
-              (item) => Number(item.value) === skillId
-            );
-
-            return (
-              <li key={skillId}>
-                <button
-                  type="button"
-                  onClick={handleRemoveCraftingSkill(skillId)}
-                  className="bg-glacier-100 text-glacier-800 hover:bg-glacier-200 dark:bg-glacier-800 dark:text-glacier-100 dark:hover:bg-glacier-700 rounded-full px-3 py-1 text-xs font-medium focus:outline-none focus-visible:ring-2"
-                  aria-label={`Remove ${skillItem?.label ?? 'crafting skill'}`}
-                >
-                  {skillItem?.label ?? skillId} ×
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      {renderCraftingSkills()}
 
       <LocationGemRangeField
         id="location-gem-crafting-skill-bonus-range"

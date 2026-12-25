@@ -46,6 +46,34 @@ const ManageGuideQuestsTextContent = ({
     updateBlock(id, { image_url: null });
   };
 
+  const renderRemoveSection = (id: string): ReactNode => {
+    if (value.length <= 1) {
+      return null;
+    }
+
+    return (
+      <Button
+        on_click={() => removeSection(id)}
+        label="Remove Section"
+        variant={ButtonVariant.DANGER}
+      />
+    );
+  };
+
+  const renderAddFirstSection = (): ReactNode => {
+    if (value.length > 0) {
+      return null;
+    }
+
+    return (
+      <Button
+        on_click={addSection}
+        label="Add Section"
+        variant={ButtonVariant.PRIMARY}
+      />
+    );
+  };
+
   return (
     <div className="w-full space-y-4">
       {value.map((block) => (
@@ -73,23 +101,11 @@ const ManageGuideQuestsTextContent = ({
               label="Add Another Section"
               variant={ButtonVariant.PRIMARY}
             />
-            {value.length > 1 && (
-              <Button
-                on_click={() => removeSection(block.id)}
-                label="Remove Section"
-                variant={ButtonVariant.DANGER}
-              />
-            )}
+            {renderRemoveSection(block.id)}
           </div>
         </div>
       ))}
-      {value.length === 0 && (
-        <Button
-          on_click={addSection}
-          label="Add Section"
-          variant={ButtonVariant.PRIMARY}
-        />
-      )}
+      {renderAddFirstSection()}
     </div>
   );
 };
