@@ -2,10 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import React, { isValidElement, useState } from 'react';
 
 import AnimatedCardProps from './types/animated-card-props';
-
-interface CardFaceProps {
-  is_active?: boolean;
-}
+import CardFaceProps from './types/card-face-props';
 
 const AnimatedCard = ({
   aria_label,

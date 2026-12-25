@@ -9,11 +9,7 @@ import RewardLocationsSection from './partials/reward-location-section';
 import RewardQuestsSection from './partials/reward-quests-section';
 import QuestItemDetailsProps from './types/quest-item-details-props';
 import { QuestItemFactualNavigationDefinition } from './types/quest-item-factual-definition';
-
-type SectionCommonProps = {
-  item: QuestItemDetailsProps['item'];
-  showSeparator: boolean;
-};
+import SectionCommonProps from './types/section-common-props';
 
 type SectionCandidate = {
   enabled: boolean;

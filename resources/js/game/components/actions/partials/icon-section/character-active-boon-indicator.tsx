@@ -1,8 +1,6 @@
 import React, { ReactNode } from 'react';
 
-interface CharacterActiveBoonIndicatorProps {
-  active: boolean;
-}
+import CharacterActiveBoonIndicatorProps from './types/character-active-boon-indicator-props';
 
 const CharacterActiveBoonIndicator = ({
   active,

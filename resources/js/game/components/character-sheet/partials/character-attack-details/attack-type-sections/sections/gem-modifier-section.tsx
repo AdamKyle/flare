@@ -1,13 +1,9 @@
 import React, { ReactNode } from 'react';
 
+import GemModifierSectionProps from './types/gem-modifier-section-props';
 import { characterGemModifierLabels } from '../../../../../../reusable-components/character-gem/enums/character-gem-modifier-type';
-import { GemModifierDetail } from '../../api/definitions/character-attack-break-down-definition';
 
 import Separator from 'ui/separator/separator';
-
-interface GemModifierSectionProps {
-  details?: GemModifierDetail[];
-}
 
 const GemModifierSection = ({
   details = [],

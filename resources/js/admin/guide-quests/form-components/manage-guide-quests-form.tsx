@@ -2,8 +2,8 @@ import ApiErrorAlert from 'api-handler/components/api-error-alert';
 import React, { ReactNode, useEffect, useState } from 'react';
 
 import ManageGuideQuestsTextContent from './manage-guide-quest-text-content';
+import LoadedGuideQuestFormProps from './types/loaded-guide-quest-form-props';
 import ManageGuideQuestsFormProps from './types/manage-guide-quests-form-props';
-import GuideQuestResponseDefinition from '../api/definitions/guide-quest-response-definition';
 import { useFetchGuideQuest } from '../api/hooks/use-fetch-guide-quest';
 import ManageGuideQuestRequiredFaction from '../components/manage-guide-quest-required-faction';
 import ManageGuideQuestWalkthrough from '../components/manage-guide-quest-walkthrough';
@@ -27,12 +27,6 @@ import WideContainerWrapper from 'ui/container/wide-container-wrapper';
 import FormWizard from 'ui/form-wizard/form-wizard';
 import Step from 'ui/form-wizard/step';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
-
-interface LoadedGuideQuestFormProps {
-  guideQuestId: number;
-  data: GuideQuestResponseDefinition;
-  updateGuideQuest: (data: GuideQuestResponseDefinition) => void;
-}
 
 const LoadedGuideQuestForm = ({
   guideQuestId,

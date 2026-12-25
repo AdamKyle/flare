@@ -1,10 +1,6 @@
 import React from 'react';
 
-type BindingComponent = () => null;
-
-type ScreenBindingHostProps = {
-  bindings: readonly BindingComponent[];
-};
+import ScreenBindingHostProps from './types/screen-binding-host-props';
 
 const ScreenBindingHost = (props: ScreenBindingHostProps) => {
   const renderBindings = () => {

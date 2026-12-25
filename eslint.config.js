@@ -84,7 +84,7 @@ export default [
       'local-rules/dark-color-pair': 'warn',
       'local-rules/decorative-icon-aria-hidden': 'warn',
       'local-rules/no-inline-jsx-handler': 'warn',
-      'local-rules/props-type-in-own-file': 'warn',
+      'local-rules/props-type-in-own-file': 'error',
       '@typescript-eslint/no-non-null-assertion': 'warn',
       '@typescript-eslint/consistent-type-assertions': ['warn', { assertionStyle: 'never' }],
 
