@@ -58,10 +58,21 @@ const GemScrollPicker = ({
     [data, gemScrollCurrencyType]
   );
 
-  const dropdownItems: DropdownItem[] = matchingItems.map((item) => ({
-    label: `${item.name} (${item.amount})`,
-    value: item.slot_id as number,
-  }));
+  const dropdownItems: DropdownItem[] = matchingItems.flatMap((item) => {
+    if (item.slot_id === null) {
+      return [];
+    }
+
+    return [{ label: `${item.name} (${item.amount})`, value: item.slot_id }];
+  });
+
+  const handleSelect = (item: DropdownItem) => {
+    if (typeof item.value !== 'number') {
+      return;
+    }
+
+    onSelect(item.value);
+  };
 
   if (loading) {
     return (
@@ -91,7 +102,7 @@ const GemScrollPicker = ({
     <Dropdown
       items={dropdownItems}
       selection_placeholder="Choose a Gem Scroll"
-      on_select={(item) => onSelect(item.value as number)}
+      on_select={handleSelect}
       disabled={disabled}
     />
   );

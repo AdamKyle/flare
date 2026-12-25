@@ -178,9 +178,9 @@ const Dropdown = ({
     const handleResize = () => recalculatePosition();
 
     const handleScroll = (event: Event) => {
-      const target = event.target as Node | null;
+      const target = event.target;
 
-      if (target && menuRef.current?.contains(target)) {
+      if (target instanceof Node && menuRef.current?.contains(target)) {
         return;
       }
 
@@ -210,13 +210,13 @@ const Dropdown = ({
     }
 
     const handlePointerDown = (event: PointerEvent) => {
-      const target = event.target as Node;
+      const target = event.target;
 
-      if (containerRef.current?.contains(target)) {
+      if (target instanceof Node && containerRef.current?.contains(target)) {
         return;
       }
 
-      if (menuRef.current?.contains(target)) {
+      if (target instanceof Node && menuRef.current?.contains(target)) {
         return;
       }
 
@@ -232,7 +232,7 @@ const Dropdown = ({
 
   useEffect(() => {
     if (isOpen && focusedIndex !== null && listRef.current) {
-      const element = listRef.current.children[focusedIndex] as HTMLElement;
+      const element = listRef.current.children[focusedIndex];
       element?.scrollIntoView({ block: 'nearest' });
     }
 
@@ -291,7 +291,7 @@ const Dropdown = ({
       return;
     }
 
-    match(event.key as string)
+    match(event.key)
       .with('ArrowDown', () => {
         event.preventDefault();
         setFocusedIndex((prev) =>

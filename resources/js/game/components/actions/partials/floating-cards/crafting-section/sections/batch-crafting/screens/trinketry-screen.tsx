@@ -2,7 +2,10 @@ import React, { ReactNode, useState } from 'react';
 
 import { useStartBatchCrafting } from '../api/hooks/use-start-batch-crafting';
 import BatchCraftingScreenManager from '../component-mapping/batch-crafting-screen-manager';
-import { BatchCraftingDisposition } from '../enums/batch-crafting-disposition';
+import {
+  BatchCraftingDisposition,
+  isBatchCraftingDisposition,
+} from '../enums/batch-crafting-disposition';
 import { BatchCraftingScreenNames } from '../enums/batch-crafting-screen-names';
 import { useBatchCraftingStatusContext } from '../hooks/use-batch-crafting-status-context';
 import { dispositionLabel } from '../utils/batch-crafting-labels';
@@ -42,10 +45,10 @@ const TrinketryScreen = (): ReactNode => {
 
   const trinketrySkill = status?.capabilities?.trinketry_skill ?? null;
 
-  const selectedDisposition =
-    typeof disposition?.value === 'string'
-      ? (disposition.value as BatchCraftingDisposition)
-      : null;
+  const dispositionValue = disposition?.value;
+  const selectedDisposition = isBatchCraftingDisposition(dispositionValue)
+    ? dispositionValue
+    : null;
 
   const request = buildTrinketryRequest(selectedDisposition);
 

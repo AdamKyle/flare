@@ -27,9 +27,17 @@ const Coordinates = ({
     };
   };
 
+  const resolveCoordinate = (value: DropdownItem['value']): number => {
+    if (typeof value === 'number') {
+      return value;
+    }
+
+    return parseInt(value, 10);
+  };
+
   const onSelectXCoordinate = (selectedValue: DropdownItem) => {
     setSelectedCoordinates((prev) => ({
-      x: parseInt(selectedValue.value as string, 10),
+      x: resolveCoordinate(selectedValue.value),
       y: prev.y,
     }));
 
@@ -39,7 +47,7 @@ const Coordinates = ({
   const onSelectYCoordinate = (selectedValue: DropdownItem) => {
     setSelectedCoordinates((prev) => ({
       x: prev.x,
-      y: parseInt(selectedValue.value as string, 10),
+      y: resolveCoordinate(selectedValue.value),
     }));
 
     setUpdateParent((prevValue) => !prevValue);

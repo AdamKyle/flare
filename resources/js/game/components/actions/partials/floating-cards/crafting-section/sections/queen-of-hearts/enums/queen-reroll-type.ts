@@ -6,3 +6,8 @@ export enum QueenRerollType {
   RESISTANCE = 'resistance',
   EVERYTHING = 'everything',
 }
+
+export const isQueenRerollType = (
+  value: string | number
+): value is QueenRerollType =>
+  Object.values(QueenRerollType).some((rerollType) => rerollType === value);

@@ -1,6 +1,9 @@
 import React, { ReactNode, useMemo, useState } from 'react';
 
-import { SpecialtyProgressFilter } from './enums/specialty-progress-filter';
+import {
+  isSpecialtyProgressFilter,
+  SpecialtyProgressFilter,
+} from './enums/specialty-progress-filter';
 import SpecialtyManagementCard from './specialty-management-card';
 import SpecialtyLibraryProps from './types/specialty-library-props';
 import SpecialtyManagementRowDefinition from './types/specialty-management-row-definition';
@@ -110,6 +113,14 @@ const SpecialtyLibrary = ({
       return a.definition.name.localeCompare(b.definition.name);
     });
 
+  const handleSelectStatus = (item: DropdownItem) => {
+    if (!isSpecialtyProgressFilter(item.value)) {
+      return;
+    }
+
+    setStatusFilter(item.value);
+  };
+
   return (
     <section
       aria-labelledby="specialty-library-heading"
@@ -150,9 +161,7 @@ const SpecialtyLibrary = ({
             items={statusOptions}
             selection_placeholder="All"
             pre_selected_item={preSelectedStatusOption}
-            on_select={(item) =>
-              setStatusFilter(item.value as SpecialtyProgressFilter)
-            }
+            on_select={handleSelectStatus}
             on_clear={() => setStatusFilter(SpecialtyProgressFilter.ALL)}
           />
         </div>

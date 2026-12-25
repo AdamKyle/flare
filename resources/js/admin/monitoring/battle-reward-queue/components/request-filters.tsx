@@ -3,6 +3,11 @@ import React, { ChangeEvent } from 'react';
 import { RequestFiltersProps } from '../types/component-props';
 import { rewardQueueFilterOptions } from '../values/reward-queue-filter-options';
 
+const isFilterOptionName = (
+  name: string
+): name is keyof typeof rewardQueueFilterOptions =>
+  name in rewardQueueFilterOptions;
+
 export default function RequestFilters({
   filters,
   onChange,
@@ -19,10 +24,9 @@ export default function RequestFilters({
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {Object.entries(filters).map(([name, value]) => {
-        const options =
-          rewardQueueFilterOptions[
-            name as keyof typeof rewardQueueFilterOptions
-          ];
+        const options = isFilterOptionName(name)
+          ? rewardQueueFilterOptions[name]
+          : undefined;
         const label = name.replaceAll('_', ' ');
 
         return (

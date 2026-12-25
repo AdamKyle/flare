@@ -16,7 +16,10 @@ import AlchemyItemOption from '../../alchemy/components/alchemy-item-option';
 import { useAlchemyAmountPreview } from '../api/hooks/use-alchemy-amount-preview';
 import { useStartBatchCrafting } from '../api/hooks/use-start-batch-crafting';
 import BatchCraftingScreenManager from '../component-mapping/batch-crafting-screen-manager';
-import { BatchCraftingDisposition } from '../enums/batch-crafting-disposition';
+import {
+  BatchCraftingDisposition,
+  isBatchCraftingDisposition,
+} from '../enums/batch-crafting-disposition';
 import { BatchCraftingScreenNames } from '../enums/batch-crafting-screen-names';
 import { dispositionLabel } from '../utils/batch-crafting-labels';
 import { buildAlchemyAmountRequest } from '../utils/build-alchemy-amount-request';
@@ -78,10 +81,10 @@ const AlchemyAmountScreen = (): ReactNode => {
     start,
   } = useStartBatchCrafting(characterId);
 
-  const selectedDisposition =
-    typeof disposition?.value === 'string'
-      ? (disposition.value as BatchCraftingDisposition)
-      : null;
+  const dispositionValue = disposition?.value;
+  const selectedDisposition = isBatchCraftingDisposition(dispositionValue)
+    ? dispositionValue
+    : null;
 
   const request = useMemo(
     () =>

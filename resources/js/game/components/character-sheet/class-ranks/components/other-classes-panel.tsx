@@ -6,7 +6,10 @@ import {
   CLASS_BROWSER_INITIAL_COUNT,
   CLASS_RANK_INFINITE_SCROLL_BATCH_SIZE,
 } from '../constants/class-rank-list-constants';
-import { ClassRankProgressFilter } from '../enums/class-rank-progress-filter';
+import {
+  ClassRankProgressFilter,
+  isClassRankProgressFilter,
+} from '../enums/class-rank-progress-filter';
 import { resolveClassRankProgressFilter } from '../utils/resolve-class-rank-progress-filter';
 import { sortClassRanksForBrowser } from '../utils/sort-class-ranks-for-browser';
 
@@ -58,7 +61,11 @@ const OtherClassesPanel = ({
   );
 
   const handleSelect = (item: DropdownItem): void => {
-    setProgressFilter(item.value as ClassRankProgressFilter);
+    if (!isClassRankProgressFilter(item.value)) {
+      return;
+    }
+
+    setProgressFilter(item.value);
   };
 
   const handleClear = (): void => {

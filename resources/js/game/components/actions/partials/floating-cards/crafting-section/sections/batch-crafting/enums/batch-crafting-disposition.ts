@@ -9,3 +9,10 @@ export enum BatchCraftingDisposition {
   KEEP_BEST_DESTROY_REST = 'keep_best_destroy_rest',
   KEEP_BEST_DISENCHANT_REST = 'keep_best_disenchant_rest',
 }
+
+export const isBatchCraftingDisposition = (
+  value: string | number | undefined
+): value is BatchCraftingDisposition =>
+  Object.values(BatchCraftingDisposition).some(
+    (disposition) => disposition === value
+  );

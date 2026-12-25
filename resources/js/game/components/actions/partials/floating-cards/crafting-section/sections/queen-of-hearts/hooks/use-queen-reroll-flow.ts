@@ -7,8 +7,11 @@ import CraftingItemPreviewDefinition from '../../../shared/api/definitions/craft
 import QueenInventorySlotDefinition from '../api/definitions/queen-inventory-slot-definition';
 import { useQueenUniqueItemsApi } from '../api/hooks/use-queen-unique-items-api';
 import { useRerollQueenAffixApi } from '../api/hooks/use-reroll-queen-affix-api';
-import { QueenAffixSelection } from '../enums/queen-affix-selection';
-import { QueenRerollType } from '../enums/queen-reroll-type';
+import {
+  isQueenAffixSelection,
+  QueenAffixSelection,
+} from '../enums/queen-affix-selection';
+import { isQueenRerollType, QueenRerollType } from '../enums/queen-reroll-type';
 import { buildRerollQueenAffixRequest } from '../utils/build-reroll-queen-affix-request';
 
 import { DropdownItem } from 'ui/drop-down/types/drop-down-item';
@@ -98,13 +101,21 @@ export const useQueenRerollFlow = ({
   };
 
   const handleSelectAffix = (option: DropdownItem): void => {
-    setAffix(option.value as QueenAffixSelection);
+    if (!isQueenAffixSelection(option.value)) {
+      return;
+    }
+
+    setAffix(option.value);
     setResultPreview(null);
     setResultMessage(null);
   };
 
   const handleSelectRerollType = (option: DropdownItem): void => {
-    setRerollType(option.value as QueenRerollType);
+    if (!isQueenRerollType(option.value)) {
+      return;
+    }
+
+    setRerollType(option.value);
     setResultPreview(null);
     setResultMessage(null);
   };

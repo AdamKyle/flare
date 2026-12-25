@@ -62,12 +62,14 @@ const ShopProvider = ({ children }: ShopProviderProps) => {
 
   useEffect(() => {
     const filters: Record<string, string> = {};
-    if (selectedCost !== null) {
-      filters.sort_cost = selectedCost.value as string;
+    if (typeof selectedCost?.value === 'string') {
+      filters.sort_cost = selectedCost.value;
     }
-    if (selectedType !== null) {
-      filters.type = selectedType.value as string;
+
+    if (typeof selectedType?.value === 'string') {
+      filters.type = selectedType.value;
     }
+
     hookSetFilters(() => filters);
   }, [selectedCost, selectedType, hookSetFilters]);
 

@@ -8,7 +8,10 @@ import QueenInventorySlotDefinition from '../api/definitions/queen-inventory-slo
 import { useMoveQueenAffixesApi } from '../api/hooks/use-move-queen-affixes-api';
 import { useQueenDestinationItemsApi } from '../api/hooks/use-queen-destination-items-api';
 import { useQueenUniqueItemsApi } from '../api/hooks/use-queen-unique-items-api';
-import { QueenAffixSelection } from '../enums/queen-affix-selection';
+import {
+  isQueenAffixSelection,
+  QueenAffixSelection,
+} from '../enums/queen-affix-selection';
 import { buildMoveQueenAffixesRequest } from '../utils/build-move-queen-affixes-request';
 
 import { DropdownItem } from 'ui/drop-down/types/drop-down-item';
@@ -109,7 +112,11 @@ export const useQueenMoveAffixesFlow = ({
   };
 
   const handleSelectAffix = (option: DropdownItem): void => {
-    setAffix(option.value as QueenAffixSelection);
+    if (!isQueenAffixSelection(option.value)) {
+      return;
+    }
+
+    setAffix(option.value);
     setSourceResultPreview(null);
     setDestinationResultPreview(null);
     setResultMessage(null);
