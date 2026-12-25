@@ -5,7 +5,6 @@ namespace App\Game\Skills\Services;
 use App\Flare\Models\Character;
 use App\Flare\Models\Item;
 use App\Flare\Models\ItemSkillProgression;
-use App\Game\Character\CharacterInventory\Events\CharacterInventoryUpdateBroadCastEvent;
 use App\Game\Character\Concerns\FetchEquipped;
 use App\Game\Core\Traits\ResponseBuilder;
 
@@ -49,10 +48,6 @@ class ItemSkillService
             'is_training' => true,
         ]);
 
-        $character = $character->refresh();
-
-        event(new CharacterInventoryUpdateBroadCastEvent($character->user, 'equipped'));
-
         $foundSkill = $foundSkill->refresh();
 
         return $this->successResult([
@@ -85,8 +80,6 @@ class ItemSkillService
         $foundSkill->update([
             'is_training' => false,
         ]);
-
-        event(new CharacterInventoryUpdateBroadCastEvent($character->user, 'equipped'));
 
         return $this->successResult([
             'message' => 'You stopped training: '.$foundSkill->itemSkill->name,

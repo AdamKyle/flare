@@ -5,7 +5,6 @@ namespace App\Game\Skills\Services;
 use App\Flare\Models\Character;
 use App\Flare\Models\InventorySlot;
 use App\Flare\Models\Skill;
-use App\Game\Character\CharacterInventory\Events\CharacterInventoryUpdateBroadCastEvent;
 use App\Game\Character\CharacterSheet\Events\UpdateCharacterBaseDetailsEvent;
 use App\Game\Core\Chance\ChanceCalculator;
 use App\Game\Core\Chance\RandomNumberGenerator;
@@ -132,8 +131,6 @@ class MassDisenchantService
         ]);
 
         $character = $character->refresh();
-
-        event(new CharacterInventoryUpdateBroadCastEvent($character->user, 'inventory'));
 
         event(new UpdateCharacterBaseDetailsEvent($character));
 
