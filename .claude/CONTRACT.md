@@ -40,7 +40,7 @@ Each stage is reviewed once. The package given to a reviewer must already be rig
 | Investigation + plan | one `plan-reviewer`, after the plan is written | the planner answers or fixes each point once; the user approves |
 | Entry build (all red/green commits) | one `implementation-reviewer` | the author applies all findings and runs the checks; one fresh `implementation-reviewer` checks off each fix |
 | Refactor step | one `implementation-reviewer` | same fix and check-off as above |
-| Whole run | `branch-review` (post-implement mode) | report only; risks go to `play-test` |
+| Whole run | `branch-review` (post-implement mode) | report only; risk lines are added to the plan's QA steps for `play-test` |
 
 There is no second round at any stage. A finding still open after the check-off goes in the report for the user.
 

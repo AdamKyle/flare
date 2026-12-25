@@ -42,7 +42,7 @@ When `implement-commits` calls this skill after its last commit, the review is s
 
 ## Risk list for play-test
 
-Every report ends with a numbered risk list: each Player break, Plan gap and Decision check a player could see, plus each item the work delivered that a player can try. Each line: what to do in the game (screens and clicks), what should happen, and the finding id if any. `play-test` runs this list in QA mode. When nothing can be seen in the game, say so.
+Every report ends with a numbered risk list of only what the plan's QA steps do not already cover: each Player break, Plan gap and Decision check a player could see. Each line names the QA steps block it belongs to and is written in the same fields (Steps, Expect, or a Watch for line), with the finding id. `implement-commits` adds these lines to the QA steps on the entry, and `play-test` runs the QA steps in QA mode. When nothing can be seen in the game, say so.
 
 ## Whole-branch mode
 

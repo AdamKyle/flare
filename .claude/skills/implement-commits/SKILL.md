@@ -15,7 +15,7 @@ Build exactly the plan, in one run, without stopping to ask. Order:
 1. Build every planned commit.
 2. One review of the whole build, one fix pass, one check-off.
 3. Refactor step: coverage, then the skill fixes, then the approved refactorings, then the same review, fix and check-off.
-4. Notion update, `branch-review`, Notion update, screen check (front end only), `play-test`, Notion update.
+4. Notion update, `branch-review`, Notion update, `play-test` QA mode, Notion update.
 
 Stop early only for: a rule conflict no single action satisfies, a denied tool call, a check that cannot be made to pass within the rules, or a usage limit. Then say what blocked and what is left.
 
@@ -94,9 +94,8 @@ Only what the plan's "Refactor step" section lists (CONTRACT section 8a): the sk
 1. Run once over the whole repo when the run touched the front end: `vendor/bin/pint --test`, `yarn lint`, `yarn type-check`, `yarn unused-files-check`, `yarn prettier --check "resources/js/**/*.{ts,tsx}"`, `yarn build`, `yarn cleanup`, then `git status` must show nothing unexpected. Pint alone otherwise. List empty folders under `app tests resources database routes config bootstrap .github`.
 2. **Notion update 1:** in "Agent progress": what was built, the commit list from `git log --oneline <start>..HEAD`, checks run and not run, review findings and their check-off, rulings taken, plan gaps, noticed items.
 3. Run `branch-review` in post-implement mode with the start commit, the plan, the build and refactor review results, and the ruled-out list (findings the user ruled to keep or that were dropped).
-4. **Notion update 2:** the branch review's result and its risk list.
-4b. **Screen check** (only when the run changed `resources/js`, and never when the user has said no character creation or no play-test), its own step because `branch-review` reads code only. Follow `play-test`'s "Where it may run", "Database rule" and "One player" rules. Make a fresh level-1 character with `create:character` (never `create:test-characters`, which takes over 10 minutes) and the existing set-up commands for the state the screens need. Sign in on the local site, open every screen the run changed, and check it in light mode, dark mode and at 375 px wide. Report what was seen per screen; anything broken is a finding for the report. If the site is not running, say so and skip it.
-5. Run `play-test` in QA mode with the entry, the plan's items and the branch review's risk list, unless the user said to skip it (then say so on the entry and in the report). If the site is not running, play-test says so and stops.
+4. **Notion update 2:** the branch review's result, and its risk lines added to the plan's QA steps on the entry (each under its block, marked with the finding id).
+5. Run `play-test` in QA mode with the entry (its QA steps now hold the branch review's risk lines). It also does the accessibility, screen-reader, size and theme pass on the touched screens, so there is no separate screen check. Skip it when the plan says "No QA steps: nothing visible", or when the user said to skip play-test or no character creation (then say so on the entry and in the report). If the site is not running, play-test says so and stops.
 6. **Notion update 3:** the play-test result and its page link, or "skipped at the user's request".
 7. Report (CONTRACT section 12): what was built, what failed or is not fixed, what was not checked (always: the full test suite was not run), decisions waiting for the user. Then delete `progress.md` only if every planned commit is made.
 

@@ -37,6 +37,7 @@ You are given the planner's checks and searches with results. Re-run them to ver
 - **Clean-ups:** each proposed clean-up has `file:line`, a reason and +X / -Y lines. Name any clean-up a loaded skill requires in a touched file that the list missed.
 - **Removals:** run each planned removal's search yourself.
 - **Development commands:** each has a full run check.
+- **QA steps:** every item a player can see has a block. Spot-check that the buttons and text it names exist in the components the commits touch, and that each Setup command is on `play-test`'s allowed list and sets what is claimed (read the command file). Also check names the callers the plan found. Do not invent extra edge cases; flag only a Watch for line the plan's own tests already show matters and the block left out.
 - **Rules:** check each commit against every loaded skill and cite the rule lines. There are no approved deviations.
 - **Unknowns:** each has the check, who runs it, the affected commits, the assumption, and the plan under each answer.
 

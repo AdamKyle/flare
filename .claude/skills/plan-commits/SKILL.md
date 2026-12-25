@@ -71,6 +71,17 @@ Keep the plan light: it goes on Notion in full, the same text as the working-fol
 
 **Visual siblings:** a `ui` commit that adds a visual variant names the nearest sibling variants with their light and dark values.
 
+**QA steps:** one block per item a player can see, for `play-test` QA mode to run as written. One line per field:
+
+- **Setup:** the exact development commands (`play-test`'s allowed list, starting from a fresh `create:character`) and the state they leave, for example "level 10, alchemy 4 points short of level 5".
+- **Steps:** real browser actions in order (screens, buttons, fields by their visible text).
+- **Expect:** what the screen shows after each step, without a reload (text, counts, what disappears).
+- **Also check:** each existing path a player can see that the commits change or call into, one action each, taken from the callers the plan already found.
+- **Watch for:** only the edge cases that apply: empty and full states, the exact threshold, a second tab, a new panel at 375 wide, a value that changes elsewhere at the same time.
+- **Accessibility:** the controls that must have names, what must be announced, where focus goes after a close.
+
+Back-end work with nothing a player can see has no QA steps; say "No QA steps: nothing visible".
+
 **Open unknowns:** what it is, why reading cannot close it, the check and who runs it, the commits it affects, the plan's assumption, and how the plan changes under each answer.
 
 ## Step 3: Skill fixes and refactorings
