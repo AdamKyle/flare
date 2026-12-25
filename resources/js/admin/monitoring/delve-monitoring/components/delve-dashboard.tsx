@@ -19,7 +19,7 @@ function MonitorCard({ children, onClick, ariaLabel }: MonitorCardProps) {
     return (
       <button
         type="button"
-        className={`${classes} cursor-pointer text-left transition-colors hover:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:outline-none dark:hover:border-blue-500`}
+        className={`${classes} hover:border-danube-400 focus:ring-danube-400 dark:hover:border-danube-500 dark:focus:ring-danube-300 cursor-pointer text-left transition-colors focus:ring-2 focus:outline-none`}
         onClick={onClick}
         aria-label={ariaLabel}
       >

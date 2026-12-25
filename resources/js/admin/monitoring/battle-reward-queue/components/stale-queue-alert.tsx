@@ -10,13 +10,13 @@ export default function StaleQueueAlert({
   onRepair,
 }: StaleQueueAlertProps) {
   return (
-    <RewardQueueCard className="border-amber-400 bg-amber-50 dark:border-amber-600 dark:bg-amber-950">
+    <RewardQueueCard className="border-mango-tango-400 bg-mango-tango-100 dark:border-mango-tango-600 dark:bg-mango-tango-950">
       <div role="alert">
-        <h2 className="text-lg font-semibold text-amber-900 dark:text-amber-100">
+        <h2 className="text-mango-tango-900 dark:text-mango-tango-100 text-lg font-semibold">
           {count} stale reward queue {count === 1 ? 'entry' : 'entries'}{' '}
           detected
         </h2>
-        <p className="mt-2 text-sm text-amber-900 dark:text-amber-100">
+        <p className="text-mango-tango-900 dark:text-mango-tango-100 mt-2 text-sm">
           Processing appears to have paused before completion. Ledger-backed
           rows can be resumed from their durable step; only legacy pre-ledger
           rows are failed.

@@ -104,11 +104,11 @@ export default function BatchCraftingDashboard() {
     const normalizedLevel = level.toUpperCase();
 
     if (['ERROR', 'CRITICAL', 'ALERT', 'EMERGENCY'].includes(normalizedLevel)) {
-      return 'text-red-700 dark:text-red-300';
+      return 'text-rose-700 dark:text-rose-300';
     }
 
     if (normalizedLevel === 'WARNING') {
-      return 'text-amber-700 dark:text-amber-300';
+      return 'text-mango-tango-800 dark:text-mango-tango-300';
     }
 
     return 'text-gray-700 dark:text-gray-200';

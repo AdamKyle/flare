@@ -25,7 +25,7 @@ export default function SummaryCards({ summary, onFilter }: SummaryCardsProps) {
             <button
               key={label}
               type="button"
-              className="cursor-pointer rounded-lg border border-gray-200 bg-white p-4 text-left shadow-sm transition-colors hover:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:outline-none sm:p-5 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-blue-500"
+              className="hover:border-danube-400 focus:ring-danube-400 dark:hover:border-danube-500 dark:focus:ring-danube-300 cursor-pointer rounded-lg border border-gray-200 bg-white p-4 text-left shadow-sm transition-colors focus:ring-2 focus:outline-none sm:p-5 dark:border-gray-700 dark:bg-gray-900"
               onClick={handleFilter(label)}
               aria-label={`Filter by ${label}`}
             >
