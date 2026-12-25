@@ -20,7 +20,7 @@ Route::group(['middleware' => [
     'is.character.dead',
 ]], function () {
     Route::post('/character/{character}/sell-gem/{gemBagSlot}', ['uses' => 'Api\GemShopController@sellSingleGem']);
-    Route::post('/character/{character}/sell-all-gems', ['uses' => 'Api\GemShopController@SellAllGems']);
+    Route::post('/character/{character}/sell-all-gems', ['uses' => 'Api\GemShopController@sellAllGems']);
 
     Route::post('/shop/buy/item/{character}', ['uses' => 'Api\ShopController@buy']);
     Route::post('/shop/purchase/multiple/{character}', ['uses' => 'Api\ShopController@buyMultiple']);

@@ -10,8 +10,18 @@ use Illuminate\Http\JsonResponse;
 
 class GemShopController extends Controller
 {
+    /**
+     * @param GemShopService $gemShopService
+     */
     public function __construct(private readonly GemShopService $gemShopService) {}
 
+    /**
+     * Sell one gem stack from the character's Gem Bag.
+     *
+     * @param Character $character
+     * @param GemBagSlot $gemBagSlot
+     * @return JsonResponse
+     */
     public function sellSingleGem(Character $character, GemBagSlot $gemBagSlot): JsonResponse
     {
         $result = $this->gemShopService->sellGem($character, $gemBagSlot->id);
@@ -22,6 +32,12 @@ class GemShopController extends Controller
         return response()->json($result, $status);
     }
 
+    /**
+     * Sell every gem stack in the character's Gem Bag.
+     *
+     * @param Character $character
+     * @return JsonResponse
+     */
     public function sellAllGems(Character $character): JsonResponse
     {
         $result = $this->gemShopService->sellAllGems($character);
