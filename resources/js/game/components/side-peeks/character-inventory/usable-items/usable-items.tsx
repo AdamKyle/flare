@@ -7,6 +7,7 @@ import { useUseAlchemyItemApi } from './api/hooks/use-use-alchemy-item-api';
 import { useUseCurrencyCacheApi } from './api/hooks/use-use-currency-cache-api';
 import { useUseManyAlchemyItemsApi } from './api/hooks/use-use-many-alchemy-items-api';
 import CurrencyCacheUsableItemAction from './components/currency-cache-usable-item-action';
+import DestroyAlchemyActions from './components/destroy-alchemy-actions';
 import GemScrollUsableItemAction from './components/gem-scroll-usable-item-action';
 import SpecialUsableItemGuidance from './components/special-usable-item-guidance';
 import UsableItemsProps from './types/usable-items-props';
@@ -65,6 +66,7 @@ const UsableItems = ({
     initial_filter ?? null
   );
   const [scrollSubfilter, setScrollSubfilter] = useState<string>('scrolls');
+  const [destroyMessage, setDestroyMessage] = useState<string | null>(null);
 
   const {
     data,
@@ -382,6 +384,80 @@ const UsableItems = ({
     );
   }
 
+  const handleDetailQuantityChange = (value: string): void => {
+    const parsedQuantity = Number(value);
+
+    if (!Number.isFinite(parsedQuantity) || !Number.isInteger(parsedQuantity)) {
+      setDetailQuantity(1);
+
+      return;
+    }
+
+    setDetailQuantity(
+      Math.min(Math.max(parsedQuantity, 1), Math.max(detailLegalUseCount, 1))
+    );
+  };
+
+  const handleAlchemyItemsDestroyed = (successMessage: string): void => {
+    setDestroyMessage(successMessage);
+    setItemToView(null);
+    setRefresh((previousValue) => !previousValue);
+  };
+
+  const handleCloseDestroyMessage = (): void => {
+    setDestroyMessage(null);
+  };
+
+  const renderDestroyMessage = () => {
+    if (destroyMessage === null) {
+      return null;
+    }
+
+    return (
+      <Alert
+        variant={AlertVariant.SUCCESS}
+        closable
+        on_close={handleCloseDestroyMessage}
+      >
+        {destroyMessage}
+      </Alert>
+    );
+  };
+
+  const renderDestroyAll = () => {
+    if (data.length === 0) {
+      return null;
+    }
+
+    return (
+      <DestroyAlchemyActions
+        character_id={character_id}
+        slot_id={null}
+        item_name={null}
+        on_destroyed={handleAlchemyItemsDestroyed}
+      />
+    );
+  };
+
+  const renderDestroyItem = () => {
+    if (
+      !itemToView ||
+      itemToView.slot_id === null ||
+      itemToView.currency_cache_type !== null
+    ) {
+      return null;
+    }
+
+    return (
+      <DestroyAlchemyActions
+        character_id={character_id}
+        slot_id={itemToView.slot_id}
+        item_name={itemToView.name}
+        on_destroyed={handleAlchemyItemsDestroyed}
+      />
+    );
+  };
+
   const renderDetailQuantityControl = () => {
     if (!detailQuantityMode || !itemToView || itemToView.slot_id === null) {
       return null;
@@ -392,19 +468,7 @@ const UsableItems = ({
         id={`detail-use-quantity-${itemToView.slot_id}`}
         label="Use quantity"
         value={String(detailQuantity)}
-        on_change={(value) => {
-          const parsed = parseInt(value, 10);
-
-          if (Number.isNaN(parsed)) {
-            setDetailQuantity(1);
-
-            return;
-          }
-
-          setDetailQuantity(
-            Math.min(Math.max(parsed, 1), Math.max(detailLegalUseCount, 1))
-          );
-        }}
+        on_change={handleDetailQuantityChange}
         min={1}
         max={detailLegalUseCount}
         disabled={using || usingMany}
@@ -524,6 +588,7 @@ const UsableItems = ({
             {renderCurrencyCacheFeedback()}
             {renderCurrencyCacheAction()}
             {renderDetailQuantityControl()}
+            {renderDestroyItem()}
           </div>
         </InventoryStackBody>
       </StackedCard>
@@ -560,7 +625,11 @@ const UsableItems = ({
           />
           {renderScrollSubfilter()}
         </div>
-        <div className="px-4">{renderCurrencyCacheFeedback()}</div>
+        <div className="flex flex-col gap-2 px-4">
+          {renderCurrencyCacheFeedback()}
+          {renderDestroyMessage()}
+          {renderDestroyAll()}
+        </div>
         <div className="min-h-0 flex-1" aria-busy={loading}>
           <UsableItemsList
             items={data}
