@@ -311,52 +311,8 @@ class InventorySetService
 
         $data = [];
 
-        $armourPositions = ['body', 'leggings', 'feet', 'sleeves', 'sleeves', 'helmet', 'gloves'];
-
         foreach ($inventorySet->slots as $slot) {
-            if (in_array($slot->item->type, ItemType::validWeapons())) {
-                $data = $this->setPositionEquipData($slot, $data, 'left-hand', 'right-hand');
-            }
-
-            if ($slot->item->type === 'shield') {
-                $data = $this->setPositionEquipData($slot, $data, 'left-hand', 'right-hand');
-            }
-
-            if (in_array($slot->item->type, ['bow', 'hammer', 'stave'])) {
-                $data[$slot->id] = [
-                    'item_id' => $slot->item->id,
-                    'equipped' => true,
-                    'position' => 'left-hand',
-                ];
-            }
-
-            if ($slot->item->type === 'ring') {
-                $data = $this->setPositionEquipData($slot, $data, 'ring-one', 'ring-two');
-            }
-
-            if ($slot->item->type === 'spell-damage' || $slot->item->type === 'spell-healing') {
-                $data = $this->setPositionEquipData($slot, $data, 'spell-one', 'spell-two');
-            }
-
-            if ($slot->item->type === 'trinket') {
-                $data[$slot->id] = [
-                    'item_id' => $slot->item->id,
-                    'equipped' => true,
-                    'position' => 'trinket',
-                ];
-            }
-
-            if ($slot->item->type === 'artifact') {
-                $data[$slot->id] = [
-                    'item_id' => $slot->item->id,
-                    'equipped' => true,
-                    'position' => 'artifact',
-                ];
-            }
-
-            if (in_array($slot->item->default_position, $armourPositions)) {
-                $data = $this->setArmourEquipData($slot, $data, $slot->item->default_position);
-            }
+            $data = $this->addSlotEquipData($slot, $data);
         }
 
         foreach ($data as $slotId => $slotData) {
@@ -366,6 +322,44 @@ class InventorySetService
         $inventorySet->update(['is_equipped' => true]);
 
         return $character->refresh();
+    }
+
+    /**
+     * Add the slot's equip data at the position its item type is equipped in.
+     *
+     * @param SetSlot $slot
+     * @param array $data
+     * @return array
+     */
+    private function addSlotEquipData(SetSlot $slot, array $data): array
+    {
+        $type = $slot->item->type;
+
+        if (in_array($slot->item->default_position, ['body', 'leggings', 'feet', 'sleeves', 'helmet', 'gloves'])) {
+            return $this->setFixedEquipData($slot, $data, $slot->item->default_position);
+        }
+
+        if (in_array($type, ['bow', 'hammer', 'stave'])) {
+            return $this->setFixedEquipData($slot, $data, 'left-hand');
+        }
+
+        if (in_array($type, ItemType::validWeapons()) || $type === 'shield') {
+            return $this->setPositionEquipData($slot, $data, 'left-hand', 'right-hand');
+        }
+
+        if ($type === 'ring') {
+            return $this->setPositionEquipData($slot, $data, 'ring-one', 'ring-two');
+        }
+
+        if ($type === 'spell-damage' || $type === 'spell-healing') {
+            return $this->setPositionEquipData($slot, $data, 'spell-one', 'spell-two');
+        }
+
+        if ($type === 'trinket' || $type === 'artifact') {
+            return $this->setFixedEquipData($slot, $data, $type);
+        }
+
+        return $data;
     }
 
     /**
@@ -858,14 +852,14 @@ class InventorySetService
     }
 
     /**
-     * Add the slot's equip data at the armour position.
+     * Add the slot's equip data at the given position.
      *
      * @param SetSlot $slot
      * @param array $data
      * @param string $position
      * @return array
      */
-    private function setArmourEquipData(SetSlot $slot, array $data, string $position): array
+    private function setFixedEquipData(SetSlot $slot, array $data, string $position): array
     {
         $data[$slot->id] = [
             'item_id' => $slot->item->id,
