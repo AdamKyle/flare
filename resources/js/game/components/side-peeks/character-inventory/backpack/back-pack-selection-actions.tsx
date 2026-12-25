@@ -68,14 +68,16 @@ const BackPackSelectionActions = ({
         <p className={clsx('mb-2', dangerConfirmTextStyles)}>
           Choose the set to move the selected items into.
         </p>
-        <SetChoices
-          character_id={character_id}
-          on_set_change={on_move_set_change}
-          on_set_selection_clear={handleMoveSetSelectionClear}
-          dont_show_equipped_set
-          dont_show_batch_crafting_set
-        />
-        {renderChooseSetHint()}
+        <div>
+          <SetChoices
+            character_id={character_id}
+            on_set_change={on_move_set_change}
+            on_set_selection_clear={handleMoveSetSelectionClear}
+            dont_show_equipped_set
+            dont_show_batch_crafting_set
+          />
+          {renderChooseSetHint()}
+        </div>
       </>
     );
   };
