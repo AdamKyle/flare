@@ -4,7 +4,9 @@ namespace Tests\Unit\Game\Character\CharacterInventory\Services;
 
 use App\Flare\Models\Character;
 use App\Game\Character\CharacterInventory\Services\MultiInventoryActionService;
+use App\Game\Core\Events\UpdateBaseCharacterInformation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateInventorySets;
@@ -51,6 +53,31 @@ class MultiInventoryActionInventoryServiceTest extends TestCase
 
         $this->assertSame(0, $character->refresh()->inventory->slots()->count());
         $this->assertSame(295, $character->refresh()->gold);
+    }
+
+    public function test_bulk_inventory_selling_sends_the_new_gold_on_the_character_channel(): void
+    {
+        Event::fake([UpdateBaseCharacterInformation::class]);
+
+        $item = $this->createItem(['cost' => 100]);
+        $character = (new CharacterFactory)
+            ->createBaseCharacter()
+            ->inventoryManagement()
+            ->giveItem($item)
+            ->getCharacter();
+        $startingGold = $character->gold;
+        $slotId = $character->inventory->slots->first()->id;
+
+        $this->multiInventoryActionService->sellManyItems($character, ['ids' => [$slotId]]);
+
+        $character = $character->refresh();
+
+        $this->assertGreaterThan($startingGold, $character->gold);
+        $this->assertSame(0, $character->inventory->slots()->count());
+
+        Event::assertDispatched(UpdateBaseCharacterInformation::class, function (UpdateBaseCharacterInformation $event) use ($character) {
+            return ($event->character['gold'] ?? null) === $character->gold;
+        });
     }
 
     public function test_bulk_inventory_selling_with_exclude_keeps_the_excluded_slot(): void

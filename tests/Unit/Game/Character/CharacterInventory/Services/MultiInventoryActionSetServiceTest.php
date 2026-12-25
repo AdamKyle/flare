@@ -7,8 +7,10 @@ use App\Flare\Models\InventorySet;
 use App\Flare\Models\MarketBoard;
 use App\Game\Character\CharacterInventory\Jobs\DisenchantMany;
 use App\Game\Character\CharacterInventory\Services\MultiInventoryActionService;
+use App\Game\Core\Events\UpdateBaseCharacterInformation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateInventorySets;
@@ -73,6 +75,28 @@ class MultiInventoryActionSetServiceTest extends TestCase
         $this->assertSame(0, $set->refresh()->slots()->count());
         $this->assertSame(0, $character->refresh()->inventory->slots()->count());
         $this->assertSame(295, $character->refresh()->gold);
+    }
+
+    public function test_bulk_set_slot_selling_sends_the_new_gold_on_the_character_channel(): void
+    {
+        Event::fake([UpdateBaseCharacterInformation::class]);
+
+        $item = $this->createItem(['cost' => 100]);
+        $character = $this->character;
+        $startingGold = $character->gold;
+        $set = $this->createInventorySet(['character_id' => $character->id]);
+        $slot = $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $item->id]);
+
+        $this->multiInventoryActionService->sellManySetSlots($character, $set, [$slot->id]);
+
+        $character = $character->refresh();
+
+        $this->assertGreaterThan($startingGold, $character->gold);
+        $this->assertSame(0, $set->refresh()->slots()->count());
+
+        Event::assertDispatched(UpdateBaseCharacterInformation::class, function (UpdateBaseCharacterInformation $event) use ($character) {
+            return ($event->character['gold'] ?? null) === $character->gold;
+        });
     }
 
     public function test_bulk_set_slot_disenchanting_deletes_selected_set_slots_and_dispatches_disenchant_many(): void

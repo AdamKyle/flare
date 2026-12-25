@@ -4,8 +4,10 @@ namespace Tests\Unit\Game\Shop\Services;
 
 use App\Flare\Models\Character;
 use App\Game\Core\Currency\Services\CurrencyLimit;
+use App\Game\Core\Events\UpdateBaseCharacterInformation;
 use App\Game\Shop\Services\GemShopService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateGem;
@@ -60,6 +62,24 @@ class GemShopServiceTest extends TestCase
         $this->assertGreaterThan(0, $character->gold_dust);
         $this->assertGreaterThan(0, $character->shards);
         $this->assertGreaterThan(0, $character->copper_coins);
+    }
+
+    public function test_selling_one_of_two_gems_sends_a_gem_bag_count_of_one(): void
+    {
+        Event::fake([UpdateBaseCharacterInformation::class]);
+
+        $characterFactory = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation();
+        $characterFactory->gemBagManagement()->assignGemsToBag(2, 1);
+        $character = $characterFactory->getCharacter();
+        $gemSlot = $character->gemBag->gemSlots->first();
+
+        $this->shopService->sellGem($character, $gemSlot->id);
+
+        $this->assertNull($character->gemBag->gemSlots()->find($gemSlot->id));
+
+        Event::assertDispatched(UpdateBaseCharacterInformation::class, function (UpdateBaseCharacterInformation $event) {
+            return ($event->character['inventory_count']['gem_bag_count'] ?? null) === 1;
+        });
     }
 
     public function test_sell_gem_when_currency_capped()
