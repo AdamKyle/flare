@@ -124,7 +124,6 @@ class InventorySetService
         $inventorySet = $character->inventorySets()->find($setId);
 
         if (is_null($slot) || is_null($inventorySet)) {
-
             return $this->errorResult('Either the slot or the inventory set does not exist.');
         }
 
@@ -146,7 +145,7 @@ class InventorySetService
             event(new UpdateCharacterInventoryCountEvent($character));
 
             return $this->successResult([
-                'message' => $itemName.' Has been moved to: '.$this->resolveMovedToSetName($character, $inventorySet),
+                'message' => $itemName.' Has been moved to: '.$this->resolveSetName($character, $inventorySet),
             ]);
         }
 
@@ -154,7 +153,7 @@ class InventorySetService
             return null;
         }
 
-        $setName = $this->resolveMovedToSetName($character, $inventorySet);
+        $setName = $this->resolveSetName($character, $inventorySet);
 
         event(new UpdateCharacterInventoryCountEvent($character));
 
@@ -171,7 +170,7 @@ class InventorySetService
      * @param InventorySet $inventorySet
      * @return string
      */
-    private function resolveMovedToSetName(Character $character, InventorySet $inventorySet): string
+    private function resolveSetName(Character $character, InventorySet $inventorySet): string
     {
         if (! is_null($inventorySet->name)) {
             return $inventorySet->name;
@@ -194,7 +193,6 @@ class InventorySetService
      */
     public function removeItemFromInventorySet(Character $character, int $inventorySetId, int $slotIdToRemove): array
     {
-
         $inventorySet = $character->inventorySets->find($inventorySetId);
 
         if (is_null($inventorySet)) {
@@ -217,22 +215,12 @@ class InventorySetService
             return $this->errorResult('Not enough inventory space to put this item back into your inventory.');
         }
 
-        if (! is_null($inventorySet->name)) {
-            $setName = $inventorySet->name;
-        } else {
-            $index = $character->inventorySets->search(function ($set) use ($inventorySetId) {
-                return $set->id === $inventorySetId;
-            });
-
-            $setName = 'Set '.$index + 1;
-        }
-
         event(new UpdateCharacterBaseDetailsEvent($character));
 
         event(new UpdateCharacterInventoryCountEvent($character));
 
         return $this->successResult([
-            'message' => 'Removed '.$item->affix_name.' from '.$setName.' and placed back into your inventory.',
+            'message' => 'Removed '.$item->affix_name.' from '.$this->resolveSetName($character, $inventorySet).' and placed back into your inventory.',
         ]);
     }
 
@@ -271,15 +259,7 @@ class InventorySetService
             break;
         }
 
-        $setIndex = $character->inventorySets->search(function ($set) use ($inventorySet) {
-            return $set->id === $inventorySet->id;
-        });
-
-        if (is_null($inventorySet->name)) {
-            $setName = 'Set '.$setIndex + 1;
-        } else {
-            $setName = $inventorySet->name;
-        }
+        $setName = $this->resolveSetName($character, $inventorySet);
 
         $character = $character->refresh();
 
@@ -335,14 +315,7 @@ class InventorySetService
      */
     public function equipInventorySet(Character $character, InventorySet $inventorySet): Character
     {
-        $equippedInventorySet = $character->inventorySets()->where('is_equipped', true)->first();
-
-        if (! is_null($equippedInventorySet)) {
-            $equippedInventorySet->slots()->update(['equipped' => false]);
-            $equippedInventorySet->update(['is_equipped' => false]);
-        } else {
-            $character->inventory->slots()->where('equipped', true)->update(['equipped' => false]);
-        }
+        $this->unequipCurrentEquipment($character);
 
         $data = [];
 
@@ -401,6 +374,25 @@ class InventorySetService
         $inventorySet->update(['is_equipped' => true]);
 
         return $character->refresh();
+    }
+
+    /**
+     * Unequip the character's equipped inventory set, or their equipped inventory items when no set is equipped.
+     *
+     * @param Character $character
+     * @return void
+     */
+    private function unequipCurrentEquipment(Character $character): void
+    {
+        $equippedInventorySet = $character->inventorySets()->where('is_equipped', true)->first();
+
+        if (is_null($equippedInventorySet)) {
+            $character->inventory->slots()->where('equipped', true)->update(['equipped' => false]);
+
+            return;
+        }
+
+        $this->unEquipInventorySet($equippedInventorySet);
     }
 
     /**
@@ -526,22 +518,13 @@ class InventorySetService
     public function unequipSet(Character $character): array
     {
         $inventorySet = $character->inventorySets()->where('is_equipped', true)->first();
-        $inventoryIndex = $character->inventorySets->search(function ($set) {
-            return $set->is_equipped;
-        });
 
         $this->unEquipInventorySet($inventorySet);
 
         $this->updateCharacterAttackDataCache($character);
 
-        $inventoryName = 'Set '.$inventoryIndex + 1;
-
-        if (! is_null($inventorySet->name)) {
-            $inventoryName = $inventorySet->name;
-        }
-
         return $this->successResult([
-            'message' => 'Unequipped '.$inventoryName.'.',
+            'message' => 'Unequipped '.$this->resolveSetName($character, $inventorySet).'.',
         ]);
     }
 
@@ -596,7 +579,7 @@ class InventorySetService
      * @param Character $character
      * @return void
      */
-    protected function updateCharacterAttackDataCache(Character $character): void
+    private function updateCharacterAttackDataCache(Character $character): void
     {
         CharacterAttackTypesCacheBuilder::dispatch($character->refresh());
     }
@@ -608,7 +591,7 @@ class InventorySetService
      * @param string $type
      * @return bool
      */
-    protected function hasArmour(InventorySet $inventorySet, string $type): bool
+    private function hasArmour(InventorySet $inventorySet, string $type): bool
     {
         $items = collect($inventorySet->slots->filter(function ($slot) use ($type) {
             return $slot->item->type === $type;
@@ -627,7 +610,7 @@ class InventorySetService
      * @param InventorySet $inventorySet
      * @return bool
      */
-    protected function hasRings(InventorySet $inventorySet): bool
+    private function hasRings(InventorySet $inventorySet): bool
     {
         $rings = collect($inventorySet->slots->filter(function ($slot) {
             return $slot->item->type === 'ring';
@@ -646,7 +629,7 @@ class InventorySetService
      * @param InventorySet $inventorySet
      * @return bool
      */
-    protected function hasTrinkets(InventorySet $inventorySet): bool
+    private function hasTrinkets(InventorySet $inventorySet): bool
     {
         $trinkets = collect($inventorySet->slots->filter(function ($slot) {
             return $slot->item->type === 'trinket';
@@ -774,7 +757,7 @@ class InventorySetService
      * @param InventorySet $inventorySet
      * @return bool
      */
-    protected function hasSpells(InventorySet $inventorySet)
+    private function hasSpells(InventorySet $inventorySet)
     {
         $healingSpells = collect($inventorySet->slots->filter(function ($slot) {
             return $slot->item->type === 'spell-healing';
@@ -809,7 +792,7 @@ class InventorySetService
      * @param InventorySet $inventorySet
      * @return bool
      */
-    protected function containsValidSpecialTypeAmount(InventorySet $inventorySet): bool
+    private function containsValidSpecialTypeAmount(InventorySet $inventorySet): bool
     {
         $amountOfUniques = $inventorySet->slots->filter(function ($slot) {
             return ! $slot->item->is_mythic;
@@ -869,7 +852,7 @@ class InventorySetService
      * @param string $oppositePosition
      * @return array
      */
-    protected function setPositionEquipData(SetSlot $slot, array $data, string $defaultPosition, string $oppositePosition): array
+    private function setPositionEquipData(SetSlot $slot, array $data, string $defaultPosition, string $oppositePosition): array
     {
         $hasHand = collect($data)->search(function ($item) use ($defaultPosition) {
             return $item['position'] === $defaultPosition;
@@ -881,13 +864,15 @@ class InventorySetService
                 'equipped' => true,
                 'position' => $defaultPosition,
             ];
-        } else {
-            $data[$slot->id] = [
-                'item_id' => $slot->item->id,
-                'equipped' => true,
-                'position' => $oppositePosition,
-            ];
+
+            return $data;
         }
+
+        $data[$slot->id] = [
+            'item_id' => $slot->item->id,
+            'equipped' => true,
+            'position' => $oppositePosition,
+        ];
 
         return $data;
     }
@@ -900,7 +885,7 @@ class InventorySetService
      * @param string $position
      * @return array
      */
-    protected function setArmourEquipData(SetSlot $slot, array $data, string $position): array
+    private function setArmourEquipData(SetSlot $slot, array $data, string $position): array
     {
         $data[$slot->id] = [
             'item_id' => $slot->item->id,
