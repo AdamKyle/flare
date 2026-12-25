@@ -9,6 +9,7 @@ use App\Game\Character\CharacterInventory\Transformers\CharacterInventoryCountTr
 use App\Game\Core\Chance\ChanceCalculator;
 use App\Game\Core\Chance\RandomNumberGenerator;
 use App\Game\Core\Currency\Services\CurrencyLimit;
+use App\Game\Core\Events\UpdateCharacterCurrenciesEvent;
 use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Skills\Events\UpdateSkillEvent;
 use Illuminate\Database\Eloquent\Builder;
@@ -82,6 +83,8 @@ class DisenchantManyService
         $this->finalize($character, $processedSlotIds, $runningGoldDustTotal, $maxGoldDust);
 
         $character = $character->refresh();
+
+        event(new UpdateCharacterCurrenciesEvent($character));
 
         return $this->successResult([
             'message' => 'Disenchanted items for: '.number_format($totalGoldDustAwarded).' Gold Dust',
