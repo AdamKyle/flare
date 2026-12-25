@@ -7,6 +7,7 @@ use App\Game\Automation\Values\AutomationType;
 use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilder;
 use App\Game\Character\CharacterAttack\Events\UpdateCharacterAttackEvent;
 use App\Game\Character\CharacterInventory\Events\CharacterBoonsUpdateBroadcastEvent;
+use App\Game\Character\CharacterInventory\Jobs\CharacterBoonJob;
 use App\Game\Character\CharacterInventory\Services\UseItemService;
 use App\Game\Core\Currency\Values\CurrencyCacheType;
 use App\Game\Core\Events\UpdateBaseCharacterInformation;
@@ -52,7 +53,7 @@ class UseItemServiceTest extends TestCase
     public function test_use_item_on_character()
     {
         Event::fake([UpdateCharacterAttackEvent::class, UpdateBaseCharacterInformation::class, CharacterBoonsUpdateBroadcastEvent::class]);
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -85,6 +86,7 @@ class UseItemServiceTest extends TestCase
         });
         Event::assertDispatched(CharacterBoonsUpdateBroadcastEvent::class);
         Queue::assertPushed(CharacterAttackTypesCacheBuilder::class, 1);
+        Queue::assertPushed(CharacterBoonJob::class, 1);
 
         $this->assertNotEmpty($character->boons);
         $this->assertEquals(0, AlchemyBagSlot::where('alchemy_bag_id', $character->alchemyBag->id)->where('item_id', $item->id)->count());
@@ -93,7 +95,7 @@ class UseItemServiceTest extends TestCase
     public function test_using_an_item_broadcasts_the_presentation_ready_active_boon_contract(): void
     {
         Event::fake([CharacterBoonsUpdateBroadcastEvent::class]);
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -132,7 +134,7 @@ class UseItemServiceTest extends TestCase
     public function test_do_not_go_over_max_amount()
     {
         Event::fake([UpdateCharacterAttackEvent::class, CharacterBoonsUpdateBroadcastEvent::class]);
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -180,7 +182,7 @@ class UseItemServiceTest extends TestCase
     public function test_do_not_use_item_when_would_go_above_max_eight_hours()
     {
         Event::fake([UpdateCharacterAttackEvent::class]);
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -229,7 +231,7 @@ class UseItemServiceTest extends TestCase
     {
         Carbon::setTestNow(Carbon::parse('2026-01-01 12:00:00'));
 
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -278,7 +280,7 @@ class UseItemServiceTest extends TestCase
     public function test_do_not_use_item_when_item_does_not_stack()
     {
         Event::fake([UpdateCharacterAttackEvent::class]);
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -326,7 +328,7 @@ class UseItemServiceTest extends TestCase
     public function test_player_does_not_have_item()
     {
         Event::fake([UpdateCharacterAttackEvent::class]);
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -353,7 +355,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_remove_boon_from_character()
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
         Event::fake([CharacterBoonsUpdateBroadcastEvent::class, UpdateBaseCharacterInformation::class]);
 
         $item = $this->createItem([
@@ -385,7 +387,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_character_boons_stack_when_the_same_item_is_found_and_used()
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
         Event::fake([UpdateCharacterAttackEvent::class, UpdateBaseCharacterInformation::class]);
 
         $item = $this->createItem([
@@ -425,7 +427,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_do_not_go_above_the_max_time()
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
         Event::fake([UpdateCharacterAttackEvent::class]);
 
         $item = $this->createItem([
@@ -466,7 +468,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_do_not_go_above_the_max_amount()
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
         Event::fake([UpdateCharacterAttackEvent::class]);
 
         $item = $this->createItem([
@@ -507,7 +509,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_takes_existing_boons_into_consideration()
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
         Event::fake([UpdateCharacterAttackEvent::class]);
 
         $item = $this->createItem([
@@ -560,7 +562,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_cannot_assign_boons_when_you_are_max()
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
         Event::fake([UpdateCharacterAttackEvent::class]);
 
         $item = $this->createItem([
@@ -606,7 +608,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_use_many_items_returns_error_when_character_has_no_alchemy_bag(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
 
@@ -620,7 +622,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_cannot_apply_boons_that_do_not_exist()
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
         Event::fake([UpdateCharacterAttackEvent::class]);
 
         $character = $this->character->getCharacter();
@@ -639,7 +641,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_can_apply_multiple_stacks()
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
         Event::fake([UpdateCharacterAttackEvent::class]);
 
         $itemOne = $this->createItem([
@@ -701,7 +703,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_using_single_alchemy_item_decrements_alchemy_bag_slot_amount_by_one(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -757,7 +759,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_using_single_alchemy_item_deletes_alchemy_bag_slot_row_when_amount_reaches_zero(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -783,7 +785,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_using_many_alchemy_items_decrements_alchemy_bag_slot_amount_by_required_amount(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -810,7 +812,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_using_many_alchemy_items_deletes_alchemy_bag_slot_row_when_amount_reaches_zero(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -839,7 +841,7 @@ class UseItemServiceTest extends TestCase
     {
         Carbon::setTestNow(Carbon::parse('2026-01-01 12:00:00'));
 
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
         Event::fake([CharacterBoonsUpdateBroadcastEvent::class, UpdateCharacterInventoryCountEvent::class, UpdateBaseCharacterInformation::class]);
 
         $item = $this->createItem([
@@ -889,7 +891,7 @@ class UseItemServiceTest extends TestCase
     {
         Carbon::setTestNow(Carbon::parse('2026-01-01 12:00:00'));
 
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -932,7 +934,7 @@ class UseItemServiceTest extends TestCase
     {
         Carbon::setTestNow(Carbon::parse('2026-01-01 12:00:00'));
 
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -976,7 +978,7 @@ class UseItemServiceTest extends TestCase
     {
         Carbon::setTestNow(Carbon::parse('2026-01-01 12:00:00'));
 
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -1020,7 +1022,7 @@ class UseItemServiceTest extends TestCase
     {
         Carbon::setTestNow(Carbon::parse('2026-01-01 12:00:00'));
 
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -1063,7 +1065,7 @@ class UseItemServiceTest extends TestCase
     {
         Carbon::setTestNow(Carbon::parse('2026-01-01 12:00:00'));
 
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -1103,7 +1105,7 @@ class UseItemServiceTest extends TestCase
     {
         Carbon::setTestNow(Carbon::parse('2026-01-01 12:00:00'));
 
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -1143,7 +1145,7 @@ class UseItemServiceTest extends TestCase
     {
         Carbon::setTestNow(Carbon::parse('2026-01-01 12:00:00'));
 
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -1183,7 +1185,7 @@ class UseItemServiceTest extends TestCase
     {
         Carbon::setTestNow(Carbon::parse('2026-01-01 12:00:00'));
 
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -1221,7 +1223,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_alchemy_use_no_longer_requires_inventory_slot_row(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -1250,7 +1252,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_normal_non_alchemy_inventory_item_use_still_uses_inventory_slots(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -1275,7 +1277,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_using_many_alchemy_items_cannot_consume_more_than_available(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -1300,7 +1302,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_use_all_consumes_maximum_ten_items_when_duration_allows(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -1325,7 +1327,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_use_all_consumes_only_up_to_eight_hours(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -1350,7 +1352,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_use_all_consumes_only_available_stack_and_deletes_it(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -1375,7 +1377,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_use_all_rejects_another_characters_alchemy_bag_slot(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -1402,7 +1404,7 @@ class UseItemServiceTest extends TestCase
     public function test_use_all_consumes_nothing_when_boon_is_already_at_duration_cap(): void
     {
         Carbon::setTestNow(Carbon::parse('2026-01-01 12:00:00'));
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -1437,7 +1439,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_alchemy_boon_item_can_be_used_while_automation_is_active(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -1472,7 +1474,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_non_boon_item_use_is_blocked_while_automation_is_active(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -1507,7 +1509,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_use_many_items_from_inventory_is_blocked_by_automation_for_non_boon_item(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $alchemyItem = $this->createItem([
             'usable' => true,
@@ -1644,7 +1646,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_use_single_alchemy_item_succeeds_for_an_owned_slot(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem(['usable' => true, 'lasts_for' => 30, 'type' => 'alchemy']);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
@@ -1826,7 +1828,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_single_alchemy_use_from_inventory_reports_the_item_as_used(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -1853,7 +1855,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_use_item_rejects_when_existing_boon_amount_used_is_already_at_max(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
