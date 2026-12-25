@@ -1,7 +1,12 @@
+import clsx from 'clsx';
 import React from 'react';
 
 import { SelectedEquippableItemsOptions } from './enums/selected-equippable-items-options';
 import BackPackSelectionActionsProps from './types/back-pack-selection-actions-props';
+import {
+  dangerConfirmHeadingStyles,
+  dangerConfirmTextStyles,
+} from '../components/styles/danger-confirm-styles';
 import SetChoices from '../sets/set-choices';
 
 import ActionBox from 'ui/action-boxes/action-box';
@@ -26,10 +31,10 @@ const BackPackSelectionActions = ({
 
     return (
       <>
-        <h4 className="mb-2 font-bold text-rose-950 dark:text-rose-950">
+        <h4 className={dangerConfirmHeadingStyles}>
           Equip the selected items?
         </h4>
-        <p className="text-rose-800 dark:text-rose-900">
+        <p className={dangerConfirmTextStyles}>
           Each selected item goes into the first free matching slot, replacing
           what is there. Items that break the equip rules stop the equipping.
         </p>
@@ -44,10 +49,10 @@ const BackPackSelectionActions = ({
 
     return (
       <>
-        <h4 className="mb-2 font-bold text-rose-950 dark:text-rose-950">
+        <h4 className={dangerConfirmHeadingStyles}>
           Move the selected items to a set
         </h4>
-        <p className="mb-2 text-rose-800 dark:text-rose-900">
+        <p className={clsx('mb-2', dangerConfirmTextStyles)}>
           Choose the set to move the selected items into.
         </p>
         <SetChoices

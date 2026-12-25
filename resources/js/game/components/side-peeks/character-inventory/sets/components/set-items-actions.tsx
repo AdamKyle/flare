@@ -2,6 +2,10 @@ import ApiErrorAlert from 'api-handler/components/api-error-alert';
 import React, { ReactNode, useState } from 'react';
 
 import SetItemsActionsProps from './types/set-items-actions-props';
+import {
+  dangerConfirmHeadingStyles,
+  dangerConfirmTextStyles,
+} from '../../components/styles/danger-confirm-styles';
 import { useSetItemsActionApi } from '../api/hooks/use-set-items-action-api';
 import { SetItemAction } from '../enums/set-item-action';
 import {
@@ -73,10 +77,8 @@ const SetItemsActions = ({
         additional_css="my-4"
         is_loading={loading}
       >
-        <h4 className="mb-2 font-bold text-rose-950 dark:text-rose-950">
-          Are you sure?
-        </h4>
-        <p className="text-rose-800 dark:text-rose-900">
+        <h4 className={dangerConfirmHeadingStyles}>Are you sure?</h4>
+        <p className={dangerConfirmTextStyles}>
           {resolveSetItemActionWarning(selectedAction)}
         </p>
       </ActionBox>
