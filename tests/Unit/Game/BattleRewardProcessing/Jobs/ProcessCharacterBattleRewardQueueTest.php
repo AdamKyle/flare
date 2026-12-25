@@ -234,7 +234,7 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
 
     public function test_completed_mutation_leaves_presentation_steps_for_the_presentation_lane(): void
     {
-        Event::fake([UpdateBaseCharacterInformation::class]);
+        Event::fake([UpdateBaseCharacterInformation::class, UpdateCharacterCurrenciesEvent::class]);
         Queue::fake([ProcessCharacterBattleRewardPresentationQueue::class]);
         $this->createItem(['type' => 'weapon', 'skill_level_required' => 0]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();

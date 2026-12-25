@@ -9,9 +9,7 @@ use App\Game\Character\CharacterInventory\Jobs\DisenchantMany;
 use App\Game\Character\CharacterInventory\Services\MultiInventoryActionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
-use Mockery;
 use Tests\Setup\Character\CharacterFactory;
-use Tests\Setup\Character\CharacterInventoryServiceFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateInventorySets;
 use Tests\Traits\CreateItem;
@@ -30,14 +28,12 @@ class MultiInventoryActionSetServiceTest extends TestCase
         parent::setUp();
 
         $this->character = (new CharacterFactory)->createBaseCharacter()->getCharacter();
-        $this->multiInventoryActionService = (new CharacterInventoryServiceFactory)->buildMultiInventoryActionService();
+        $this->multiInventoryActionService = resolve(MultiInventoryActionService::class);
     }
 
     protected function tearDown(): void
     {
         parent::tearDown();
-
-        Mockery::close();
 
         $this->character = null;
         $this->multiInventoryActionService = null;

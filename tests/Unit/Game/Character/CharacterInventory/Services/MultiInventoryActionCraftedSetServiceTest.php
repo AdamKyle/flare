@@ -7,9 +7,7 @@ use App\Flare\Models\InventorySet;
 use App\Game\Character\CharacterInventory\Services\MultiInventoryActionService;
 use Facades\App\Game\Core\Items\Pricing\SellItemCalculator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Mockery;
 use Tests\Setup\Character\CharacterFactory;
-use Tests\Setup\Character\CharacterInventoryServiceFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateInventorySets;
 use Tests\Traits\CreateItem;
@@ -28,14 +26,12 @@ class MultiInventoryActionCraftedSetServiceTest extends TestCase
         parent::setUp();
 
         $this->character = (new CharacterFactory)->createBaseCharacter()->getCharacter();
-        $this->multiInventoryActionService = (new CharacterInventoryServiceFactory)->buildMultiInventoryActionService();
+        $this->multiInventoryActionService = resolve(MultiInventoryActionService::class);
     }
 
     protected function tearDown(): void
     {
         parent::tearDown();
-
-        Mockery::close();
 
         $this->character = null;
         $this->multiInventoryActionService = null;

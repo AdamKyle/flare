@@ -7,18 +7,15 @@ use App\Game\Automation\Values\AutomationType;
 use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilder;
 use App\Game\Character\CharacterAttack\Events\UpdateCharacterAttackEvent;
 use App\Game\Character\CharacterInventory\Events\CharacterBoonsUpdateBroadcastEvent;
-use App\Game\Character\CharacterInventory\Services\CharacterActiveBoonService;
 use App\Game\Character\CharacterInventory\Services\UseItemService;
 use App\Game\Core\Currency\Values\CurrencyCacheType;
 use App\Game\Core\Events\UpdateBaseCharacterInformation;
 use App\Game\Core\Events\UpdateCharacterInventoryCountEvent;
-use App\Game\Core\Items\Transformers\Api\UsableItemTransformer;
 use App\Game\Skills\Values\SkillTypeValue;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
-use League\Fractal\Manager;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateAlchemyBagSlot;
@@ -40,16 +37,7 @@ class UseItemServiceTest extends TestCase
 
         $this->character = (new CharacterFactory)->createBaseCharacter();
 
-        $manager = new Manager;
-
-        $characterActiveBoonService = new CharacterActiveBoonService(
-            $manager,
-            new UsableItemTransformer,
-        );
-
-        $this->useItemService = new UseItemService(
-            $characterActiveBoonService,
-        );
+        $this->useItemService = resolve(UseItemService::class);
     }
 
     protected function tearDown(): void
@@ -63,7 +51,7 @@ class UseItemServiceTest extends TestCase
 
     public function test_use_item_on_character()
     {
-        Event::fake([UpdateCharacterAttackEvent::class, UpdateBaseCharacterInformation::class, CharacterBoonsUpdateBroadcastEvent::class]);
+        Event::fake([UpdateCharacterAttackEvent::class, UpdateBaseCharacterInformation::class, CharacterBoonsUpdateBroadcastEvent::class, UpdateCharacterInventoryCountEvent::class]);
         Queue::fake();
 
         $item = $this->createItem([
@@ -396,7 +384,7 @@ class UseItemServiceTest extends TestCase
     public function test_character_boons_stack_when_the_same_item_is_found_and_used()
     {
         Queue::fake();
-        Event::fake([UpdateCharacterAttackEvent::class, UpdateBaseCharacterInformation::class]);
+        Event::fake([UpdateCharacterAttackEvent::class, UpdateBaseCharacterInformation::class, UpdateCharacterInventoryCountEvent::class]);
 
         $item = $this->createItem([
             'usable' => true,

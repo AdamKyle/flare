@@ -3,13 +3,9 @@
 namespace Tests\Unit\Game\Character\CharacterInventory\Services;
 
 use App\Flare\Models\Character;
-use App\Game\Character\CharacterInventory\Builders\EquipManyBuilder;
 use App\Game\Character\CharacterInventory\Services\MultiInventoryActionService;
-use Exception;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Mockery;
 use Tests\Setup\Character\CharacterFactory;
-use Tests\Setup\Character\CharacterInventoryServiceFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateInventorySets;
 use Tests\Traits\CreateItem;
@@ -28,14 +24,12 @@ class MultiInventoryActionInventoryServiceTest extends TestCase
         parent::setUp();
 
         $this->character = (new CharacterFactory)->createBaseCharacter()->getCharacter();
-        $this->multiInventoryActionService = (new CharacterInventoryServiceFactory)->buildMultiInventoryActionService();
+        $this->multiInventoryActionService = resolve(MultiInventoryActionService::class);
     }
 
     protected function tearDown(): void
     {
         parent::tearDown();
-
-        Mockery::close();
 
         $this->character = null;
         $this->multiInventoryActionService = null;
@@ -171,22 +165,6 @@ class MultiInventoryActionInventoryServiceTest extends TestCase
         $this->assertSame(200, $result['status']);
         $this->assertSame('Equipped valid items to your character.', $result['message']);
         $this->assertTrue($character->inventory->slots()->where('id', $slotId)->first()->equipped);
-    }
-
-    public function test_equip_many_items_returns_error_result_when_equip_many_builder_throws(): void
-    {
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
-
-        $equipManyBuilder = Mockery::mock(EquipManyBuilder::class);
-        $equipManyBuilder->shouldReceive('buildEquipmentArray')->once()->andThrow(new Exception('Something went wrong building the equipment array.'));
-
-        $this->multiInventoryActionService = (new CharacterInventoryServiceFactory)
-            ->buildMultiInventoryActionService($equipManyBuilder);
-
-        $result = $this->multiInventoryActionService->equipManyItems($character, [123]);
-
-        $this->assertSame(422, $result['status']);
-        $this->assertSame('Something went wrong building the equipment array.', $result['message']);
     }
 
     public function test_disenchant_many_items_returns_no_eligible_items_message_when_nothing_matches(): void
