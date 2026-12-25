@@ -3,7 +3,6 @@
 namespace App\Game\Character\CharacterInventory\Controllers\Api;
 
 use App\Flare\Models\Character;
-use App\Flare\Models\InventorySet;
 use App\Game\Automation\Concerns\ChecksAutomationRestrictions;
 use App\Game\Automation\Services\AutomationRestrictionService;
 use App\Game\Character\CharacterInventory\Requests\DestroyAllFromSetRequest;
@@ -146,13 +145,7 @@ class CharacterInventoryMultiController extends Controller
             return $restriction;
         }
 
-        $set = InventorySet::find($request->set_id);
-
-        if (is_null($set)) {
-            return response()->json(['message' => 'Cannot do that.'], 422);
-        }
-
-        $result = $this->multiInventoryActionService->sellManySetSlots($character, $set, $request->slot_ids);
+        $result = $this->multiInventoryActionService->sellManySetSlots($character, $request->set_id, $request->slot_ids);
 
         $status = $result['status'];
         unset($result['status']);
@@ -175,13 +168,7 @@ class CharacterInventoryMultiController extends Controller
             return $restriction;
         }
 
-        $set = InventorySet::find($request->set_id);
-
-        if (is_null($set)) {
-            return response()->json(['message' => 'Cannot do that.'], 422);
-        }
-
-        $result = $this->multiInventoryActionService->disenchantManySetSlots($character, $set, $request->slot_ids);
+        $result = $this->multiInventoryActionService->disenchantManySetSlots($character, $request->set_id, $request->slot_ids);
 
         $status = $result['status'];
         unset($result['status']);
@@ -204,13 +191,7 @@ class CharacterInventoryMultiController extends Controller
             return $restriction;
         }
 
-        $set = InventorySet::find($request->set_id);
-
-        if (is_null($set)) {
-            return response()->json(['message' => 'Cannot do that.'], 422);
-        }
-
-        $result = $this->multiInventoryActionService->destroyManySetSlots($character, $set, $request->slot_ids);
+        $result = $this->multiInventoryActionService->destroyManySetSlots($character, $request->set_id, $request->slot_ids);
 
         $status = $result['status'];
         unset($result['status']);
@@ -233,13 +214,7 @@ class CharacterInventoryMultiController extends Controller
             return $restriction;
         }
 
-        $set = InventorySet::find($request->set_id);
-
-        if (is_null($set)) {
-            return response()->json(['message' => 'Cannot do that.'], 422);
-        }
-
-        $result = $this->multiInventoryActionService->destroyAllCraftedItemsSetSlots($character, $set);
+        $result = $this->multiInventoryActionService->destroyAllCraftedItemsSetSlots($character, $request->set_id);
 
         $status = $result['status'];
         unset($result['status']);
@@ -262,13 +237,7 @@ class CharacterInventoryMultiController extends Controller
             return $restriction;
         }
 
-        $set = InventorySet::find($request->set_id);
-
-        if (is_null($set)) {
-            return response()->json(['message' => 'Cannot do that.'], 422);
-        }
-
-        $result = $this->multiInventoryActionService->sellAllCraftedItemsSetSlots($character, $set);
+        $result = $this->multiInventoryActionService->sellAllCraftedItemsSetSlots($character, $request->set_id);
 
         $status = $result['status'];
         unset($result['status']);
@@ -291,13 +260,7 @@ class CharacterInventoryMultiController extends Controller
             return $restriction;
         }
 
-        $set = InventorySet::find($request->set_id);
-
-        if (is_null($set)) {
-            return response()->json(['message' => 'Cannot do that.'], 422);
-        }
-
-        $result = $this->multiInventoryActionService->disenchantAllCraftedItemsSetSlots($character, $set);
+        $result = $this->multiInventoryActionService->disenchantAllCraftedItemsSetSlots($character, $request->set_id);
 
         $status = $result['status'];
         unset($result['status']);

@@ -55,7 +55,7 @@ class MultiInventoryActionCraftedSetDisenchantServiceTest extends TestCase
         ]);
         $enchantedSlot = $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $enchantedWeapon->id]);
 
-        $result = $this->multiInventoryActionService->disenchantAllCraftedItemsSetSlots($character, $set);
+        $result = $this->multiInventoryActionService->disenchantAllCraftedItemsSetSlots($character, $set->id);
 
         $this->assertSame(200, $result['status']);
         $this->assertFalse($set->slots()->where('id', $enchantedSlot->id)->exists());
@@ -76,7 +76,7 @@ class MultiInventoryActionCraftedSetDisenchantServiceTest extends TestCase
         ]);
         $unenchantedSlot = $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $unenchantedWeapon->id]);
 
-        $this->multiInventoryActionService->disenchantAllCraftedItemsSetSlots($character, $set);
+        $this->multiInventoryActionService->disenchantAllCraftedItemsSetSlots($character, $set->id);
 
         $this->assertTrue($set->slots()->where('id', $unenchantedSlot->id)->exists());
     }
@@ -96,7 +96,7 @@ class MultiInventoryActionCraftedSetDisenchantServiceTest extends TestCase
         ]);
         $alchemySlot = $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $alchemyItem->id]);
 
-        $this->multiInventoryActionService->disenchantAllCraftedItemsSetSlots($character, $set);
+        $this->multiInventoryActionService->disenchantAllCraftedItemsSetSlots($character, $set->id);
 
         $this->assertTrue($set->slots()->where('id', $alchemySlot->id)->exists());
     }
@@ -116,7 +116,7 @@ class MultiInventoryActionCraftedSetDisenchantServiceTest extends TestCase
         ]);
         $gemSlot = $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $gem->id]);
 
-        $this->multiInventoryActionService->disenchantAllCraftedItemsSetSlots($character, $set);
+        $this->multiInventoryActionService->disenchantAllCraftedItemsSetSlots($character, $set->id);
 
         $this->assertTrue($set->slots()->where('id', $gemSlot->id)->exists());
     }
@@ -136,7 +136,7 @@ class MultiInventoryActionCraftedSetDisenchantServiceTest extends TestCase
         ]);
         $questSlot = $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $questItem->id]);
 
-        $this->multiInventoryActionService->disenchantAllCraftedItemsSetSlots($character, $set);
+        $this->multiInventoryActionService->disenchantAllCraftedItemsSetSlots($character, $set->id);
 
         $this->assertTrue($set->slots()->where('id', $questSlot->id)->exists());
     }
@@ -156,7 +156,7 @@ class MultiInventoryActionCraftedSetDisenchantServiceTest extends TestCase
         ]);
         $artifactSlot = $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $artifact->id]);
 
-        $this->multiInventoryActionService->disenchantAllCraftedItemsSetSlots($character, $set);
+        $this->multiInventoryActionService->disenchantAllCraftedItemsSetSlots($character, $set->id);
 
         $this->assertTrue($set->slots()->where('id', $artifactSlot->id)->exists());
     }
@@ -176,7 +176,7 @@ class MultiInventoryActionCraftedSetDisenchantServiceTest extends TestCase
         ]);
         $trinketSlot = $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $trinket->id]);
 
-        $this->multiInventoryActionService->disenchantAllCraftedItemsSetSlots($character, $set);
+        $this->multiInventoryActionService->disenchantAllCraftedItemsSetSlots($character, $set->id);
 
         $this->assertTrue($set->slots()->where('id', $trinketSlot->id)->exists());
     }
@@ -197,7 +197,7 @@ class MultiInventoryActionCraftedSetDisenchantServiceTest extends TestCase
         ]);
         $otherSlot = $this->createInventorySetSlot(['inventory_set_id' => $otherSet->id, 'item_id' => $item->id]);
 
-        $result = $this->multiInventoryActionService->disenchantAllCraftedItemsSetSlots($character, $otherSet);
+        $result = $this->multiInventoryActionService->disenchantAllCraftedItemsSetSlots($character, $otherSet->id);
 
         $this->assertSame(422, $result['status']);
         $this->assertTrue($otherSet->slots()->where('id', $otherSlot->id)->exists());

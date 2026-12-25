@@ -53,7 +53,7 @@ class MultiInventoryActionCraftedSetServiceTest extends TestCase
         $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $trinket->id]);
         $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $nonTrinket->id]);
 
-        $this->multiInventoryActionService->destroyAllCraftedItemsSetSlots($character, $set);
+        $this->multiInventoryActionService->destroyAllCraftedItemsSetSlots($character, $set->id);
 
         $this->assertSame(0, $set->refresh()->slots()->count());
     }
@@ -78,7 +78,7 @@ class MultiInventoryActionCraftedSetServiceTest extends TestCase
         ]);
         $normalSetSlot = $this->createInventorySetSlot(['inventory_set_id' => $normalSet->id, 'item_id' => $item->id]);
 
-        $this->multiInventoryActionService->destroyAllCraftedItemsSetSlots($character, $craftedSet);
+        $this->multiInventoryActionService->destroyAllCraftedItemsSetSlots($character, $craftedSet->id);
 
         $this->assertTrue($normalSet->slots()->where('id', $normalSetSlot->id)->exists());
     }
@@ -106,7 +106,7 @@ class MultiInventoryActionCraftedSetServiceTest extends TestCase
         ]);
         $otherSlot = $this->createInventorySetSlot(['inventory_set_id' => $otherSet->id, 'item_id' => $item->id]);
 
-        $result = $this->multiInventoryActionService->destroyAllCraftedItemsSetSlots($character, $otherSet);
+        $result = $this->multiInventoryActionService->destroyAllCraftedItemsSetSlots($character, $otherSet->id);
 
         $this->assertSame(422, $result['status']);
         $this->assertTrue($otherSet->slots()->where('id', $otherSlot->id)->exists());
@@ -131,7 +131,7 @@ class MultiInventoryActionCraftedSetServiceTest extends TestCase
 
         $expectedGold = SellItemCalculator::fetchSalePriceWithAffixes($weapon) + SellItemCalculator::fetchSalePriceWithAffixes($armour);
 
-        $this->multiInventoryActionService->sellAllCraftedItemsSetSlots($character, $set);
+        $this->multiInventoryActionService->sellAllCraftedItemsSetSlots($character, $set->id);
 
         $this->assertSame(0, $set->refresh()->slots()->count());
         $this->assertSame($expectedGold, $character->refresh()->gold);
@@ -153,7 +153,7 @@ class MultiInventoryActionCraftedSetServiceTest extends TestCase
         $trinketSlot = $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $trinket->id]);
         $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $weapon->id]);
 
-        $this->multiInventoryActionService->sellAllCraftedItemsSetSlots($character, $set);
+        $this->multiInventoryActionService->sellAllCraftedItemsSetSlots($character, $set->id);
 
         $this->assertTrue($set->slots()->where('id', $trinketSlot->id)->exists());
         $this->assertSame(1, $set->refresh()->slots()->count());
@@ -175,7 +175,7 @@ class MultiInventoryActionCraftedSetServiceTest extends TestCase
         $artifactSlot = $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $artifact->id]);
         $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $weapon->id]);
 
-        $this->multiInventoryActionService->sellAllCraftedItemsSetSlots($character, $set);
+        $this->multiInventoryActionService->sellAllCraftedItemsSetSlots($character, $set->id);
 
         $this->assertTrue($set->slots()->where('id', $artifactSlot->id)->exists());
         $this->assertSame(1, $set->refresh()->slots()->count());
@@ -197,7 +197,7 @@ class MultiInventoryActionCraftedSetServiceTest extends TestCase
         $questSlot = $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $questItem->id]);
         $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $weapon->id]);
 
-        $this->multiInventoryActionService->sellAllCraftedItemsSetSlots($character, $set);
+        $this->multiInventoryActionService->sellAllCraftedItemsSetSlots($character, $set->id);
 
         $this->assertTrue($set->slots()->where('id', $questSlot->id)->exists());
         $this->assertSame(1, $set->refresh()->slots()->count());
@@ -219,7 +219,7 @@ class MultiInventoryActionCraftedSetServiceTest extends TestCase
         $gemSlot = $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $gem->id]);
         $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $weapon->id]);
 
-        $this->multiInventoryActionService->sellAllCraftedItemsSetSlots($character, $set);
+        $this->multiInventoryActionService->sellAllCraftedItemsSetSlots($character, $set->id);
 
         $this->assertTrue($set->slots()->where('id', $gemSlot->id)->exists());
         $this->assertSame(1, $set->refresh()->slots()->count());
@@ -241,7 +241,7 @@ class MultiInventoryActionCraftedSetServiceTest extends TestCase
         $alchemySlot = $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $alchemyItem->id]);
         $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $weapon->id]);
 
-        $this->multiInventoryActionService->sellAllCraftedItemsSetSlots($character, $set);
+        $this->multiInventoryActionService->sellAllCraftedItemsSetSlots($character, $set->id);
 
         $this->assertTrue($set->slots()->where('id', $alchemySlot->id)->exists());
         $this->assertSame(1, $set->refresh()->slots()->count());
@@ -262,7 +262,7 @@ class MultiInventoryActionCraftedSetServiceTest extends TestCase
         ]);
         $otherSlot = $this->createInventorySetSlot(['inventory_set_id' => $otherSet->id, 'item_id' => $item->id]);
 
-        $result = $this->multiInventoryActionService->sellAllCraftedItemsSetSlots($character, $otherSet);
+        $result = $this->multiInventoryActionService->sellAllCraftedItemsSetSlots($character, $otherSet->id);
 
         $this->assertSame(422, $result['status']);
         $this->assertTrue($otherSet->slots()->where('id', $otherSlot->id)->exists());

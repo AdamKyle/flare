@@ -47,7 +47,7 @@ class MultiInventoryActionSetServiceTest extends TestCase
         $otherCharacter = (new CharacterFactory)->createBaseCharacter()->getCharacter();
         $otherSet = $this->createInventorySet(['character_id' => $otherCharacter->id]);
 
-        $result = $this->multiInventoryActionService->sellManySetSlots($character, $otherSet, []);
+        $result = $this->multiInventoryActionService->sellManySetSlots($character, $otherSet->id, []);
 
         $this->assertSame(422, $result['status']);
         $this->assertSame('Cannot do that.', $result['message']);
@@ -70,7 +70,7 @@ class MultiInventoryActionSetServiceTest extends TestCase
         $firstSlot = $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $firstItem->id]);
         $secondSlot = $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $secondItem->id]);
 
-        $this->multiInventoryActionService->sellManySetSlots($character, $set, [$firstSlot->id, $secondSlot->id]);
+        $this->multiInventoryActionService->sellManySetSlots($character, $set->id, [$firstSlot->id, $secondSlot->id]);
 
         $this->assertSame(0, $set->refresh()->slots()->count());
         $this->assertSame(0, $character->refresh()->inventory->slots()->count());
@@ -92,7 +92,7 @@ class MultiInventoryActionSetServiceTest extends TestCase
         $set = $character->inventorySets()->first();
         $slot = $set->slots()->first();
 
-        $this->multiInventoryActionService->sellManySetSlots($character, $set, [$slot->id]);
+        $this->multiInventoryActionService->sellManySetSlots($character, $set->id, [$slot->id]);
 
         $character = $character->refresh();
 
@@ -122,7 +122,7 @@ class MultiInventoryActionSetServiceTest extends TestCase
         ]);
         $slot = $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $item->id]);
 
-        $this->multiInventoryActionService->disenchantManySetSlots($character, $set, [$slot->id]);
+        $this->multiInventoryActionService->disenchantManySetSlots($character, $set->id, [$slot->id]);
 
         $this->assertSame(0, $set->refresh()->slots()->count());
         $this->assertSame(0, $character->refresh()->inventory->slots()->count());
@@ -135,7 +135,7 @@ class MultiInventoryActionSetServiceTest extends TestCase
         $otherCharacter = (new CharacterFactory)->createBaseCharacter()->getCharacter();
         $otherSet = $this->createInventorySet(['character_id' => $otherCharacter->id]);
 
-        $result = $this->multiInventoryActionService->disenchantManySetSlots($character, $otherSet, []);
+        $result = $this->multiInventoryActionService->disenchantManySetSlots($character, $otherSet->id, []);
 
         $this->assertSame(422, $result['status']);
         $this->assertSame('Cannot do that.', $result['message']);
@@ -147,7 +147,7 @@ class MultiInventoryActionSetServiceTest extends TestCase
         $otherCharacter = (new CharacterFactory)->createBaseCharacter()->getCharacter();
         $otherSet = $this->createInventorySet(['character_id' => $otherCharacter->id]);
 
-        $result = $this->multiInventoryActionService->destroyManySetSlots($character, $otherSet, []);
+        $result = $this->multiInventoryActionService->destroyManySetSlots($character, $otherSet->id, []);
 
         $this->assertSame(422, $result['status']);
         $this->assertSame('Cannot do that.', $result['message']);
@@ -181,7 +181,7 @@ class MultiInventoryActionSetServiceTest extends TestCase
         $unselectedSlot = $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $thirdItem->id]);
         $otherSlot = $this->createInventorySetSlot(['inventory_set_id' => $otherSet->id, 'item_id' => $thirdItem->id]);
 
-        $this->multiInventoryActionService->destroyManySetSlots($character, $set, [
+        $this->multiInventoryActionService->destroyManySetSlots($character, $set->id, [
             $selectedTrinketSlot->id,
             $selectedItemSlot->id,
             $otherSlot->id,
@@ -205,7 +205,7 @@ class MultiInventoryActionSetServiceTest extends TestCase
         ]);
         $normalSetSlot = $this->createInventorySetSlot(['inventory_set_id' => $normalSet->id, 'item_id' => $item->id]);
 
-        $result = $this->multiInventoryActionService->destroyAllCraftedItemsSetSlots($character, $normalSet);
+        $result = $this->multiInventoryActionService->destroyAllCraftedItemsSetSlots($character, $normalSet->id);
 
         $this->assertSame(422, $result['status']);
         $this->assertTrue($normalSet->slots()->where('id', $normalSetSlot->id)->exists());
@@ -223,7 +223,7 @@ class MultiInventoryActionSetServiceTest extends TestCase
         ]);
         $normalSetSlot = $this->createInventorySetSlot(['inventory_set_id' => $normalSet->id, 'item_id' => $item->id]);
 
-        $result = $this->multiInventoryActionService->sellAllCraftedItemsSetSlots($character, $normalSet);
+        $result = $this->multiInventoryActionService->sellAllCraftedItemsSetSlots($character, $normalSet->id);
 
         $this->assertSame(422, $result['status']);
         $this->assertTrue($normalSet->slots()->where('id', $normalSetSlot->id)->exists());
@@ -242,7 +242,7 @@ class MultiInventoryActionSetServiceTest extends TestCase
         ]);
         $normalSetSlot = $this->createInventorySetSlot(['inventory_set_id' => $normalSet->id, 'item_id' => $item->id]);
 
-        $result = $this->multiInventoryActionService->disenchantAllCraftedItemsSetSlots($character, $normalSet);
+        $result = $this->multiInventoryActionService->disenchantAllCraftedItemsSetSlots($character, $normalSet->id);
 
         $this->assertSame(422, $result['status']);
         $this->assertTrue($normalSet->slots()->where('id', $normalSetSlot->id)->exists());
@@ -255,7 +255,7 @@ class MultiInventoryActionSetServiceTest extends TestCase
         $set = $this->createInventorySet(['character_id' => $character->id]);
         $slot = $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $item->id]);
 
-        $result = $this->multiInventoryActionService->listManySetSlots($character, $set, [$slot->id], 500);
+        $result = $this->multiInventoryActionService->listManySetSlots($character, $set->id, [$slot->id], 500);
 
         $this->assertSame(200, $result['status']);
         $this->assertSame(1, MarketBoard::where('character_id', $character->id)->where('item_id', $item->id)->where('listed_price', 500)->count());
@@ -268,7 +268,7 @@ class MultiInventoryActionSetServiceTest extends TestCase
         $otherCharacter = (new CharacterFactory)->createBaseCharacter()->getCharacter();
         $otherSet = $this->createInventorySet(['character_id' => $otherCharacter->id]);
 
-        $result = $this->multiInventoryActionService->listManySetSlots($character, $otherSet, [], 100);
+        $result = $this->multiInventoryActionService->listManySetSlots($character, $otherSet->id, [], 100);
 
         $this->assertSame(422, $result['status']);
         $this->assertSame('Cannot do that.', $result['message']);

@@ -3,7 +3,6 @@
 namespace App\Game\Character\CharacterInventory\Services;
 
 use App\Flare\Models\Character;
-use App\Flare\Models\InventorySet;
 use App\Flare\Models\InventorySlot;
 use App\Flare\Models\MarketBoard;
 use App\Flare\Models\SetSlot;
@@ -135,13 +134,15 @@ class MultiInventoryActionService
      * Sell the selected slots of one of the character's Inventory Sets for gold.
      *
      * @param Character $character
-     * @param InventorySet $set
+     * @param int $setId
      * @param array $setSlotIds
      * @return array
      */
-    public function sellManySetSlots(Character $character, InventorySet $set, array $setSlotIds): array
+    public function sellManySetSlots(Character $character, int $setId, array $setSlotIds): array
     {
-        if ($set->character_id !== $character->id) {
+        $set = $character->inventorySets()->find($setId);
+
+        if (is_null($set)) {
             return $this->errorResult('Cannot do that.');
         }
 
@@ -174,12 +175,14 @@ class MultiInventoryActionService
      * Sell every slot of the character's Crafted Items Set for gold.
      *
      * @param Character $character
-     * @param InventorySet $set
+     * @param int $setId
      * @return array
      */
-    public function sellAllCraftedItemsSetSlots(Character $character, InventorySet $set): array
+    public function sellAllCraftedItemsSetSlots(Character $character, int $setId): array
     {
-        if ($set->character_id !== $character->id) {
+        $set = $character->inventorySets()->find($setId);
+
+        if (is_null($set)) {
             return $this->errorResult('Cannot do that.');
         }
 
@@ -187,7 +190,7 @@ class MultiInventoryActionService
             return $this->errorResult('Cannot do that.');
         }
 
-        $result = $this->sellManySetSlots($character, $set, $set->slots()->pluck('id')->all());
+        $result = $this->sellManySetSlots($character, $setId, $set->slots()->pluck('id')->all());
 
         $result['message'] = str_replace('Sold selected set items', 'Sold all set items', $result['message']);
 
@@ -198,13 +201,15 @@ class MultiInventoryActionService
      * Queue the enchanted selected slots of one of the character's Inventory Sets for disenchanting.
      *
      * @param Character $character
-     * @param InventorySet $set
+     * @param int $setId
      * @param array $setSlotIds
      * @return array
      */
-    public function disenchantManySetSlots(Character $character, InventorySet $set, array $setSlotIds): array
+    public function disenchantManySetSlots(Character $character, int $setId, array $setSlotIds): array
     {
-        if ($set->character_id !== $character->id) {
+        $set = $character->inventorySets()->find($setId);
+
+        if (is_null($set)) {
             return $this->errorResult('Cannot do that.');
         }
 
@@ -239,12 +244,14 @@ class MultiInventoryActionService
      * Queue every enchanted slot of the character's Crafted Items Set for disenchanting.
      *
      * @param Character $character
-     * @param InventorySet $set
+     * @param int $setId
      * @return array
      */
-    public function disenchantAllCraftedItemsSetSlots(Character $character, InventorySet $set): array
+    public function disenchantAllCraftedItemsSetSlots(Character $character, int $setId): array
     {
-        if ($set->character_id !== $character->id) {
+        $set = $character->inventorySets()->find($setId);
+
+        if (is_null($set)) {
             return $this->errorResult('Cannot do that.');
         }
 
@@ -252,7 +259,7 @@ class MultiInventoryActionService
             return $this->errorResult('Cannot do that.');
         }
 
-        $result = $this->disenchantManySetSlots($character, $set, $set->slots()->pluck('id')->all());
+        $result = $this->disenchantManySetSlots($character, $setId, $set->slots()->pluck('id')->all());
 
         $result['message'] = str_replace('Set items are queued', 'All eligible set items are queued', $result['message']);
 
@@ -280,13 +287,15 @@ class MultiInventoryActionService
      * Destroy the selected slots of one of the character's Inventory Sets, keeping artifacts.
      *
      * @param Character $character
-     * @param InventorySet $set
+     * @param int $setId
      * @param array $setSlotIds
      * @return array
      */
-    public function destroyManySetSlots(Character $character, InventorySet $set, array $setSlotIds): array
+    public function destroyManySetSlots(Character $character, int $setId, array $setSlotIds): array
     {
-        if ($set->character_id !== $character->id) {
+        $set = $character->inventorySets()->find($setId);
+
+        if (is_null($set)) {
             return $this->errorResult('Cannot do that.');
         }
 
@@ -311,12 +320,14 @@ class MultiInventoryActionService
      * Destroy every slot of the character's Crafted Items Set, keeping artifacts.
      *
      * @param Character $character
-     * @param InventorySet $set
+     * @param int $setId
      * @return array
      */
-    public function destroyAllCraftedItemsSetSlots(Character $character, InventorySet $set): array
+    public function destroyAllCraftedItemsSetSlots(Character $character, int $setId): array
     {
-        if ($set->character_id !== $character->id) {
+        $set = $character->inventorySets()->find($setId);
+
+        if (is_null($set)) {
             return $this->errorResult('Cannot do that.');
         }
 
@@ -324,21 +335,23 @@ class MultiInventoryActionService
             return $this->errorResult('Cannot do that.');
         }
 
-        return $this->destroyManySetSlots($character, $set, $set->slots()->pluck('id')->all());
+        return $this->destroyManySetSlots($character, $setId, $set->slots()->pluck('id')->all());
     }
 
     /**
      * List the selected slots of one of the character's Inventory Sets on the Market Board.
      *
      * @param Character $character
-     * @param InventorySet $set
+     * @param int $setId
      * @param array $setSlotIds
      * @param int $listPrice
      * @return array
      */
-    public function listManySetSlots(Character $character, InventorySet $set, array $setSlotIds, int $listPrice): array
+    public function listManySetSlots(Character $character, int $setId, array $setSlotIds, int $listPrice): array
     {
-        if ($set->character_id !== $character->id) {
+        $set = $character->inventorySets()->find($setId);
+
+        if (is_null($set)) {
             return $this->errorResult('Cannot do that.');
         }
 
