@@ -118,6 +118,36 @@ class MassDisenchantServiceTest extends TestCase
         $this->assertSame(200, $character->refresh()->gold_dust);
     }
 
+    public function test_the_map_skill_training_bonus_raises_the_xp_each_disenchant_gives(): void
+    {
+        $character = $this->characterFactory->inventoryManagement()->giveItemMultipleTimes($this->item, 2)->getCharacter();
+        $character->map->gameMap->update(['skill_training_bonus' => 1.0]);
+        $disenchantingSkill = $character->skills->where('baseSkill.type', SkillTypeValue::DISENCHANTING->value)->first();
+        $disenchantingSkill->update(['level' => $disenchantingSkill->baseSkill->max_level, 'xp' => 0]);
+        $enchantingSkill = $character->skills->where('baseSkill.type', SkillTypeValue::ENCHANTING->value)->first();
+        $enchantingSkill->update(['xp' => 0, 'xp_max' => 100000]);
+        $character = $character->refresh();
+
+        resolve(MassDisenchantService::class)->setUp($character)->disenchantItems($character->inventory->slots);
+
+        $this->assertSame(50, $enchantingSkill->refresh()->xp);
+    }
+
+    public function test_without_a_map_skill_training_bonus_each_disenchant_gives_the_base_xp(): void
+    {
+        $character = $this->characterFactory->inventoryManagement()->giveItemMultipleTimes($this->item, 2)->getCharacter();
+        $character->map->gameMap->update(['skill_training_bonus' => null]);
+        $disenchantingSkill = $character->skills->where('baseSkill.type', SkillTypeValue::DISENCHANTING->value)->first();
+        $disenchantingSkill->update(['level' => $disenchantingSkill->baseSkill->max_level, 'xp' => 0]);
+        $enchantingSkill = $character->skills->where('baseSkill.type', SkillTypeValue::ENCHANTING->value)->first();
+        $enchantingSkill->update(['xp' => 0, 'xp_max' => 100000]);
+        $character = $character->refresh();
+
+        resolve(MassDisenchantService::class)->setUp($character)->disenchantItems($character->inventory->slots);
+
+        $this->assertSame(25, $enchantingSkill->refresh()->xp);
+    }
+
     public function test_successful_disenchants_stop_adding_gold_dust_once_the_run_reaches_the_cap(): void
     {
         $character = $this->characterFactory->inventoryManagement()->giveItemMultipleTimes($this->item, 2)->getCharacter();
