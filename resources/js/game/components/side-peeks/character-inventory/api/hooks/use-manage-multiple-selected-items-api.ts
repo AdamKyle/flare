@@ -53,7 +53,6 @@ export const useManageMultipleSelectedItemsApi =
             {
               mode: params.mode,
               ids: params.ids,
-              exclude: params.exclude,
             },
             { signal: controller.signal }
           );

@@ -39,11 +39,10 @@ const CharacterSheetDetails = (
   const { openClassDetail } = useOpenClassDetail();
 
   const characterData = props.characterData;
+  const inventoryCount = characterData.inventory_count;
 
   const characterInventorProgress =
-    (characterData.inventory_count.inventory_count /
-      characterData.inventory_count.inventory_max) *
-    100;
+    (inventoryCount.inventory_count / inventoryCount.inventory_max) * 100;
 
   return (
     <>
@@ -358,10 +357,38 @@ const CharacterSheetDetails = (
           </Dl>
         </div>
         <div>
+          <p className="my-2 text-sm text-gray-700 dark:text-gray-300">
+            Each bag has its own limit. Your main inventory does not count quest
+            items, alchemy items or gems.
+          </p>
+          <Dl>
+            <Dt>Inventory:</Dt>
+            <Dd>
+              {formatNumberWithCommas(inventoryCount.inventory_count)} /{' '}
+              {formatNumberWithCommas(inventoryCount.inventory_max)}
+            </Dd>
+            <Dt>Alchemy Bag:</Dt>
+            <Dd>
+              {formatNumberWithCommas(inventoryCount.alchemy_bag_count)} /{' '}
+              {formatNumberWithCommas(inventoryCount.alchemy_bag_limit)}
+            </Dd>
+            <Dt>Gem Bag:</Dt>
+            <Dd>
+              {formatNumberWithCommas(inventoryCount.gem_bag_count)} /{' '}
+              {formatNumberWithCommas(inventoryCount.gem_bag_limit)}
+            </Dd>
+            <Dt>Crafted Items Set:</Dt>
+            <Dd>
+              {formatNumberWithCommas(inventoryCount.crafted_items_set_count)} /{' '}
+              {formatNumberWithCommas(inventoryCount.crafted_items_set_max)}
+            </Dd>
+            <Dt>Quest Items:</Dt>
+            <Dd>Not counted</Dd>
+          </Dl>
           <ProgressButton
             progress={characterInventorProgress}
             on_click={props.openCharacterInventory}
-            label={`Manage Inventory (${characterData.inventory_count.inventory_count}/${characterData.inventory_count.inventory_max})`}
+            label={`Manage Inventory (${inventoryCount.inventory_count}/${inventoryCount.inventory_max})`}
             variant={ButtonVariant.PRIMARY}
             additional_css="w-full my-2"
           />

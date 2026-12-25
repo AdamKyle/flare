@@ -2,7 +2,7 @@ import ApiErrorAlert from 'api-handler/components/api-error-alert';
 import UsePaginatedApiHandler from 'api-handler/hooks/use-paginated-api-handler';
 import { AnimatePresence } from 'framer-motion';
 import { debounce, isNil } from 'lodash';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { match } from 'ts-pattern';
 
 import BackPackSelectionActions from './back-pack-selection-actions';
@@ -87,9 +87,17 @@ const BackpackItems = ({
     initialFilters: initial_filters,
   });
 
+  const handleFiltersChange = useCallback(
+    (filters: BackpackFilterDefinition): void => {
+      setSelection(null);
+      setFilters(filters);
+    },
+    [setFilters]
+  );
+
   const backpackFilters = useBackpackFilters({
     initial_filters,
-    setFilters,
+    setFilters: handleFiltersChange,
   });
 
   const {
@@ -120,6 +128,7 @@ const BackpackItems = ({
     setActionSelected(null);
     setIsSelectionDisabled(false);
     setCloseSuccessMessage(false);
+    setSelection(null);
 
     if (update_character) {
       update_character({ inventory_count: inventory_count });
@@ -194,6 +203,7 @@ const BackpackItems = ({
   };
 
   const onSearch = (value: string) => {
+    setSelection(null);
     debouncedSetSearchText(value.trim());
     setCloseSuccessMessage(true);
   };
@@ -278,14 +288,8 @@ const BackpackItems = ({
   };
 
   const renderSelectionActions = () => {
-    if (selection === null) {
+    if (selection === null || selection.ids.length === 0) {
       return null;
-    }
-
-    if (selection.mode === 'include') {
-      if (!selection.ids || selection.ids.length === 0) {
-        return null;
-      }
     }
 
     const options = [

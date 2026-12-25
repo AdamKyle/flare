@@ -1,5 +1,5 @@
 import { isEmpty } from 'lodash';
-import React, { ReactNode, useRef, useState } from 'react';
+import React, { ReactNode, useEffect, useRef, useState } from 'react';
 
 import GenericItem from './generic-item';
 import GenericItemListProps from './types/generic-item-list-props';
@@ -21,13 +21,33 @@ const GenericItemList = ({
   is_selectable = true,
   empty_message,
 }: GenericItemListProps): ReactNode => {
-  const [selection, setSelection] = useState<ItemSelectedType>({
-    mode: 'include',
-    ids: [],
-    exclude: [],
-  });
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const selectAllRef = useRef<HTMLInputElement | null>(null);
+
+  const shownSlotIds = items.map((item) => item.slot_id);
+  const hasAllSelected =
+    shownSlotIds.length > 0 &&
+    shownSlotIds.every((slotId) => selectedIds.includes(slotId));
+  const hasAnySelected = shownSlotIds.some((slotId) =>
+    selectedIds.includes(slotId)
+  );
+  const isSelectAllIndeterminate = hasAnySelected && !hasAllSelected;
+
+  useEffect(() => {
+    if (!selectAllRef.current) {
+      return;
+    }
+
+    selectAllRef.current.indeterminate = isSelectAllIndeterminate;
+  }, [isSelectAllIndeterminate]);
+
+  const updateSelection = (nextIds: number[]): void => {
+    const nextSelection: ItemSelectedType = { mode: 'include', ids: nextIds };
+
+    setSelectedIds(nextIds);
+    on_selection_change?.(nextSelection);
+  };
 
   const handleClick = (
     item: EquippableItemWithBase | BaseQuestItemDefinition
@@ -43,81 +63,35 @@ const GenericItemList = ({
     return on_click(item.slot_id);
   };
 
-  const handleSelectAllChange = (checked: boolean) => {
-    if (checked) {
-      const next: ItemSelectedType = { mode: 'all_except', exclude: [] };
-
-      setSelection(next);
-      on_selection_change?.(next);
+  const handleSelectAllChange = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    if (event.target.checked) {
+      updateSelection(shownSlotIds);
 
       return;
     }
 
-    const next: ItemSelectedType = { mode: 'include', ids: [] };
-
-    setSelection(next);
-    on_selection_change?.(next);
+    updateSelection([]);
   };
 
   const handleSelectItem = (itemId: number, checked: boolean) => {
-    setSelection((previous) => {
-      const isAllExcept = previous.mode === 'all_except';
+    if (checked) {
+      updateSelection([...selectedIds, itemId]);
 
-      const ids = new Set(
-        isAllExcept ? (previous.exclude ?? []) : (previous.ids ?? [])
-      );
+      return;
+    }
 
-      if (checked && isAllExcept) {
-        ids.delete(itemId);
-      } else if (checked && !isAllExcept) {
-        ids.add(itemId);
-      } else if (!checked && isAllExcept) {
-        ids.add(itemId);
-      } else {
-        ids.delete(itemId);
-      }
-
-      const next: ItemSelectedType = isAllExcept
-        ? { mode: 'all_except', exclude: Array.from(ids) }
-        : { mode: 'include', ids: Array.from(ids) };
-
-      on_selection_change?.(next);
-
-      return next;
-    });
+    updateSelection(selectedIds.filter((selectedId) => selectedId !== itemId));
   };
 
   const isItemSelected = (id: number) => {
-    if (selection.mode === 'all_except') {
-      const excluded = selection.exclude ?? [];
-
-      return !excluded.includes(id);
-    }
-
-    const included = selection.ids ?? [];
-
-    return included.includes(id);
+    return selectedIds.includes(id);
   };
 
   const renderSelectAllHeader = () => {
     if (is_quest_items || !is_selectable) {
       return null;
-    }
-
-    const visibleSlotIds = items.map((item) => item.slot_id);
-
-    const hasAllSelected =
-      visibleSlotIds.length > 0 &&
-      visibleSlotIds.every((slotId) => isItemSelected(slotId));
-
-    const hasAnySelected = visibleSlotIds.some((slotId) =>
-      isItemSelected(slotId)
-    );
-
-    const isSelectAllIndeterminate = hasAnySelected && !hasAllSelected;
-
-    if (selectAllRef.current) {
-      selectAllRef.current.indeterminate = isSelectAllIndeterminate;
     }
 
     return (
@@ -133,7 +107,7 @@ const GenericItemList = ({
               type="checkbox"
               className="accent-danube-600 dark:accent-danube-500 focus-visible:ring-danube-500 dark:accent-danube-400 h-5 w-5 rounded-md border-2 border-gray-700 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none dark:border-gray-300 dark:focus-visible:ring-offset-gray-900"
               checked={hasAllSelected}
-              onChange={(e) => handleSelectAllChange(e.target.checked)}
+              onChange={handleSelectAllChange}
               disabled={is_selection_disabled}
             />
             <span className="font-medium">Select all (visible)</span>

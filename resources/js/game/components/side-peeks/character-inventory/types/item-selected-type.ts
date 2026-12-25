@@ -1,5 +1,4 @@
-export type ItemSelectedType = {
-  mode: 'include' | 'all_except';
-  ids?: number[];
-  exclude?: number[];
-};
+export interface ItemSelectedType {
+  mode: 'include';
+  ids: number[];
+}
