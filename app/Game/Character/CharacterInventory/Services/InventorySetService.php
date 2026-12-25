@@ -470,16 +470,16 @@ class InventorySetService
         $validArmour = ['body', 'leggings', 'feet', 'sleeves', 'helmet', 'gloves'];
 
         foreach ($validArmour as $armourType) {
-            if (! $this->hasArmour($inventorySet, $armourType)) {
+            if (! $this->holdsAtMost($inventorySet, $armourType, 1)) {
                 return false;
             }
         }
 
-        if (! $this->hasTrinkets($inventorySet)) {
+        if (! $this->holdsAtMost($inventorySet, 'trinket', 1)) {
             return false;
         }
 
-        if (! $this->hasRings($inventorySet)) {
+        if (! $this->holdsAtMost($inventorySet, 'ring', 2)) {
             return false;
         }
 
@@ -487,7 +487,7 @@ class InventorySetService
             return false;
         }
 
-        if (! $this->hasArtifacts($inventorySet)) {
+        if (! $this->holdsAtMost($inventorySet, 'artifact', 1)) {
             return false;
         }
 
@@ -534,27 +534,12 @@ class InventorySetService
             return $this->errorResult('Cannot do that.');
         }
 
-        $this->equipInventorySet($character, $inventorySet);
-
-        $character->refresh();
-
-        $setIndex = $character->inventorySets->search(function ($set) {
-            return $set->is_equipped;
-        });
-
-        $character = $character->refresh();
+        $character = $this->equipInventorySet($character, $inventorySet);
 
         $this->updateCharacterAttackDataCache($character);
 
-        $inventoryName = 'Set '.$setIndex + 1;
-        $set = $inventorySet->refresh();
-
-        if (! is_null($set->name)) {
-            $inventoryName = $set->name;
-        }
-
         return $this->successResult([
-            'message' => $inventoryName.' is now equipped',
+            'message' => $this->resolveSetName($character, $inventorySet->refresh()).' is now equipped',
         ]);
     }
 
@@ -570,80 +555,18 @@ class InventorySetService
     }
 
     /**
-     * Determine whether the inventory set holds at most one piece of the armour type.
+     * Determine whether the inventory set holds no more items of the type than the limit.
      *
      * @param InventorySet $inventorySet
      * @param string $type
+     * @param int $limit
      * @return bool
      */
-    private function hasArmour(InventorySet $inventorySet, string $type): bool
+    private function holdsAtMost(InventorySet $inventorySet, string $type, int $limit): bool
     {
-        $items = collect($inventorySet->slots->filter(function ($slot) use ($type) {
+        return $inventorySet->slots->filter(function ($slot) use ($type) {
             return $slot->item->type === $type;
-        })->all());
-
-        if ($items->count() > 1) {
-            return false;
-        }
-
-        return true;
-    }
-
-    /**
-     * Determine whether the inventory set holds at most two rings.
-     *
-     * @param InventorySet $inventorySet
-     * @return bool
-     */
-    private function hasRings(InventorySet $inventorySet): bool
-    {
-        $rings = collect($inventorySet->slots->filter(function ($slot) {
-            return $slot->item->type === 'ring';
-        }));
-
-        if ($rings->count() > 2) {
-            return false;
-        }
-
-        return true;
-    }
-
-    /**
-     * Determine whether the inventory set holds at most one trinket.
-     *
-     * @param InventorySet $inventorySet
-     * @return bool
-     */
-    private function hasTrinkets(InventorySet $inventorySet): bool
-    {
-        $trinkets = collect($inventorySet->slots->filter(function ($slot) {
-            return $slot->item->type === 'trinket';
-        }));
-
-        if ($trinkets->count() > 1) {
-            return false;
-        }
-
-        return true;
-    }
-
-    /**
-     * Determine whether the inventory set holds at most one artifact.
-     *
-     * @param InventorySet $inventorySet
-     * @return bool
-     */
-    public function hasArtifacts(InventorySet $inventorySet): bool
-    {
-        $artifacts = collect($inventorySet->slots->filter(function ($slot) {
-            return $slot->item->type === 'artifact';
-        }));
-
-        if ($artifacts->count() > 1) {
-            return false;
-        }
-
-        return true;
+        })->count() <= $limit;
     }
 
     /**
@@ -718,20 +641,10 @@ class InventorySetService
 
         $character = $character->refresh();
 
-        $setIndex = $character->inventorySets->search(function ($set) {
-            return $set->is_equipped;
-        });
-
-        $setName = 'Set '.$setIndex + 1;
-
-        if (! is_null($inventorySet->name)) {
-            $setName = $inventorySet->name;
-        }
-
         event(new UpdateCharacterBaseDetailsEvent($character));
 
         return $this->successResult([
-            'message' => $setName.' is now equipped (equipment has been moved to the set).',
+            'message' => $this->resolveSetName($character, $inventorySet).' is now equipped (equipment has been moved to the set).',
         ]);
     }
 
