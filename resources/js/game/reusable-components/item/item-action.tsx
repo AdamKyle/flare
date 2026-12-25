@@ -223,11 +223,11 @@ const ItemAction = ({
 
   return (
     <ActionBoxBase variant={ActionBoxVariant.DANGER} actions={renderAction()}>
-      <h4 className={'font-bold text-rose-800 dark:text-rose-300'}>
+      <h4 className={'font-bold text-rose-800 dark:text-rose-950'}>
         {renderHeader()}
       </h4>
 
-      <div className={'my-4 text-rose-700 dark:text-rose-300'}>
+      <div className={'my-4 text-rose-700 dark:text-rose-950'}>
         <p className={'my-2'}>Are you sure you want to do this?</p>
         {renderSpecialMessage()}
       </div>

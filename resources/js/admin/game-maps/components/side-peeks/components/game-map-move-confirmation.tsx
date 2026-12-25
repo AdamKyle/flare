@@ -59,7 +59,7 @@ const GameMapMoveConfirmation = ({
           onClick={onConfirm}
           disabled={isMoving}
           aria-busy={isMoving}
-          className="bg-danube-700 hover:bg-danube-800 dark:bg-danube-700 dark:hover:bg-danube-800 focus-visible:ring-danube-400 rounded-md px-4 py-2 text-sm font-medium text-white focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-60"
+          className="bg-danube-700 hover:bg-danube-800 dark:bg-danube-700 dark:hover:bg-danube-800 focus-visible:ring-danube-400 dark:focus-visible:ring-danube-300 rounded-md px-4 py-2 text-sm font-medium text-white focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isMoving ? 'Moving…' : 'Confirm Move'}
         </button>

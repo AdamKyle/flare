@@ -32,6 +32,23 @@ export default function BatchCraftingDashboard() {
   const { scroll_to_element: scrollToElement } = useScrollToElement();
   const runsTableElementId = 'batch-crafting-runs-table';
 
+  const summaryCards: BatchCraftingSummaryCard[] = [
+    { label: 'Total Runs', value: summary.total_runs, filter: null },
+    { label: 'Active', value: summary.active, filter: { status: 'active' } },
+    {
+      label: 'Completed',
+      value: summary.completed,
+      filter: { status: 'completed' },
+    },
+    {
+      label: 'Cancelled',
+      value: summary.cancelled,
+      filter: { status: 'cancelled' },
+    },
+    { label: 'Total Crafted', value: summary.total_crafted, filter: null },
+    { label: 'Total Failed', value: summary.total_failed, filter: null },
+  ];
+
   const handleSummaryFilter = (
     filter: Partial<typeof filters> | null
   ): void => {
@@ -285,23 +302,6 @@ export default function BatchCraftingDashboard() {
       </ul>
     );
   };
-
-  const summaryCards: BatchCraftingSummaryCard[] = [
-    { label: 'Total Runs', value: summary.total_runs, filter: null },
-    { label: 'Active', value: summary.active, filter: { status: 'active' } },
-    {
-      label: 'Completed',
-      value: summary.completed,
-      filter: { status: 'completed' },
-    },
-    {
-      label: 'Cancelled',
-      value: summary.cancelled,
-      filter: { status: 'cancelled' },
-    },
-    { label: 'Total Crafted', value: summary.total_crafted, filter: null },
-    { label: 'Total Failed', value: summary.total_failed, filter: null },
-  ];
 
   return (
     <div className="space-y-5 pb-16 text-gray-900 dark:text-gray-100">

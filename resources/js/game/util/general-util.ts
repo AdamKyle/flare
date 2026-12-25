@@ -11,7 +11,9 @@ import isNil from 'lodash/isNil';
  * isNilOrZeroValue(0)     // true
  * isNilOrZeroValue(1)     // false
  */
-export const isNilOrZeroValue = (value: number | null | undefined): boolean => {
+export const isNilOrZeroValue = (
+  value: number | null | undefined
+): value is null | undefined | 0 => {
   if (isNil(value)) {
     return true;
   }

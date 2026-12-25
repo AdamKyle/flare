@@ -33,7 +33,7 @@ const OtherClassCard = ({
   const isLocked = visualState === ClassRankVisualState.LOCKED;
   const isMastered = visualState === ClassRankVisualState.MASTERED;
 
-  const handleClick = () => {
+  const handleViewClass = () => {
     onClick(classRank.game_class_id);
   };
 
@@ -86,7 +86,7 @@ const OtherClassCard = ({
   return (
     <button
       type="button"
-      onClick={handleClick}
+      onClick={handleViewClass}
       aria-label={`View ${classRank.class_name} Class`}
       className={`focus:outline-none focus-visible:ring-2 ${resolveCardStyles(
         visualState

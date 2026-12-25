@@ -69,15 +69,6 @@ export default function MonitoringStatusChart<
   series,
 }: MonitoringStatusChartProps<ChartPoint>) {
   const [page, setPage] = useState(1);
-
-  const handlePreviousPage = () => {
-    setPage((currentPage) => currentPage - 1);
-  };
-
-  const handleNextPage = () => {
-    setPage((currentPage) => currentPage + 1);
-  };
-
   const periods = points.map((point) => point.period);
   const maxValue = points.reduce((maximum, point) => {
     return Math.max(
@@ -90,6 +81,14 @@ export default function MonitoringStatusChart<
   const xLabelIndices = useMemo(() => sparseLabels(periods), [periods]);
   const totalPages = Math.max(1, Math.ceil(points.length / TABLE_PAGE));
   const rows = points.slice((page - 1) * TABLE_PAGE, page * TABLE_PAGE);
+
+  const handlePreviousPage = () => {
+    setPage((currentPage) => currentPage - 1);
+  };
+
+  const handleNextPage = () => {
+    setPage((currentPage) => currentPage + 1);
+  };
 
   const xPos = (index: number) =>
     PAD_L + (index / Math.max(periods.length - 1, 1)) * INNER_W;

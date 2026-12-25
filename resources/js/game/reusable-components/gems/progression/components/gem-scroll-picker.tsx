@@ -44,27 +44,26 @@ const GemScrollPicker = ({
 
   const matchingItems = useMemo(
     () =>
-      data.filter((item) => {
-        if (item.slot_id === null) {
-          return false;
-        }
+      data.filter(
+        (item): item is BaseUsableItemDefinition & { slot_id: number } => {
+          if (item.slot_id === null) {
+            return false;
+          }
 
-        if (!gemScrollCurrencyType) {
-          return true;
-        }
+          if (!gemScrollCurrencyType) {
+            return true;
+          }
 
-        return item.gem_scroll_currency_type === gemScrollCurrencyType;
-      }),
+          return item.gem_scroll_currency_type === gemScrollCurrencyType;
+        }
+      ),
     [data, gemScrollCurrencyType]
   );
 
-  const dropdownItems: DropdownItem[] = matchingItems.flatMap((item) => {
-    if (item.slot_id === null) {
-      return [];
-    }
-
-    return [{ label: `${item.name} (${item.amount})`, value: item.slot_id }];
-  });
+  const dropdownItems: DropdownItem[] = matchingItems.map((item) => ({
+    label: `${item.name} (${item.amount})`,
+    value: item.slot_id,
+  }));
 
   const handleSelect = (item: DropdownItem) => {
     if (typeof item.value !== 'number') {

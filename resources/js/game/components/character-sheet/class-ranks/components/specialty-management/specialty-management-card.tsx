@@ -68,14 +68,14 @@ const SpecialtyManagementCard = ({
 }: SpecialtyManagementCardProps): ReactNode => {
   const currentClassLevel = row.owning_class_rank?.level ?? 0;
 
-  const handleClick = () => {
+  const handleSelectSpecialty = () => {
     onClick(row.definition.id);
   };
 
   return (
     <button
       type="button"
-      onClick={handleClick}
+      onClick={handleSelectSpecialty}
       aria-label={buildAccessibleLabel(row)}
       className={`${resolveCardStyles(row)} focus-visible:ring-danube-500 dark:focus-visible:ring-danube-300 flex w-full flex-col gap-2 rounded-lg border-2 p-3 text-left transition-colors focus:outline-none focus-visible:ring-2`}
     >

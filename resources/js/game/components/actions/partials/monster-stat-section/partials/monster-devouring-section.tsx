@@ -65,7 +65,7 @@ const MonsterDevouringSection = (props: MonsterSectionProps) => {
             'At the start of a fight, this is the chance the monster voids you. While voided, all enchantments on your gear are disabled and their effects will not trigger. This can severely limit your damage and overall effectiveness, and it also impacts your stats during the battle. Certain quest items can increase your chance to void the enemy before they void you.'
           )}
         </Dt>
-        <Dd>{formatPercent(light ?? 0)}</Dd>
+        <Dd>{formatPercent(light)}</Dd>
       </>
     );
   };
@@ -84,7 +84,7 @@ const MonsterDevouringSection = (props: MonsterSectionProps) => {
             'At the start of a fight, this is the chance the monster devoids you, preventing you from voiding them. In many encounters you will try to void the enemy first; however, on some maps (for example, Purgatory) monsters act first and can devoid you at the start of battle. Certain quest items can help you void the enemy before they can devoid you.'
           )}
         </Dt>
-        <Dd>{formatPercent(darkness ?? 0)}</Dd>
+        <Dd>{formatPercent(darkness)}</Dd>
       </>
     );
   };

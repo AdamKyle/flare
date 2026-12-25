@@ -230,7 +230,7 @@ const GameMapCoordinateSidePeek = ({
         <button
           type="button"
           onClick={handleShowView(GameMapSidePeekView.CreateLocation)}
-          className="focus-visible:ring-danube-400 bg-danube-700 hover:bg-danube-800 dark:bg-danube-700 dark:hover:bg-danube-800 rounded-md px-3 py-2 text-sm font-medium text-white focus:outline-none focus-visible:ring-2"
+          className="focus-visible:ring-danube-400 dark:focus-visible:ring-danube-300 bg-danube-700 hover:bg-danube-800 dark:bg-danube-700 dark:hover:bg-danube-800 rounded-md px-3 py-2 text-sm font-medium text-white focus:outline-none focus-visible:ring-2"
         >
           Create Location
         </button>
