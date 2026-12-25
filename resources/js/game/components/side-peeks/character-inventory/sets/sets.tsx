@@ -19,6 +19,7 @@ import { useRenameSetApi } from './api/hooks/use-rename-set-api';
 import { useSaveEquippedAsSetApi } from './api/hooks/use-save-equipped-as-set-api';
 import { useUnequipSetApi } from './api/hooks/use-unequip-set-api';
 import RenameSetForm from './components/rename-set-form';
+import SetItemsActions from './components/set-items-actions';
 import SetStatusNotices from './components/set-status-notices';
 import SetOptionDefinition from './definitions/set-options-definition';
 import SetChoices from './set-choices';
@@ -34,6 +35,7 @@ import ItemDetailsStack from '../../item-details/components/item-details-stack';
 import { CharacterInventoryApiUrls } from '../api/enums/character-inventory-api-urls';
 import { useEquipmentManagementRestriction } from '../hooks/use-equipment-management-restriction';
 import InventoryItemDetailStack from '../inventory-item/inventory-item-detail-stack';
+import { ItemSelectedType } from '../types/item-selected-type';
 
 import { GameDataError } from 'game-data/components/game-data-error';
 
@@ -68,6 +70,7 @@ const Sets = ({
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [duplicateItemId, setDuplicateItemId] = useState<number | null>(null);
   const [isRenaming, setIsRenaming] = useState(false);
+  const [selectedSlotIds, setSelectedSlotIds] = useState<number[]>([]);
 
   const renamedSetNameRef = useRef('');
 
@@ -126,6 +129,7 @@ const Sets = ({
   const handleSetActionSuccess = useCallback(
     (message: string): void => {
       setSuccessMessage(message);
+      setSelectedSlotIds([]);
       refreshSetData();
     },
     [refreshSetData]
@@ -261,7 +265,29 @@ const Sets = ({
   const handleSetChange = (set: SetOptionDefinition) => {
     setSuccessMessage(null);
     setIsRenaming(false);
+    setSelectedSlotIds([]);
     selectSet(set);
+  };
+
+  const handleSelectionChange = (selection: ItemSelectedType): void => {
+    setSelectedSlotIds(selection.ids);
+  };
+
+  const canSelectSetItems = selectedSet !== null && !selectedSet.equipped;
+
+  const renderSetItemsActions = (): ReactNode => {
+    if (!canSelectSetItems || selectedSet === null || isRenaming) {
+      return null;
+    }
+
+    return (
+      <SetItemsActions
+        character_id={character_id}
+        selected_set={selectedSet}
+        selected_slot_ids={selectedSlotIds}
+        on_success={handleSetActionSuccess}
+      />
+    );
   };
 
   const handleRenameSave = (setName: string): void => {
@@ -414,9 +440,11 @@ const Sets = ({
 
     return (
       <GenericItemList
+        key={`${selectedSetId}-${setChoicesKey}`}
         items={data}
         is_quest_items={false}
-        is_selectable={false}
+        is_selectable={canSelectSetItems}
+        on_selection_change={handleSelectionChange}
         on_scroll_to_end={handleSetScrolling}
         on_click={handleOnItemClick}
         empty_message="This set has no items."
@@ -477,6 +505,7 @@ const Sets = ({
       <div className="flex flex-col gap-2 px-4 pt-2">
         {renderRenameForm()}
         {renderSetStatus()}
+        {renderSetItemsActions()}
         <DuplicateGemAbilityWarning
           duplicates={response?.duplicate_gem_abilities ?? []}
           context={DuplicateGemAbilityWarningContext.SET}
