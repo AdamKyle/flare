@@ -280,6 +280,31 @@ class MultiInventoryActionInventoryServiceTest extends TestCase
         $this->assertSame(1, $result['inventory_count']['inventory_count']);
     }
 
+    public function test_disenchant_many_items_sends_the_new_gold_dust_on_the_character_channel(): void
+    {
+        Event::fake([UpdateBaseCharacterInformation::class]);
+
+        $item = $this->createItem(['item_prefix_id' => $this->createItemAffix()->id]);
+        $character = (new CharacterFactory)
+            ->createBaseCharacter()
+            ->givePlayerLocation()
+            ->inventoryManagement()
+            ->giveItem($item)
+            ->getCharacter();
+        $slotId = $character->inventory->slots->first()->id;
+
+        $this->multiInventoryActionService->disenchantManyItems($character, ['ids' => [$slotId]]);
+
+        $character = $character->refresh();
+
+        $this->assertGreaterThan(0, $character->gold_dust);
+
+        Event::assertDispatched(UpdateBaseCharacterInformation::class, function (UpdateBaseCharacterInformation $event) use ($character) {
+            return array_keys($event->character) === ['gold', 'gold_dust', 'shards', 'copper_coins']
+                && $event->character['gold_dust'] === $character->gold_dust;
+        });
+    }
+
     public function test_disenchant_many_items_with_nothing_eligible_returns_a_flat_bag_count(): void
     {
         $character = (new CharacterFactory)
