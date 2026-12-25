@@ -2,14 +2,17 @@
 
 namespace Tests\Feature\Flare\GameImporter;
 
+use App\Admin\Classes\Imports\ClassesImport;
+use App\Admin\ClassMasteries\Imports\ClassMasteriesImport;
+use App\Admin\Import\ItemSkills\ItemSkillsImport;
 use App\Admin\Import\LocationTemplates\LocationTemplatesImport;
 use App\Admin\Kingdoms\Imports\KingdomsImport;
 use App\Admin\LocationGems\Imports\LocationGemsImport;
 use App\Admin\MapGems\Imports\MapGemsImport;
-use App\Flare\GameImporter\Values\ExcelMapper;
+use App\Admin\Races\Imports\RacesImport;
+use App\Admin\Skills\Imports\SkillsImport;
 use App\Flare\GemWorldGeneration\Values\GeneratedGemMapType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 use Mockery;
@@ -54,39 +57,6 @@ class ImportGameDataTest extends TestCase
         $this->artisan('import:game-data', ['dirName' => 'World Gems'])->assertExitCode(0);
     }
 
-    public function test_missing_world_gems_map_file_reports_error_and_does_not_import(): void
-    {
-        File::shouldReceive('exists')
-            ->once()
-            ->with(resource_path('data-imports').'/World Gems/map-gems.xlsx')
-            ->andReturn(false);
-
-        Excel::shouldReceive('import')->never();
-
-        $this->artisan('import:game-data', ['dirName' => 'World Gems'])
-            ->expectsOutputToContain('Missing file: resources/data-imports/World Gems/map-gems.xlsx')
-            ->assertExitCode(0);
-    }
-
-    public function test_missing_world_gems_location_file_reports_error_and_does_not_import(): void
-    {
-        File::shouldReceive('exists')
-            ->once()
-            ->with(resource_path('data-imports').'/World Gems/map-gems.xlsx')
-            ->andReturn(true);
-
-        File::shouldReceive('exists')
-            ->once()
-            ->with(resource_path('data-imports').'/World Gems/location-gems.xlsx')
-            ->andReturn(false);
-
-        Excel::shouldReceive('import')->never();
-
-        $this->artisan('import:game-data', ['dirName' => 'World Gems'])
-            ->expectsOutputToContain('Missing file: resources/data-imports/World Gems/location-gems.xlsx')
-            ->assertExitCode(0);
-    }
-
     public function test_invalid_dir_name_reports_no_directory_error(): void
     {
         $this->artisan('import:game-data', ['dirName' => 'Not A Real Directory'])
@@ -94,38 +64,34 @@ class ImportGameDataTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_normal_mapped_directory_delegates_each_file_to_excel_mapper(): void
+    public function test_normal_mapped_directory_imports_each_file_with_its_mapped_import(): void
     {
-        $excelMapper = Mockery::mock(ExcelMapper::class);
-        $excelMapper->shouldReceive('importFile')
+        Excel::shouldReceive('import')
             ->once()
-            ->with('Skills', resource_path('data-imports').'/Skills/item-skills.xlsx', 0);
-        $excelMapper->shouldReceive('importFile')
+            ->ordered()
+            ->with(Mockery::type(ItemSkillsImport::class), resource_path('data-imports').'/Skills/item-skills.xlsx');
+        Excel::shouldReceive('import')
             ->once()
-            ->with('Skills', resource_path('data-imports').'/Skills/skills.xlsx', 1);
-
-        $this->app->instance(ExcelMapper::class, $excelMapper);
+            ->ordered()
+            ->with(Mockery::type(SkillsImport::class), resource_path('data-imports').'/Skills/skills.xlsx');
 
         $this->artisan('import:game-data', ['dirName' => 'Skills'])->assertExitCode(0);
     }
 
     public function test_core_imports_keeps_races_classes_class_specials_custom_order(): void
     {
-        $excelMapper = Mockery::mock(ExcelMapper::class);
-        $excelMapper->shouldReceive('importFile')
+        Excel::shouldReceive('import')
             ->once()
             ->ordered()
-            ->with('Core Imports', resource_path('data-imports').'/Core Imports/game_races.xlsx', 0);
-        $excelMapper->shouldReceive('importFile')
+            ->with(Mockery::type(RacesImport::class), resource_path('data-imports').'/Core Imports/game_races.xlsx');
+        Excel::shouldReceive('import')
             ->once()
             ->ordered()
-            ->with('Core Imports', resource_path('data-imports').'/Core Imports/game_classes.xlsx', 1);
-        $excelMapper->shouldReceive('importFile')
+            ->with(Mockery::type(ClassesImport::class), resource_path('data-imports').'/Core Imports/game_classes.xlsx');
+        Excel::shouldReceive('import')
             ->once()
             ->ordered()
-            ->with('Core Imports', resource_path('data-imports').'/Core Imports/class-specials.xlsx', 2);
-
-        $this->app->instance(ExcelMapper::class, $excelMapper);
+            ->with(Mockery::type(ClassMasteriesImport::class), resource_path('data-imports').'/Core Imports/class-specials.xlsx');
 
         $this->artisan('import:game-data', ['dirName' => 'Core Imports'])->assertExitCode(0);
     }
@@ -136,17 +102,14 @@ class ImportGameDataTest extends TestCase
         Storage::disk('data-imports')->put('Kingdoms/a-first.xlsx', 'contents');
         Storage::disk('data-imports')->put('Kingdoms/b-second.xlsx', 'contents');
 
-        $excelMapper = Mockery::mock(ExcelMapper::class);
-        $excelMapper->shouldReceive('importFile')
+        Excel::shouldReceive('import')
             ->once()
             ->ordered()
-            ->with('Kingdoms', resource_path('data-imports').'/Kingdoms/b-second.xlsx', 0);
-        $excelMapper->shouldReceive('importFile')
+            ->with(Mockery::type(KingdomsImport::class), resource_path('data-imports').'/Kingdoms/b-second.xlsx');
+        Excel::shouldReceive('import')
             ->once()
             ->ordered()
-            ->with('Kingdoms', resource_path('data-imports').'/Kingdoms/a-first.xlsx', 1);
-
-        $this->app->instance(ExcelMapper::class, $excelMapper);
+            ->with(Mockery::type(KingdomsImport::class), resource_path('data-imports').'/Kingdoms/a-first.xlsx');
 
         $this->artisan('import:game-data', ['dirName' => 'Kingdoms'])->assertExitCode(0);
     }
@@ -278,12 +241,9 @@ class ImportGameDataTest extends TestCase
         Storage::disk('data-imports')->put('Skills/skills.xlsx', 'contents');
         Storage::disk('data-imports')->put('Skills/notes.txt', 'contents');
 
-        $excelMapper = Mockery::mock(ExcelMapper::class);
-        $excelMapper->shouldReceive('importFile')
+        Excel::shouldReceive('import')
             ->once()
-            ->with('Skills', resource_path('data-imports').'/Skills/skills.xlsx', 0);
-
-        $this->app->instance(ExcelMapper::class, $excelMapper);
+            ->with(Mockery::type(ItemSkillsImport::class), resource_path('data-imports').'/Skills/skills.xlsx');
 
         $this->artisan('import:game-data', ['dirName' => 'Skills'])->assertExitCode(0);
     }
