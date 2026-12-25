@@ -76,7 +76,9 @@ class MassDisenchantService
     }
 
     /**
-     * Get the amount of times the disenchanting skill leveled.
+     * Return how many times the disenchanting Skill leveled during this run.
+     *
+     * @return int
      */
     public function getDisenchantingTimesLeveled(): int
     {
@@ -84,7 +86,9 @@ class MassDisenchantService
     }
 
     /**
-     * Get the amount of times the enchanting skill leveled.
+     * Return how many times the enchanting Skill leveled during this run.
+     *
+     * @return int
      */
     public function getEnchantingTimesLeveled(): int
     {
@@ -92,7 +96,9 @@ class MassDisenchantService
     }
 
     /**
-     * Get the total gold dust.
+     * Return the gold dust gained during this run.
+     *
+     * @return int
      */
     public function getTotalGoldDust(): int
     {
@@ -100,11 +106,13 @@ class MassDisenchantService
     }
 
     /**
-     * Disenchant the items.
+     * Disenchant every slot, then pay out the gold dust and Skill XP the run earned.
+     *
+     * @param Collection $slots
+     * @return void
      */
     public function disenchantItems(Collection $slots): void
     {
-
         foreach ($slots as $slot) {
             $this->disenchantItem($slot);
         }
@@ -138,9 +146,14 @@ class MassDisenchantService
     }
 
     /**
-     * Give XP to the skills.
+     * Give the Skill its XP, leveling it as many times as the XP allows.
+     *
+     * @param Skill $skill
+     * @param int $leftOver
+     * @param string $leveledType
+     * @return Skill
      */
-    protected function giveXpToSkill(Skill $skill, int $leftOver, string $leveledType): Skill
+    private function giveXpToSkill(Skill $skill, int $leftOver, string $leveledType): Skill
     {
         if ($skill->level >= $skill->baseSkill->max_level) {
             return $this->normalizeMaxLevelSkill($skill, $leveledType);
@@ -173,12 +186,6 @@ class MassDisenchantService
      */
     private function levelUpSkill(Skill $skill, string $leveledType): void
     {
-        if ($skill->level >= $skill->baseSkill->max_level) {
-            $this->normalizeMaxLevelSkill($skill, $leveledType);
-
-            return;
-        }
-
         $level = min($skill->level + 1, $skill->baseSkill->max_level);
 
         $skill->update([
@@ -191,20 +198,18 @@ class MassDisenchantService
     }
 
     /**
-     * Disenchant the item.
+     * Disenchant one slot, adding its gold dust and Skill XP to the run.
+     *
+     * @param InventorySlot $slot
+     * @return void
      */
-    protected function disenchantItem(InventorySlot $slot): void
+    private function disenchantItem(InventorySlot $slot): void
     {
         $dcCheck = $this->skillCheckService->getDCCheck($this->disenchantingSkill);
         $roll = $this->skillCheckService->characterRoll($this->disenchantingSkill);
 
         if ($roll > $dcCheck) {
-
-            if (! ($this->goldDust >= CurrencyLimit::MAX_GOLD_DUST)) {
-                $goldDust = $this->updateGoldDust();
-                $this->goldDust += $goldDust;
-                $this->goldDustRushGain += $goldDust;
-            }
+            $this->addSuccessfulDisenchantGoldDust();
 
             $this->skillXP += $this->getSkillXp();
 
@@ -213,7 +218,7 @@ class MassDisenchantService
             return;
         }
 
-        if (! ($this->goldDust >= CurrencyLimit::MAX_GOLD_DUST)) {
+        if ($this->goldDust < CurrencyLimit::MAX_GOLD_DUST) {
             $this->goldDust += $this->updateGoldDust(true);
         }
 
@@ -221,9 +226,28 @@ class MassDisenchantService
     }
 
     /**
-     * Get the skill XP.
+     * Add a successful disenchant's gold dust to the run and to the gold dust rush pool.
+     *
+     * @return void
      */
-    protected function getSkillXp(): float|int
+    private function addSuccessfulDisenchantGoldDust(): void
+    {
+        if ($this->goldDust >= CurrencyLimit::MAX_GOLD_DUST) {
+            return;
+        }
+
+        $goldDust = $this->updateGoldDust();
+
+        $this->goldDust += $goldDust;
+        $this->goldDustRushGain += $goldDust;
+    }
+
+    /**
+     * Return the Skill XP one successful disenchant earns on the Character's map.
+     *
+     * @return float|int
+     */
+    private function getSkillXp(): float|int
     {
         $gameMap = $this->character->map->gameMap;
 
@@ -237,9 +261,12 @@ class MassDisenchantService
     }
 
     /**
-     * Return the new amount of gold dust.
+     * Return the gold dust one disenchant earns, with the disenchanting Skill bonus on a success.
+     *
+     * @param bool $failedCheck
+     * @return int
      */
-    protected function updateGoldDust(bool $failedCheck = false): int
+    private function updateGoldDust(bool $failedCheck = false): int
     {
         $goldDust = ! $failedCheck ? $this->fetchGoldDustAmount() : 1;
 
@@ -250,20 +277,34 @@ class MassDisenchantService
         return $goldDust;
     }
 
+    /**
+     * Roll the base gold dust for a successful disenchant, kept protected as the random-number test seam.
+     *
+     * @return int
+     */
     protected function fetchGoldDustAmount(): int
     {
         return $this->randomNumberGenerator->numberBetween(2, 1150);
     }
 
     /**
-     * fetch the DC roll.
+     * Roll for the gold dust rush, returning 100 on a hit, kept protected as the random-number test seam.
+     *
+     * @return int
      */
     protected function fetchDCRoll(): int
     {
         return $this->chanceCalculator->passesOneIn(100) ? 100 : 99;
     }
 
-    protected function normalizeMaxLevelSkill(Skill $skill, string $leveledType): Skill
+    /**
+     * Pin the Skill at its max level with no XP.
+     *
+     * @param Skill $skill
+     * @param string $leveledType
+     * @return Skill
+     */
+    private function normalizeMaxLevelSkill(Skill $skill, string $leveledType): Skill
     {
         $skill->update([
             'level' => $skill->baseSkill->max_level,
@@ -273,7 +314,14 @@ class MassDisenchantService
         return $this->refreshSkillForLeveledType($skill, $leveledType);
     }
 
-    protected function refreshSkillForLeveledType(Skill $skill, string $leveledType): Skill
+    /**
+     * Reload the Skill and store it as the run's disenchanting or enchanting Skill.
+     *
+     * @param Skill $skill
+     * @param string $leveledType
+     * @return Skill
+     */
+    private function refreshSkillForLeveledType(Skill $skill, string $leveledType): Skill
     {
         $skill = $skill->refresh();
 
