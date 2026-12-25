@@ -58,33 +58,15 @@ class DisenchantManyService
         $interestDcThreshold = 500 - (int) (500 * 0.10);
         $runningGoldDustTotal = (int) $character->gold_dust;
 
-        $processedSlotIds = [];
         $perItemSummaries = [];
-        $totalGoldDustAwarded = 0;
 
         foreach ($slots as $slot) {
-            $processedSlotIds[] = (int) $slot->id;
-
-            $passed = $this->rollOutcome($disenchantingSkill);
-
-            $awardedForThisItem = $this->awardForItem(
-                $passed,
-                $runningGoldDustTotal,
-                $maxGoldDust,
-                $disenchantingSkill,
-                $interestDcThreshold
-            );
-
-            if ($passed) {
-                event(new UpdateSkillEvent($disenchantingSkill));
-            }
-
-            $totalGoldDustAwarded += $awardedForThisItem;
-
-            $perItemSummaries[] = $this->buildItemSummary($slot, $passed, $awardedForThisItem);
+            $perItemSummaries[] = $this->disenchantSlot($slot, $disenchantingSkill, $runningGoldDustTotal, $maxGoldDust, $interestDcThreshold);
         }
 
-        $this->finalize($character, $processedSlotIds, $runningGoldDustTotal, $maxGoldDust);
+        $totalGoldDustAwarded = array_sum(array_column($perItemSummaries, 'gold_dust'));
+
+        $this->finalize($character, $slots->pluck('id')->all(), $runningGoldDustTotal, $maxGoldDust);
 
         $character = $character->refresh();
 
@@ -95,6 +77,34 @@ class DisenchantManyService
             'disenchanted_item' => $perItemSummaries,
             'inventory_count' => $this->inventoryCount($manager, $characterInventoryCountTransformer, $character),
         ]);
+    }
+
+    /**
+     * Roll, award and record the disenchant of one slot and return its summary.
+     *
+     * @param InventorySlot $slot
+     * @param Skill $disenchantingSkill
+     * @param int $runningGoldDustTotal
+     * @param int $maxGoldDust
+     * @param int $interestDcThreshold
+     * @return array
+     */
+    private function disenchantSlot(
+        InventorySlot $slot,
+        Skill $disenchantingSkill,
+        int &$runningGoldDustTotal,
+        int $maxGoldDust,
+        int $interestDcThreshold
+    ): array {
+        $passed = $this->rollOutcome($disenchantingSkill);
+
+        $awarded = $this->awardForItem($passed, $runningGoldDustTotal, $maxGoldDust, $disenchantingSkill, $interestDcThreshold);
+
+        if ($passed) {
+            event(new UpdateSkillEvent($disenchantingSkill));
+        }
+
+        return $this->buildItemSummary($slot, $passed, $awarded);
     }
 
     /**
@@ -176,11 +186,7 @@ class DisenchantManyService
         $characterRoll = $this->skillCheckService->characterRoll($skill);
         $dcCheck = $this->skillCheckService->getDCCheck($skill);
 
-        if ($characterRoll >= $dcCheck) {
-            return true;
-        }
-
-        return false;
+        return $characterRoll >= $dcCheck;
     }
 
     /**
@@ -298,9 +304,7 @@ class DisenchantManyService
         int $finalGoldDustTotal,
         int $maxGoldDust
     ): void {
-        if (! empty($processedSlotIds)) {
-            InventorySlot::whereIn('id', $processedSlotIds)->delete();
-        }
+        InventorySlot::whereIn('id', $processedSlotIds)->delete();
 
         $character->update([
             'gold_dust' => $finalGoldDustTotal > $maxGoldDust ? $maxGoldDust : $finalGoldDustTotal,
