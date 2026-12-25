@@ -14,7 +14,8 @@ const LinkButton = (props: LinkButtonProps): ReactNode => {
     return (
       <>
         {props.label}
-        <i className="fas fa-external-link-alt ml-2"></i>
+        <i className="fas fa-external-link-alt ml-2" aria-hidden="true"></i>
+        <span className="sr-only">(external link)</span>
       </>
     );
   };

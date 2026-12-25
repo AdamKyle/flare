@@ -22,7 +22,9 @@ const CharacterReincarnation = ({
   const linkLabel = (): ReactNode => {
     return (
       <span>
-        Learn more here <i className="fas fa-external-link-alt"></i>
+        Learn more here{' '}
+        <i className="fas fa-external-link-alt" aria-hidden="true"></i>
+        <span className="sr-only">(external link)</span>
       </span>
     );
   };

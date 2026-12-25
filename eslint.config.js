@@ -82,7 +82,7 @@ export default [
 
       // New rules start as warnings; each has a Bugs entry listing existing violations.
       'local-rules/dark-color-pair': 'warn',
-      'local-rules/decorative-icon-aria-hidden': 'warn',
+      'local-rules/decorative-icon-aria-hidden': 'error',
       'local-rules/no-inline-jsx-handler': 'warn',
       'local-rules/props-type-in-own-file': 'error',
       '@typescript-eslint/no-non-null-assertion': 'warn',

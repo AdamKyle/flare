@@ -81,15 +81,17 @@ const ToolbarPlugin = () => {
           type="button"
           className={toolbar_button_classes}
           onClick={actions.bold}
+          aria-label="Bold"
         >
-          <i className="fas fa-bold" />
+          <i className="fas fa-bold" aria-hidden="true" />
         </button>
         <button
           type="button"
           className={toolbar_button_classes}
           onClick={actions.italic}
+          aria-label="Italic"
         >
-          <i className="fas fa-italic" />
+          <i className="fas fa-italic" aria-hidden="true" />
         </button>
       </div>
 
@@ -102,64 +104,78 @@ const ToolbarPlugin = () => {
           type="button"
           className={toolbar_button_classes}
           onClick={actions.h1}
+          aria-label="Heading 1"
         >
-          <i className="fas fa-heading" />
-          <span className="ml-1 text-[11px]">1</span>
+          <i className="fas fa-heading" aria-hidden="true" />
+          <span className="ml-1 text-[11px]" aria-hidden="true">
+            1
+          </span>
         </button>
         <button
           type="button"
           className={toolbar_button_classes}
           onClick={actions.h2}
+          aria-label="Heading 2"
         >
-          <i className="fas fa-heading" />
-          <span className="ml-1 text-[11px]">2</span>
+          <i className="fas fa-heading" aria-hidden="true" />
+          <span className="ml-1 text-[11px]" aria-hidden="true">
+            2
+          </span>
         </button>
         <button
           type="button"
           className={toolbar_button_classes}
           onClick={actions.h3}
+          aria-label="Heading 3"
         >
-          <i className="fas fa-heading" />
-          <span className="ml-1 text-[11px]">3</span>
+          <i className="fas fa-heading" aria-hidden="true" />
+          <span className="ml-1 text-[11px]" aria-hidden="true">
+            3
+          </span>
         </button>
 
         <button
           type="button"
           className={toolbar_button_classes}
           onClick={actions.ul}
+          aria-label="Bulleted list"
         >
-          <i className="fas fa-list-ul" />
+          <i className="fas fa-list-ul" aria-hidden="true" />
         </button>
         <button
           type="button"
           className={toolbar_button_classes}
           onClick={actions.ol}
+          aria-label="Numbered list"
         >
-          <i className="fas fa-list-ol" />
+          <i className="fas fa-list-ol" aria-hidden="true" />
         </button>
 
         <button
           type="button"
           className={toolbar_button_classes}
           onClick={actions.quote}
+          aria-label="Quote"
         >
-          <i className="fas fa-quote-right" />
+          <i className="fas fa-quote-right" aria-hidden="true" />
         </button>
 
         <button
           type="button"
           className={toolbar_button_classes}
           onClick={actions.hr}
+          aria-label="Horizontal rule"
         >
-          <i className="fas fa-minus" />
+          <i className="fas fa-minus" aria-hidden="true" />
         </button>
 
         <button
           type="button"
           className={toolbar_button_classes}
           onClick={actions.link}
+          aria-label="Link"
         >
-          <i className="fas fa-link" />
+          <i className="fas fa-link" aria-hidden="true" />
         </button>
       </div>
     </div>
