@@ -701,6 +701,22 @@ class InventorySetServiceTest extends TestCase
         $this->assertStringContainsString('Stash', $result['message']);
     }
 
+    public function test_normalize_equipped_set_slot_positions_leaves_armour_positions_unchanged(): void
+    {
+        $character = $this->character->inventorySetManagement()
+            ->createInventorySets()
+            ->putItemInSet($this->createItem(['type' => 'body']), 0, 'body', true)
+            ->getCharacter();
+        $set = $character->inventorySets()->where('is_equipped', true)->first();
+
+        $this->inventorySetService->normalizeEquippedSetSlotPositions($set);
+
+        $slot = $set->slots()->first();
+
+        $this->assertTrue($slot->equipped);
+        $this->assertSame('body', $slot->position);
+    }
+
     public function test_normalize_equipped_set_slot_positions_repairs_legacy_trinket_position(): void
     {
         $character = $this->character->getCharacter();
