@@ -24,6 +24,7 @@ Stop early only for: a rule conflict no single action satisfies, a denied tool c
 - Build only what the plan says. Something the plan missed is a plan gap: add it only when a loaded skill or an item requires it, as planned-style commits (tests first), and record it. Anything else seen goes on a "Noticed" list, unfixed.
 - Never edit, delete or move a file the plan does not name. Your own working files live in the working folder.
 - One command at a time, plain, relative paths (CLAUDE.md). One file per edit call, leaf files first, wiring last, so the app boots after every step.
+- Lint per commit only the touched files (`yarn eslint <paths>`); the whole-repo `yarn lint --quiet` runs once in Step 4. Never use `git show --output=` (it is a diff option and empties the target file).
 - Allowed checks: one combined `vendor/bin/phpunit --filter 'A|B' <explicit test files>` (never a directory, never the full suite); the coverage form in CONTRACT section 7; `vendor/bin/pint <paths>`; `yarn lint`, `yarn type-check`, `yarn unused-files-check`, `yarn prettier --check "resources/js/**/*.{ts,tsx}"`, `yarn build`, `yarn cleanup`. Read only the exit result and the last lines of `yarn build` and `yarn cleanup`.
 - Agents: only `implementation-reviewer` and `dev-command-reviewer`, always fresh, one at a time, with the template below. There are no fixer agents (CONTRACT section 5).
 
@@ -85,7 +86,8 @@ Only what the plan's "Refactor step" section lists (CONTRACT section 8a): the sk
 
 1. **Coverage first.** For each class the clean-ups touch, run the coverage form (CONTRACT section 7) over its tests and read the uncovered lines from `clover.xml`. Below 100%: write `pin` tests for the uncovered lines first, commit them, and measure again. Report any line that cannot be covered and why. If the coverage command is refused by permissions, stop and say so; do not refactor without it.
 2. **Clean up.** Skill fixes first, then approved refactorings. One `refactor` commit per clean-up or group, each at most 350 lines, each with the covering tests passing before and after. Front end: lint, type-check, unused-files and build instead of tests.
-3. **Review.** Same as Step 2 (one review, one fix pass, one check-off), on `git diff <first refactor commit>^..HEAD`.
+3. **Coverage again.** Re-run the coverage form after the clean-ups, before the review, and give the result to the reviewer.
+4. **Review.** Same as Step 2 (one review, one fix pass, one check-off), on `git diff <first refactor commit>^..HEAD`.
 
 ## Step 4: Hand over
 
@@ -93,7 +95,7 @@ Only what the plan's "Refactor step" section lists (CONTRACT section 8a): the sk
 2. **Notion update 1:** in "Agent progress": what was built, the commit list from `git log --oneline <start>..HEAD`, checks run and not run, review findings and their check-off, rulings taken, plan gaps, noticed items.
 3. Run `branch-review` in post-implement mode with the start commit, the plan, the build and refactor review results, and the ruled-out list (findings the user ruled to keep or that were dropped).
 4. **Notion update 2:** the branch review's result and its risk list.
-4b. **Screen check** (only when the run changed `resources/js`), its own step because `branch-review` reads code only. Follow `play-test`'s "Where it may run", "Database rule" and "One player" rules. Make a fresh level-1 character with `create:character` (never `create:test-characters`, which takes over 10 minutes) and the existing set-up commands for the state the screens need. Sign in on the local site, open every screen the run changed, and check it in light mode, dark mode and at 375 px wide. Report what was seen per screen; anything broken is a finding for the report. If the site is not running, say so and skip it.
+4b. **Screen check** (only when the run changed `resources/js`, and never when the user has said no character creation or no play-test), its own step because `branch-review` reads code only. Follow `play-test`'s "Where it may run", "Database rule" and "One player" rules. Make a fresh level-1 character with `create:character` (never `create:test-characters`, which takes over 10 minutes) and the existing set-up commands for the state the screens need. Sign in on the local site, open every screen the run changed, and check it in light mode, dark mode and at 375 px wide. Report what was seen per screen; anything broken is a finding for the report. If the site is not running, say so and skip it.
 5. Run `play-test` in QA mode with the entry, the plan's items and the branch review's risk list, unless the user said to skip it (then say so on the entry and in the report). If the site is not running, play-test says so and stops.
 6. **Notion update 3:** the play-test result and its page link, or "skipped at the user's request".
 7. Report (CONTRACT section 12): what was built, what failed or is not fixed, what was not checked (always: the full test suite was not run), decisions waiting for the user. Then delete `progress.md` only if every planned commit is made.

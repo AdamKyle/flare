@@ -23,7 +23,7 @@ Rules every harness skill and agent follows: `investigate-and-report`, `plan-com
 - Before the work branch exists (an investigation), use `~/.claude/harness/<entry-slug>/` and keep using it for that entry.
 - Working files live only in `~/.claude/harness/<work-branch>/`: a copy of the plan, the progress file, mockups, screenshots and scratch notes. `play-test` uses `~/.claude/play-test/<date>/`.
 - Nothing about Claude, plans, progress or reviews is ever written into the repository, including git-ignored folders.
-- Every run starts by cleaning up: `git branch --merged master` and `git branch --merged 2.0-phoniex`, then delete `~/.claude/harness/<branch>/` for each merged branch. Never delete the folder of `master`, `2.0-phoniex` or the checked-out branch, and never delete a `harness-notes.md` (the main session compares runs with it; it deletes those itself). This delete needs no further permission.
+- Every run starts by cleaning up: `git branch --merged master` and `git branch --merged 2.0-phoniex`, then delete `~/.claude/harness/<branch>/` for each merged branch. An entry-slug folder counts as merged once its entry's Work branch is merged. Never delete the folder of `master`, `2.0-phoniex` or the checked-out branch, and never delete a `harness-notes.md` (the main session compares runs with it; it deletes those itself). This delete needs no further permission.
 - Notion is the source of truth. The working folder is a copy for speed and resuming.
 
 ## 4. Entries and items
@@ -66,6 +66,7 @@ Read these in full for the work in hand, plus every skill they point to. Read th
 | Cross-module reads or calls | add `back-end-modular-boundaries`, `back-end-module-contracts`, `back-end-data-ownership` |
 | Any test added or changed | `phpunit-testing`, `phpunit-mocking`, `phpunit-fixture-construction`, `phpunit-business-behavior-testing`, `phpunit-database-isolation` |
 | Tests removed | add `phpunit-suite-reduction` |
+| Tests only lose lines (a removed assertion, key or test, nothing added) | only `phpunit-testing` and `phpunit-suite-reduction` |
 | Any front-end change (core) | `front-end-conventions`, `front-end-project-layout-and-command-rules`, `front-end-components-and-rendering`, `front-end-styling-colors-and-tailwind`, `front-end-accessibility-and-screen-readers`, `front-end-quality-gates-and-review-checklist` |
 | Front end, only when the work touches it | API calls: `front-end-api-hooks-and-data-flow`. Character data or websockets: `front-end-game-data-and-websockets`. Screens or side peeks: `front-end-screen-manager-and-side-peeks`. Forms: `front-end-forms-validation-and-errors`. `resources/js/ui`: `front-end-shared-ui-components`. New folders or files: `front-end-feature-layout`. Types and definitions: `front-end-type-safety-and-derived-values`. Hooks and utils: `front-end-utility-hooks-and-pure-utils`. Layout and breakpoints: `front-end-mobile-first-responsive-layout`. Loading and motion: `front-end-performance-motion-and-loading`. Icons and markdown: `front-end-icons-markdown-and-rich-content`. Admin: `front-end-admin-features`. Providers: `front-end-architecture-and-providers`. Shared game data views: `front-end-factual-presentation-and-context-adapters`. Comments: `front-end-comments-and-documentation`. |
 
@@ -73,6 +74,7 @@ Who reads what:
 - **Investigation** reads only what decides where the code goes and how data flows (for front end: conventions, project layout, and the "only when touched" skills for the areas involved). Work that exists only if a ruling goes one way is left to the planner.
 - **Planner and builder** read the full rows for the work.
 - A skill on the list that points to another skill: read that one too, and add it to Skills applied.
+- Moving code counts as touching it: code moved into or out of a hook, form, event call or API call pulls that area's skill.
 
 ## 6. Commits
 
@@ -106,6 +108,7 @@ Who reads what:
 The user's rule: "it should do both but skill fixes come first then refactorings".
 - **Skill fixes:** every break of a skill rule in a file the work touches (inside the sweep scope of `repository-code-quality-and-clean-as-you-go`). Always done, no approval needed, built first in the refactor step. The plan lists them with +/- lines.
 - **Forced failures:** a test that mocks Laravel code or our own code to throw, time out or return nothing is never written, and one found in a touched file is deleted as a skill fix. The user: "We should never allow these tests". The only exception is a third-party API we call (for example GitHub for release notes): "that only makes sense for say the GitHub api ... But for laravel code or our code no".
+- **A skill fix that would change behavior** a player can see (for example which hand an item lands in) is not built as a skill fix: it goes to the user as a ruling, with the safe default "keep current behavior".
 - **Refactorings:** any other clean-up (simplify, merge, delete unused code the rules do not require). Built after the skill fixes, and only those the user approves at plan time. One that is large may become its own entry.
 
 ## 9. Evidence

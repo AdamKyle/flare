@@ -17,7 +17,7 @@ There is no reviewer here. The `plan-reviewer` checks this investigation and the
 ## Hard rules
 
 - Read-only. No edits to repository files. Working files go in the working folder (CONTRACT section 3).
-- Read-only git only. No commands that run application code, tests, migrations, the database or Redis. The user runs any such query and pastes the result.
+- Read-only git only. No commands that run application code, tests, migrations, the database or Redis, except read-only tinker as CLAUDE.md allows (reads only, never a write). Any other query the user runs and pastes the result. Data files (for example a workbook in `resources/data-imports`) can be read with `unzip -p`.
 - No agents.
 - No Notion writes until the user approves the draft.
 - No skill deviations. If no compliant proposal exists, stop and show the rule.

@@ -15,7 +15,7 @@ An exact, ordered list of commits that delivers every item on the entry, so the 
 ## Hard rules
 
 - Read-only. No edits to repository files. The draft plan lives in the working folder (`~/.claude/harness/<work-branch>/plan-draft.md`).
-- Read-only git only. No commands that run application code, tests, migrations, the database or Redis.
+- Read-only git only. No commands that run application code, tests, migrations, the database or Redis, except read-only tinker as CLAUDE.md allows.
 - One agent only: the single `plan-reviewer`.
 - No Notion writes until the user approves.
 
@@ -73,7 +73,7 @@ Keep the plan light: it goes on Notion in full, the same text as the working-fol
 
 Separate from the commits (CONTRACT section 8a). From the entry's clean-up candidates and the sweep of every file the plan touches, list two groups, each item with what and where (`file:line`), why, estimated lines +X / -Y, and the tests that cover it today:
 
-- **Skill fixes:** each break of a skill rule, quoting the rule with skill and line. These are always built, first, with no approval. Run the mechanical checks with `rg` (docblocks, `while (true)`, `protected` without reason, blanket `Event::fake()`, mocks of internal classes, dead assertions) so the reviewer does not have to find them.
+- **Skill fixes:** each break of a skill rule, quoting the rule with skill and line. These are always built, first, with no approval. Run the mechanical checks with `rg` so the reviewer does not have to find them: docblocks, `while (true)`, `protected` without reason, blanket `Event::fake()` or `Queue::fake()`, mocks of internal classes, dead assertions; for every public method of a swept class, `rg -n -- "->name\(|::name\("` to find methods nothing calls; near-duplicate methods (same body shape under different names); string literals that match an existing enum's values; and when a claim rests on an enum or constant, open its cases.
 - **Refactorings:** everything else, grouped so the user can say yes or no per group. A large group may become its own entry.
 
 A skill fix that needs a ruling per test (for example a test that mocks a forced failure) is listed on its own, with the safe default: keep it.
