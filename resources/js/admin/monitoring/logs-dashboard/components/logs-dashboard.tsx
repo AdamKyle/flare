@@ -310,6 +310,284 @@ export default function LogsDashboard() {
     );
   };
 
+  const renderSeverityCards = () => (
+    <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <button
+        type="button"
+        className="rounded-lg border border-gray-200 bg-white p-4 text-left shadow-sm dark:border-gray-700 dark:bg-gray-900"
+        onClick={handleShowAllSeverities}
+      >
+        <span className="text-sm text-gray-700 dark:text-gray-400">Total</span>
+        <span className="mt-1 block text-2xl font-semibold">
+          {summary.total}
+        </span>
+      </button>
+      {Object.entries(summary.by_severity).map(([severity, count]) => (
+        <button
+          type="button"
+          key={severity}
+          className="rounded-lg border border-gray-200 bg-white p-4 text-left shadow-sm dark:border-gray-700 dark:bg-gray-900"
+          onClick={handleSelectSeverity(severity)}
+        >
+          <span className="text-sm text-gray-700 dark:text-gray-400">
+            {severity}
+          </span>
+          <span className="mt-1 block text-2xl font-semibold">{count}</span>
+        </button>
+      ))}
+    </section>
+  );
+
+  const renderLogFilters = () => (
+    <>
+      <div className="mb-3 flex flex-wrap gap-2">
+        {[
+          { label: '1d', days: 1 },
+          { label: '7d', days: 7 },
+          { label: '14d', days: 14 },
+          { label: '30d', days: 30 },
+          { label: '6m', days: 180 },
+          { label: '1y', days: 365 },
+        ].map(({ label, days }) => (
+          <button
+            type="button"
+            key={label}
+            className="rounded border border-gray-300 px-3 py-1 text-xs hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800"
+            onClick={handleSelectDateRange(days)}
+          >
+            {label}
+          </button>
+        ))}
+        <button
+          type="button"
+          className="rounded border border-gray-300 px-3 py-1 text-xs hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800"
+          onClick={handleClearDateRange}
+        >
+          All time
+        </button>
+      </div>
+      <div className="mb-4 grid gap-3 sm:grid-cols-3">
+        <label className="text-sm font-medium">
+          Severity
+          <select
+            className="mt-1 w-full rounded border border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
+            value={filters.severity}
+            onChange={handleSeverityChange}
+          >
+            <option value="">All severities</option>
+            {SEVERITIES.filter(Boolean).map((severity) => (
+              <option key={severity} value={severity}>
+                {severity.charAt(0).toUpperCase() + severity.slice(1)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm font-medium">
+          Date from
+          <input
+            className="mt-1 w-full rounded border border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
+            type="date"
+            value={filters.date_from}
+            onChange={handleDateFromChange}
+          />
+        </label>
+        <label className="text-sm font-medium">
+          Date to
+          <input
+            className="mt-1 w-full rounded border border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
+            type="date"
+            value={filters.date_to}
+            onChange={handleDateToChange}
+          />
+        </label>
+      </div>
+    </>
+  );
+
+  const renderLogEntryRow = (entry: LogEntry, index: number) => (
+    <tr
+      key={`${entry.timestamp ?? 'raw'}-${index}`}
+      className="border-t align-top dark:border-gray-700"
+    >
+      <td className="p-2 text-xs whitespace-nowrap text-gray-700 dark:text-gray-400">
+        {entry.timestamp ?? '-'}
+      </td>
+      <td className="p-2">
+        <SeverityBadge severity={entry.severity} />
+      </td>
+      <td className="p-2 text-xs">{entry.channel ?? '-'}</td>
+      <td className="p-2 text-sm">
+        <button
+          type="button"
+          className="text-left underline decoration-dotted underline-offset-2 disabled:cursor-wait disabled:opacity-60"
+          disabled={loadingDetailId === entry.detail_id}
+          aria-label={`View log detail: ${entry.message}`}
+          onClick={handleOpenLogEntry(entry)}
+        >
+          {loadingDetailId === entry.detail_id ? 'Loading detail… ' : ''}
+          {entry.message}
+        </button>
+      </td>
+      <td className="p-2 text-xs">{entry.exception_class ?? '-'}</td>
+    </tr>
+  );
+
+  const renderRecentLogs = () => (
+    <section
+      ref={tableRef}
+      className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:p-5 dark:border-gray-700 dark:bg-gray-900"
+    >
+      <h2 className="mb-3 text-lg font-semibold">Recent Logs</h2>
+      {renderDetailError()}
+      {renderLogFilters()}
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[840px] text-left text-sm">
+          <thead>
+            <tr className="border-b dark:border-gray-700">
+              <th scope="col" className="p-2 whitespace-nowrap">
+                Timestamp
+              </th>
+              <th scope="col" className="p-2">
+                Severity
+              </th>
+              <th scope="col" className="p-2">
+                Channel
+              </th>
+              <th scope="col" className="p-2">
+                Message
+              </th>
+              <th scope="col" className="p-2">
+                Exception
+              </th>
+            </tr>
+          </thead>
+          <tbody>{entries.data.map(renderLogEntryRow)}</tbody>
+        </table>
+        {renderEmptyEntries()}
+      </div>
+      <AdminPaginationControls
+        response={logEntriesPaginationAdapter(entries)}
+        label="log entries"
+        on_page_change={setPage}
+      />
+    </section>
+  );
+
+  const renderBugRangeButtons = () => (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 className="text-lg font-semibold">System Error Occurrences</h2>
+      <div className="flex flex-wrap gap-2">
+        {[7, 14, 30, 60, 120].map((days) => (
+          <button
+            type="button"
+            key={days}
+            className={[
+              'rounded border px-2 py-1 text-xs',
+              bugRange === days
+                ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200'
+                : 'border-gray-300 dark:border-gray-600',
+            ].join(' ')}
+            onClick={handleSelectBugRange(days)}
+          >
+            {days}d
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
+  const renderGroupedBugs = () => (
+    <section className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:p-5 dark:border-gray-700 dark:bg-gray-900">
+      <div className="mb-3">
+        <h2 className="text-lg font-semibold">Grouped Bugs</h2>
+      </div>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[760px] text-left text-sm">
+          <thead>
+            <tr className="border-b dark:border-gray-700">
+              <th scope="col" className="p-2">
+                Bug
+              </th>
+              <th scope="col" className="p-2">
+                Status
+              </th>
+              <th scope="col" className="p-2">
+                Severity
+              </th>
+              <th scope="col" className="p-2">
+                Occurrences
+              </th>
+              <th scope="col" className="p-2">
+                Last Seen
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {bugs.map((bug) => (
+              <tr key={bug.id} className="border-t dark:border-gray-700">
+                <td className="p-2">
+                  <button
+                    type="button"
+                    className="text-left underline decoration-dotted underline-offset-2"
+                    onClick={handleOpenBugReport(bug)}
+                    aria-label={`View bug report: ${bug.title}`}
+                  >
+                    {bug.title}
+                  </button>
+                </td>
+                <td className="p-2">{bug.status}</td>
+                <td className="p-2">{renderBugSeverity(bug)}</td>
+                <td className="p-2">{bug.occurrence_count}</td>
+                <td className="p-2">{bug.last_seen_at ?? '-'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {renderEmptyBugs()}
+      </div>
+    </section>
+  );
+
+  const renderSelectedFileContent = () => {
+    if (!selectedFile) {
+      return null;
+    }
+
+    return (
+      <>
+        {renderSeverityCards()}
+        {renderNewEntries()}
+        {renderRecentLogs()}
+        <MonitoringStatusChart
+          title="Log Volume"
+          description="Parsed log entries by day for the selected channel and filters."
+          points={chartPoints}
+          series={[
+            {
+              key: 'entries',
+              label: 'Entries',
+              color: ADMIN_MONITORING_CHART_COLORS.indigoStrong,
+            },
+          ]}
+        />
+        {renderBugRangeButtons()}
+        <MonitoringStatusChart
+          title="Bug Occurrences"
+          description="System error occurrences grouped by day."
+          points={bugChart}
+          series={[
+            {
+              key: 'occurrences',
+              label: 'Occurrences',
+              color: ADMIN_MONITORING_CHART_COLORS.roseStrong,
+            },
+          ]}
+        />
+        {renderGroupedBugs()}
+      </>
+    );
+  };
+
   return (
     <div className="space-y-5 pb-16 text-gray-900 dark:text-gray-100">
       {renderLoading()}
@@ -339,267 +617,7 @@ export default function LogsDashboard() {
         </div>
       </section>
 
-      {selectedFile && (
-        <>
-          <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <button
-              type="button"
-              className="rounded-lg border border-gray-200 bg-white p-4 text-left shadow-sm dark:border-gray-700 dark:bg-gray-900"
-              onClick={handleShowAllSeverities}
-            >
-              <span className="text-sm text-gray-700 dark:text-gray-400">
-                Total
-              </span>
-              <span className="mt-1 block text-2xl font-semibold">
-                {summary.total}
-              </span>
-            </button>
-            {Object.entries(summary.by_severity).map(([severity, count]) => (
-              <button
-                type="button"
-                key={severity}
-                className="rounded-lg border border-gray-200 bg-white p-4 text-left shadow-sm dark:border-gray-700 dark:bg-gray-900"
-                onClick={handleSelectSeverity(severity)}
-              >
-                <span className="text-sm text-gray-700 dark:text-gray-400">
-                  {severity}
-                </span>
-                <span className="mt-1 block text-2xl font-semibold">
-                  {count}
-                </span>
-              </button>
-            ))}
-          </section>
-
-          {renderNewEntries()}
-
-          <section
-            ref={tableRef}
-            className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:p-5 dark:border-gray-700 dark:bg-gray-900"
-          >
-            <h2 className="mb-3 text-lg font-semibold">Recent Logs</h2>
-            {renderDetailError()}
-            <div className="mb-3 flex flex-wrap gap-2">
-              {[
-                { label: '1d', days: 1 },
-                { label: '7d', days: 7 },
-                { label: '14d', days: 14 },
-                { label: '30d', days: 30 },
-                { label: '6m', days: 180 },
-                { label: '1y', days: 365 },
-              ].map(({ label, days }) => (
-                <button
-                  type="button"
-                  key={label}
-                  className="rounded border border-gray-300 px-3 py-1 text-xs hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800"
-                  onClick={handleSelectDateRange(days)}
-                >
-                  {label}
-                </button>
-              ))}
-              <button
-                type="button"
-                className="rounded border border-gray-300 px-3 py-1 text-xs hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800"
-                onClick={handleClearDateRange}
-              >
-                All time
-              </button>
-            </div>
-            <div className="mb-4 grid gap-3 sm:grid-cols-3">
-              <label className="text-sm font-medium">
-                Severity
-                <select
-                  className="mt-1 w-full rounded border border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
-                  value={filters.severity}
-                  onChange={handleSeverityChange}
-                >
-                  <option value="">All severities</option>
-                  {SEVERITIES.filter(Boolean).map((severity) => (
-                    <option key={severity} value={severity}>
-                      {severity.charAt(0).toUpperCase() + severity.slice(1)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="text-sm font-medium">
-                Date from
-                <input
-                  className="mt-1 w-full rounded border border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
-                  type="date"
-                  value={filters.date_from}
-                  onChange={handleDateFromChange}
-                />
-              </label>
-              <label className="text-sm font-medium">
-                Date to
-                <input
-                  className="mt-1 w-full rounded border border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
-                  type="date"
-                  value={filters.date_to}
-                  onChange={handleDateToChange}
-                />
-              </label>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[840px] text-left text-sm">
-                <thead>
-                  <tr className="border-b dark:border-gray-700">
-                    <th scope="col" className="p-2 whitespace-nowrap">
-                      Timestamp
-                    </th>
-                    <th scope="col" className="p-2">
-                      Severity
-                    </th>
-                    <th scope="col" className="p-2">
-                      Channel
-                    </th>
-                    <th scope="col" className="p-2">
-                      Message
-                    </th>
-                    <th scope="col" className="p-2">
-                      Exception
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {entries.data.map((entry, idx) => (
-                    <tr
-                      key={`${entry.timestamp ?? 'raw'}-${idx}`}
-                      className="border-t align-top dark:border-gray-700"
-                    >
-                      <td className="p-2 text-xs whitespace-nowrap text-gray-700 dark:text-gray-400">
-                        {entry.timestamp ?? '-'}
-                      </td>
-                      <td className="p-2">
-                        <SeverityBadge severity={entry.severity} />
-                      </td>
-                      <td className="p-2 text-xs">{entry.channel ?? '-'}</td>
-                      <td className="p-2 text-sm">
-                        <button
-                          type="button"
-                          className="text-left underline decoration-dotted underline-offset-2 disabled:cursor-wait disabled:opacity-60"
-                          disabled={loadingDetailId === entry.detail_id}
-                          aria-label={`View log detail: ${entry.message}`}
-                          onClick={handleOpenLogEntry(entry)}
-                        >
-                          {loadingDetailId === entry.detail_id
-                            ? 'Loading detail… '
-                            : ''}
-                          {entry.message}
-                        </button>
-                      </td>
-                      <td className="p-2 text-xs">
-                        {entry.exception_class ?? '-'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {renderEmptyEntries()}
-            </div>
-            <AdminPaginationControls
-              response={logEntriesPaginationAdapter(entries)}
-              label="log entries"
-              on_page_change={setPage}
-            />
-          </section>
-
-          <MonitoringStatusChart
-            title="Log Volume"
-            description="Parsed log entries by day for the selected channel and filters."
-            points={chartPoints}
-            series={[
-              {
-                key: 'entries',
-                label: 'Entries',
-                color: ADMIN_MONITORING_CHART_COLORS.indigoStrong,
-              },
-            ]}
-          />
-
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold">System Error Occurrences</h2>
-            <div className="flex flex-wrap gap-2">
-              {[7, 14, 30, 60, 120].map((days) => (
-                <button
-                  type="button"
-                  key={days}
-                  className={[
-                    'rounded border px-2 py-1 text-xs',
-                    bugRange === days
-                      ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200'
-                      : 'border-gray-300 dark:border-gray-600',
-                  ].join(' ')}
-                  onClick={handleSelectBugRange(days)}
-                >
-                  {days}d
-                </button>
-              ))}
-            </div>
-          </div>
-          <MonitoringStatusChart
-            title="Bug Occurrences"
-            description="System error occurrences grouped by day."
-            points={bugChart}
-            series={[
-              {
-                key: 'occurrences',
-                label: 'Occurrences',
-                color: ADMIN_MONITORING_CHART_COLORS.roseStrong,
-              },
-            ]}
-          />
-          <section className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:p-5 dark:border-gray-700 dark:bg-gray-900">
-            <div className="mb-3">
-              <h2 className="text-lg font-semibold">Grouped Bugs</h2>
-            </div>
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[760px] text-left text-sm">
-                <thead>
-                  <tr className="border-b dark:border-gray-700">
-                    <th scope="col" className="p-2">
-                      Bug
-                    </th>
-                    <th scope="col" className="p-2">
-                      Status
-                    </th>
-                    <th scope="col" className="p-2">
-                      Severity
-                    </th>
-                    <th scope="col" className="p-2">
-                      Occurrences
-                    </th>
-                    <th scope="col" className="p-2">
-                      Last Seen
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {bugs.map((bug) => (
-                    <tr key={bug.id} className="border-t dark:border-gray-700">
-                      <td className="p-2">
-                        <button
-                          type="button"
-                          className="text-left underline decoration-dotted underline-offset-2"
-                          onClick={handleOpenBugReport(bug)}
-                          aria-label={`View bug report: ${bug.title}`}
-                        >
-                          {bug.title}
-                        </button>
-                      </td>
-                      <td className="p-2">{bug.status}</td>
-                      <td className="p-2">{renderBugSeverity(bug)}</td>
-                      <td className="p-2">{bug.occurrence_count}</td>
-                      <td className="p-2">{bug.last_seen_at ?? '-'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {renderEmptyBugs()}
-            </div>
-          </section>
-        </>
-      )}
+      {renderSelectedFileContent()}
     </div>
   );
 }
