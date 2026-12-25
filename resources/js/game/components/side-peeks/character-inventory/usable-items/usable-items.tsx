@@ -4,33 +4,27 @@ import { debounce } from 'lodash';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useUseCurrencyCacheApi } from './api/hooks/use-use-currency-cache-api';
-import CurrencyCacheUsableItemAction from './components/currency-cache-usable-item-action';
 import DestroyAlchemyActions from './components/destroy-alchemy-actions';
-import GemScrollUsableItemAction from './components/gem-scroll-usable-item-action';
-import SpecialUsableItemGuidance from './components/special-usable-item-guidance';
+import UsableItemActionFeedback from './components/usable-item-action-feedback';
+import UsableItemDetailView from './components/usable-item-detail-view';
 import UsableItemsFilters from './components/usable-items-filters';
 import { UsableItemUseSource } from './enums/usable-item-use-source';
 import { useUsableItemDetailQuantity } from './hooks/use-usable-item-detail-quantity';
 import { useUsableItemFilters } from './hooks/use-usable-item-filters';
 import { useUsableItemUseActions } from './hooks/use-usable-item-use-actions';
 import UsableItemsProps from './types/usable-items-props';
-import UsableItem from './usable-item';
 import { buildUsableItemDetailOptions } from './utils/build-usable-item-detail-options';
 import { resolveAlchemyLegalUseCount } from './utils/resolve-alchemy-legal-use-count';
 import { useInfiniteScroll } from '../../../../../utils/hooks/use-infinite-scroll';
 import BaseUsableItemDefinition from '../../../../api-definitions/items/usable-item-definitions/base-usable-item-definition';
 import UsableItemsList from '../../components/items/usable-items-list';
 import { CharacterInventoryApiUrls } from '../api/enums/character-inventory-api-urls';
-import InventoryStackBody from '../components/inventory-stack-body';
 
 import { GameDataError } from 'game-data/components/game-data-error';
 import { useGameData } from 'game-data/hooks/use-game-data';
 
 import { Alert } from 'ui/alerts/alert';
 import { AlertVariant } from 'ui/alerts/enums/alert-variant';
-import { StackedCardContentMode } from 'ui/cards/enums/stacked-card-content-mode';
-import StackedCard from 'ui/cards/stacked-card';
-import NumberField from 'ui/forms/number-field';
 import Input from 'ui/input/input';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 import { useSidePeekOptions } from 'ui/side-peek/options/hooks/use-side-peek-options';
@@ -162,11 +156,11 @@ const UsableItems = ({
     };
   }, [debouncedSetSearchText]);
 
-  const onSearch = (value: string) => {
+  const handleSearch = (value: string) => {
     debouncedSetSearchText(value.trim());
   };
 
-  const onViewItem = (itemId: number) => {
+  const handleViewItem = (itemId: number) => {
     const foundItem = data.find((item) => item.item_id === itemId);
 
     if (!foundItem) {
@@ -176,7 +170,7 @@ const UsableItems = ({
     setItemToView(foundItem);
   };
 
-  const onCloseViewItem = () => {
+  const handleCloseViewItem = () => {
     setItemToView(null);
     resetQuantity();
   };
@@ -275,111 +269,12 @@ const UsableItems = ({
     );
   };
 
-  const renderDestroyItem = () => {
-    if (
-      !itemToView ||
-      itemToView.slot_id === null ||
-      itemToView.currency_cache_type !== null
-    ) {
-      return null;
-    }
-
-    return (
-      <DestroyAlchemyActions
-        character_id={character_id}
-        slot_id={itemToView.slot_id}
-        item_name={itemToView.name}
-        on_destroyed={handleAlchemyItemsDestroyed}
-      />
-    );
-  };
-
-  const renderDetailQuantityControl = () => {
-    if (!detailQuantityMode || !itemToView || itemToView.slot_id === null) {
-      return null;
-    }
-
-    return (
-      <NumberField
-        id={`detail-use-quantity-${itemToView.slot_id}`}
-        label="Use quantity"
-        value={String(detailQuantity)}
-        on_change={handleDetailQuantityChange}
-        min={1}
-        max={detailLegalUseCount}
-        disabled={isMutating}
-      />
-    );
-  };
-
-  const renderGemScrollAction = () => {
-    if (!itemToView || itemToView.slot_id === null) {
-      return null;
-    }
-
-    if (itemToView.gem_scroll_type === null) {
-      return null;
-    }
-
-    return (
-      <GemScrollUsableItemAction
-        item={itemToView}
-        character_id={character_id}
-        on_activated={() =>
-          handleGemScrollActivated(UsableItemUseSource.DETAIL)
-        }
-      />
-    );
-  };
-
   const handleUseCurrencyCache = (slotId: number): void => {
     void submitCurrencyCacheUse(slotId);
   };
 
-  const renderCurrencyCacheFeedback = () => {
-    if (!cacheError && !cacheSuccessMessage) {
-      return null;
-    }
-
-    return (
-      <Alert variant={cacheError ? AlertVariant.DANGER : AlertVariant.SUCCESS}>
-        {cacheError ?? cacheSuccessMessage}
-      </Alert>
-    );
-  };
-
-  const renderCurrencyCacheAction = () => {
-    if (
-      !itemToView ||
-      itemToView.slot_id === null ||
-      itemToView.currency_cache_type === null ||
-      itemToView.cache_amount === null
-    ) {
-      return null;
-    }
-
-    const slotId = itemToView.slot_id;
-
-    return (
-      <CurrencyCacheUsableItemAction
-        currency_cache_type={itemToView.currency_cache_type}
-        cache_amount={itemToView.cache_amount}
-        is_using={usingCacheSlotId === slotId}
-        on_use={() => handleUseCurrencyCache(slotId)}
-      />
-    );
-  };
-
-  const renderUseFeedback = () => {
-    if (!useError && !useSuccessMessage) {
-      return null;
-    }
-
-    return (
-      <Alert variant={useError ? AlertVariant.DANGER : AlertVariant.SUCCESS}>
-        {useError ?? useSuccessMessage}
-      </Alert>
-    );
+  const handleDetailGemScrollActivated = (): void => {
+    handleGemScrollActivated(UsableItemUseSource.DETAIL);
   };
 
   const renderUsableItemView = () => {
@@ -387,28 +282,25 @@ const UsableItems = ({
       return null;
     }
 
-    const isSpecialItem =
-      itemToView.holy_level !== null || itemToView.damages_kingdoms;
-
     return (
-      <StackedCard
-        on_close={onCloseViewItem}
-        aria_label="Usable Item Details"
-        content_mode={StackedCardContentMode.FULL_BLEED}
-      >
-        <InventoryStackBody>
-          <div className="flex flex-col gap-3 px-4">
-            <UsableItem item={itemToView} />
-            {renderUseFeedback()}
-            {isSpecialItem && <SpecialUsableItemGuidance item={itemToView} />}
-            {renderGemScrollAction()}
-            {renderCurrencyCacheFeedback()}
-            {renderCurrencyCacheAction()}
-            {renderDetailQuantityControl()}
-            {renderDestroyItem()}
-          </div>
-        </InventoryStackBody>
-      </StackedCard>
+      <UsableItemDetailView
+        item={itemToView}
+        character_id={character_id}
+        use_error={useError}
+        use_success_message={useSuccessMessage}
+        cache_error={cacheError}
+        cache_success_message={cacheSuccessMessage}
+        using_cache_slot_id={usingCacheSlotId}
+        is_quantity_mode={detailQuantityMode}
+        quantity={detailQuantity}
+        legal_use_count={detailLegalUseCount}
+        is_mutating={isMutating}
+        on_close={handleCloseViewItem}
+        on_use_cache={handleUseCurrencyCache}
+        on_quantity_change={handleDetailQuantityChange}
+        on_gem_scroll_activated={handleDetailGemScrollActivated}
+        on_destroyed={handleAlchemyItemsDestroyed}
+      />
     );
   };
 
@@ -417,7 +309,7 @@ const UsableItems = ({
       <div className="flex h-full flex-col overflow-hidden">
         <div className="px-4 pt-4">
           <Input
-            on_change={onSearch}
+            on_change={handleSearch}
             place_holder={'Search items'}
             default_value={initial_search_text ?? null}
             clearable
@@ -425,7 +317,10 @@ const UsableItems = ({
         </div>
         <UsableItemsFilters {...usableItemFilters} />
         <div className="flex flex-col gap-2 px-4">
-          {renderCurrencyCacheFeedback()}
+          <UsableItemActionFeedback
+            error={cacheError}
+            success_message={cacheSuccessMessage}
+          />
           {renderDestroyMessage()}
           {renderDestroyAll()}
         </div>
@@ -433,7 +328,7 @@ const UsableItems = ({
           <UsableItemsList
             items={data}
             on_scroll_to_end={handleInventoryScroll}
-            on_item_clicked={onViewItem}
+            on_item_clicked={handleViewItem}
             active_boons={activeBoons}
             using_slot_id={usingSlotId}
             character_id={character_id}
