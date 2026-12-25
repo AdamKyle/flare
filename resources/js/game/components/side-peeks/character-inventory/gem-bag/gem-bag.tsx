@@ -1,8 +1,9 @@
 import UsePaginatedApiHandler from 'api-handler/hooks/use-paginated-api-handler';
 import { AnimatePresence } from 'framer-motion';
 import { debounce } from 'lodash';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { ReactNode, useEffect, useMemo, useState } from 'react';
 
+import SellGemsActions from './components/sell-gems-actions';
 import GemDetails from './gem-details';
 import GemList from './gem-list';
 import GemBagProps from './types/gem-bag-props';
@@ -13,6 +14,8 @@ import InventoryStackBody from '../components/inventory-stack-body';
 
 import { GameDataError } from 'game-data/components/game-data-error';
 
+import { Alert } from 'ui/alerts/alert';
+import { AlertVariant } from 'ui/alerts/enums/alert-variant';
 import { StackedCardContentMode } from 'ui/cards/enums/stacked-card-content-mode';
 import StackedCard from 'ui/cards/stacked-card';
 import Input from 'ui/input/input';
@@ -21,8 +24,9 @@ import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 const GemBag = ({ character_id, initial_gem }: GemBagProps) => {
   const [gemToView, setGemToView] =
     useState<CharacterGemBagSlotDefinition | null>(initial_gem ?? null);
+  const [soldMessage, setSoldMessage] = useState<string | null>(null);
 
-  const { data, error, loading, setSearchText, onEndReached } =
+  const { data, error, loading, setSearchText, onEndReached, setRefresh } =
     UsePaginatedApiHandler<CharacterGemBagSlotDefinition>({
       url: CharacterInventoryApiUrls.CHARACTER_GEM_BAG,
       urlParams: { character: character_id },
@@ -69,6 +73,16 @@ const GemBag = ({ character_id, initial_gem }: GemBagProps) => {
     setGemToView(null);
   };
 
+  const handleGemsSold = (successMessage: string): void => {
+    setSoldMessage(successMessage);
+    setGemToView(null);
+    setRefresh((previousValue) => !previousValue);
+  };
+
+  const handleCloseSoldMessage = (): void => {
+    setSoldMessage(null);
+  };
+
   if (error) {
     return (
       <div className={'p-4'}>
@@ -85,6 +99,37 @@ const GemBag = ({ character_id, initial_gem }: GemBagProps) => {
     );
   }
 
+  const renderSoldMessage = (): ReactNode => {
+    if (soldMessage === null) {
+      return null;
+    }
+
+    return (
+      <Alert
+        variant={AlertVariant.SUCCESS}
+        closable
+        on_close={handleCloseSoldMessage}
+      >
+        {soldMessage}
+      </Alert>
+    );
+  };
+
+  const renderSellAll = (): ReactNode => {
+    if (data.length === 0) {
+      return null;
+    }
+
+    return (
+      <SellGemsActions
+        character_id={character_id}
+        gem_bag_slot_id={null}
+        gem_name={null}
+        on_sold={handleGemsSold}
+      />
+    );
+  };
+
   const renderGemView = () => {
     if (!gemToView) {
       return null;
@@ -98,6 +143,14 @@ const GemBag = ({ character_id, initial_gem }: GemBagProps) => {
       >
         <InventoryStackBody>
           <GemDetails gem={gemToView} />
+          <div className="px-4 pt-4">
+            <SellGemsActions
+              character_id={character_id}
+              gem_bag_slot_id={gemToView.slot_id}
+              gem_name={gemToView.name}
+              on_sold={handleGemsSold}
+            />
+          </div>
         </InventoryStackBody>
       </StackedCard>
     );
@@ -107,6 +160,10 @@ const GemBag = ({ character_id, initial_gem }: GemBagProps) => {
     <div className="relative flex h-full flex-col overflow-hidden">
       <div className="px-4 pt-2">
         <Input on_change={onSearch} place_holder={'Search gems'} clearable />
+      </div>
+      <div className="flex flex-col gap-2 px-4 pt-2">
+        {renderSoldMessage()}
+        {renderSellAll()}
       </div>
       <div className="min-h-0 flex-1">
         <GemList
