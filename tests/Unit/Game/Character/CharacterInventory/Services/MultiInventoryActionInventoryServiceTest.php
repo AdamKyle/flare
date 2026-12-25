@@ -229,4 +229,67 @@ class MultiInventoryActionInventoryServiceTest extends TestCase
         $this->assertSame(200, $result['status']);
         $this->assertSame('No eligible items to disenchant.', $result['message']);
     }
+
+    public function test_bulk_inventory_selling_returns_a_flat_bag_count(): void
+    {
+        $character = (new CharacterFactory)
+            ->createBaseCharacter()
+            ->inventoryManagement()
+            ->giveItem($this->createItem(['cost' => 100]))
+            ->giveItem($this->createItem(['cost' => 100]))
+            ->getCharacter();
+        $slotId = $character->inventory->slots->first()->id;
+
+        $result = $this->multiInventoryActionService->sellManyItems($character, ['ids' => [$slotId]]);
+
+        $this->assertSame($character->inventory_max, $result['inventory_count']['inventory_max']);
+        $this->assertSame(1, $result['inventory_count']['inventory_count']);
+    }
+
+    public function test_destroy_many_items_returns_a_flat_bag_count(): void
+    {
+        $character = (new CharacterFactory)
+            ->createBaseCharacter()
+            ->inventoryManagement()
+            ->giveItem($this->createItem())
+            ->giveItem($this->createItem())
+            ->getCharacter();
+        $slotId = $character->inventory->slots->first()->id;
+
+        $result = $this->multiInventoryActionService->destroyManyItems($character, ['ids' => [$slotId]]);
+
+        $this->assertSame($character->inventory_max, $result['inventory_count']['inventory_max']);
+        $this->assertSame(1, $result['inventory_count']['inventory_count']);
+    }
+
+    public function test_disenchant_many_items_returns_a_flat_bag_count(): void
+    {
+        $item = $this->createItem(['item_prefix_id' => $this->createItemAffix()->id]);
+        $character = (new CharacterFactory)
+            ->createBaseCharacter()
+            ->inventoryManagement()
+            ->giveItem($item)
+            ->giveItem($this->createItem())
+            ->getCharacter();
+        $slotId = $character->inventory->slots->firstWhere('item_id', $item->id)->id;
+
+        $result = $this->multiInventoryActionService->disenchantManyItems($character, ['ids' => [$slotId]]);
+
+        $this->assertSame($character->inventory_max, $result['inventory_count']['inventory_max']);
+        $this->assertSame(1, $result['inventory_count']['inventory_count']);
+    }
+
+    public function test_disenchant_many_items_with_nothing_eligible_returns_a_flat_bag_count(): void
+    {
+        $character = (new CharacterFactory)
+            ->createBaseCharacter()
+            ->inventoryManagement()
+            ->giveItem($this->createItem())
+            ->getCharacter();
+
+        $result = $this->multiInventoryActionService->disenchantManyItems($character, []);
+
+        $this->assertSame($character->inventory_max, $result['inventory_count']['inventory_max']);
+        $this->assertSame(1, $result['inventory_count']['inventory_count']);
+    }
 }
