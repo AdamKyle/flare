@@ -19,7 +19,7 @@ When the code path under test reaches one of these, mock or fake that one thing 
 
 1. **Third-party services.** An external HTTP API, a payment provider, mail delivery, or a third-party package boundary such as the Excel import/export library. Mock or fake only the call that leaves the application.
 2. **Random number generation.** Random values must come from a protected method on the class that uses them. The test partial-mocks only that method. Every random behavior is tested twice: a happy path and a negative path (the roll that fails, the drop that does not happen, the check that is not passed). Do not partial-mock any other method.
-3. **Automation and batch jobs.** When the path reaches exploration, delve, faction loyalty automation or batch crafting, fake that job (`Queue::fake([ThatJob::class])` or the equivalent selective fake) so it never runs. Never fake the job that is the subject of the test.
+3. **Queued jobs, selectively.** Any job the path dispatches may be faked with a selective `Queue::fake([ThatJob::class, ...])` (or `Bus::fake([...])`), naming each job, and asserted with `Queue::assertPushed`. This covers exploration, delve, faction loyalty automation and batch crafting, and any job that re-dispatches itself, such as `CharacterBoonJob` (user ruling, December 2026: "Queue fake is allowed"). A blanket `Queue::fake()` with no job list is not allowed, and the job that is the subject of the test is never faked.
 4. **Map and tile image validation.** `MapTileValue`, `CanTravelToMap` and the existing map color or tile collaborators, because tests must not generate map images.
 
 If a collaborator is not in this list, it runs for real.
@@ -40,7 +40,7 @@ Do not mock or fake:
 - The public contract of another module: the real implementation runs.
 - Eloquent models, value objects, enums, Laravel factories, or anything in `tests/Setup` or `tests/Traits`.
 - Loggers or error reporting. Logs fall through. Never read files under `storage/logs`.
-- A failure: do not force an exception, timeout or missing result with a mock. A failure path is tested only when a real player action can produce it.
+- A failure: do not force an exception, timeout or missing result with a mock of Laravel code or our own code. A failure path is tested only when a real player action can produce it. A third-party API we call (exception 1, for example GitHub for release notes) may have its failure faked. A test that forces a failure any other way is deleted.
 - The class whose public business behavior is the subject, except the protected random method in exception 2.
 - A mock whose only job is to assert that a method was called or what argument it received, when the result can be observed directly.
 

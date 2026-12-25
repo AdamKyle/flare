@@ -15,7 +15,7 @@ Build exactly the plan, in one run, without stopping to ask. Order:
 1. Build every planned commit.
 2. One review of the whole build, one fix pass, one check-off.
 3. Refactor step: coverage, then the skill fixes, then the approved refactorings, then the same review, fix and check-off.
-4. Notion update, `branch-review`, Notion update, `play-test`, Notion update.
+4. Notion update, `branch-review`, Notion update, screen check (front end only), `play-test`, Notion update.
 
 Stop early only for: a rule conflict no single action satisfies, a denied tool call, a check that cannot be made to pass within the rules, or a usage limit. Then say what blocked and what is left.
 
@@ -25,7 +25,7 @@ Stop early only for: a rule conflict no single action satisfies, a denied tool c
 - Never edit, delete or move a file the plan does not name. Your own working files live in the working folder.
 - One command at a time, plain, relative paths (CLAUDE.md). One file per edit call, leaf files first, wiring last, so the app boots after every step.
 - Allowed checks: one combined `vendor/bin/phpunit --filter 'A|B' <explicit test files>` (never a directory, never the full suite); the coverage form in CONTRACT section 7; `vendor/bin/pint <paths>`; `yarn lint`, `yarn type-check`, `yarn unused-files-check`, `yarn prettier --check "resources/js/**/*.{ts,tsx}"`, `yarn build`, `yarn cleanup`. Read only the exit result and the last lines of `yarn build` and `yarn cleanup`.
-- Agents: only `implementation-reviewer`, `implementation-fixer` and `dev-command-reviewer`, always fresh, one at a time, with the template below.
+- Agents: only `implementation-reviewer` and `dev-command-reviewer`, always fresh, one at a time, with the template below. There are no fixer agents (CONTRACT section 5).
 
 ## Step 0: Start
 
@@ -53,7 +53,7 @@ For each planned commit, in order:
    - PHP: `vendor/bin/pint <touched php paths>`.
    - Front end: lint, type-check, unused-files, and `yarn build` when it touches `resources/js`, `vite.config.js`, `package.json`, `yarn.lock` or a Blade view with a Vite entry.
    - `ui` with a mockup: after the build, open the page in the built-in browser at 375, 768, 1024 and 1440 px, compare with the mockup screenshots and the contract statements this commit delivers, and fix any difference in structure, order, stacking, scrolling, labels or states before committing. Reset the size with the `desktop` preset.
-   - `DevelopmentCommands`: one fresh `dev-command-reviewer` with the plan's run check. A Fail goes to one fixer, then one more `dev-command-reviewer`; a second Fail stops the run.
+   - `DevelopmentCommands`: one fresh `dev-command-reviewer` with the plan's run check. On a Fail you apply its fixes, then one more `dev-command-reviewer`; a second Fail stops the run.
 4. Measure added lines. Over 350: split.
 5. Commit (CONTRACT section 6). Confirm with `git log -1 --format='%h %an <%ae> %s'` and `git show --stat HEAD` that the author is the user and only the planned files are in it.
 6. Append the hash, subject and check results to `progress.md`.
@@ -65,12 +65,13 @@ No review between commits. Do not stop between commits or entries.
 - Tests: three or more out-of-order fixtures for ordering; boundaries at the finest precision; negative cases; every default; every key in a whole payload.
 - Front end: derived values at the top and before early returns; a moved label or description kept; markup moved into a shared component keeps every aria attribute, role and id.
 - Back end: a docblock on every method in the skill's format; one source for a rule used twice; no added casts.
+- Events: for every event a change starts or stops sending, `rg "assertNotDispatched\(<Event>|assertDispatched\(<Event>" tests` before claiming existing tests stay green.
 - UI: the existing component found by discovery (`investigate-and-report` Step 5); every color a defined token.
 
 ## Step 2: Review, fix, check off
 
 1. Send one fresh `implementation-reviewer` (mode: **build review**) the diff `git diff <start>..HEAD` with the template fields. It reports every finding at once.
-2. A `fix` that changes one or two lines you apply yourself. Send one fresh `implementation-fixer` all other findings. It edits; you run pint on the fixed PHP paths and re-run only the checks the fixes can affect.
+2. Apply every finding yourself. Check each suggested fix against the real code first; a suggestion that is wrong or changes behavior is fixed the right way, and the difference is noted for the fix check. Then run pint on the fixed PHP paths and re-run the tests and front-end checks the fixes can affect, once, all together.
 3. Commit the fixes as `fix` commits, split so each is at most 350 lines, each subject naming the behavior it fixes.
 4. Send one fresh `implementation-reviewer` (mode: **fix check**) the findings list and `git diff <last build commit>..HEAD`. It reads no skills. It marks each finding fixed, not fixed, or fixed wrongly, and raises nothing new except a defect the fixes themselves introduced.
 5. No findings: skip steps 2 to 4.
@@ -92,23 +93,24 @@ Only what the plan's "Refactor step" section lists (CONTRACT section 8a): the sk
 2. **Notion update 1:** in "Agent progress": what was built, the commit list from `git log --oneline <start>..HEAD`, checks run and not run, review findings and their check-off, rulings taken, plan gaps, noticed items.
 3. Run `branch-review` in post-implement mode with the start commit, the plan, the build and refactor review results, and the ruled-out list (findings the user ruled to keep or that were dropped).
 4. **Notion update 2:** the branch review's result and its risk list.
+4b. **Screen check** (only when the run changed `resources/js`), its own step because `branch-review` reads code only. Follow `play-test`'s "Where it may run", "Database rule" and "One player" rules. Make a fresh level-1 character with `create:character` (never `create:test-characters`, which takes over 10 minutes) and the existing set-up commands for the state the screens need. Sign in on the local site, open every screen the run changed, and check it in light mode, dark mode and at 375 px wide. Report what was seen per screen; anything broken is a finding for the report. If the site is not running, say so and skip it.
 5. Run `play-test` in QA mode with the entry, the plan's items and the branch review's risk list, unless the user said to skip it (then say so on the entry and in the report). If the site is not running, play-test says so and stops.
 6. **Notion update 3:** the play-test result and its page link, or "skipped at the user's request".
 7. Report (CONTRACT section 12): what was built, what failed or is not fixed, what was not checked (always: the full test suite was not run), decisions waiting for the user. Then delete `progress.md` only if every planned commit is made.
 
 ## Agent template
 
-Every reviewer and fixer prompt has exactly these fields:
+Every reviewer prompt has exactly these fields:
 
-1. **Role and mode:** reviewer (build review, fix check, or refactor review) or fixer.
+1. **Role and mode:** build review, fix check, or refactor review.
 2. **Entry and items:** the entry URL, the items, the rulings quoted word for word, and the "ruled out" list (rulings the user already took, never raised again).
 3. **Plan:** the commits this diff should contain.
-4. **Skills applied:** the list. What each agent reads is in CONTRACT section 5 (fix checks read none; fixers read only the skills the findings cite).
+4. **Skills applied:** the list. What each agent reads is in CONTRACT section 5 (fix checks read none).
 5. **Diff:** the exact `git diff` range.
 6. **Results:** every check and search you ran with its result; the reviewer does not re-run the checks, and re-runs a search only where CONTRACT section 5 says.
-7. **Findings** (fixer and fix check): the numbered findings.
-8. **Files you may touch:** explicit paths (fixer) or "none".
-9. **Exclusions:** CONTRACT section 10, no skill edits, no deletions (the fixer lists old paths for you).
+7. **Findings** (fix check): the numbered findings, and any fix you made differently from the suggestion, with the reason.
+8. **Files you may touch:** "none".
+9. **Exclusions:** CONTRACT section 10, no skill edits.
 10. **Mockup** (UI work with a mockup): its path in the working folder, the contract statements, legend, component map and your screenshot comparison.
 
 When an agent dies or hits a limit, check `git status` and `git diff --numstat`, then send a fresh agent only what is missing.

@@ -1,11 +1,23 @@
 ---
 name: front-end-components-and-rendering
-description: Use when writing or refactoring Flare React components, render helpers, conditional JSX, component order, props, handlers, derived state, and readable component flow.
+description: Use when creating, writing or refactoring Flare React components: placement, render helpers, conditional JSX, component order, props, handlers, derived state, and readable component flow.
 ---
 
 # Flare Components and Rendering Rules
 
 Use this skill when creating, reviewing, or refactoring React components in `resources/js`.
+
+## Where a new component belongs
+
+```text
+resources/js/ui                         generic shared UI primitive
+resources/js/game/reusable-components   reusable game-domain component
+resources/js/game/components/<feature>  game feature component
+resources/js/admin/<feature>            admin feature component
+resources/js/configuration/...          app configuration/registry only
+```
+
+Do not put game-specific or admin-specific components into `ui`. Props go in `types/<component-name>-props.ts`; a shared UI family follows `front-end-shared-ui-components`.
 
 ## Component style
 

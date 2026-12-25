@@ -37,7 +37,7 @@ Quote the user's items in their own words and number them I1, I2... For a featur
 
 1. **Bug:** find the error or symptom in the logs and quote the lines. **Feature or change:** find what exists today (routes, controllers, services, events, components, styles) and the patterns the work must reuse. Measure, never estimate.
 2. Trace front to back, from entry point to final effect. Read every function and component on the path in full. List each hop as `file:line`: routes, middleware, controllers, services, jobs, events, listeners, broadcasts, queues, providers, Vite entries, screen bindings.
-3. Framework or package behavior: read the source in `vendor/` or `node_modules/` and cite it.
+3. Framework or package behavior: read the source in `vendor/` or `node_modules/` and cite it. Settle the shape of every payload a proposal depends on (for example whether a transformer wraps its output in `data`) with the vendor file now; never leave it Inferred.
 4. Runtime values: for every setting the work depends on, the real `.env` value and the config default.
 5. Real gates: what `.husky/pre-push` and `.github/workflows/*` run.
 

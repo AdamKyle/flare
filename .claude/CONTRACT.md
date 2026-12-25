@@ -15,10 +15,12 @@ Rules every harness skill and agent follows: `investigate-and-report`, `plan-com
 ## 2. Branches
 
 - The target branch defaults to `master`. It is `2.0-phoniex` only when the user says the work is for 2.0. The entry records it, and every later step reads it from the entry.
-- The work branch is the branch that is checked out. Never create, switch or delete a branch unless the user names it in this request. A new branch is cut from the local tip of the target branch, never from `origin`.
+- The work branch is the branch that is checked out. Never create, switch or delete a branch unless the user names it. A new branch is cut from the local tip of the target branch, never from `origin`.
+- Before starting a run that needs a new branch, the main session asks the user to name it (a plain `x-y-z` slug) and puts the user's answer, quoted, in the brief. That counts as the user naming it.
 
 ## 3. Working folder
 
+- Before the work branch exists (an investigation), use `~/.claude/harness/<entry-slug>/` and keep using it for that entry.
 - Working files live only in `~/.claude/harness/<work-branch>/`: a copy of the plan, the progress file, mockups, screenshots and scratch notes. `play-test` uses `~/.claude/play-test/<date>/`.
 - Nothing about Claude, plans, progress or reviews is ever written into the repository, including git-ignored folders.
 - Every run starts by cleaning up: `git branch --merged master` and `git branch --merged 2.0-phoniex`, then delete `~/.claude/harness/<branch>/` for each merged branch. Never delete the folder of `master`, `2.0-phoniex` or the checked-out branch, and never delete a `harness-notes.md` (the main session compares runs with it; it deletes those itself). This delete needs no further permission.
@@ -36,7 +38,7 @@ Each stage is reviewed once. The package given to a reviewer must already be rig
 | Stage | Reviewed by | Then |
 |---|---|---|
 | Investigation + plan | one `plan-reviewer`, after the plan is written | the planner answers or fixes each point once; the user approves |
-| Entry build (all red/green commits) | one `implementation-reviewer` | one `implementation-fixer` applies all findings; one fresh `implementation-reviewer` checks off each fix |
+| Entry build (all red/green commits) | one `implementation-reviewer` | the author applies all findings and runs the checks; one fresh `implementation-reviewer` checks off each fix |
 | Refactor step | one `implementation-reviewer` | same fix and check-off as above |
 | Whole run | `branch-review` (post-implement mode) | report only; risks go to `play-test` |
 
@@ -44,12 +46,11 @@ There is no second round at any stage. A finding still open after the check-off 
 
 What each agent reads, to keep cost down without losing checks:
 - **Reviewers** read the skills on the Skills applied list, plus any skill that covers a file type no listed skill covers (say which). They get the author's checks and searches with results; they re-run those searches and add their own only where a claim has no search or a search is too narrow (by meaning, and by camel-case fragments of names).
-- **Fixers** read only the skills the findings cite.
+- **No fixer agents.** The author already has the skills and files loaded, so the author applies every finding, verifying each against the real code first, then runs the checks the fixes can affect. The fresh-eyes check stays: the fix check.
 - **Fix checks** read no skills. They check each finding against the fix diff.
 - A `decision` finding's safe default is always: keep current behavior, delete nothing. Code or a test that breaks a skill rule is never a decision: it is a `fix`.
 - A ruling the user already took (on the entry, in the plan, or relayed to the session) is passed to every reviewer as "ruled out" and is never raised again.
 - **Plan reviewer on a small plan** (3 commits or fewer, about 150 lines or fewer): verify the claims a commit depends on and the planner's searches; skip re-verifying background claims no commit uses.
-- **One-line finding:** a `fix` that changes one or two lines is applied by the author directly, then the fix check runs. No fixer agent.
 - **Scope change after the build review:** the new commits get their own build review; earlier commits are not reviewed again.
 - **Delegated approval:** the main session may pass on the user's approval, quoting the user's words. That counts as the user's own yes.
 
@@ -59,13 +60,19 @@ Read these in full for the work in hand, plus every skill they point to. Read th
 
 | Work | Skills |
 |---|---|
-| Any PHP application change | `back-end-conventions`, `back-end-method-documentation`, `back-end-method-control-flow`, `back-end-laravel-simplification`, `repository-code-quality-and-clean-as-you-go`, `code-structure-and-size` |
+| Any PHP application change | `back-end-conventions`, `back-end-method-documentation`, `back-end-method-control-flow`, `back-end-laravel-simplification`, `back-end-service-boundaries-and-failures`, `repository-code-quality-and-clean-as-you-go`, `code-structure-and-size` |
 | Code that writes another module's tables (including a throwaway command) | add `back-end-data-ownership` |
 | Events, listeners, broadcasts, jobs | add `back-end-events-and-module-coordination`, `cache-derived-state-and-live-updates` when a cache is touched |
 | Cross-module reads or calls | add `back-end-modular-boundaries`, `back-end-module-contracts`, `back-end-data-ownership` |
 | Any test added or changed | `phpunit-testing`, `phpunit-mocking`, `phpunit-fixture-construction`, `phpunit-business-behavior-testing`, `phpunit-database-isolation` |
 | Tests removed | add `phpunit-suite-reduction` |
-| Any front-end change | `front-end-conventions`, `front-end-project-layout-and-command-rules`, plus the front-end skills whose description covers the files |
+| Any front-end change (core) | `front-end-conventions`, `front-end-project-layout-and-command-rules`, `front-end-components-and-rendering`, `front-end-styling-colors-and-tailwind`, `front-end-accessibility-and-screen-readers`, `front-end-quality-gates-and-review-checklist` |
+| Front end, only when the work touches it | API calls: `front-end-api-hooks-and-data-flow`. Character data or websockets: `front-end-game-data-and-websockets`. Screens or side peeks: `front-end-screen-manager-and-side-peeks`. Forms: `front-end-forms-validation-and-errors`. `resources/js/ui`: `front-end-shared-ui-components`. New folders or files: `front-end-feature-layout`. Types and definitions: `front-end-type-safety-and-derived-values`. Hooks and utils: `front-end-utility-hooks-and-pure-utils`. Layout and breakpoints: `front-end-mobile-first-responsive-layout`. Loading and motion: `front-end-performance-motion-and-loading`. Icons and markdown: `front-end-icons-markdown-and-rich-content`. Admin: `front-end-admin-features`. Providers: `front-end-architecture-and-providers`. Shared game data views: `front-end-factual-presentation-and-context-adapters`. Comments: `front-end-comments-and-documentation`. |
+
+Who reads what:
+- **Investigation** reads only what decides where the code goes and how data flows (for front end: conventions, project layout, and the "only when touched" skills for the areas involved). Work that exists only if a ruling goes one way is left to the planner.
+- **Planner and builder** read the full rows for the work.
+- A skill on the list that points to another skill: read that one too, and add it to Skills applied.
 
 ## 6. Commits
 
@@ -75,6 +82,7 @@ Read these in full for the work in hand, plus every skill they point to. Read th
 - At most 350 added lines per commit (`git diff --numstat` plus `wc -l` of new files; moved lines count). Over 350: split.
 - Markers: `red` (failing tests only), `green` (production only, turns exactly its `red` tests green), `pin` (passing tests of today's behavior), `refactor` (no behavior change), `remove` (deletes code, tests, routes or a table that nothing a player uses depends on; the tests that cover its callers pass before and after), `command` (a throwaway `AfterDeployment` or `DevelopmentCommands` command, no tests), `ui` (front end only), `fix` (review fixes).
 - Deleting files: `rm <paths>` then `git add -- <deleted paths>`. Never `git rm`.
+- `git commit -- <paths>` skips files git does not track yet, so always `git add -- <every new, changed and deleted path>` first, then check `git status --short` shows none of the commit's files left out.
 - Throwaway commands in `app/Console/AfterDeployment` and `app/Console/DevelopmentCommands` get no tests; a `DevelopmentCommands` command is proven by `dev-command-reviewer`.
 
 ## 7. Tests and checks
