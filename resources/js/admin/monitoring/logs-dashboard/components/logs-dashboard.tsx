@@ -22,6 +22,7 @@ import useLogPolling from '../hooks/use-log-polling';
 import {
   LogEntry,
   LogEntryDetail,
+  LogFileInfo,
   SEVERITIES,
   SystemBugReport,
 } from '../types/logs-dashboard';
@@ -220,21 +221,99 @@ export default function LogsDashboard() {
     return <SeverityBadge severity={bug.severity} />;
   };
 
+  const renderLoading = () => {
+    if (!loading) {
+      return null;
+    }
+
+    return (
+      <p role="status" aria-live="polite">
+        Loading log files...
+      </p>
+    );
+  };
+
+  const renderError = () => {
+    if (!displayedError) {
+      return null;
+    }
+
+    return (
+      <p
+        className="rounded border border-rose-400 bg-rose-100 p-3 text-rose-800 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-100"
+        role="alert"
+      >
+        {displayedError}
+      </p>
+    );
+  };
+
+  const renderFileSize = (file: LogFileInfo) => {
+    if (!file.exists) {
+      return <span className="ml-1.5 text-xs">(missing)</span>;
+    }
+
+    return (
+      <span className="ml-1.5 text-xs text-gray-500 dark:text-gray-400">
+        {(file.size_bytes / 1024).toFixed(1)}KB
+      </span>
+    );
+  };
+
+  const renderNewEntries = () => {
+    if (newEntries.length === 0) {
+      return null;
+    }
+
+    return (
+      <section className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100">
+        {newEntries.length} new log{' '}
+        {newEntries.length === 1 ? 'entry' : 'entries'} read during the latest
+        poll.
+      </section>
+    );
+  };
+
+  const renderDetailError = () => {
+    if (!detailError) {
+      return null;
+    }
+
+    return (
+      <p className="mb-3 text-sm text-rose-700 dark:text-rose-300" role="alert">
+        {detailError}
+      </p>
+    );
+  };
+
+  const renderEmptyEntries = () => {
+    if (entries.data.length > 0) {
+      return null;
+    }
+
+    return (
+      <p className="p-4 text-center text-gray-600 dark:text-gray-300">
+        No log entries match the current filters.
+      </p>
+    );
+  };
+
+  const renderEmptyBugs = () => {
+    if (bugs.length > 0) {
+      return null;
+    }
+
+    return (
+      <p className="p-4 text-center text-gray-600 dark:text-gray-300">
+        No system errors have been ingested.
+      </p>
+    );
+  };
+
   return (
     <div className="space-y-5 pb-16 text-gray-900 dark:text-gray-100">
-      {loading && (
-        <p role="status" aria-live="polite">
-          Loading log files...
-        </p>
-      )}
-      {displayedError && (
-        <p
-          className="rounded border border-rose-400 bg-rose-100 p-3 text-rose-800 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-100"
-          role="alert"
-        >
-          {displayedError}
-        </p>
-      )}
+      {renderLoading()}
+      {renderError()}
 
       <section className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:p-5 dark:border-gray-700 dark:bg-gray-900">
         <h2 className="mb-3 text-lg font-semibold">Log Files</h2>
@@ -254,14 +333,7 @@ export default function LogsDashboard() {
               ].join(' ')}
             >
               {file.label}
-              {file.exists && (
-                <span className="ml-1.5 text-xs text-gray-500 dark:text-gray-400">
-                  {(file.size_bytes / 1024).toFixed(1)}KB
-                </span>
-              )}
-              {!file.exists && (
-                <span className="ml-1.5 text-xs">(missing)</span>
-              )}
+              {renderFileSize(file)}
             </button>
           ))}
         </div>
@@ -299,27 +371,14 @@ export default function LogsDashboard() {
             ))}
           </section>
 
-          {newEntries.length > 0 && (
-            <section className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100">
-              {newEntries.length} new log{' '}
-              {newEntries.length === 1 ? 'entry' : 'entries'} read during the
-              latest poll.
-            </section>
-          )}
+          {renderNewEntries()}
 
           <section
             ref={tableRef}
             className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:p-5 dark:border-gray-700 dark:bg-gray-900"
           >
             <h2 className="mb-3 text-lg font-semibold">Recent Logs</h2>
-            {detailError && (
-              <p
-                className="mb-3 text-sm text-rose-700 dark:text-rose-300"
-                role="alert"
-              >
-                {detailError}
-              </p>
-            )}
+            {renderDetailError()}
             <div className="mb-3 flex flex-wrap gap-2">
               {[
                 { label: '1d', days: 1 },
@@ -436,11 +495,7 @@ export default function LogsDashboard() {
                   ))}
                 </tbody>
               </table>
-              {entries.data.length === 0 && (
-                <p className="p-4 text-center text-gray-600 dark:text-gray-300">
-                  No log entries match the current filters.
-                </p>
-              )}
+              {renderEmptyEntries()}
             </div>
             <AdminPaginationControls
               response={logEntriesPaginationAdapter(entries)}
@@ -540,11 +595,7 @@ export default function LogsDashboard() {
                   ))}
                 </tbody>
               </table>
-              {bugs.length === 0 && (
-                <p className="p-4 text-center text-gray-600 dark:text-gray-300">
-                  No system errors have been ingested.
-                </p>
-              )}
+              {renderEmptyBugs()}
             </div>
           </section>
         </>
