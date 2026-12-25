@@ -4,7 +4,6 @@ namespace App\Game\Character\CharacterInventory\Services;
 
 use App\Flare\Models\Character;
 use App\Flare\Models\InventorySlot;
-use App\Flare\Models\MarketBoard;
 use App\Flare\Models\SetSlot;
 use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilder;
 use App\Game\Character\CharacterInventory\Builders\EquipManyBuilder;
@@ -336,52 +335,6 @@ class MultiInventoryActionService
         }
 
         return $this->destroyManySetSlots($character, $setId, $set->slots()->pluck('id')->all());
-    }
-
-    /**
-     * List the selected slots of one of the character's Inventory Sets on the Market Board.
-     *
-     * @param Character $character
-     * @param int $setId
-     * @param array $setSlotIds
-     * @param int $listPrice
-     * @return array
-     */
-    public function listManySetSlots(Character $character, int $setId, array $setSlotIds, int $listPrice): array
-    {
-        $set = $character->inventorySets()->find($setId);
-
-        if (is_null($set)) {
-            return $this->errorResult('Cannot do that.');
-        }
-
-        $slots = $set->slots()
-            ->whereIn('id', $setSlotIds)
-            ->whereHas('item', function ($query) {
-                return $query->whereNotIn('type', ['alchemy', 'gem', 'quest', 'artifact', 'trinket']);
-            })
-            ->with('item')
-            ->get();
-
-        foreach ($slots as $slot) {
-            MarketBoard::create([
-                'character_id' => $character->id,
-                'item_id' => $slot->item_id,
-                'listed_price' => $listPrice,
-            ]);
-        }
-
-        $slotCount = $slots->count();
-        $set->slots()->whereIn('id', $slots->pluck('id')->all())->delete();
-
-        $character = $character->refresh();
-
-        event(new UpdateCharacterInventoryCountEvent($character));
-
-        return $this->successResult([
-            'message' => 'Listed '.$slotCount.' set items for: '.number_format($listPrice).' Gold each.',
-            'inventory' => $this->characterInventoryService->setCharacter($character)->getInventoryForApi(),
-        ]);
     }
 
     /**

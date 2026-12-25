@@ -4,7 +4,6 @@ namespace Tests\Unit\Game\Character\CharacterInventory\Services;
 
 use App\Flare\Models\Character;
 use App\Flare\Models\InventorySet;
-use App\Flare\Models\MarketBoard;
 use App\Game\Character\CharacterInventory\Services\MultiInventoryActionService;
 use App\Game\Core\Events\UpdateBaseCharacterInformation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -243,31 +242,5 @@ class MultiInventoryActionSetServiceTest extends TestCase
 
         $this->assertSame(422, $result['status']);
         $this->assertTrue($normalSet->slots()->where('id', $normalSetSlot->id)->exists());
-    }
-
-    public function test_list_many_set_slots_lists_eligible_items_on_the_market_board_and_removes_them_from_the_set(): void
-    {
-        $item = $this->createItem(['type' => 'weapon']);
-        $character = $this->character;
-        $set = $this->createInventorySet(['character_id' => $character->id]);
-        $slot = $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $item->id]);
-
-        $result = $this->multiInventoryActionService->listManySetSlots($character, $set->id, [$slot->id], 500);
-
-        $this->assertSame(200, $result['status']);
-        $this->assertSame(1, MarketBoard::where('character_id', $character->id)->where('item_id', $item->id)->where('listed_price', 500)->count());
-        $this->assertSame(0, $set->refresh()->slots()->count());
-    }
-
-    public function test_list_many_set_slots_rejects_a_set_not_owned_by_the_character(): void
-    {
-        $character = $this->character;
-        $otherCharacter = (new CharacterFactory)->createBaseCharacter()->getCharacter();
-        $otherSet = $this->createInventorySet(['character_id' => $otherCharacter->id]);
-
-        $result = $this->multiInventoryActionService->listManySetSlots($character, $otherSet->id, [], 100);
-
-        $this->assertSame(422, $result['status']);
-        $this->assertSame('Cannot do that.', $result['message']);
     }
 }
