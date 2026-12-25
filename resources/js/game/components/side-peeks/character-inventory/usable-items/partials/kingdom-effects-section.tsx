@@ -27,7 +27,7 @@ const KingdomEffectsSection = ({
         left={<InfoLabel label="Kingdom Damage" />}
         right={
           <span className="text-gray-800 dark:text-gray-200">
-            {item.kingdom_damage!}
+            {item.kingdom_damage}
           </span>
         }
       />
@@ -35,7 +35,7 @@ const KingdomEffectsSection = ({
         left={<InfoLabel label="Lasts For (Minutes)" />}
         right={
           <span className="text-gray-800 dark:text-gray-200">
-            {item.lasts_for!}
+            {item.lasts_for}
           </span>
         }
       />

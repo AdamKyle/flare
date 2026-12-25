@@ -21,7 +21,7 @@ const MiscModifiersSection = ({
         left={<InfoLabel label="Fight Timeout Modifier" />}
         right={
           <span className="text-gray-800 dark:text-gray-200">
-            {formatPercent(item.fight_time_out_mod_bonus! / 100)}
+            {formatPercent((item.fight_time_out_mod_bonus ?? 0) / 100)}
           </span>
         }
       />
@@ -29,7 +29,7 @@ const MiscModifiersSection = ({
         left={<InfoLabel label="Move Timeout Modifier" />}
         right={
           <span className="text-gray-800 dark:text-gray-200">
-            {formatPercent(item.move_time_out_mod_bonus! / 100)}
+            {formatPercent((item.move_time_out_mod_bonus ?? 0) / 100)}
           </span>
         }
       />

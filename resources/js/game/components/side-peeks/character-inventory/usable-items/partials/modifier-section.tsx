@@ -20,7 +20,7 @@ const ModifiersSection = ({
         left={<InfoLabel label="Base Damage Mod" />}
         right={
           <span className="text-gray-800 dark:text-gray-200">
-            {item.base_damage_mod!}
+            {item.base_damage_mod}
           </span>
         }
       />
@@ -28,7 +28,7 @@ const ModifiersSection = ({
         left={<InfoLabel label="Base Healing Mod" />}
         right={
           <span className="text-gray-800 dark:text-gray-200">
-            {item.base_healing_mod!}
+            {item.base_healing_mod}
           </span>
         }
       />
@@ -36,7 +36,7 @@ const ModifiersSection = ({
         left={<InfoLabel label="Base AC Mod" />}
         right={
           <span className="text-gray-800 dark:text-gray-200">
-            {item.base_ac_mod!}
+            {item.base_ac_mod}
           </span>
         }
       />

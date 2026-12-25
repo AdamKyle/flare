@@ -16,7 +16,7 @@ const HolyOilSection = ({ item, showTitleSeparator }: HolyOilSectionProps) => {
         left={<InfoLabel label="Holy Level" />}
         right={
           <span className="text-gray-800 dark:text-gray-200">
-            {item.holy_level!}
+            {item.holy_level}
           </span>
         }
       />

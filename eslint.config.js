@@ -85,7 +85,7 @@ export default [
       'local-rules/decorative-icon-aria-hidden': 'error',
       'local-rules/no-inline-jsx-handler': 'warn',
       'local-rules/props-type-in-own-file': 'error',
-      '@typescript-eslint/no-non-null-assertion': 'warn',
+      '@typescript-eslint/no-non-null-assertion': 'error',
       '@typescript-eslint/consistent-type-assertions': ['warn', { assertionStyle: 'never' }],
 
       'unused-imports/no-unused-vars': [

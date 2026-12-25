@@ -70,13 +70,15 @@ const AdjustmentGroup = ({
     }
   ) => {
     const indentClass = opts?.indent ? ' ml-4' : '';
-    const useCustom = typeof opts?.customMessage === 'string';
+    const customMessage = opts?.customMessage;
+    const useCustom = typeof customMessage === 'string';
+    const toolTipLabel = customMessage ?? displayLabel;
 
     return (
       <Dt>
         <div className={`flex items-center${indentClass}`}>
           <StatToolTip
-            label={useCustom ? (opts!.customMessage as string) : displayLabel}
+            label={toolTipLabel}
             value={numericValue}
             renderAsPercent={!!forcePercent}
             align="left"

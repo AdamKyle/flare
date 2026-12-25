@@ -19,12 +19,12 @@ const SkillModifiersSection = ({
     >
       <StatRowPercent
         label="Skill Bonus"
-        value={item.increase_skill_bonus_by!}
+        value={item.increase_skill_bonus_by ?? 0}
       />
 
       <StatRowPercent
         label="Skill XP Bonus"
-        value={item.increase_skill_training_bonus_by!}
+        value={item.increase_skill_training_bonus_by ?? 0}
       />
 
       <DefinitionRow
