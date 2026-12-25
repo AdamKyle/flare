@@ -656,16 +656,15 @@ class InventorySetService
      * Rename the character's inventory set when none of their other sets already has that name.
      *
      * @param Character $character
-     * @param int|string $setId
+     * @param int $setId
      * @param string $setName
      * @return array
      */
-    public function renameInventorySet(Character $character, $setId, string $setName): array
+    public function renameInventorySet(Character $character, int $setId, string $setName): array
     {
         $inventorySet = $character->inventorySets->firstWhere('id', $setId);
 
         if (is_null($inventorySet)) {
-
             return $this->errorResult('Set does not exist.');
         }
 
@@ -790,17 +789,7 @@ class InventorySetService
         })->filter(function ($slot) {
             return ! $slot->item->is_cosmic;
         })->filter(function ($slot) {
-            if (! is_null($slot->item->itemPrefix)) {
-                if ($slot->item->itemPrefix->randomly_generated) {
-                    return $slot;
-                }
-            }
-
-            if (! is_null($slot->item->itemSuffix)) {
-                if ($slot->item->itemSuffix->randomly_generated) {
-                    return $slot;
-                }
-            }
+            return $slot->item->itemPrefix?->randomly_generated || $slot->item->itemSuffix?->randomly_generated;
         })->count();
 
         if ($amountOfUniques > 1) {
