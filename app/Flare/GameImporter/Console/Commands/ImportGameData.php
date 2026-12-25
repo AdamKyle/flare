@@ -132,15 +132,7 @@ class ImportGameData extends Command
         $this->importWorldLocationGems();
         $this->import($excelMapper, $files['Npcs'], 'Npcs');
 
-        // Update the game maps with specific modifiers and restrictions
-        // based on the locations, imported above.
-        $gameMaps = GameMap::all();
-
-        foreach ($gameMaps as $map) {
-            $mapValue = MapName::from($map->name);
-
-            $map->update($mapValue->getMapModifers());
-        }
+        $this->applyBaseMapModifiers();
 
         $this->import($excelMapper, $files['Monsters'], 'Monsters');
         $this->import($excelMapper, $files['Raids'], 'Raids');
@@ -151,6 +143,20 @@ class ImportGameData extends Command
         $this->import($excelMapper, $files['Quests'], 'Quests');
 
         $this->line('All done! :D - Enjoy!');
+    }
+
+    /**
+     * Apply each base map's modifiers and restrictions, leaving generated gem worlds unchanged.
+     *
+     * @return void
+     */
+    private function applyBaseMapModifiers(): void
+    {
+        $baseMaps = GameMap::whereIn('name', MapName::values())->get();
+
+        foreach ($baseMaps as $baseMap) {
+            $baseMap->update(MapName::from($baseMap->name)->getMapModifers());
+        }
     }
 
     /**
