@@ -12,6 +12,7 @@ import UseCharacterBoonsUpdateStreamResponse from 'game-data/hooks/definitions/u
 import UseCharacterReviveStreamResponse from 'game-data/hooks/definitions/use-character-revive-stream-response';
 import UseCharacterStatusStreamResponse from 'game-data/hooks/definitions/use-character-status-stream-response';
 import UseCharterUpdateStreamResponse from 'game-data/hooks/definitions/use-character-update-stream-response';
+import UseDeleteAnnouncementStreamResponse from 'game-data/hooks/definitions/use-delete-announcement-stream-response';
 import UseGemProgressionUpdateStreamResponse from 'game-data/hooks/definitions/use-gem-progression-update-stream-response';
 import UseLocationBasedCraftingOptionsStreamResponse from 'game-data/hooks/definitions/use-location-based-crafting-options-stream-response';
 import UseMonsterUpdateStreamResponse from 'game-data/hooks/definitions/use-monster-update-stream-response';
@@ -132,6 +133,25 @@ const GameDataProvider = (props: GameDataProviderProps) => {
         ...prev,
         announcements: [...previousAnnouncements, data],
         hasNewAnnouncements: true,
+      };
+    });
+  };
+
+  const handleDeleteAnnouncement = (
+    data: UseDeleteAnnouncementStreamResponse
+  ) => {
+    setGameData((prev): GameDataDefinition | null => {
+      if (!prev) {
+        return prev;
+      }
+
+      const previousAnnouncements = prev.announcements ?? [];
+
+      return {
+        ...prev,
+        announcements: previousAnnouncements.filter(
+          (announcement) => announcement.id !== data.id
+        ),
       };
     });
   };
@@ -259,6 +279,7 @@ const GameDataProvider = (props: GameDataProviderProps) => {
     renderWire: renderAnnouncementUpdateWire,
   } = useAnnouncementUpdates({
     onEvent: handleUpdateAnnouncements,
+    onDeleteEvent: handleDeleteAnnouncement,
   });
 
   const {

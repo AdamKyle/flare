@@ -6,6 +6,7 @@ import UseAnnouncementsUpdateParamsDefinition from 'game-data/hooks/definitions/
 
 export const useAnnouncementUpdates = ({
   onEvent,
+  onDeleteEvent,
 }: UseAnnouncementsUpdateParamsDefinition): UseAnnouncementsUpdateDefinition => {
   const [listening, setListening] = useState<boolean>(false);
 
@@ -18,7 +19,12 @@ export const useAnnouncementUpdates = ({
       return null;
     }
 
-    return <AnnouncementUpdatesWire onEvent={onEvent} />;
+    return (
+      <AnnouncementUpdatesWire
+        onEvent={onEvent}
+        onDeleteEvent={onDeleteEvent}
+      />
+    );
   };
 
   return { listening, start, renderWire };
