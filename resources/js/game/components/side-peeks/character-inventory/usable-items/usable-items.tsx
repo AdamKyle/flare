@@ -10,6 +10,8 @@ import CurrencyCacheUsableItemAction from './components/currency-cache-usable-it
 import DestroyAlchemyActions from './components/destroy-alchemy-actions';
 import GemScrollUsableItemAction from './components/gem-scroll-usable-item-action';
 import SpecialUsableItemGuidance from './components/special-usable-item-guidance';
+import UsableItemsFilters from './components/usable-items-filters';
+import { useUsableItemFilters } from './hooks/use-usable-item-filters';
 import UsableItemsProps from './types/usable-items-props';
 import UsableItem from './usable-item';
 import {
@@ -30,20 +32,11 @@ import { AlertVariant } from 'ui/alerts/enums/alert-variant';
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
 import { StackedCardContentMode } from 'ui/cards/enums/stacked-card-content-mode';
 import StackedCard from 'ui/cards/stacked-card';
-import Dropdown from 'ui/drop-down/drop-down';
-import { DropdownItem } from 'ui/drop-down/types/drop-down-item';
 import NumberField from 'ui/forms/number-field';
 import Input from 'ui/input/input';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 import { useSidePeekOptions } from 'ui/side-peek/options/hooks/use-side-peek-options';
 import SidePeekOptionDefinition from 'ui/side-peek/options/types/side-peek-option-definition';
-
-const SCROLL_SUBFILTERS: DropdownItem[] = [
-  { label: 'All Scrolls', value: 'scrolls' },
-  { label: 'XP Scrolls', value: 'xp-scrolls' },
-  { label: 'Currency Scrolls', value: 'currency-scrolls' },
-  { label: 'Item Scrolls', value: 'item-scrolls' },
-];
 
 const UsableItems = ({
   character_id,
@@ -62,10 +55,6 @@ const UsableItems = ({
   >(null);
   const [detailQuantityMode, setDetailQuantityMode] = useState(false);
   const [detailQuantity, setDetailQuantity] = useState(1);
-  const [activeFilter, setActiveFilter] = useState<string | null>(
-    initial_filter ?? null
-  );
-  const [scrollSubfilter, setScrollSubfilter] = useState<string>('scrolls');
   const [destroyMessage, setDestroyMessage] = useState<string | null>(null);
 
   const {
@@ -80,6 +69,11 @@ const UsableItems = ({
     url: CharacterInventoryApiUrls.CHARACTER_USABLE_ITEMS,
     urlParams: { character: character_id },
     initialSearchText: initial_search_text,
+  });
+
+  const usableItemFilters = useUsableItemFilters({
+    initial_filter,
+    setFilters,
   });
 
   useEffect(() => {
@@ -196,34 +190,6 @@ const UsableItems = ({
   const { handleScroll: handleInventoryScroll } = useInfiniteScroll({
     on_end_reached: onEndReached,
   });
-
-  const handleFilterChange = (dropDownValue: DropdownItem) => {
-    const value = String(dropDownValue.value);
-
-    setActiveFilter(value);
-
-    if (value === 'scrolls') {
-      setScrollSubfilter('scrolls');
-      setFilters({ scrolls: true });
-
-      return;
-    }
-
-    setFilters({ [value]: true });
-  };
-
-  const handleScrollSubfilterChange = (dropDownValue: DropdownItem) => {
-    const value = String(dropDownValue.value);
-
-    setScrollSubfilter(value);
-    setFilters({ [value]: true });
-  };
-
-  const handleClearFilters = () => {
-    setActiveFilter(null);
-    setScrollSubfilter('scrolls');
-    setFilters({});
-  };
 
   const handleUseOne = useCallback(
     (slotId: number, source: 'list' | 'detail'): void => {
@@ -546,25 +512,6 @@ const UsableItems = ({
     );
   };
 
-  const renderScrollSubfilter = () => {
-    if (activeFilter !== 'scrolls') {
-      return null;
-    }
-
-    return (
-      <Dropdown
-        items={SCROLL_SUBFILTERS}
-        pre_selected_item={
-          SCROLL_SUBFILTERS.find(
-            (subfilter) => subfilter.value === scrollSubfilter
-          ) ?? SCROLL_SUBFILTERS[0]
-        }
-        selection_placeholder={'Scroll type'}
-        on_select={handleScrollSubfilterChange}
-      />
-    );
-  };
-
   const renderUsableItemView = () => {
     if (!itemToView) {
       return null;
@@ -606,25 +553,7 @@ const UsableItems = ({
             clearable
           />
         </div>
-        <div className="mt-4 flex flex-col gap-2 px-4 pb-4">
-          <Dropdown
-            items={[
-              { label: 'Increase Stats', value: 'increase-stats' },
-              { label: 'Effects Skills', value: 'effects-skills' },
-              {
-                label: 'Effects Base Modifiers',
-                value: 'effects-base-modifiers',
-              },
-              { label: 'Damages Kingdoms', value: 'damages-kingdoms' },
-              { label: 'Holy Oils', value: 'holy-oils' },
-              { label: 'Scrolls', value: 'scrolls' },
-            ]}
-            selection_placeholder={'Filter items by'}
-            on_select={handleFilterChange}
-            on_clear={handleClearFilters}
-          />
-          {renderScrollSubfilter()}
-        </div>
+        <UsableItemsFilters {...usableItemFilters} />
         <div className="flex flex-col gap-2 px-4">
           {renderCurrencyCacheFeedback()}
           {renderDestroyMessage()}
