@@ -47,7 +47,7 @@ export default function RewardQueueDashboard() {
       )}
       {error && (
         <p
-          className="rounded border border-red-400 bg-red-50 p-3 text-red-800 dark:bg-red-950 dark:text-red-100"
+          className="rounded border border-rose-400 bg-rose-100 p-3 text-rose-800 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-100"
           role="alert"
         >
           {error}
@@ -55,7 +55,7 @@ export default function RewardQueueDashboard() {
       )}
       {message && (
         <p
-          className="rounded border border-green-400 bg-green-50 p-3 text-green-800 dark:bg-green-950 dark:text-green-100"
+          className="rounded border border-emerald-400 bg-emerald-100 p-3 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-100"
           role="status"
           aria-live="polite"
         >

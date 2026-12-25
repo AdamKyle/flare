@@ -24,14 +24,14 @@ export default function StaleQueueAlert({
         <div className="mt-4 flex flex-wrap gap-2">
           <button
             type="button"
-            className="rounded border border-amber-700 px-4 py-2 text-amber-900 dark:text-amber-100"
+            className="border-mango-tango-800 text-mango-tango-900 dark:border-mango-tango-400 dark:text-mango-tango-100 rounded border px-4 py-2"
             onClick={onView}
           >
             View stale queues
           </button>
           <button
             type="button"
-            className="rounded bg-amber-700 px-4 py-2 text-white disabled:opacity-50"
+            className="bg-mango-tango-800 dark:bg-mango-tango-800 rounded px-4 py-2 text-white disabled:opacity-50"
             disabled={repairing}
             onClick={onRepair}
           >

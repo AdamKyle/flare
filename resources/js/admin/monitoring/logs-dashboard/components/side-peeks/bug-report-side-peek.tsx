@@ -71,7 +71,9 @@ export default function BugReportSidePeek({ bug }: BugReportSidePeekProps) {
             </div>
           ))}
           {bug.occurrences.length === 0 && (
-            <p className="text-sm text-gray-500">No occurrences loaded.</p>
+            <p className="text-sm text-gray-700 dark:text-gray-400">
+              No occurrences loaded.
+            </p>
           )}
         </div>
       </section>

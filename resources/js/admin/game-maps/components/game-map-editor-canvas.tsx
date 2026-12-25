@@ -125,7 +125,7 @@ const GameMapEditorCanvas = ({
   return (
     <div
       ref={containerRef}
-      className="relative h-full w-full touch-none overflow-hidden rounded-md border border-gray-300 bg-gray-900 dark:border-gray-700"
+      className="relative h-full w-full touch-none overflow-hidden rounded-md border border-gray-300 bg-gray-900 dark:border-gray-700 dark:bg-gray-900"
     >
       <div
         ref={gridRef}

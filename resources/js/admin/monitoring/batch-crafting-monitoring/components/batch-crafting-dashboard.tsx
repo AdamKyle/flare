@@ -255,7 +255,7 @@ export default function BatchCraftingDashboard() {
       )}
       {error !== null && (
         <p
-          className="rounded border border-red-400 bg-red-50 p-3 text-red-800 dark:bg-red-950 dark:text-red-100"
+          className="rounded border border-rose-400 bg-rose-100 p-3 text-rose-800 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-100"
           role="alert"
         >
           {error}

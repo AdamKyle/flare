@@ -42,7 +42,7 @@ const ManageGuideQuestsTextContent = ({
       {value.map((block) => (
         <div
           key={block.id}
-          className="container rounded-md border-1 border-gray-500 p-2 pb-4"
+          className="container rounded-md border-1 border-gray-500 p-2 pb-4 dark:border-gray-700"
         >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <ImageUploader

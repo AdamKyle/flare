@@ -48,7 +48,7 @@ export default function CharacterQueueTable({
                 <td>
                   <button
                     type="button"
-                    className="rounded bg-blue-600 px-3 py-2 text-white hover:bg-blue-700"
+                    className="bg-danube-700 hover:bg-danube-800 dark:bg-danube-700 dark:hover:bg-danube-800 rounded px-3 py-2 text-white"
                     onClick={() => onSelect(row)}
                   >
                     View requests

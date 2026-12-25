@@ -39,14 +39,16 @@ function LogDetails({ log }: LogDetailsProps) {
   const hasLogs = fightLogs.length > 0 || craftingLogs.length > 0;
 
   if (!hasLogs) {
-    return <span className="text-xs text-gray-400">No logs</span>;
+    return (
+      <span className="text-xs text-gray-700 dark:text-gray-400">No logs</span>
+    );
   }
 
   return (
     <div>
       <button
         type="button"
-        className="text-xs text-blue-500 underline"
+        className="text-danube-700 dark:text-danube-300 text-xs underline"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
       >
@@ -118,7 +120,7 @@ export default function FactionLoyaltyDashboard() {
       )}
       {error && (
         <p
-          className="rounded border border-red-400 bg-red-50 p-3 text-red-800 dark:bg-red-950 dark:text-red-100"
+          className="rounded border border-rose-400 bg-rose-100 p-3 text-rose-800 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-100"
           role="alert"
         >
           {error}

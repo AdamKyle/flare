@@ -96,7 +96,9 @@ export default function MonitoringStatusChart<
         {description}
       </p>
       {points.length === 0 ? (
-        <p className="mt-3 text-sm text-gray-500">No data in this period.</p>
+        <p className="mt-3 text-sm text-gray-700 dark:text-gray-400">
+          No data in this period.
+        </p>
       ) : (
         <>
           <svg

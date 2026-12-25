@@ -157,7 +157,7 @@ export default function LogsDashboard() {
       )}
       {displayedError && (
         <p
-          className="rounded border border-red-400 bg-red-50 p-3 text-red-800 dark:bg-red-950 dark:text-red-100"
+          className="rounded border border-rose-400 bg-rose-100 p-3 text-rose-800 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-100"
           role="alert"
         >
           {displayedError}
@@ -204,7 +204,9 @@ export default function LogsDashboard() {
               className="rounded-lg border border-gray-200 bg-white p-4 text-left shadow-sm dark:border-gray-700 dark:bg-gray-900"
               onClick={() => setSeverityFilter('')}
             >
-              <span className="text-sm text-gray-500">Total</span>
+              <span className="text-sm text-gray-700 dark:text-gray-400">
+                Total
+              </span>
               <span className="mt-1 block text-2xl font-semibold">
                 {summary.total}
               </span>
@@ -216,7 +218,9 @@ export default function LogsDashboard() {
                 className="rounded-lg border border-gray-200 bg-white p-4 text-left shadow-sm dark:border-gray-700 dark:bg-gray-900"
                 onClick={() => setSeverityFilter(sev)}
               >
-                <span className="text-sm text-gray-500">{sev}</span>
+                <span className="text-sm text-gray-700 dark:text-gray-400">
+                  {sev}
+                </span>
                 <span className="mt-1 block text-2xl font-semibold">{cnt}</span>
               </button>
             ))}
@@ -369,7 +373,7 @@ export default function LogsDashboard() {
                       key={`${entry.timestamp ?? 'raw'}-${idx}`}
                       className="border-t align-top dark:border-gray-700"
                     >
-                      <td className="p-2 text-xs whitespace-nowrap text-gray-500">
+                      <td className="p-2 text-xs whitespace-nowrap text-gray-700 dark:text-gray-400">
                         {entry.timestamp ?? '-'}
                       </td>
                       <td className="p-2">
