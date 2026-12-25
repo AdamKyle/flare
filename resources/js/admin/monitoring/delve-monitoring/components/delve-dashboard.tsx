@@ -49,6 +49,72 @@ function RunLogDetails({ logs }: RunLogDetailsProps) {
     setPage((currentPage) => currentPage + 1);
   };
 
+  const renderPagination = () => {
+    if (totalPages <= 1) {
+      return null;
+    }
+
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t p-2 text-xs dark:border-gray-700">
+        <span className="text-gray-600 dark:text-gray-300">
+          Page {page} of {totalPages}
+        </span>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            className="rounded border border-gray-300 px-2 py-1 disabled:opacity-40 dark:border-gray-600"
+            disabled={page <= 1}
+            onClick={handlePreviousPage}
+          >
+            Previous
+          </button>
+          <button
+            type="button"
+            className="rounded border border-gray-300 px-2 py-1 disabled:opacity-40 dark:border-gray-600"
+            disabled={page >= totalPages}
+            onClick={handleNextPage}
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  const renderOpenLogs = () => {
+    if (!open) {
+      return null;
+    }
+
+    return (
+      <div className="mt-2 overflow-x-auto rounded border border-gray-200 dark:border-gray-600">
+        <table className="w-full text-left text-xs">
+          <thead>
+            <tr className="border-b bg-gray-50 dark:border-gray-600 dark:bg-gray-800">
+              <th className="p-1">Outcome</th>
+              <th className="p-1">Pack size</th>
+              <th className="p-1">Enemy strength</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((log) => (
+              <tr key={log.id} className="border-t dark:border-gray-700">
+                <td className="p-1">{log.outcome}</td>
+                <td className="p-1">{log.pack_size}</td>
+                <td className="p-1">
+                  {log.increased_enemy_strength !== null
+                    ? `${Math.round((log.increased_enemy_strength ?? 0) * 100)}%`
+                    : '—'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {renderPagination()}
+      </div>
+    );
+  };
+
   if (logs.length === 0) {
     return (
       <span className="text-xs text-gray-700 dark:text-gray-400">No logs</span>
@@ -65,57 +131,7 @@ function RunLogDetails({ logs }: RunLogDetailsProps) {
       >
         {open ? 'Hide logs' : `Show ${logs.length} log(s)`}
       </button>
-      {open && (
-        <div className="mt-2 overflow-x-auto rounded border border-gray-200 dark:border-gray-600">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b bg-gray-50 dark:border-gray-600 dark:bg-gray-800">
-                <th className="p-1">Outcome</th>
-                <th className="p-1">Pack size</th>
-                <th className="p-1">Enemy strength</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((log) => (
-                <tr key={log.id} className="border-t dark:border-gray-700">
-                  <td className="p-1">{log.outcome}</td>
-                  <td className="p-1">{log.pack_size}</td>
-                  <td className="p-1">
-                    {log.increased_enemy_strength !== null
-                      ? `${Math.round((log.increased_enemy_strength ?? 0) * 100)}%`
-                      : '—'}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {totalPages > 1 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t p-2 text-xs dark:border-gray-700">
-              <span className="text-gray-600 dark:text-gray-300">
-                Page {page} of {totalPages}
-              </span>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  className="rounded border border-gray-300 px-2 py-1 disabled:opacity-40 dark:border-gray-600"
-                  disabled={page <= 1}
-                  onClick={handlePreviousPage}
-                >
-                  Previous
-                </button>
-                <button
-                  type="button"
-                  className="rounded border border-gray-300 px-2 py-1 disabled:opacity-40 dark:border-gray-600"
-                  disabled={page >= totalPages}
-                  onClick={handleNextPage}
-                >
-                  Next
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+      {renderOpenLogs()}
     </div>
   );
 }
@@ -168,21 +184,49 @@ export default function DelveDashboard() {
     updateFilters({ ...filters, date_to: event.target.value });
   };
 
+  const renderLoading = () => {
+    if (!loading) {
+      return null;
+    }
+
+    return (
+      <p role="status" aria-live="polite">
+        Loading delve monitoring data…
+      </p>
+    );
+  };
+
+  const renderError = () => {
+    if (!error) {
+      return null;
+    }
+
+    return (
+      <p
+        className="rounded border border-rose-400 bg-rose-100 p-3 text-rose-800 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-100"
+        role="alert"
+      >
+        {error}
+      </p>
+    );
+  };
+
+  const renderEmptyRuns = () => {
+    if (runs.data.length > 0) {
+      return null;
+    }
+
+    return (
+      <p className="p-4 text-center text-gray-600 dark:text-gray-300">
+        No runs found.
+      </p>
+    );
+  };
+
   return (
     <div className="space-y-5 pb-16 text-gray-900 dark:text-gray-100">
-      {loading && (
-        <p role="status" aria-live="polite">
-          Loading delve monitoring data…
-        </p>
-      )}
-      {error && (
-        <p
-          className="rounded border border-rose-400 bg-rose-100 p-3 text-rose-800 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-100"
-          role="alert"
-        >
-          {error}
-        </p>
-      )}
+      {renderLoading()}
+      {renderError()}
 
       <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-6">
         <MonitorCard>
@@ -442,11 +486,7 @@ export default function DelveDashboard() {
                 ))}
               </tbody>
             </table>
-            {runs.data.length === 0 && (
-              <p className="p-4 text-center text-gray-600 dark:text-gray-300">
-                No runs found.
-              </p>
-            )}
+            {renderEmptyRuns()}
           </div>
           <AdminPaginationControls
             response={runs}

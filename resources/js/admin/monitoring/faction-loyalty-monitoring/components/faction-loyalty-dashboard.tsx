@@ -42,6 +42,36 @@ function LogDetails({ log }: LogDetailsProps) {
     setOpen(!open);
   };
 
+  const renderLogGroup = (title: string, logs: unknown[]) => {
+    if (logs.length === 0) {
+      return null;
+    }
+
+    return (
+      <details open>
+        <summary className="cursor-pointer text-xs font-medium">
+          {title} ({logs.length})
+        </summary>
+        <pre className="mt-1 max-h-40 overflow-y-auto rounded border border-gray-200 bg-gray-50 p-2 text-xs dark:border-gray-600 dark:bg-gray-800">
+          {JSON.stringify(logs, null, 2)}
+        </pre>
+      </details>
+    );
+  };
+
+  const renderOpenLogs = () => {
+    if (!open) {
+      return null;
+    }
+
+    return (
+      <div className="mt-2 space-y-2">
+        {renderLogGroup('Fight logs', fightLogs)}
+        {renderLogGroup('Crafting logs', craftingLogs)}
+      </div>
+    );
+  };
+
   if (!hasLogs) {
     return (
       <span className="text-xs text-gray-700 dark:text-gray-400">No logs</span>
@@ -60,30 +90,7 @@ function LogDetails({ log }: LogDetailsProps) {
           ? 'Hide logs'
           : `Show logs (${fightLogs.length} fight, ${craftingLogs.length} craft)`}
       </button>
-      {open && (
-        <div className="mt-2 space-y-2">
-          {fightLogs.length > 0 && (
-            <details open>
-              <summary className="cursor-pointer text-xs font-medium">
-                Fight logs ({fightLogs.length})
-              </summary>
-              <pre className="mt-1 max-h-40 overflow-y-auto rounded border border-gray-200 bg-gray-50 p-2 text-xs dark:border-gray-600 dark:bg-gray-800">
-                {JSON.stringify(fightLogs, null, 2)}
-              </pre>
-            </details>
-          )}
-          {craftingLogs.length > 0 && (
-            <details open>
-              <summary className="cursor-pointer text-xs font-medium">
-                Crafting logs ({craftingLogs.length})
-              </summary>
-              <pre className="mt-1 max-h-40 overflow-y-auto rounded border border-gray-200 bg-gray-50 p-2 text-xs dark:border-gray-600 dark:bg-gray-800">
-                {JSON.stringify(craftingLogs, null, 2)}
-              </pre>
-            </details>
-          )}
-        </div>
-      )}
+      {renderOpenLogs()}
     </div>
   );
 }
@@ -136,21 +143,49 @@ export default function FactionLoyaltyDashboard() {
     updateFilters({ ...filters, date_to: event.target.value });
   };
 
+  const renderLoading = () => {
+    if (!loading) {
+      return null;
+    }
+
+    return (
+      <p role="status" aria-live="polite">
+        Loading faction loyalty data…
+      </p>
+    );
+  };
+
+  const renderError = () => {
+    if (!error) {
+      return null;
+    }
+
+    return (
+      <p
+        className="rounded border border-rose-400 bg-rose-100 p-3 text-rose-800 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-100"
+        role="alert"
+      >
+        {error}
+      </p>
+    );
+  };
+
+  const renderEmptyRuns = () => {
+    if (runs.data.length > 0) {
+      return null;
+    }
+
+    return (
+      <p className="p-4 text-center text-gray-600 dark:text-gray-300">
+        No runs found.
+      </p>
+    );
+  };
+
   return (
     <div className="space-y-5 pb-16 text-gray-900 dark:text-gray-100">
-      {loading && (
-        <p role="status" aria-live="polite">
-          Loading faction loyalty data…
-        </p>
-      )}
-      {error && (
-        <p
-          className="rounded border border-rose-400 bg-rose-100 p-3 text-rose-800 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-100"
-          role="alert"
-        >
-          {error}
-        </p>
-      )}
+      {renderLoading()}
+      {renderError()}
 
       <div className="grid gap-3 sm:grid-cols-3">
         <MonitorCard>
@@ -374,11 +409,7 @@ export default function FactionLoyaltyDashboard() {
                 ))}
               </tbody>
             </table>
-            {runs.data.length === 0 && (
-              <p className="p-4 text-center text-gray-600 dark:text-gray-300">
-                No runs found.
-              </p>
-            )}
+            {renderEmptyRuns()}
           </div>
           <AdminPaginationControls
             response={runs}
