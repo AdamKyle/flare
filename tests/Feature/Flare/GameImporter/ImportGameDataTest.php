@@ -13,10 +13,12 @@ use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 use Mockery;
 use Tests\TestCase;
+use Tests\Traits\CreateGameMap;
+use Tests\Traits\CreateLocation;
 
 class ImportGameDataTest extends TestCase
 {
-    use RefreshDatabase;
+    use CreateGameMap, CreateLocation, RefreshDatabase;
 
     public function test_import_game_data_can_re_import_location_templates(): void
     {
@@ -169,6 +171,53 @@ class ImportGameDataTest extends TestCase
         Excel::shouldReceive('import')->times(18);
 
         $this->artisan('import:game-data')->expectsOutput('All done! :D - Enjoy!')->assertExitCode(0);
+    }
+
+    public function test_full_import_applies_base_map_modifiers(): void
+    {
+        Storage::fake('data-imports');
+        Storage::fake('data-maps');
+        Storage::disk('data-imports')->put('Locations Give Items/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Core Imports/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Skills/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Items/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Weapons/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Armour/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Affixes/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Kingdoms/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Kingdom Passive Skills/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Npcs/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Monsters/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Raids/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('Quests/workbook.xlsx', 'contents');
+
+        Excel::shouldReceive('import')->times(18);
+
+        $shadowPlane = $this->createGameMap([
+            'name' => 'Shadow Plane',
+            'xp_bonus' => 0,
+            'skill_training_bonus' => 0,
+            'drop_chance_bonus' => 0,
+            'enemy_stat_bonus' => 0,
+            'character_attack_reduction' => 0,
+            'can_traverse' => false,
+        ]);
+
+        $requiredLocation = $this->createLocation(['game_map_id' => $shadowPlane->id]);
+
+        $shadowPlane->update(['required_location_id' => $requiredLocation->id]);
+
+        $this->artisan('import:game-data')->assertExitCode(0);
+
+        $shadowPlane->refresh();
+
+        $this->assertEquals(0.05, $shadowPlane->xp_bonus);
+        $this->assertEquals(0.05, $shadowPlane->skill_training_bonus);
+        $this->assertEquals(0.15, $shadowPlane->drop_chance_bonus);
+        $this->assertEquals(0.15, $shadowPlane->enemy_stat_bonus);
+        $this->assertEquals(0.15, $shadowPlane->character_attack_reduction);
+        $this->assertNull($shadowPlane->required_location_id);
+        $this->assertTrue($shadowPlane->can_traverse);
     }
 
     public function test_kingdoms_directory_runs_the_kingdoms_import(): void
