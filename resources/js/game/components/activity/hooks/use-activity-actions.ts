@@ -18,7 +18,7 @@ export const useActivityActions = (): UseActivityActionsDefinition => {
     openAnnouncements();
   }, [markAnnouncementsSeen, openAnnouncements]);
 
-  const hasNewAnnouncements = gameData?.hasNewAnnouncements ?? false;
+  const hasNewAnnouncements = (gameData?.unseenAnnouncementIds.length ?? 0) > 0;
   const hasGuideQuestAttention = gameData?.hasGuideQuestAttention ?? false;
   const hasActivityAttention = hasNewAnnouncements || hasGuideQuestAttention;
 

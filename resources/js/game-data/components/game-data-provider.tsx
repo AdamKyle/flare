@@ -132,7 +132,7 @@ const GameDataProvider = (props: GameDataProviderProps) => {
       return {
         ...prev,
         announcements: [...previousAnnouncements, data],
-        hasNewAnnouncements: true,
+        unseenAnnouncementIds: [...prev.unseenAnnouncementIds, data.id],
       };
     });
   };
@@ -152,19 +152,22 @@ const GameDataProvider = (props: GameDataProviderProps) => {
         announcements: previousAnnouncements.filter(
           (announcement) => announcement.id !== data.id
         ),
+        unseenAnnouncementIds: prev.unseenAnnouncementIds.filter(
+          (announcementId) => announcementId !== data.id
+        ),
       };
     });
   };
 
   const markAnnouncementsSeen = useCallback((): void => {
     setGameData((prev): GameDataDefinition | null => {
-      if (!prev || !prev.hasNewAnnouncements) {
+      if (!prev || prev.unseenAnnouncementIds.length === 0) {
         return prev;
       }
 
       return {
         ...prev,
-        hasNewAnnouncements: false,
+        unseenAnnouncementIds: [],
       };
     });
   }, []);

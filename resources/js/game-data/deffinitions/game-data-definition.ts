@@ -13,7 +13,7 @@ export default interface GameDataDefinition {
   character: CharacterSheetDefinition | null;
   monsters: MonsterDefinition[] | [];
   announcements: AnnouncementMessageDefinition[] | [];
-  hasNewAnnouncements: boolean;
+  unseenAnnouncementIds: number[];
   hasGuideQuestAttention: boolean;
   explorationOutput: ExplorationOutputResponseDefinition | null;
   battleRewardProgression: BattleRewardProgressionDefinition | null;
