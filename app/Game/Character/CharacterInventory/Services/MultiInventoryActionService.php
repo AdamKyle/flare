@@ -72,22 +72,22 @@ class MultiInventoryActionService
     }
 
     /**
-     * Equip multiple items.
+     * Equip the selected inventory slots, stopping at the first item the equip rules refuse.
      *
-     * @return array{status:int,message:string,inventory:mixed}
-     *
-     * @throws EquipItemException
+     * @param Character $character
+     * @param array $slotIds
+     * @return array
      */
     public function equipManyItems(Character $character, array $slotIds): array
     {
-        try {
-            $itemsToEquip = $this->equipManyBuilder->buildEquipmentArray($character, $slotIds);
-        } catch (Exception $e) {
-            return $this->errorResult($e->getMessage());
-        }
+        $itemsToEquip = $this->equipManyBuilder->buildEquipmentArray($character, $slotIds);
 
-        foreach ($itemsToEquip as $toEquipItem) {
-            $this->equipItem($character, $toEquipItem);
+        try {
+            foreach ($itemsToEquip as $toEquipItem) {
+                $this->equipItem($character, $toEquipItem);
+            }
+        } catch (EquipItemException $exception) {
+            return $this->errorResult($exception->getMessage());
         }
 
         $character = $character->refresh();

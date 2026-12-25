@@ -37,7 +37,7 @@ class CharacterInventoryMultiController extends Controller
             return $restriction;
         }
 
-        $result = $this->multiInventoryActionService->equipManyItems($character, $request->slot_ids);
+        $result = $this->multiInventoryActionService->equipManyItems($character, $request->ids);
 
         $status = $result['status'];
         unset($result['status']);
