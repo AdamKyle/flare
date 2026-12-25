@@ -5,9 +5,6 @@ namespace App\Game\Character\Builders\AttackBuilders\Jobs;
 use App\Flare\Models\Character;
 use App\Flare\Models\Inventory;
 use App\Game\Character\Builders\AttackBuilders\Services\BuildCharacterAttackTypes;
-use App\Game\Character\Exceptions\MissingInventoryException;
-use App\Game\Core\Traits\UpdateMarketBoard;
-use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -17,14 +14,15 @@ use Illuminate\Support\Facades\Log;
 
 class CharacterAttackTypesCacheBuilderWithDeductions implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels, UpdateMarketBoard;
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public Character $character;
 
     public float $deduction;
 
     /**
-     * Create a new job instance.
+     * @param Character $character
+     * @param float $deduction
      */
     public function __construct(Character $character, float $deduction = 0.0)
     {
@@ -33,11 +31,12 @@ class CharacterAttackTypesCacheBuilderWithDeductions implements ShouldQueue
     }
 
     /**
-     * @return void
+     * Rebuild the Character's attack cache, flagging the user for deletion when the Character has no inventory.
      *
-     * @throws Exception
+     * @param BuildCharacterAttackTypes $buildCharacterAttackTypes
+     * @return void
      */
-    public function handle(BuildCharacterAttackTypes $buildCharacterAttackTypes)
+    public function handle(BuildCharacterAttackTypes $buildCharacterAttackTypes): void
     {
         if (! Inventory::where('character_id', $this->character->id)->exists()) {
             $this->character->user()->update(['will_be_deleted' => true]);
@@ -50,18 +49,6 @@ class CharacterAttackTypesCacheBuilderWithDeductions implements ShouldQueue
             return;
         }
 
-        try {
-            $buildCharacterAttackTypes->buildCache($this->character);
-        } catch (MissingInventoryException $exception) {
-            $this->character->user()->update(['will_be_deleted' => true]);
-            Log::warning('Character attack cache deduction job stopped for a character with missing inventory.', [
-                'character_id' => $this->character->id,
-                'user_id' => $this->character->user_id,
-                'job' => self::class,
-                'exception' => $exception,
-            ]);
-
-            return;
-        }
+        $buildCharacterAttackTypes->buildCache($this->character);
     }
 }
