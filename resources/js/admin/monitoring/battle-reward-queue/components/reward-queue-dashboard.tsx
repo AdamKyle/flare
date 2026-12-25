@@ -54,30 +54,69 @@ export default function RewardQueueDashboard() {
     setRange(event.target.value);
   };
 
+  const renderLoading = () => {
+    if (!loading) {
+      return null;
+    }
+
+    return (
+      <p role="status" aria-live="polite">
+        Loading reward queue data…
+      </p>
+    );
+  };
+
+  const renderError = () => {
+    if (!error) {
+      return null;
+    }
+
+    return (
+      <p
+        className="rounded border border-rose-400 bg-rose-100 p-3 text-rose-800 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-100"
+        role="alert"
+      >
+        {error}
+      </p>
+    );
+  };
+
+  const renderMessage = () => {
+    if (!message) {
+      return null;
+    }
+
+    return (
+      <p
+        className="rounded border border-emerald-400 bg-emerald-100 p-3 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-100"
+        role="status"
+        aria-live="polite"
+      >
+        {message}
+      </p>
+    );
+  };
+
+  const renderStaleQueueAlert = () => {
+    if (staleQueues.length === 0) {
+      return null;
+    }
+
+    return (
+      <StaleQueueAlert
+        count={staleQueues.length}
+        repairing={repairing}
+        onView={handleShowStaleView}
+        onRepair={handleRepairQueues}
+      />
+    );
+  };
+
   return (
     <div className="space-y-5 pb-16 text-gray-900 dark:text-gray-100">
-      {loading && (
-        <p role="status" aria-live="polite">
-          Loading reward queue data…
-        </p>
-      )}
-      {error && (
-        <p
-          className="rounded border border-rose-400 bg-rose-100 p-3 text-rose-800 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-100"
-          role="alert"
-        >
-          {error}
-        </p>
-      )}
-      {message && (
-        <p
-          className="rounded border border-emerald-400 bg-emerald-100 p-3 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-100"
-          role="status"
-          aria-live="polite"
-        >
-          {message}
-        </p>
-      )}
+      {renderLoading()}
+      {renderError()}
+      {renderMessage()}
 
       {showStaleView ? (
         <StaleQueueView
@@ -88,14 +127,7 @@ export default function RewardQueueDashboard() {
         />
       ) : (
         <>
-          {staleQueues.length > 0 && (
-            <StaleQueueAlert
-              count={staleQueues.length}
-              repairing={repairing}
-              onView={handleShowStaleView}
-              onRepair={handleRepairQueues}
-            />
-          )}
+          {renderStaleQueueAlert()}
           <SummaryCards summary={summary} onFilter={filterByStatus} />
           <div className="grid gap-4 xl:grid-cols-3">
             <StatusVolumeChart

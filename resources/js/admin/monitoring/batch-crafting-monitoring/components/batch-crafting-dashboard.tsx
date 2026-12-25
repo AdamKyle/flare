@@ -303,21 +303,37 @@ export default function BatchCraftingDashboard() {
     );
   };
 
+  const renderLoading = () => {
+    if (!loading) {
+      return null;
+    }
+
+    return (
+      <p role="status" aria-live="polite">
+        Loading batch crafting monitoring data…
+      </p>
+    );
+  };
+
+  const renderError = () => {
+    if (error === null) {
+      return null;
+    }
+
+    return (
+      <p
+        className="rounded border border-rose-400 bg-rose-100 p-3 text-rose-800 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-100"
+        role="alert"
+      >
+        {error}
+      </p>
+    );
+  };
+
   return (
     <div className="space-y-5 pb-16 text-gray-900 dark:text-gray-100">
-      {loading && (
-        <p role="status" aria-live="polite">
-          Loading batch crafting monitoring data…
-        </p>
-      )}
-      {error !== null && (
-        <p
-          className="rounded border border-rose-400 bg-rose-100 p-3 text-rose-800 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-100"
-          role="alert"
-        >
-          {error}
-        </p>
-      )}
+      {renderLoading()}
+      {renderError()}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {summaryCards.map(({ label, value, filter }) => {

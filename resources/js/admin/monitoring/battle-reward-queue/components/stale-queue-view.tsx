@@ -9,6 +9,20 @@ export default function StaleQueueView({
   onBack,
   onRepair,
 }: StaleQueueViewProps) {
+  const renderEmptyState = () => {
+    if (staleQueues.length > 0) {
+      return null;
+    }
+
+    return (
+      <RewardQueueCard>
+        <p className="text-gray-600 dark:text-gray-300">
+          No stale reward queues were detected.
+        </p>
+      </RewardQueueCard>
+    );
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
@@ -129,13 +143,7 @@ export default function StaleQueueView({
           </div>
         </RewardQueueCard>
       ))}
-      {staleQueues.length === 0 && (
-        <RewardQueueCard>
-          <p className="text-gray-600 dark:text-gray-300">
-            No stale reward queues were detected.
-          </p>
-        </RewardQueueCard>
-      )}
+      {renderEmptyState()}
     </div>
   );
 }

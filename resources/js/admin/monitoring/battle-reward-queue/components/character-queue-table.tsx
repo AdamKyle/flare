@@ -13,6 +13,18 @@ export default function CharacterQueueTable({
     onSelect(row);
   };
 
+  const renderEmptyCharacters = () => {
+    if (characters.data.length > 0) {
+      return null;
+    }
+
+    return (
+      <p className="p-4 text-center text-gray-600 dark:text-gray-300">
+        No character reward requests found.
+      </p>
+    );
+  };
+
   return (
     <RewardQueueCard
       title="Character queues"
@@ -62,11 +74,7 @@ export default function CharacterQueueTable({
             ))}
           </tbody>
         </table>
-        {characters.data.length === 0 && (
-          <p className="p-4 text-center text-gray-600 dark:text-gray-300">
-            No character reward requests found.
-          </p>
-        )}
+        {renderEmptyCharacters()}
       </div>
       <AdminPaginationControls
         response={characters}

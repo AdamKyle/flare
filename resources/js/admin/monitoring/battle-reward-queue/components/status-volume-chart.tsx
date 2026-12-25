@@ -232,6 +232,38 @@ function ChartDataTable({ points }: ChartPointsProps) {
     setPage((currentPage) => currentPage + 1);
   };
 
+  const renderPagination = () => {
+    if (totalPages <= 1) {
+      return null;
+    }
+
+    return (
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="text-gray-600 dark:text-gray-300">
+          Page {page} of {totalPages}
+        </span>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            className="rounded border border-gray-300 px-2 py-1 disabled:opacity-40 dark:border-gray-600"
+            disabled={page <= 1}
+            onClick={handlePreviousPage}
+          >
+            Previous
+          </button>
+          <button
+            type="button"
+            className="rounded border border-gray-300 px-2 py-1 disabled:opacity-40 dark:border-gray-600"
+            disabled={page >= totalPages}
+            onClick={handleNextPage}
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <details className="mt-3 text-sm text-gray-700 dark:text-gray-200">
       <summary className="cursor-pointer font-medium">
@@ -275,31 +307,7 @@ function ChartDataTable({ points }: ChartPointsProps) {
           </tbody>
         </table>
       </div>
-      {totalPages > 1 && (
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="text-gray-600 dark:text-gray-300">
-            Page {page} of {totalPages}
-          </span>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              className="rounded border border-gray-300 px-2 py-1 disabled:opacity-40 dark:border-gray-600"
-              disabled={page <= 1}
-              onClick={handlePreviousPage}
-            >
-              Previous
-            </button>
-            <button
-              type="button"
-              className="rounded border border-gray-300 px-2 py-1 disabled:opacity-40 dark:border-gray-600"
-              disabled={page >= totalPages}
-              onClick={handleNextPage}
-            >
-              Next
-            </button>
-          </div>
-        </div>
-      )}
+      {renderPagination()}
     </details>
   );
 }

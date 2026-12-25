@@ -30,6 +30,18 @@ export default function ExplorationLogsTable({
     onFiltersChange({ ...filters, date_to: event.target.value });
   };
 
+  const renderEmptyLogs = () => {
+    if (logs.data.length > 0) {
+      return null;
+    }
+
+    return (
+      <p className="p-4 text-center text-gray-600 dark:text-gray-300">
+        No exploration logs found.
+      </p>
+    );
+  };
+
   return (
     <MonitoringCard
       title="Recent Exploration Runs"
@@ -119,11 +131,7 @@ export default function ExplorationLogsTable({
             ))}
           </tbody>
         </table>
-        {logs.data.length === 0 && (
-          <p className="p-4 text-center text-gray-600 dark:text-gray-300">
-            No exploration logs found.
-          </p>
-        )}
+        {renderEmptyLogs()}
       </div>
       <AdminPaginationControls
         response={logs}

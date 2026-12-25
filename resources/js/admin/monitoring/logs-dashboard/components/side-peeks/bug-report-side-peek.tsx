@@ -27,6 +27,26 @@ const DetailBlock = ({ label, value, pre = false }: DetailBlockProps) => {
 };
 
 export default function BugReportSidePeek({ bug }: BugReportSidePeekProps) {
+  const renderOccurrenceLevel = (level: string | null) => {
+    if (!level) {
+      return null;
+    }
+
+    return <span className="text-xs uppercase">{level}</span>;
+  };
+
+  const renderEmptyOccurrences = () => {
+    if (bug.occurrences.length > 0) {
+      return null;
+    }
+
+    return (
+      <p className="text-sm text-gray-700 dark:text-gray-400">
+        No occurrences loaded.
+      </p>
+    );
+  };
+
   return (
     <div className="space-y-5 px-4 py-3">
       <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -61,20 +81,14 @@ export default function BugReportSidePeek({ bug }: BugReportSidePeekProps) {
             >
               <div className="flex flex-wrap items-center gap-2">
                 <span>{occurrence.occurred_at ?? 'Unknown time'}</span>
-                {occurrence.level && (
-                  <span className="text-xs uppercase">{occurrence.level}</span>
-                )}
+                {renderOccurrenceLevel(occurrence.level)}
               </div>
               <p className="mt-1 text-gray-700 dark:text-gray-300">
                 {occurrence.message}
               </p>
             </div>
           ))}
-          {bug.occurrences.length === 0 && (
-            <p className="text-sm text-gray-700 dark:text-gray-400">
-              No occurrences loaded.
-            </p>
-          )}
+          {renderEmptyOccurrences()}
         </div>
       </section>
     </div>
