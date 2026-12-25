@@ -17,6 +17,8 @@ export const useOpenCharacterSets = (
         is_open: true,
         title: 'Inventory Sets',
         character_id: props.character_id,
+        has_equipped_items: props.has_equipped_items,
+        is_set_equipped: props.is_set_equipped,
         on_equipment_changed: props.on_equipment_changed,
         allow_clicking_outside: true,
       }

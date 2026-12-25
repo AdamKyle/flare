@@ -72,6 +72,8 @@ const InventorySection = ({
   const { openGemBag } = useOpenCharacterGemBag({ character_id });
   const { openSets } = useOpenCharacterSets({
     character_id,
+    has_equipped_items: hasEquippedItems,
+    is_set_equipped: isSetEquipped,
     on_equipment_changed: refetch,
   });
   const { openEquippedItemDetails } = useOpenEquippedItemDetails({

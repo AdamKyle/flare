@@ -16,6 +16,7 @@ import { useEmptySetApi } from './api/hooks/use-empty-set-api';
 import { useEquipSetApi } from './api/hooks/use-equip-set-api';
 import { useRemoveItemFromSetApi } from './api/hooks/use-remove-item-from-set-api';
 import { useRenameSetApi } from './api/hooks/use-rename-set-api';
+import { useSaveEquippedAsSetApi } from './api/hooks/use-save-equipped-as-set-api';
 import { useUnequipSetApi } from './api/hooks/use-unequip-set-api';
 import RenameSetForm from './components/rename-set-form';
 import SetStatusNotices from './components/set-status-notices';
@@ -49,6 +50,8 @@ const Sets = ({
   initial_search_text,
   initial_set_id,
   initial_set_name,
+  has_equipped_items = false,
+  is_set_equipped = false,
   on_equipment_changed,
 }: SetsProps): ReactNode => {
   const { is_restricted, restriction_message } =
@@ -185,14 +188,33 @@ const Sets = ({
     on_success: handleRenameSuccess,
   });
 
+  const [hasSavedEquipped, setHasSavedEquipped] = useState(false);
+
+  const handleSaveEquippedSuccess = useCallback(
+    (message: string): void => {
+      setHasSavedEquipped(true);
+      handleEquipmentActionSuccess(message);
+    },
+    [handleEquipmentActionSuccess]
+  );
+
+  const saveEquippedAsSetApi = useSaveEquippedAsSetApi({
+    character_id,
+    on_success: handleSaveEquippedSuccess,
+  });
+
+  const canSaveEquippedGear =
+    has_equipped_items && !is_set_equipped && !hasSavedEquipped;
+
   const availability = useMemo(
-    () => resolveSetActionAvailability(selectedSet),
-    [selectedSet]
+    () => resolveSetActionAvailability(selectedSet, canSaveEquippedGear),
+    [selectedSet, canSaveEquippedGear]
   );
 
   const { equipSet, loading: isEquipping } = equipSetApi;
   const { unequipSet, loading: isUnequipping } = unequipSetApi;
   const { emptySet, loading: isEmptying } = emptySetApi;
+  const { saveEquippedAsSet, loading: isSavingEquipped } = saveEquippedAsSetApi;
 
   const footerOptions = useMemo((): SidePeekOptionDefinition[] => {
     if (selectedSet === null || slotId !== null || isRenaming) {
@@ -207,10 +229,12 @@ const Sets = ({
       is_equipping: isEquipping,
       is_unequipping: isUnequipping,
       is_emptying: isEmptying,
+      is_saving_equipped: isSavingEquipped,
       on_equip: () => void equipSet(setId),
       on_unequip: () => void unequipSet(),
       on_empty: () => void emptySet(setId),
       on_rename: () => setIsRenaming(true),
+      on_save_equipped: () => void saveEquippedAsSet(setId),
     });
   }, [
     selectedSet,
@@ -221,9 +245,11 @@ const Sets = ({
     isEquipping,
     isUnequipping,
     isEmptying,
+    isSavingEquipped,
     equipSet,
     unequipSet,
     emptySet,
+    saveEquippedAsSet,
   ]);
 
   useSidePeekOptions(footerOptions);
@@ -318,7 +344,10 @@ const Sets = ({
 
   const renderActionError = (): ReactNode => {
     const actionError =
-      equipSetApi.error ?? unequipSetApi.error ?? emptySetApi.error;
+      equipSetApi.error ??
+      unequipSetApi.error ??
+      emptySetApi.error ??
+      saveEquippedAsSetApi.error;
 
     if (actionError === null) {
       return null;

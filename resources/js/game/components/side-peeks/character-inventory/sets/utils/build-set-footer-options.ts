@@ -54,6 +54,18 @@ export const buildSetFooterOptions = (
     });
   }
 
+  if (availability.can_save_equipped) {
+    options.push({
+      id: 'save-equipped-to-set',
+      label: 'Save Equipped Here',
+      loading_label: 'Saving...',
+      variant: ButtonVariant.SUCCESS,
+      disabled: params.is_equipment_restricted,
+      loading: params.is_saving_equipped,
+      on_click: params.on_save_equipped,
+    });
+  }
+
   if (availability.can_empty) {
     options.push({
       id: 'empty-set',
