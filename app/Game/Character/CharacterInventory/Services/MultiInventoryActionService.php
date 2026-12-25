@@ -15,11 +15,10 @@ use App\Game\Character\CharacterInventory\Transformers\CharacterInventoryCountTr
 use App\Game\Core\Events\UpdateCharacterCurrenciesEvent;
 use App\Game\Core\Events\UpdateCharacterInventoryCountEvent;
 use App\Game\Core\Traits\ResponseBuilder;
-use App\Game\Shop\Services\ShopService;
 use App\Game\Skills\Services\DisenchantManyService;
-use Exception;
 use Facades\App\Game\Core\Items\Pricing\SellItemCalculator;
 use Facades\App\Game\Messages\Handlers\ServerMessageHandler;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use League\Fractal\Manager;
 use League\Fractal\Resource\Item;
 
@@ -27,11 +26,19 @@ class MultiInventoryActionService
 {
     use ResponseBuilder;
 
+    /**
+     * @param InventorySetService $inventorySetService
+     * @param EquipItemService $equipItemService
+     * @param EquipManyBuilder $equipManyBuilder
+     * @param CharacterInventoryService $characterInventoryService
+     * @param DisenchantManyService $disenchantManyService
+     * @param Manager $manager
+     * @param CharacterInventoryCountTransformer $characterInventoryCountTransformer
+     */
     public function __construct(
         private readonly InventorySetService $inventorySetService,
         private readonly EquipItemService $equipItemService,
         private readonly EquipManyBuilder $equipManyBuilder,
-        private readonly ShopService $shopService,
         private readonly CharacterInventoryService $characterInventoryService,
         private readonly DisenchantManyService $disenchantManyService,
         private readonly Manager $manager,
@@ -39,9 +46,12 @@ class MultiInventoryActionService
     ) {}
 
     /**
-     * Move multiple inventory slots to a specific set.
+     * Move the selected inventory slots into one of the character's Inventory Sets.
      *
-     * @return array{status:int,message:string,inventory?:mixed,moved_to_set_name?:string}
+     * @param Character $character
+     * @param int $setId
+     * @param array $slotIds
+     * @return array
      */
     public function moveManyItemsToSelectedSet(Character $character, int $setId, array $slotIds): array
     {
@@ -50,15 +60,9 @@ class MultiInventoryActionService
         $lastIndex = count($slotIds) - 1;
 
         foreach ($slotIds as $index => $slotId) {
-            $isLast = $index === $lastIndex;
+            $result = $this->inventorySetService->moveItemToSet($character, $slotId, $setId, false, $index === $lastIndex);
 
-            $result = $this->inventorySetService->moveItemToSet($character, $slotId, $setId, false, $isLast);
-
-            if (is_null($result)) {
-                continue;
-            }
-
-            if ($result['status'] === 422) {
+            if (! is_null($result) && $result['status'] === 422) {
                 return $result;
             }
         }
@@ -94,43 +98,26 @@ class MultiInventoryActionService
 
         $character = $this->rebuildEquippedCharacter($character);
 
-        $characterInventoryService = $this->characterInventoryService->setCharacter($character);
-
         return $this->successResult([
             'message' => 'Equipped valid items to your character.',
-            'inventory' => $characterInventoryService->getInventoryForApi(),
+            'inventory' => $this->characterInventoryService->setCharacter($character)->getInventoryForApi(),
         ]);
     }
 
     /**
-     * Sell many items by include/exclude rules.
+     * Sell the selected unequipped inventory slots for gold.
      *
-     * @param array{ids?:array<int|string>,exclude?:array<int|string>} $params
-     * @return array{status:int,message:string}
-     *
-     * @throws Exception
+     * @param Character $character
+     * @param array $params
+     * @return array
      */
     public function sellManyItems(Character $character, array $params): array
     {
-
-        $slotsQuery = $character->inventory->slots()
-            ->whereHas('item', function ($query) {
-                return $query->whereNotIn('type', ['alchemy', 'gem', 'quest', 'artifact', 'trinket']);
-            })
-            ->where('equipped', false);
-
-        if (isset($params['exclude'])) {
-            $excludeIds = array_map(static fn ($id): int => (int) $id, (array) $params['exclude']);
-            $slotsQuery->whereNotIn('id', $excludeIds);
-        } elseif (isset($params['ids'])) {
-            $includeIds = array_map(static fn ($id): int => (int) $id, (array) $params['ids']);
-            $slotsQuery->whereIn('id', $includeIds);
-        }
+        $slotsQuery = $this->selectedInventorySlotsQuery($character, $params, ['alchemy', 'gem', 'quest', 'artifact', 'trinket']);
 
         $slots = $slotsQuery->get();
 
         $totalSoldFor = $slots->sum(fn (InventorySlot $slot) => SellItemCalculator::fetchSalePriceWithAffixes($slot->item));
-        $slotCount = $slots->count();
         $character->increment('gold', $totalSoldFor);
         $character->inventory->slots()->whereIn('id', $slots->pluck('id')->all())->delete();
 
@@ -138,15 +125,20 @@ class MultiInventoryActionService
 
         event(new UpdateCharacterCurrenciesEvent($character));
 
-        $data = new Item($character, $this->characterInventoryCountTransformer);
-        $data = $this->manager->createData($data)->toArray()['data'];
-
         return $this->successResult([
             'message' => 'Sold all items for: '.number_format($totalSoldFor).' Gold (Minus 5% on each sale)',
-            'inventory_count' => $data,
+            'inventory_count' => $this->inventoryCount($character),
         ]);
     }
 
+    /**
+     * Sell the selected slots of one of the character's Inventory Sets for gold.
+     *
+     * @param Character $character
+     * @param InventorySet $set
+     * @param array $setSlotIds
+     * @return array
+     */
     public function sellManySetSlots(Character $character, InventorySet $set, array $setSlotIds): array
     {
         if ($set->character_id !== $character->id) {
@@ -178,6 +170,13 @@ class MultiInventoryActionService
         ]);
     }
 
+    /**
+     * Sell every slot of the character's Crafted Items Set for gold.
+     *
+     * @param Character $character
+     * @param InventorySet $set
+     * @return array
+     */
     public function sellAllCraftedItemsSetSlots(Character $character, InventorySet $set): array
     {
         if ($set->character_id !== $character->id) {
@@ -188,15 +187,21 @@ class MultiInventoryActionService
             return $this->errorResult('Cannot do that.');
         }
 
-        $setSlotIds = $set->slots()->pluck('id')->all();
-
-        $result = $this->sellManySetSlots($character, $set, $setSlotIds);
+        $result = $this->sellManySetSlots($character, $set, $set->slots()->pluck('id')->all());
 
         $result['message'] = str_replace('Sold selected set items', 'Sold all set items', $result['message']);
 
         return $result;
     }
 
+    /**
+     * Queue the enchanted selected slots of one of the character's Inventory Sets for disenchanting.
+     *
+     * @param Character $character
+     * @param InventorySet $set
+     * @param array $setSlotIds
+     * @return array
+     */
     public function disenchantManySetSlots(Character $character, InventorySet $set, array $setSlotIds): array
     {
         if ($set->character_id !== $character->id) {
@@ -215,9 +220,8 @@ class MultiInventoryActionService
             });
 
         $itemIdsToDisenchant = $filteredSlots->pluck('item_id')->toArray();
-        $filteredSlotIds = $filteredSlots->pluck('id')->toArray();
 
-        $set->slots()->whereIn('id', $filteredSlotIds)->delete();
+        $set->slots()->whereIn('id', $filteredSlots->pluck('id')->toArray())->delete();
 
         $character = $character->refresh();
 
@@ -231,6 +235,13 @@ class MultiInventoryActionService
         ]);
     }
 
+    /**
+     * Queue every enchanted slot of the character's Crafted Items Set for disenchanting.
+     *
+     * @param Character $character
+     * @param InventorySet $set
+     * @return array
+     */
     public function disenchantAllCraftedItemsSetSlots(Character $character, InventorySet $set): array
     {
         if ($set->character_id !== $character->id) {
@@ -241,9 +252,7 @@ class MultiInventoryActionService
             return $this->errorResult('Cannot do that.');
         }
 
-        $setSlotIds = $set->slots()->pluck('id')->all();
-
-        $result = $this->disenchantManySetSlots($character, $set, $setSlotIds);
+        $result = $this->disenchantManySetSlots($character, $set, $set->slots()->pluck('id')->all());
 
         $result['message'] = str_replace('Set items are queued', 'All eligible set items are queued', $result['message']);
 
@@ -251,10 +260,11 @@ class MultiInventoryActionService
     }
 
     /**
-     * Disenchant many items via the DisenchantManyService.
+     * Disenchant the selected inventory slots through the Disenchant Many service.
      *
-     * @param array{ids?:array<int|string>,exclude?:array<int|string>} $params
-     * @return array{status:int,message:string,disenchanted_item:array<int,array{name:string,status:string,gold_dust:int}>}
+     * @param Character $character
+     * @param array $params
+     * @return array
      */
     public function disenchantManyItems(Character $character, array $params): array
     {
@@ -267,10 +277,12 @@ class MultiInventoryActionService
     }
 
     /**
-     * Destroy items by include/exclude rules (artifacts excluded).
+     * Destroy the selected slots of one of the character's Inventory Sets, keeping artifacts.
      *
-     * @param array{ids?:array<int|string>,exclude?:array<int|string>} $params
-     * @return array{status:int,message:string}
+     * @param Character $character
+     * @param InventorySet $set
+     * @param array $setSlotIds
+     * @return array
      */
     public function destroyManySetSlots(Character $character, InventorySet $set, array $setSlotIds): array
     {
@@ -295,6 +307,13 @@ class MultiInventoryActionService
         ]);
     }
 
+    /**
+     * Destroy every slot of the character's Crafted Items Set, keeping artifacts.
+     *
+     * @param Character $character
+     * @param InventorySet $set
+     * @return array
+     */
     public function destroyAllCraftedItemsSetSlots(Character $character, InventorySet $set): array
     {
         if ($set->character_id !== $character->id) {
@@ -305,11 +324,18 @@ class MultiInventoryActionService
             return $this->errorResult('Cannot do that.');
         }
 
-        $setSlotIds = $set->slots()->pluck('id')->all();
-
-        return $this->destroyManySetSlots($character, $set, $setSlotIds);
+        return $this->destroyManySetSlots($character, $set, $set->slots()->pluck('id')->all());
     }
 
+    /**
+     * List the selected slots of one of the character's Inventory Sets on the Market Board.
+     *
+     * @param Character $character
+     * @param InventorySet $set
+     * @param array $setSlotIds
+     * @param int $listPrice
+     * @return array
+     */
     public function listManySetSlots(Character $character, InventorySet $set, array $setSlotIds, int $listPrice): array
     {
         if ($set->character_id !== $character->id) {
@@ -346,44 +372,68 @@ class MultiInventoryActionService
     }
 
     /**
-     * Destroy items by include/exclude rules (artifacts excluded).
+     * Destroy the selected unequipped inventory slots, keeping artifacts.
      *
-     * @param array{ids?:array<int|string>,exclude?:array<int|string>} $params
-     * @return array{status:int,message:string}
+     * @param Character $character
+     * @param array $params
+     * @return array
      */
     public function destroyManyItems(Character $character, array $params): array
     {
-        $slotsQuery = $character->inventory->slots()
-            ->whereHas('item', function ($query) {
-                return $query->whereNotIn('type', ['alchemy', 'gem', 'quest', 'artifact']);
-            })
-            ->where('equipped', false);
-
-        if (isset($params['exclude'])) {
-            $excludeIds = array_map(static fn ($id): int => (int) $id, (array) $params['exclude']);
-            $slotsQuery->whereNotIn('id', $excludeIds);
-        } elseif (isset($params['ids'])) {
-            $includeIds = array_map(static fn ($id): int => (int) $id, (array) $params['ids']);
-            $slotsQuery->whereIn('id', $includeIds);
-        }
-
-        $slotsQuery->delete();
+        $this->selectedInventorySlotsQuery($character, $params, ['alchemy', 'gem', 'quest', 'artifact'])->delete();
 
         $character = $character->refresh();
 
-        $data = new Item($character, $this->characterInventoryCountTransformer);
-        $data = $this->manager->createData($data)->toArray()['data'];
-
         return $this->successResult([
             'message' => 'Destroyed all selected selected items (with exception of artifacts. You must manually delete these powerful items. Click the item, click delete and confirm you want to do this, if you have the item.)',
-            'inventory_count' => $data,
+            'inventory_count' => $this->inventoryCount($character),
         ]);
     }
 
     /**
-     * Equip a single item with prepared parameters.
+     * Build the query for the selected unequipped inventory slots whose items are not of the protected types.
      *
-     * @throws EquipItemException
+     * @param Character $character
+     * @param array $params
+     * @param array $protectedTypes
+     * @return HasMany
+     */
+    private function selectedInventorySlotsQuery(Character $character, array $params, array $protectedTypes): HasMany
+    {
+        $slotsQuery = $character->inventory->slots()
+            ->whereHas('item', function ($query) use ($protectedTypes) {
+                return $query->whereNotIn('type', $protectedTypes);
+            })
+            ->where('equipped', false);
+
+        if (isset($params['exclude'])) {
+            return $slotsQuery->whereNotIn('id', array_map(static fn ($id): int => (int) $id, (array) $params['exclude']));
+        }
+
+        if (isset($params['ids'])) {
+            return $slotsQuery->whereIn('id', array_map(static fn ($id): int => (int) $id, (array) $params['ids']));
+        }
+
+        return $slotsQuery;
+    }
+
+    /**
+     * Return the character's flat bag counts.
+     *
+     * @param Character $character
+     * @return array
+     */
+    private function inventoryCount(Character $character): array
+    {
+        return $this->manager->createData(new Item($character, $this->characterInventoryCountTransformer))->toArray()['data'];
+    }
+
+    /**
+     * Equip one prepared item through the equip rules.
+     *
+     * @param Character $character
+     * @param array $equipParams
+     * @return void
      */
     private function equipItem(Character $character, array $equipParams): void
     {

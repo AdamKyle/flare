@@ -2,85 +2,19 @@
 
 namespace App\Game\Character\CharacterInventory\Providers;
 
-use App\Flare\Pagination\Pagination;
-use App\Flare\Transformers\Serializer\PlainDataSerializer;
-use App\Game\Character\CharacterAttack\Transformers\CharacterAttackTransformer;
-use App\Game\Character\CharacterInventory\Builders\EquipManyBuilder;
 use App\Game\Character\CharacterInventory\Contracts\CurrencyCacheIssuer;
-use App\Game\Character\CharacterInventory\Services\BatchCraftingSetService;
-use App\Game\Character\CharacterInventory\Services\CharacterGemBagService;
-use App\Game\Character\CharacterInventory\Services\CharacterInventoryService;
 use App\Game\Character\CharacterInventory\Services\CurrencyCacheGenerator;
-use App\Game\Character\CharacterInventory\Services\EquipItemService;
-use App\Game\Character\CharacterInventory\Services\InventorySetService;
-use App\Game\Character\CharacterInventory\Services\MultiInventoryActionService;
-use App\Game\Character\CharacterInventory\Transformers\CharacterGemSlotsTransformer;
-use App\Game\Character\CharacterInventory\Transformers\CharacterGemsTransformer;
-use App\Game\Character\CharacterInventory\Transformers\CharacterInventoryCountTransformer;
-use App\Game\Character\CharacterInventory\Validations\SetHandsValidation;
-use App\Game\Shop\Services\ShopService;
-use App\Game\Skills\Services\DisenchantManyService;
 use Illuminate\Support\ServiceProvider as ApplicationServiceProvider;
-use League\Fractal\Manager;
 
 class ServiceProvider extends ApplicationServiceProvider
 {
     /**
-     * Register the Character Inventory module services and public contracts.
+     * Register the Character Inventory module public contracts.
      *
      * @return void
      */
     public function register(): void
     {
-        $this->app->bind(SetHandsValidation::class, function () {
-            return new SetHandsValidation;
-        });
-
-        $this->app->bind(InventorySetService::class, function ($app) {
-            return new InventorySetService(
-                $app->make(SetHandsValidation::class),
-            );
-        });
-
-        $this->app->bind(BatchCraftingSetService::class, function () {
-            return new BatchCraftingSetService;
-        });
-
-        $this->app->bind(EquipItemService::class, function ($app) {
-            return new EquipItemService(
-                $app->make(Manager::class),
-                $app->make(CharacterAttackTransformer::class),
-                $app->make(InventorySetService::class)
-            );
-        });
-
-        $this->app->bind(EquipManyBuilder::class, function () {
-            return new EquipManyBuilder;
-        });
-
-        $this->app->bind(MultiInventoryActionService::class, function ($app) {
-            return new MultiInventoryActionService(
-                $app->make(InventorySetService::class),
-                $app->make(EquipItemService::class),
-                $app->make(EquipManyBuilder::class),
-                $app->make(ShopService::class),
-                $app->make(CharacterInventoryService::class),
-                $app->make(DisenchantManyService::class),
-                $app->make(Manager::class),
-                $app->make(CharacterInventoryCountTransformer::class),
-            );
-        });
-
-        $this->app->bind(CharacterGemBagService::class, function ($app) {
-            return new CharacterGemBagService(
-                $app->make(Manager::class),
-                $app->make(PlainDataSerializer::class),
-                $app->make(CharacterGemSlotsTransformer::class),
-                $app->make(CharacterGemsTransformer::class),
-                $app->make(Pagination::class),
-            );
-        });
-
         $this->app->bind(CurrencyCacheIssuer::class, function () {
             return new CurrencyCacheGenerator;
         });
