@@ -54,12 +54,12 @@ class GemShopService
             'copper_coins' => $newCopperCoins,
         ]);
 
+        $gemBagSlot->delete();
+
         $character = $character->refresh();
 
         event(new UpdateCharacterCurrenciesEvent($character));
         event(new UpdateCharacterInventoryCountEvent($character));
-
-        $gemBagSlot->delete();
 
         $message = 'You sold the gem for: '.number_format($cost['gold_dust']).' Gold Dust, '.
             number_format($cost['shards']).' Shards and '.number_format($cost['copper_coins']).' Copper Coins.';

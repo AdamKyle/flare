@@ -12,6 +12,7 @@ use App\Game\Character\CharacterInventory\Builders\EquipManyBuilder;
 use App\Game\Character\CharacterInventory\Exceptions\EquipItemException;
 use App\Game\Character\CharacterInventory\Jobs\DisenchantMany;
 use App\Game\Character\CharacterInventory\Transformers\CharacterInventoryCountTransformer;
+use App\Game\Core\Events\UpdateCharacterCurrenciesEvent;
 use App\Game\Core\Events\UpdateCharacterInventoryCountEvent;
 use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Shop\Services\ShopService;
@@ -137,6 +138,8 @@ class MultiInventoryActionService
 
         $character = $character->refresh();
 
+        event(new UpdateCharacterCurrenciesEvent($character));
+
         $data = new Item($character, $this->characterInventoryCountTransformer);
         $data = $this->manager->createData($data)->toArray();
 
@@ -167,6 +170,7 @@ class MultiInventoryActionService
 
         $character = $character->refresh();
 
+        event(new UpdateCharacterCurrenciesEvent($character));
         event(new UpdateCharacterInventoryCountEvent($character));
         ServerMessageHandler::sendBasicMessage($character->user, 'Sold '.$slotCount.' set items for: '.number_format($totalSoldFor).' Gold (Minus 5% tax).');
 
