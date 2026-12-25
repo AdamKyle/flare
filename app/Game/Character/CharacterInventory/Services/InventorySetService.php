@@ -394,64 +394,6 @@ class InventorySetService
     }
 
     /**
-     * Repair legacy Trinket and Artifact slot positions on an already-equipped inventory set.
-     *
-     * @param InventorySet $inventorySet
-     * @return void
-     */
-    public function normalizeEquippedSetSlotPositions(InventorySet $inventorySet): void
-    {
-        if ($inventorySet->is_equipped !== true) {
-            return;
-        }
-
-        $inventorySet->loadMissing('slots.item');
-
-        foreach ($inventorySet->slots as $slot) {
-            $this->normalizeEquippedSetSlotPosition($slot);
-        }
-    }
-
-    /**
-     * Persist the canonical equipped position for a Trinket or Artifact set slot when it is not already canonical.
-     *
-     * @param SetSlot $slot
-     * @return void
-     */
-    private function normalizeEquippedSetSlotPosition(SetSlot $slot): void
-    {
-        $canonicalPosition = $this->resolveCanonicalEquippedSetSlotPosition($slot);
-
-        if (is_null($canonicalPosition)) {
-            return;
-        }
-
-        if ($slot->equipped === true && $slot->position === $canonicalPosition) {
-            return;
-        }
-
-        $slot->update([
-            'equipped' => true,
-            'position' => $canonicalPosition,
-        ]);
-    }
-
-    /**
-     * Resolve the canonical equipped position for a Trinket or Artifact set slot.
-     *
-     * @param SetSlot $slot
-     * @return string|null
-     */
-    private function resolveCanonicalEquippedSetSlotPosition(SetSlot $slot): ?string
-    {
-        return match (ItemType::tryFrom($slot->item->type)) {
-            ItemType::TRINKET => 'trinket',
-            ItemType::ARTIFACT => 'artifact',
-            default => null,
-        };
-    }
-
-    /**
      * Determine whether the inventory set's items obey the set equipping rules.
      *
      * @param InventorySet $inventorySet
