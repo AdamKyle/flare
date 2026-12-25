@@ -146,12 +146,15 @@ export const validateGuideQuestForm = (
   return errors;
 };
 
+export const isGuideQuestStepField = (
+  field: string
+): field is keyof GuideQuestFormStateDefinition =>
+  field in GUIDE_QUEST_FIELD_STEP;
+
 export const firstGuideQuestErrorStep = (
   errors: GuideQuestFormErrorsDefinition
 ): number | null => {
-  for (const field of Object.keys(errors) as Array<
-    keyof GuideQuestFormStateDefinition
-  >) {
+  for (const field of Object.keys(errors).filter(isGuideQuestStepField)) {
     const step = GUIDE_QUEST_FIELD_STEP[field];
 
     if (step !== undefined) {

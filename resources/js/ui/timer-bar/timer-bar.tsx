@@ -83,9 +83,7 @@ const TimerBar = ({
 
   const displayedRemaining = isCompleteAtControlled
     ? completeAtRemaining
-    : isControlled
-      ? (controlledRemaining as number)
-      : internalRemaining;
+    : (controlledRemaining ?? internalRemaining);
   const clampedRemaining = Math.min(Math.max(displayedRemaining, 0), length);
   const safeLength = length > 0 ? length : 1;
   const percent = Math.round((clampedRemaining / safeLength) * 100);

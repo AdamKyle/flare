@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 
 import RewardQueueCard from './reward-queue-card';
 import { ADMIN_MONITORING_CHART_COLORS } from '../../values/admin-monitoring-chart-colors';
-import { ChartPoint } from '../api/definitions/reward-queue-definition';
 import {
   ChartPointsProps,
   StatusVolumeChartProps,
@@ -144,16 +143,16 @@ function InlineSvgChart({ points }: ChartPointsProps) {
       ))}
 
       {SERIES.map(({ key, color, dash }) => {
-        const d = points
-          .map((p, i) => {
-            const v = (p[key as keyof ChartPoint] as number | undefined) ?? 0;
-            return `${i === 0 ? 'M' : 'L'} ${xPos(i)} ${yPos(v)}`;
+        const linePath = points
+          .map((point, index) => {
+            const value = point[key] ?? 0;
+            return `${index === 0 ? 'M' : 'L'} ${xPos(index)} ${yPos(value)}`;
           })
           .join(' ');
         return (
           <path
             key={key}
-            d={d}
+            d={linePath}
             fill="none"
             stroke={color}
             strokeWidth={2}

@@ -7,6 +7,11 @@ const CONTENT_FIELDS = [
   'mobile_instructions',
 ] as const;
 
+const isContentField = (
+  field: string
+): field is (typeof CONTENT_FIELDS)[number] =>
+  CONTENT_FIELDS.some((contentField) => contentField === field);
+
 const appendContentBlocks = (
   formData: FormData,
   field: (typeof CONTENT_FIELDS)[number],
@@ -37,19 +42,13 @@ export const buildGuideQuestFormData = (
       return;
     }
 
-    if (CONTENT_FIELDS.includes(field as (typeof CONTENT_FIELDS)[number])) {
-      appendContentBlocks(
-        formData,
-        field as (typeof CONTENT_FIELDS)[number],
-        value as GuideQuestContentBlockDefinition[]
-      );
+    if (isContentField(field)) {
+      appendContentBlocks(formData, field, state[field]);
       return;
     }
 
     if (field === 'required_batch_crafted_items') {
-      const rows =
-        value as GuideQuestFormStateDefinition['required_batch_crafted_items'];
-      rows.forEach((row, index) => {
+      state.required_batch_crafted_items.forEach((row, index) => {
         Object.entries(row).forEach(([rowField, rowValue]) => {
           formData.append(
             `content[required_batch_crafted_items][${index}][${rowField}]`,

@@ -1,4 +1,4 @@
-import { GUIDE_QUEST_FIELD_STEP } from './guide-quest-form-validation';
+import { isGuideQuestStepField } from './guide-quest-form-validation';
 import GuideQuestDefinition from '../api/definitions/guide-quest-definition';
 import GuideQuestFormErrorsDefinition, {
   GuideQuestBatchItemErrorDefinition,
@@ -196,15 +196,14 @@ export const normalizeGuideQuestValidationErrors = (
 
     if (batchMatch) {
       const rowIndex = Number(batchMatch[1]);
-      const rowField =
-        batchMatch[2] as keyof GuideQuestBatchItemErrorDefinition;
+      const rowField = batchMatch[2];
       rows[rowIndex] = { ...rows[rowIndex], [rowField]: message };
       normalized.required_batch_crafted_items = message;
       return;
     }
 
-    if (field in GUIDE_QUEST_FIELD_STEP) {
-      normalized[field as keyof GuideQuestFormStateDefinition] = message;
+    if (isGuideQuestStepField(field)) {
+      normalized[field] = message;
     }
   });
 

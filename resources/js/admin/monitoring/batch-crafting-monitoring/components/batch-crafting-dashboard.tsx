@@ -286,6 +286,23 @@ export default function BatchCraftingDashboard() {
     );
   };
 
+  const summaryCards: BatchCraftingSummaryCard[] = [
+    { label: 'Total Runs', value: summary.total_runs, filter: null },
+    { label: 'Active', value: summary.active, filter: { status: 'active' } },
+    {
+      label: 'Completed',
+      value: summary.completed,
+      filter: { status: 'completed' },
+    },
+    {
+      label: 'Cancelled',
+      value: summary.cancelled,
+      filter: { status: 'cancelled' },
+    },
+    { label: 'Total Crafted', value: summary.total_crafted, filter: null },
+    { label: 'Total Failed', value: summary.total_failed, filter: null },
+  ];
+
   return (
     <div className="space-y-5 pb-16 text-gray-900 dark:text-gray-100">
       {loading && (
@@ -303,40 +320,7 @@ export default function BatchCraftingDashboard() {
       )}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        {(
-          [
-            {
-              label: 'Total Runs',
-              value: summary.total_runs,
-              filter: null,
-            },
-            {
-              label: 'Active',
-              value: summary.active,
-              filter: { status: 'active' },
-            },
-            {
-              label: 'Completed',
-              value: summary.completed,
-              filter: { status: 'completed' },
-            },
-            {
-              label: 'Cancelled',
-              value: summary.cancelled,
-              filter: { status: 'cancelled' },
-            },
-            {
-              label: 'Total Crafted',
-              value: summary.total_crafted,
-              filter: null,
-            },
-            {
-              label: 'Total Failed',
-              value: summary.total_failed,
-              filter: null,
-            },
-          ] as BatchCraftingSummaryCard[]
-        ).map(({ label, value, filter }) => {
+        {summaryCards.map(({ label, value, filter }) => {
           return (
             <MonitorCard
               key={label}
