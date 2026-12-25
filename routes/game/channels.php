@@ -5,11 +5,6 @@ Broadcast::channel('show-crafting-timeout-bar-{userId}', function ($user, $userI
     return $user->id === (int) $userId;
 });
 
-// When the notification is sent out.
-Broadcast::channel('update-notifications-{userId}', function ($user, $userId) {
-    return $user->id === (int) $userId;
-});
-
 // When the market is updated.
 Broadcast::channel('update-market', function ($user) {
     return ['id' => $user->id];
