@@ -9,23 +9,20 @@ use App\Game\BattleRewardProcessing\Enums\BattleRewardRequestSourceType;
 use App\Game\BattleRewardProcessing\Enums\BattleRewardRequestStatus;
 use App\Game\BattleRewardProcessing\Enums\BattleRewardStepName;
 use App\Game\BattleRewardProcessing\Enums\BattleRewardStepStatus;
+use App\Game\BattleRewardProcessing\Events\BattleRewardProgressionUpdated;
 use App\Game\BattleRewardProcessing\Jobs\DispatchBattleRewardSecondaryUpdates;
 use App\Game\BattleRewardProcessing\Jobs\ProcessCharacterBattleRewardPresentationQueue;
 use App\Game\BattleRewardProcessing\Jobs\ProcessCharacterBattleRewardQueue;
 use App\Game\BattleRewardProcessing\Services\BattleRewardLedgerService;
-use App\Game\BattleRewardProcessing\Services\BattleRewardPresentationService;
 use App\Game\BattleRewardProcessing\Services\BattleRewardProcessingQueueManager;
 use App\Game\BattleRewardProcessing\Services\BattleRewardSharedContextService;
 use App\Game\BattleRewardProcessing\Services\BattleRewardStepPlanService;
 use App\Game\Core\Events\CharacterProgressChanged;
 use App\Game\Core\Events\UpdateBaseCharacterInformation;
 use App\Game\Core\Events\UpdateCharacterCurrenciesEvent;
-use App\Game\Quests\Handlers\NpcQuestRewardHandler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
-use Mockery;
-use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateCharacterBattleReward;
@@ -36,7 +33,7 @@ use Tests\Traits\CreateQuest;
 
 class ProcessCharacterBattleRewardQueueTest extends TestCase
 {
-    use CreateCharacterBattleReward, CreateGuideQuest, CreateItem, CreateMonster, CreateQuest, MockeryPHPUnitIntegration, RefreshDatabase;
+    use CreateCharacterBattleReward, CreateGuideQuest, CreateItem, CreateMonster, CreateQuest, RefreshDatabase;
 
     public function test_dispatching_the_processor_completes_a_pending_battle_request(): void
     {
@@ -162,11 +159,15 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
     {
         Event::fake([UpdateBaseCharacterInformation::class, UpdateCharacterCurrenciesEvent::class]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
-        $quest = $this->createQuest();
-
-        $npcQuestRewardHandler = Mockery::mock(NpcQuestRewardHandler::class);
-        $npcQuestRewardHandler->shouldReceive('processReward')->times(51);
-        $this->app->instance(NpcQuestRewardHandler::class, $npcQuestRewardHandler);
+        $goldBefore = $character->gold;
+        $quest = $this->createQuest([
+            'reward_item' => null,
+            'unlocks_skill' => false,
+            'reward_gold' => 1,
+            'reward_gold_dust' => 0,
+            'reward_shards' => 0,
+            'reward_xp' => 0,
+        ]);
 
         for ($requestIndex = 0; $requestIndex < 51; $requestIndex++) {
             $this->createCharacterBattleRewardRequest([
@@ -186,6 +187,7 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
                 ->where('status', BattleRewardRequestStatus::COMPLETED)
                 ->count(),
         );
+        $this->assertSame($goldBefore + 51, $character->refresh()->gold);
 
         // One authoritative live Character update per completed request.
         Event::assertDispatchedTimes(UpdateBaseCharacterInformation::class, 51);
@@ -290,26 +292,30 @@ class ProcessCharacterBattleRewardQueueTest extends TestCase
         $this->createItem(['type' => 'weapon', 'skill_level_required' => 0]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id, 'gold' => 10, 'xp' => 5]);
-        $this->createCharacterBattleRewardRequest([
+        $request = $this->createCharacterBattleRewardRequest([
             'character_id' => $character->id,
             'status' => BattleRewardRequestStatus::PENDING,
             'handler_payload' => ['monster_id' => $monster->id, 'context' => []],
         ]);
         $mutationLockHeldDuringPresentation = null;
-        $presentationService = Mockery::mock(BattleRewardPresentationService::class);
-        $presentationService->shouldReceive('present')->once()->andReturnUsing(
-            function (CharacterBattleRewardRequest $request) use (&$mutationLockHeldDuringPresentation, $character): void {
+        Event::listen(
+            BattleRewardProgressionUpdated::class,
+            function () use (&$mutationLockHeldDuringPresentation, $character): void {
                 $mutationLockHeldDuringPresentation = resolve(BattleRewardProcessingQueueManager::class)->isProcessorLocked($character->id);
-
-                $request->steps()
-                    ->whereIn('step_name', [BattleRewardStepName::FINAL_PLAYER_UPDATES, BattleRewardStepName::MESSAGE_OUTBOX])
-                    ->update(['status' => BattleRewardStepStatus::COMPLETED]);
             },
         );
-        $this->app->instance(BattleRewardPresentationService::class, $presentationService);
 
         ProcessCharacterBattleRewardQueue::dispatch($character->id);
 
+        $request = $request->refresh();
+        $this->assertSame(
+            BattleRewardStepStatus::COMPLETED,
+            $request->steps()->where('step_name', BattleRewardStepName::FINAL_PLAYER_UPDATES)->firstOrFail()->status,
+        );
+        $this->assertSame(
+            BattleRewardStepStatus::COMPLETED,
+            $request->steps()->where('step_name', BattleRewardStepName::MESSAGE_OUTBOX)->firstOrFail()->status,
+        );
         $this->assertFalse($mutationLockHeldDuringPresentation);
     }
 
