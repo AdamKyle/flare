@@ -267,6 +267,7 @@ class MultiInventoryActionInventoryServiceTest extends TestCase
         $item = $this->createItem(['item_prefix_id' => $this->createItemAffix()->id]);
         $character = (new CharacterFactory)
             ->createBaseCharacter()
+            ->givePlayerLocation()
             ->inventoryManagement()
             ->giveItem($item)
             ->giveItem($this->createItem())
