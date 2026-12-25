@@ -3,6 +3,7 @@
 namespace App\Game\Character\CharacterInventory\Services;
 
 use App\Flare\Models\Character;
+use App\Flare\Models\InventorySet;
 use App\Flare\Models\InventorySlot;
 use App\Flare\Models\SetSlot;
 use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilder;
@@ -145,29 +146,7 @@ class MultiInventoryActionService
             return $this->errorResult('Cannot do that.');
         }
 
-        $slots = $set->slots()
-            ->whereIn('id', $setSlotIds)
-            ->whereHas('item', function ($query) {
-                return $query->whereNotIn('type', ['alchemy', 'gem', 'quest', 'artifact', 'trinket']);
-            })
-            ->with('item')
-            ->get();
-
-        $totalSoldFor = $slots->sum(fn (SetSlot $slot) => SellItemCalculator::fetchSalePriceWithAffixes($slot->item));
-        $slotCount = $slots->count();
-        $character->increment('gold', $totalSoldFor);
-        $set->slots()->whereIn('id', $slots->pluck('id')->all())->delete();
-
-        $character = $character->refresh();
-
-        event(new UpdateCharacterCurrenciesEvent($character));
-        event(new UpdateCharacterInventoryCountEvent($character));
-        ServerMessageHandler::sendBasicMessage($character->user, 'Sold '.$slotCount.' set items for: '.number_format($totalSoldFor).' Gold (Minus 5% tax).');
-
-        return $this->successResult([
-            'message' => 'Sold selected set items for: '.number_format($totalSoldFor).' Gold (Minus 5% tax).',
-            'inventory' => $this->characterInventoryService->setCharacter($character)->getInventoryForApi(),
-        ]);
+        return $this->sellSetSlots($character, $set, $setSlotIds);
     }
 
     /**
@@ -189,7 +168,7 @@ class MultiInventoryActionService
             return $this->errorResult('Cannot do that.');
         }
 
-        $result = $this->sellManySetSlots($character, $setId, $set->slots()->pluck('id')->all());
+        $result = $this->sellSetSlots($character, $set, $set->slots()->pluck('id')->all());
 
         $result['message'] = str_replace('Sold selected set items', 'Sold all set items', $result['message']);
 
@@ -212,31 +191,7 @@ class MultiInventoryActionService
             return $this->errorResult('Cannot do that.');
         }
 
-        $filteredSlots = $set->slots()
-            ->whereIn('id', $setSlotIds)
-            ->whereHas('item', function ($query) {
-                return $query->whereNotIn('type', ['alchemy', 'gem', 'quest', 'trinket', 'artifact']);
-            })
-            ->with('item')
-            ->get()
-            ->filter(function (SetSlot $slot) {
-                return ! is_null($slot->item->item_prefix_id) || ! is_null($slot->item->item_suffix_id);
-            });
-
-        $itemIdsToDisenchant = $filteredSlots->pluck('item_id')->toArray();
-
-        $set->slots()->whereIn('id', $filteredSlots->pluck('id')->toArray())->delete();
-
-        $character = $character->refresh();
-
-        DisenchantMany::dispatch($character, $itemIdsToDisenchant);
-
-        return $this->successResult([
-            'message' => 'Set items are queued for disenchanting. Check Server Messages
-            (Scroll down for desktop, click Serve Messages tab). If on mobile scroll down,
-            selected Server Messages from the Orange Chat Dropdown.',
-            'inventory' => $this->characterInventoryService->setCharacter($character)->getInventoryForApi(),
-        ]);
+        return $this->disenchantSetSlots($character, $set, $setSlotIds);
     }
 
     /**
@@ -258,7 +213,7 @@ class MultiInventoryActionService
             return $this->errorResult('Cannot do that.');
         }
 
-        $result = $this->disenchantManySetSlots($character, $setId, $set->slots()->pluck('id')->all());
+        $result = $this->disenchantSetSlots($character, $set, $set->slots()->pluck('id')->all());
 
         $result['message'] = str_replace('Set items are queued', 'All eligible set items are queued', $result['message']);
 
@@ -298,21 +253,7 @@ class MultiInventoryActionService
             return $this->errorResult('Cannot do that.');
         }
 
-        $set->slots()
-            ->whereIn('id', $setSlotIds)
-            ->whereHas('item', function ($query) {
-                return $query->whereNotIn('type', ['alchemy', 'gem', 'quest', 'artifact']);
-            })
-            ->delete();
-
-        $character = $character->refresh();
-
-        event(new UpdateCharacterInventoryCountEvent($character));
-
-        return $this->successResult([
-            'message' => 'Destroyed all selected set items (with exception of artifacts. You must manually delete these powerful items).',
-            'inventory' => $this->characterInventoryService->setCharacter($character)->getInventoryForApi(),
-        ]);
+        return $this->destroySetSlots($character, $set, $setSlotIds);
     }
 
     /**
@@ -334,7 +275,7 @@ class MultiInventoryActionService
             return $this->errorResult('Cannot do that.');
         }
 
-        return $this->destroyManySetSlots($character, $setId, $set->slots()->pluck('id')->all());
+        return $this->destroySetSlots($character, $set, $set->slots()->pluck('id')->all());
     }
 
     /**
@@ -353,6 +294,105 @@ class MultiInventoryActionService
         return $this->successResult([
             'message' => 'Destroyed all selected selected items (with exception of artifacts. You must manually delete these powerful items. Click the item, click delete and confirm you want to do this, if you have the item.)',
             'inventory_count' => $this->inventoryCount($character),
+        ]);
+    }
+
+    /**
+     * Sell the given slots of the found Inventory Set for gold.
+     *
+     * @param Character $character
+     * @param InventorySet $set
+     * @param array $setSlotIds
+     * @return array
+     */
+    private function sellSetSlots(Character $character, InventorySet $set, array $setSlotIds): array
+    {
+        $slots = $set->slots()
+            ->whereIn('id', $setSlotIds)
+            ->whereHas('item', function ($query) {
+                return $query->whereNotIn('type', ['alchemy', 'gem', 'quest', 'artifact', 'trinket']);
+            })
+            ->with('item')
+            ->get();
+
+        $totalSoldFor = $slots->sum(fn (SetSlot $slot) => SellItemCalculator::fetchSalePriceWithAffixes($slot->item));
+        $slotCount = $slots->count();
+        $character->increment('gold', $totalSoldFor);
+        $set->slots()->whereIn('id', $slots->pluck('id')->all())->delete();
+
+        $character = $character->refresh();
+
+        event(new UpdateCharacterCurrenciesEvent($character));
+        event(new UpdateCharacterInventoryCountEvent($character));
+        ServerMessageHandler::sendBasicMessage($character->user, 'Sold '.$slotCount.' set items for: '.number_format($totalSoldFor).' Gold (Minus 5% tax).');
+
+        return $this->successResult([
+            'message' => 'Sold selected set items for: '.number_format($totalSoldFor).' Gold (Minus 5% tax).',
+            'inventory' => $this->characterInventoryService->setCharacter($character)->getInventoryForApi(),
+        ]);
+    }
+
+    /**
+     * Queue the enchanted given slots of the found Inventory Set for disenchanting.
+     *
+     * @param Character $character
+     * @param InventorySet $set
+     * @param array $setSlotIds
+     * @return array
+     */
+    private function disenchantSetSlots(Character $character, InventorySet $set, array $setSlotIds): array
+    {
+        $filteredSlots = $set->slots()
+            ->whereIn('id', $setSlotIds)
+            ->whereHas('item', function ($query) {
+                return $query->whereNotIn('type', ['alchemy', 'gem', 'quest', 'trinket', 'artifact']);
+            })
+            ->with('item')
+            ->get()
+            ->filter(function (SetSlot $slot) {
+                return ! is_null($slot->item->item_prefix_id) || ! is_null($slot->item->item_suffix_id);
+            });
+
+        $itemIdsToDisenchant = $filteredSlots->pluck('item_id')->toArray();
+
+        $set->slots()->whereIn('id', $filteredSlots->pluck('id')->toArray())->delete();
+
+        $character = $character->refresh();
+
+        DisenchantMany::dispatch($character, $itemIdsToDisenchant);
+
+        return $this->successResult([
+            'message' => 'Set items are queued for disenchanting. Check Server Messages
+            (Scroll down for desktop, click Serve Messages tab). If on mobile scroll down,
+            selected Server Messages from the Orange Chat Dropdown.',
+            'inventory' => $this->characterInventoryService->setCharacter($character)->getInventoryForApi(),
+        ]);
+    }
+
+    /**
+     * Destroy the given slots of the found Inventory Set, keeping artifacts.
+     *
+     * @param Character $character
+     * @param InventorySet $set
+     * @param array $setSlotIds
+     * @return array
+     */
+    private function destroySetSlots(Character $character, InventorySet $set, array $setSlotIds): array
+    {
+        $set->slots()
+            ->whereIn('id', $setSlotIds)
+            ->whereHas('item', function ($query) {
+                return $query->whereNotIn('type', ['alchemy', 'gem', 'quest', 'artifact']);
+            })
+            ->delete();
+
+        $character = $character->refresh();
+
+        event(new UpdateCharacterInventoryCountEvent($character));
+
+        return $this->successResult([
+            'message' => 'Destroyed all selected set items (with exception of artifacts. You must manually delete these powerful items).',
+            'inventory' => $this->characterInventoryService->setCharacter($character)->getInventoryForApi(),
         ]);
     }
 
