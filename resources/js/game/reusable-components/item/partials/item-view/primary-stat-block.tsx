@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { EquippableItemWithBase } from '../../../../api-definitions/items/equippable-item-definitions/base-equippable-item-definition';
+import PrimaryStatBlockProps from './types/primary-stat-block-props';
 import StatToolTip from '../../tool-tips/stat-tool-tip';
 import {
   formatSignedInt,
@@ -16,7 +16,7 @@ import Dl from 'ui/dl/dl';
 import Dt from 'ui/dl/dt';
 import Separator from 'ui/separator/separator';
 
-const PrimaryStatBlock = ({ item }: { item: EquippableItemWithBase }) => {
+const PrimaryStatBlock = ({ item }: PrimaryStatBlockProps) => {
   const primaryLabel = getPrimaryLabelForType(item.type);
 
   const primaryValue = getPrimaryValueForItem({

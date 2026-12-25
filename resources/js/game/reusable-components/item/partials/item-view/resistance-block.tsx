@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { EquippableItemWithBase } from '../../../../api-definitions/items/equippable-item-definitions/base-equippable-item-definition';
+import ResistanceBlockProps from './types/resistance-block-props';
 import StatToolTip from '../../tool-tips/stat-tool-tip';
 import {
   formatSignedPercent,
@@ -13,7 +13,7 @@ import Dl from 'ui/dl/dl';
 import Dt from 'ui/dl/dt';
 import Separator from 'ui/separator/separator';
 
-const ResistanceBlock = ({ item }: { item: EquippableItemWithBase }) => {
+const ResistanceBlock = ({ item }: ResistanceBlockProps) => {
   const ring = isRingType(item.type);
 
   if (!ring) {
