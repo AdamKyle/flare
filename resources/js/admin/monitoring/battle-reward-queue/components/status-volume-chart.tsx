@@ -225,6 +225,14 @@ function ChartDataTable({ points }: ChartPointsProps) {
   const totalPages = Math.max(1, Math.ceil(points.length / TABLE_PAGE));
   const slice = points.slice((page - 1) * TABLE_PAGE, page * TABLE_PAGE);
 
+  const handlePreviousPage = () => {
+    setPage((currentPage) => currentPage - 1);
+  };
+
+  const handleNextPage = () => {
+    setPage((currentPage) => currentPage + 1);
+  };
+
   return (
     <details className="mt-3 text-sm text-gray-700 dark:text-gray-200">
       <summary className="cursor-pointer font-medium">
@@ -278,7 +286,7 @@ function ChartDataTable({ points }: ChartPointsProps) {
               type="button"
               className="rounded border border-gray-300 px-2 py-1 disabled:opacity-40 dark:border-gray-600"
               disabled={page <= 1}
-              onClick={() => setPage((p) => p - 1)}
+              onClick={handlePreviousPage}
             >
               Previous
             </button>
@@ -286,7 +294,7 @@ function ChartDataTable({ points }: ChartPointsProps) {
               type="button"
               className="rounded border border-gray-300 px-2 py-1 disabled:opacity-40 dark:border-gray-600"
               disabled={page >= totalPages}
-              onClick={() => setPage((p) => p + 1)}
+              onClick={handleNextPage}
             >
               Next
             </button>

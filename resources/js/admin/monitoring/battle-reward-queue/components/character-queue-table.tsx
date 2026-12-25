@@ -9,6 +9,10 @@ export default function CharacterQueueTable({
   onSelect,
   onPageChange,
 }: CharacterQueueTableProps) {
+  const handleSelectRow = (row: Parameters<typeof onSelect>[0]) => () => {
+    onSelect(row);
+  };
+
   return (
     <RewardQueueCard
       title="Character queues"
@@ -49,7 +53,7 @@ export default function CharacterQueueTable({
                   <button
                     type="button"
                     className="bg-danube-700 hover:bg-danube-800 dark:bg-danube-700 dark:hover:bg-danube-800 rounded px-3 py-2 text-white"
-                    onClick={() => onSelect(row)}
+                    onClick={handleSelectRow(row)}
                   >
                     View requests
                   </button>

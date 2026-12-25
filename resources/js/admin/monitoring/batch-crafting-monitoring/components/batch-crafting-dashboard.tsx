@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ChangeEvent } from 'react';
 
 import MonitorCard from './monitor-card';
 import MonitoringStatusChart from '../../components/monitoring-status-chart';
@@ -41,6 +41,46 @@ export default function BatchCraftingDashboard() {
 
     applyTableFilter(filter);
     scrollToElement(runsTableElementId);
+  };
+
+  const handleDaysChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    setDays(event.target.value);
+  };
+
+  const handleCharacterNameChange = (event: ChangeEvent<HTMLInputElement>) => {
+    updateFilters({ ...filters, character_name: event.target.value });
+  };
+
+  const handleDateFromChange = (event: ChangeEvent<HTMLInputElement>) => {
+    updateFilters({ ...filters, date_from: event.target.value });
+  };
+
+  const handleDateToChange = (event: ChangeEvent<HTMLInputElement>) => {
+    updateFilters({ ...filters, date_to: event.target.value });
+  };
+
+  const handleBatchTypeChange = (event: ChangeEvent<HTMLInputElement>) => {
+    updateFilters({ ...filters, batch_type: event.target.value });
+  };
+
+  const handlePreviousRunsPage = () => {
+    setPage(runs.current_page - 1);
+  };
+
+  const handleNextRunsPage = () => {
+    setPage(runs.current_page + 1);
+  };
+
+  const handleLogSeverityChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    updateLogSeverity(event.target.value);
+  };
+
+  const handlePreviousLogsPage = () => {
+    setLogPage(logs.current_page - 1);
+  };
+
+  const handleNextLogsPage = () => {
+    setLogPage(logs.current_page + 1);
   };
 
   const levelColor = (level: string): string => {
@@ -324,7 +364,7 @@ export default function BatchCraftingDashboard() {
           <select
             className="ml-2 rounded border border-gray-300 bg-white p-2 text-base dark:border-gray-600 dark:bg-gray-800"
             value={days}
-            onChange={(e) => setDays(e.target.value)}
+            onChange={handleDaysChange}
           >
             {DAY_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -355,12 +395,7 @@ export default function BatchCraftingDashboard() {
                 className="mt-1 w-full rounded border border-gray-300 bg-white p-2 text-base dark:border-gray-600 dark:bg-gray-800"
                 type="text"
                 value={filters.character_name}
-                onChange={(e) => {
-                  updateFilters({
-                    ...filters,
-                    character_name: e.target.value,
-                  });
-                }}
+                onChange={handleCharacterNameChange}
               />
             </label>
             <label className="text-sm font-medium">
@@ -369,12 +404,7 @@ export default function BatchCraftingDashboard() {
                 className="mt-1 w-full rounded border border-gray-300 bg-white p-2 text-base dark:border-gray-600 dark:bg-gray-800"
                 type="date"
                 value={filters.date_from}
-                onChange={(e) => {
-                  updateFilters({
-                    ...filters,
-                    date_from: e.target.value,
-                  });
-                }}
+                onChange={handleDateFromChange}
               />
             </label>
             <label className="text-sm font-medium">
@@ -383,12 +413,7 @@ export default function BatchCraftingDashboard() {
                 className="mt-1 w-full rounded border border-gray-300 bg-white p-2 text-base dark:border-gray-600 dark:bg-gray-800"
                 type="date"
                 value={filters.date_to}
-                onChange={(e) => {
-                  updateFilters({
-                    ...filters,
-                    date_to: e.target.value,
-                  });
-                }}
+                onChange={handleDateToChange}
               />
             </label>
             <label className="text-sm font-medium">
@@ -397,12 +422,7 @@ export default function BatchCraftingDashboard() {
                 className="mt-1 w-full rounded border border-gray-300 bg-white p-2 text-base dark:border-gray-600 dark:bg-gray-800"
                 type="text"
                 value={filters.batch_type}
-                onChange={(e) => {
-                  updateFilters({
-                    ...filters,
-                    batch_type: e.target.value,
-                  });
-                }}
+                onChange={handleBatchTypeChange}
               />
             </label>
           </div>
@@ -446,7 +466,7 @@ export default function BatchCraftingDashboard() {
                 type="button"
                 className="rounded border border-gray-300 px-3 py-2 text-sm disabled:opacity-50 dark:border-gray-600"
                 disabled={runs.current_page <= 1}
-                onClick={() => setPage(runs.current_page - 1)}
+                onClick={handlePreviousRunsPage}
               >
                 Previous
               </button>
@@ -454,7 +474,7 @@ export default function BatchCraftingDashboard() {
                 type="button"
                 className="rounded border border-gray-300 px-3 py-2 text-sm disabled:opacity-50 dark:border-gray-600"
                 disabled={runs.current_page >= runs.last_page}
-                onClick={() => setPage(runs.current_page + 1)}
+                onClick={handleNextRunsPage}
               >
                 Next
               </button>
@@ -472,9 +492,7 @@ export default function BatchCraftingDashboard() {
             <select
               className="ml-2 rounded border border-gray-300 bg-white p-2 text-base dark:border-gray-600 dark:bg-gray-800"
               value={logSeverity}
-              onChange={(e) => {
-                updateLogSeverity(e.target.value);
-              }}
+              onChange={handleLogSeverityChange}
             >
               <option value="">All</option>
               <option value="error">Error</option>
@@ -494,7 +512,7 @@ export default function BatchCraftingDashboard() {
               type="button"
               className="rounded border border-gray-300 px-3 py-2 text-sm disabled:opacity-50 dark:border-gray-600"
               disabled={logs.current_page <= 1}
-              onClick={() => setLogPage(logs.current_page - 1)}
+              onClick={handlePreviousLogsPage}
             >
               Previous
             </button>
@@ -502,7 +520,7 @@ export default function BatchCraftingDashboard() {
               type="button"
               className="rounded border border-gray-300 px-3 py-2 text-sm disabled:opacity-50 dark:border-gray-600"
               disabled={logs.current_page >= logs.last_page}
-              onClick={() => setLogPage(logs.current_page + 1)}
+              onClick={handleNextLogsPage}
             >
               Next
             </button>

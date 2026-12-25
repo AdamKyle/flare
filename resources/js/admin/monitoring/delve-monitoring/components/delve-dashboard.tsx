@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { ChangeEvent, useState } from 'react';
 
 import AdminPaginationControls from '../../../shared/components/admin-pagination-controls';
 import MonitoringStatusChart from '../../components/monitoring-status-chart';
@@ -37,6 +37,18 @@ function RunLogDetails({ logs }: RunLogDetailsProps) {
   const totalPages = Math.max(1, Math.ceil(logs.length / 10));
   const rows = logs.slice((page - 1) * 10, page * 10);
 
+  const handleToggleLogs = () => {
+    setOpen(!open);
+  };
+
+  const handlePreviousPage = () => {
+    setPage((currentPage) => currentPage - 1);
+  };
+
+  const handleNextPage = () => {
+    setPage((currentPage) => currentPage + 1);
+  };
+
   if (logs.length === 0) {
     return (
       <span className="text-xs text-gray-700 dark:text-gray-400">No logs</span>
@@ -48,7 +60,7 @@ function RunLogDetails({ logs }: RunLogDetailsProps) {
       <button
         type="button"
         className="text-danube-700 dark:text-danube-300 text-xs underline"
-        onClick={() => setOpen(!open)}
+        onClick={handleToggleLogs}
         aria-expanded={open}
       >
         {open ? 'Hide logs' : `Show ${logs.length} log(s)`}
@@ -87,7 +99,7 @@ function RunLogDetails({ logs }: RunLogDetailsProps) {
                   type="button"
                   className="rounded border border-gray-300 px-2 py-1 disabled:opacity-40 dark:border-gray-600"
                   disabled={page <= 1}
-                  onClick={() => setPage((currentPage) => currentPage - 1)}
+                  onClick={handlePreviousPage}
                 >
                   Previous
                 </button>
@@ -95,7 +107,7 @@ function RunLogDetails({ logs }: RunLogDetailsProps) {
                   type="button"
                   className="rounded border border-gray-300 px-2 py-1 disabled:opacity-40 dark:border-gray-600"
                   disabled={page >= totalPages}
-                  onClick={() => setPage((currentPage) => currentPage + 1)}
+                  onClick={handleNextPage}
                 >
                   Next
                 </button>
@@ -135,6 +147,27 @@ export default function DelveDashboard() {
     scrollToElement(runsTableElementId);
   };
 
+  const handleSummaryFilter =
+    (nextFilters: Parameters<typeof applyTableFilterData>[0]) => () => {
+      applyTableFilter(nextFilters);
+    };
+
+  const handleDaysChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    setDays(event.target.value);
+  };
+
+  const handleCharacterNameChange = (event: ChangeEvent<HTMLInputElement>) => {
+    updateFilters({ ...filters, character_name: event.target.value });
+  };
+
+  const handleDateFromChange = (event: ChangeEvent<HTMLInputElement>) => {
+    updateFilters({ ...filters, date_from: event.target.value });
+  };
+
+  const handleDateToChange = (event: ChangeEvent<HTMLInputElement>) => {
+    updateFilters({ ...filters, date_to: event.target.value });
+  };
+
   return (
     <div className="space-y-5 pb-16 text-gray-900 dark:text-gray-100">
       {loading && (
@@ -161,28 +194,36 @@ export default function DelveDashboard() {
           </div>
         </MonitorCard>
         {[
-          { label: 'Active', value: summary.active },
-          { label: 'Completed', value: summary.completed },
-          { label: 'Survived', value: summary.total_survived },
-          { label: 'Died', value: summary.total_died },
-          { label: 'Timeout', value: summary.total_timeout },
-        ].map(({ label, value }) => (
+          {
+            label: 'Active',
+            value: summary.active,
+            filter: { status: 'active' },
+          },
+          {
+            label: 'Completed',
+            value: summary.completed,
+            filter: { status: 'completed' },
+          },
+          {
+            label: 'Survived',
+            value: summary.total_survived,
+            filter: { outcome: 'survived' },
+          },
+          {
+            label: 'Died',
+            value: summary.total_died,
+            filter: { outcome: 'died' },
+          },
+          {
+            label: 'Timeout',
+            value: summary.total_timeout,
+            filter: { outcome: 'timeout' },
+          },
+        ].map(({ label, value, filter }) => (
           <MonitorCard
             key={label}
             ariaLabel={`Filter runs by ${label}`}
-            onClick={() => {
-              if (label === 'Active') {
-                applyTableFilter({ status: 'active' });
-              } else if (label === 'Completed') {
-                applyTableFilter({ status: 'completed' });
-              } else if (label === 'Survived') {
-                applyTableFilter({ outcome: 'survived' });
-              } else if (label === 'Died') {
-                applyTableFilter({ outcome: 'died' });
-              } else if (label === 'Timeout') {
-                applyTableFilter({ outcome: 'timeout' });
-              }
-            }}
+            onClick={handleSummaryFilter(filter)}
           >
             <div className="text-sm text-gray-600 dark:text-gray-300">
               {label}
@@ -200,7 +241,7 @@ export default function DelveDashboard() {
           <select
             className="ml-2 rounded border border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
             value={days}
-            onChange={(e) => setDays(e.target.value)}
+            onChange={handleDaysChange}
             aria-label="Select period"
           >
             {DAY_OPTIONS.map((opt) => (
@@ -342,12 +383,7 @@ export default function DelveDashboard() {
                 className="mt-1 w-full rounded border border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
                 type="text"
                 value={filters.character_name}
-                onChange={(e) => {
-                  updateFilters({
-                    ...filters,
-                    character_name: e.target.value,
-                  });
-                }}
+                onChange={handleCharacterNameChange}
               />
             </label>
             <label className="text-sm font-medium">
@@ -356,12 +392,7 @@ export default function DelveDashboard() {
                 className="mt-1 w-full rounded border border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
                 type="date"
                 value={filters.date_from}
-                onChange={(e) => {
-                  updateFilters({
-                    ...filters,
-                    date_from: e.target.value,
-                  });
-                }}
+                onChange={handleDateFromChange}
               />
             </label>
             <label className="text-sm font-medium">
@@ -370,12 +401,7 @@ export default function DelveDashboard() {
                 className="mt-1 w-full rounded border border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
                 type="date"
                 value={filters.date_to}
-                onChange={(e) => {
-                  updateFilters({
-                    ...filters,
-                    date_to: e.target.value,
-                  });
-                }}
+                onChange={handleDateToChange}
               />
             </label>
           </div>

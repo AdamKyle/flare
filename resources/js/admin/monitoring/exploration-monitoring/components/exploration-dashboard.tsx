@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ChangeEvent } from 'react';
 
 import ActiveExplorersTable from './active-explorers-table';
 import ExplorationLogsTable from './exploration-logs-table';
@@ -34,6 +34,10 @@ export default function ExplorationDashboard() {
   ) => {
     applyTableFilterData(nextFilters);
     scrollToElement(LOGS_TABLE_ELEMENT_ID);
+  };
+
+  const handleDaysChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    setDays(event.target.value);
   };
 
   return (
@@ -103,7 +107,7 @@ export default function ExplorationDashboard() {
           <select
             className="ml-2 rounded border border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
             value={days}
-            onChange={(e) => setDays(e.target.value)}
+            onChange={handleDaysChange}
             aria-label="Select period"
           >
             {DAY_OPTIONS.map((opt) => (

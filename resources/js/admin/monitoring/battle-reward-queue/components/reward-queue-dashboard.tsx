@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { ChangeEvent, useRef } from 'react';
 
 import CharacterQueueTable from './character-queue-table';
 import RequestHistory from './request-history';
@@ -38,6 +38,22 @@ export default function RewardQueueDashboard() {
 
   const requestHistoryRef = useRef<HTMLDivElement>(null);
 
+  const handleHideStaleView = () => {
+    setShowStaleView(false);
+  };
+
+  const handleShowStaleView = () => {
+    setShowStaleView(true);
+  };
+
+  const handleRepairQueues = () => {
+    void repairQueues();
+  };
+
+  const handleRangeChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    setRange(event.target.value);
+  };
+
   return (
     <div className="space-y-5 pb-16 text-gray-900 dark:text-gray-100">
       {loading && (
@@ -67,8 +83,8 @@ export default function RewardQueueDashboard() {
         <StaleQueueView
           staleQueues={staleQueues}
           repairing={repairing}
-          onBack={() => setShowStaleView(false)}
-          onRepair={() => void repairQueues()}
+          onBack={handleHideStaleView}
+          onRepair={handleRepairQueues}
         />
       ) : (
         <>
@@ -76,14 +92,11 @@ export default function RewardQueueDashboard() {
             <StaleQueueAlert
               count={staleQueues.length}
               repairing={repairing}
-              onView={() => setShowStaleView(true)}
-              onRepair={() => void repairQueues()}
+              onView={handleShowStaleView}
+              onRepair={handleRepairQueues}
             />
           )}
-          <SummaryCards
-            summary={summary}
-            onFilter={(status) => filterByStatus(status)}
-          />
+          <SummaryCards summary={summary} onFilter={filterByStatus} />
           <div className="grid gap-4 xl:grid-cols-3">
             <StatusVolumeChart
               title="Last hour"
@@ -131,7 +144,7 @@ export default function RewardQueueDashboard() {
               <select
                 className="ml-2 rounded border border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
                 value={range}
-                onChange={(event) => setRange(event.target.value)}
+                onChange={handleRangeChange}
               >
                 {[1, 7, 14, 30, 60, 120, 365].map((days) => (
                   <option value={days} key={days}>

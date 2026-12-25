@@ -69,6 +69,15 @@ export default function MonitoringStatusChart<
   series,
 }: MonitoringStatusChartProps<ChartPoint>) {
   const [page, setPage] = useState(1);
+
+  const handlePreviousPage = () => {
+    setPage((currentPage) => currentPage - 1);
+  };
+
+  const handleNextPage = () => {
+    setPage((currentPage) => currentPage + 1);
+  };
+
   const periods = points.map((point) => point.period);
   const maxValue = points.reduce((maximum, point) => {
     return Math.max(
@@ -217,7 +226,7 @@ export default function MonitoringStatusChart<
                   type="button"
                   className="rounded border border-gray-300 px-2 py-1 disabled:opacity-40 dark:border-gray-600"
                   disabled={page <= 1}
-                  onClick={() => setPage((current) => current - 1)}
+                  onClick={handlePreviousPage}
                 >
                   Previous
                 </button>
@@ -225,7 +234,7 @@ export default function MonitoringStatusChart<
                   type="button"
                   className="rounded border border-gray-300 px-2 py-1 disabled:opacity-40 dark:border-gray-600"
                   disabled={page >= totalPages}
-                  onClick={() => setPage((current) => current + 1)}
+                  onClick={handleNextPage}
                 >
                   Next
                 </button>

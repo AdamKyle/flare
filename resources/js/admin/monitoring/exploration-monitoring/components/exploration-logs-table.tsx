@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ChangeEvent } from 'react';
 
 import MonitoringCard from './monitoring-card';
 import AdminPaginationControls from '../../../shared/components/admin-pagination-controls';
@@ -10,6 +10,26 @@ export default function ExplorationLogsTable({
   onFiltersChange,
   onPageChange,
 }: ExplorationLogsTableProps) {
+  const handleCharacterNameChange = (event: ChangeEvent<HTMLInputElement>) => {
+    onFiltersChange({ ...filters, character_name: event.target.value });
+  };
+
+  const handleStoppedReasonChange = (event: ChangeEvent<HTMLInputElement>) => {
+    onFiltersChange({
+      ...filters,
+      stopped_reason: event.target.value,
+      stopped_by_player: false,
+    });
+  };
+
+  const handleDateFromChange = (event: ChangeEvent<HTMLInputElement>) => {
+    onFiltersChange({ ...filters, date_from: event.target.value });
+  };
+
+  const handleDateToChange = (event: ChangeEvent<HTMLInputElement>) => {
+    onFiltersChange({ ...filters, date_to: event.target.value });
+  };
+
   return (
     <MonitoringCard
       title="Recent Exploration Runs"
@@ -23,12 +43,7 @@ export default function ExplorationLogsTable({
             className="mt-1 w-full rounded border border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
             type="text"
             value={filters.character_name}
-            onChange={(e) =>
-              onFiltersChange({
-                ...filters,
-                character_name: e.target.value,
-              })
-            }
+            onChange={handleCharacterNameChange}
           />
         </label>
         <label className="text-sm font-medium">
@@ -37,13 +52,7 @@ export default function ExplorationLogsTable({
             className="mt-1 w-full rounded border border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
             type="text"
             value={filters.stopped_reason}
-            onChange={(e) =>
-              onFiltersChange({
-                ...filters,
-                stopped_reason: e.target.value,
-                stopped_by_player: false,
-              })
-            }
+            onChange={handleStoppedReasonChange}
           />
         </label>
         <label className="text-sm font-medium">
@@ -52,12 +61,7 @@ export default function ExplorationLogsTable({
             className="mt-1 w-full rounded border border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
             type="date"
             value={filters.date_from}
-            onChange={(e) =>
-              onFiltersChange({
-                ...filters,
-                date_from: e.target.value,
-              })
-            }
+            onChange={handleDateFromChange}
           />
         </label>
         <label className="text-sm font-medium">
@@ -66,12 +70,7 @@ export default function ExplorationLogsTable({
             className="mt-1 w-full rounded border border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
             type="date"
             value={filters.date_to}
-            onChange={(e) =>
-              onFiltersChange({
-                ...filters,
-                date_to: e.target.value,
-              })
-            }
+            onChange={handleDateToChange}
           />
         </label>
       </div>
