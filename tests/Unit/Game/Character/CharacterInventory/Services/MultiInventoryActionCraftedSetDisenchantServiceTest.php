@@ -4,10 +4,8 @@ namespace Tests\Unit\Game\Character\CharacterInventory\Services;
 
 use App\Flare\Models\Character;
 use App\Flare\Models\InventorySet;
-use App\Game\Character\CharacterInventory\Jobs\DisenchantMany;
 use App\Game\Character\CharacterInventory\Services\MultiInventoryActionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Bus;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateInventorySets;
@@ -38,13 +36,12 @@ class MultiInventoryActionCraftedSetDisenchantServiceTest extends TestCase
         $this->multiInventoryActionService = null;
     }
 
-    public function test_disenchant_all_crafted_items_set_slots_queues_every_enchanted_eligible_item_and_dispatches_disenchant_many(): void
+    public function test_disenchant_all_crafted_items_set_slots_disenchants_every_enchanted_eligible_item_for_gold_dust(): void
     {
-        Bus::fake();
-
         $prefix = $this->createItemAffix(['name' => 'Disenchant All Prefix', 'type' => 'prefix']);
         $enchantedWeapon = $this->createItem(['type' => 'weapon', 'item_prefix_id' => $prefix->id]);
-        $character = $this->character;
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $goldDustBefore = $character->gold_dust;
         $set = $this->createInventorySet([
             'character_id' => $character->id,
             'name' => InventorySet::BATCH_CRAFTING_SET_NAME,
@@ -59,7 +56,7 @@ class MultiInventoryActionCraftedSetDisenchantServiceTest extends TestCase
 
         $this->assertSame(200, $result['status']);
         $this->assertFalse($set->slots()->where('id', $enchantedSlot->id)->exists());
-        Bus::assertDispatched(DisenchantMany::class);
+        $this->assertGreaterThan($goldDustBefore, $character->refresh()->gold_dust);
     }
 
     public function test_disenchant_all_crafted_items_set_slots_keeps_unenchanted_items(): void

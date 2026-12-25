@@ -5,11 +5,9 @@ namespace Tests\Unit\Game\Character\CharacterInventory\Services;
 use App\Flare\Models\Character;
 use App\Flare\Models\InventorySet;
 use App\Flare\Models\MarketBoard;
-use App\Game\Character\CharacterInventory\Jobs\DisenchantMany;
 use App\Game\Character\CharacterInventory\Services\MultiInventoryActionService;
 use App\Game\Core\Events\UpdateBaseCharacterInformation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
@@ -104,14 +102,13 @@ class MultiInventoryActionSetServiceTest extends TestCase
         });
     }
 
-    public function test_bulk_set_slot_disenchanting_deletes_selected_set_slots_and_dispatches_disenchant_many(): void
+    public function test_bulk_set_slot_disenchanting_deletes_selected_set_slots_and_awards_gold_dust(): void
     {
-        Bus::fake();
-
         $prefix = $this->createItemAffix(['name' => 'Bulk Disenchant Prefix', 'type' => 'prefix']);
         $item = $this->createItem(['cost' => 100, 'item_prefix_id' => $prefix->id]);
-        $character = $this->character;
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $character->update(['inventory_max' => 0]);
+        $goldDustBefore = $character->gold_dust;
         $set = $this->createInventorySet([
             'character_id' => $character->id,
             'name' => InventorySet::BATCH_CRAFTING_SET_NAME,
@@ -126,7 +123,7 @@ class MultiInventoryActionSetServiceTest extends TestCase
 
         $this->assertSame(0, $set->refresh()->slots()->count());
         $this->assertSame(0, $character->refresh()->inventory->slots()->count());
-        Bus::assertDispatched(DisenchantMany::class);
+        $this->assertGreaterThan($goldDustBefore, $character->gold_dust);
     }
 
     public function test_bulk_set_slot_disenchanting_rejects_a_set_not_owned_by_the_character(): void
