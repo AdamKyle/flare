@@ -247,16 +247,8 @@ class InventorySetService
             return $this->errorResult('Your inventory does not have enough room to empty this set.');
         }
 
-        $itemsRemoved = 0;
-
         foreach ($inventorySet->slots as $slot) {
-            if ($this->putItemFromInventorySetBackIntoCharacterInventory($character, $inventorySet, $slot->item)) {
-                $itemsRemoved += 1;
-
-                continue;
-            }
-
-            break;
+            $this->putItemFromInventorySetBackIntoCharacterInventory($character, $inventorySet, $slot->item);
         }
 
         $setName = $this->resolveSetName($character, $inventorySet);
@@ -268,7 +260,7 @@ class InventorySetService
         event(new UpdateCharacterInventoryCountEvent($character));
 
         return $this->successResult([
-            'message' => 'Removed '.$itemsRemoved.' of '.$originalInventorySetCount.' items from '.$setName.'. If all items were not moved over, it is because your inventory became full.',
+            'message' => 'Removed '.$originalInventorySetCount.' of '.$originalInventorySetCount.' items from '.$setName.'. If all items were not moved over, it is because your inventory became full.',
         ]);
     }
 
