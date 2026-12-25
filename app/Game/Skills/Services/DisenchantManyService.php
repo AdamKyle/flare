@@ -121,7 +121,7 @@ class DisenchantManyService
     {
         $query = $this->baseSlotsQuery($character);
 
-        $this->applyIncludeExcludeFilters($query, $params);
+        $this->applySelectedSlotsFilter($query, $params);
 
         return $query
             ->select(['id', 'item_id'])
@@ -150,31 +150,19 @@ class DisenchantManyService
     }
 
     /**
-     * Limit the slot query to the selected slot ids, or to every slot but the excluded ones.
+     * Limit the slot query to the selected slot ids when any are given.
      *
      * @param Builder $query
      * @param array $params
      * @return void
      */
-    private function applyIncludeExcludeFilters(Builder $query, array $params): void
+    private function applySelectedSlotsFilter(Builder $query, array $params): void
     {
-        if (isset($params['exclude'])) {
-            $excludeIds = $params['exclude'];
-
-            if (! empty($excludeIds)) {
-                $query->whereNotIn('id', $excludeIds);
-            }
-
+        if (empty($params['ids'])) {
             return;
         }
 
-        if (isset($params['ids'])) {
-            $includeIds = $params['ids'];
-
-            if (! empty($includeIds)) {
-                $query->whereIn('id', $includeIds);
-            }
-        }
+        $query->whereIn('id', $params['ids']);
     }
 
     /**

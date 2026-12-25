@@ -20,11 +20,9 @@ class InventoryMultiRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'mode' => 'required|in:include,all_except',
+            'mode' => 'required|in:include',
             'ids' => 'nullable|array',
             'ids.*' => 'integer',
-            'exclude' => 'nullable|array',
-            'exclude.*' => 'integer',
         ];
     }
 
@@ -32,11 +30,9 @@ class InventoryMultiRequest extends FormRequest
     {
         return [
             'mode.required' => 'The selection mode is required.',
-            'mode.in' => 'The selection mode must be either include or all_except.',
+            'mode.in' => 'The selection mode must be include.',
             'ids.array' => 'The ids field must be an array of integers.',
             'ids.*.integer' => 'Each value in ids must be an integer.',
-            'exclude.array' => 'The exclude field must be an array of integers.',
-            'exclude.*.integer' => 'Each value in exclude must be an integer.',
         ];
     }
 }

@@ -419,10 +419,6 @@ class MultiInventoryActionService
             })
             ->where('equipped', false);
 
-        if (isset($params['exclude'])) {
-            return $slotsQuery->whereNotIn('id', array_map(static fn ($id): int => (int) $id, (array) $params['exclude']));
-        }
-
         if (isset($params['ids'])) {
             return $slotsQuery->whereIn('id', array_map(static fn ($id): int => (int) $id, (array) $params['ids']));
         }

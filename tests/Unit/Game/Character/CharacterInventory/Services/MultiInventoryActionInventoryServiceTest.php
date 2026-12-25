@@ -80,24 +80,6 @@ class MultiInventoryActionInventoryServiceTest extends TestCase
         });
     }
 
-    public function test_bulk_inventory_selling_with_exclude_keeps_the_excluded_slot(): void
-    {
-        $keepItem = $this->createItem(['cost' => 100]);
-        $sellItem = $this->createItem(['cost' => 200]);
-        $character = (new CharacterFactory)
-            ->createBaseCharacter()
-            ->inventoryManagement()
-            ->giveItem($keepItem)
-            ->giveItem($sellItem)
-            ->getCharacter();
-        $keepSlotId = $character->inventory->slots->firstWhere('item_id', $keepItem->id)->id;
-
-        $this->multiInventoryActionService->sellManyItems($character, ['exclude' => [$keepSlotId]]);
-
-        $this->assertSame(1, $character->refresh()->inventory->slots()->count());
-        $this->assertSame($keepSlotId, $character->inventory->slots->first()->id);
-    }
-
     public function test_destroy_many_items_removes_only_the_selected_slots(): void
     {
         $keepItem = $this->createItem();
@@ -112,25 +94,6 @@ class MultiInventoryActionInventoryServiceTest extends TestCase
         $keepSlotId = $character->inventory->slots()->where('item_id', $keepItem->id)->first()->id;
 
         $this->multiInventoryActionService->destroyManyItems($character, ['ids' => [$destroySlotId]]);
-
-        $this->assertSame(0, $character->inventory->slots()->where('id', $destroySlotId)->count());
-        $this->assertSame(1, $character->inventory->slots()->where('id', $keepSlotId)->count());
-    }
-
-    public function test_destroy_many_items_with_exclude_keeps_only_the_excluded_slots(): void
-    {
-        $keepItem = $this->createItem();
-        $destroyItem = $this->createItem();
-        $character = (new CharacterFactory)
-            ->createBaseCharacter()
-            ->inventoryManagement()
-            ->giveItem($keepItem)
-            ->giveItem($destroyItem)
-            ->getCharacter();
-        $destroySlotId = $character->inventory->slots()->where('item_id', $destroyItem->id)->first()->id;
-        $keepSlotId = $character->inventory->slots()->where('item_id', $keepItem->id)->first()->id;
-
-        $this->multiInventoryActionService->destroyManyItems($character, ['exclude' => [$keepSlotId]]);
 
         $this->assertSame(0, $character->inventory->slots()->where('id', $destroySlotId)->count());
         $this->assertSame(1, $character->inventory->slots()->where('id', $keepSlotId)->count());

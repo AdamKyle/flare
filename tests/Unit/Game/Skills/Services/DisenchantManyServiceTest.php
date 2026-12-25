@@ -139,34 +139,6 @@ class DisenchantManyServiceTest extends TestCase
         $this->assertSame(0, $character->inventory->slots()->where('id', $slotId)->count());
     }
 
-    public function test_disenchant_many_excludes_specified_slots(): void
-    {
-        $prefix = $this->createItemAffix();
-        $keepItem = $this->createItem(['item_prefix_id' => $prefix->id]);
-        $destroyItem = $this->createItem(['item_prefix_id' => $prefix->id]);
-        $baseSkill = $this->createGameSkill(['type' => SkillTypeValue::DISENCHANTING, 'skill_bonus_per_level' => 2.0, 'max_level' => 10]);
-        $character = $this->character
-            ->inventoryManagement()
-            ->giveItem($keepItem)
-            ->giveItem($destroyItem)
-            ->getCharacterFactory()
-            ->assignSkill($baseSkill, 5)
-            ->getCharacter();
-        $keepSlotId = $character->inventory->slots()->where('item_id', $keepItem->id)->first()->id;
-        $destroySlotId = $character->inventory->slots()->where('item_id', $destroyItem->id)->first()->id;
-
-        $result = resolve(DisenchantManyService::class)->disenchantMany(
-            new Manager(),
-            new CharacterInventoryCountTransformer(),
-            $character,
-            ['exclude' => [$keepSlotId]]
-        );
-
-        $this->assertCount(1, $result['disenchanted_item']);
-        $this->assertSame(1, $character->inventory->slots()->where('id', $keepSlotId)->count());
-        $this->assertSame(0, $character->inventory->slots()->where('id', $destroySlotId)->count());
-    }
-
     public function test_disenchant_many_awards_zero_gold_dust_once_the_cap_is_reached(): void
     {
         $prefix = $this->createItemAffix();
