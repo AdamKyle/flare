@@ -44,8 +44,8 @@ const resolveSelectedEquippableItemsOption = (
     return SelectedEquippableItemsOptions.SELL;
   }
 
-  if (value === SelectedEquippableItemsOptions.DESSTROY) {
-    return SelectedEquippableItemsOptions.DESSTROY;
+  if (value === SelectedEquippableItemsOptions.DESTROY) {
+    return SelectedEquippableItemsOptions.DESTROY;
   }
 
   if (value === SelectedEquippableItemsOptions.DISENCHANT) {
@@ -194,7 +194,7 @@ const BackpackItems = ({
         () => CharacterInventoryApiUrls.CHARACTER_SELL_SELECTED
       )
       .with(
-        SelectedEquippableItemsOptions.DESSTROY,
+        SelectedEquippableItemsOptions.DESTROY,
         () => CharacterInventoryApiUrls.CHARACTER_DESTROY_SELECTED
       )
       .with(
@@ -364,7 +364,7 @@ const BackpackItems = ({
       },
       {
         label: 'Destroy Selected',
-        value: SelectedEquippableItemsOptions.DESSTROY,
+        value: SelectedEquippableItemsOptions.DESTROY,
       },
       {
         label: 'Disenchant Selected',

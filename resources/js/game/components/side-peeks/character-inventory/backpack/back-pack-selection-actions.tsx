@@ -78,8 +78,8 @@ const BackPackSelectionActions = ({
         </h4>
         <p className="text-rose-800 dark:text-rose-700">
           All items you have selected will be sold. If an items value would go
-          above two billion gold, it will be capped at two billion gold. Thee is
-          a 5% tax applied to the sale of all selected items. You cannot undo
+          above two billion gold, it will be capped at two billion gold. There
+          is a 5% tax applied to the sale of all selected items. You cannot undo
           this action.
         </p>
       </>
@@ -87,7 +87,7 @@ const BackPackSelectionActions = ({
   };
 
   const renderDestroyAll = () => {
-    if (action_type !== SelectedEquippableItemsOptions.DESSTROY) {
+    if (action_type !== SelectedEquippableItemsOptions.DESTROY) {
       return null;
     }
 

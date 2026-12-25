@@ -159,7 +159,7 @@ const EquippedSlots = ({
             InventoryPositionDefinition.RIGHT_HAND
           )}
           positionName={'Weapon (Right Hand)'}
-          position={Position.RING_HAND}
+          position={Position.RIGHT_HAND}
           empty_slot_item_types={weaponTypes}
           equip_position={InventoryPositionDefinition.RIGHT_HAND}
           on_open_item_details={on_open_item_details}

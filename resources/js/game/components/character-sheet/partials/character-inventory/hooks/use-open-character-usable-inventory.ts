@@ -1,5 +1,5 @@
 import UseOpenCharacterUsableInventoryDefinition from './definition/use-open-character-usable-inventory-definition';
-import UseOpenCharacterUsableInventoryProps from './types/use-open-character-uable-inventory-props';
+import UseOpenCharacterUsableInventoryProps from './types/use-open-character-usable-inventory-props';
 import BaseUsableItemDefinition from '../../../../../api-definitions/items/usable-item-definitions/base-usable-item-definition';
 import { SidePeekComponentRegistrationEnum } from '../../../../side-peeks/base/component-registration/side-peek-component-registration-enum';
 import { SidePeek } from '../../../../side-peeks/base/event-types/side-peek';

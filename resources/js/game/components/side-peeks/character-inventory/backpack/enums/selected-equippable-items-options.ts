@@ -1,5 +1,5 @@
 export enum SelectedEquippableItemsOptions {
-  DESSTROY,
+  DESTROY,
   SELL,
   DISENCHANT,
   EQUIP,
