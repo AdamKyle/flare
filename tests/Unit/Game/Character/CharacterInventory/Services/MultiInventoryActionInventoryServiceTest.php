@@ -152,9 +152,26 @@ class MultiInventoryActionInventoryServiceTest extends TestCase
         $result = $this->multiInventoryActionService->moveManyItemsToSelectedSet($character, $set->id, $slotIds);
 
         $this->assertSame(200, $result['status']);
-        $this->assertSame('Moved all selected items to: Set 0.', $result['message']);
+        $this->assertSame('Moved all selected items to: Set 1.', $result['message']);
         $this->assertSame(2, $set->refresh()->slots()->count());
         $this->assertSame(0, $character->inventory->slots()->count());
+    }
+
+    public function test_move_many_items_to_the_second_unnamed_set_reports_set_two(): void
+    {
+        $character = (new CharacterFactory)
+            ->createBaseCharacter()
+            ->inventoryManagement()
+            ->giveItem($this->createItem())
+            ->getCharacter();
+        $this->createInventorySet(['character_id' => $character->id]);
+        $secondSet = $this->createInventorySet(['character_id' => $character->id]);
+        $slotIds = $character->inventory->slots->pluck('id')->all();
+
+        $result = $this->multiInventoryActionService->moveManyItemsToSelectedSet($character, $secondSet->id, $slotIds);
+
+        $this->assertSame('Moved all selected items to: Set 2.', $result['message']);
+        $this->assertSame(1, $secondSet->refresh()->slots()->count());
     }
 
     public function test_move_many_items_to_selected_set_stops_and_returns_error_when_a_move_fails(): void
