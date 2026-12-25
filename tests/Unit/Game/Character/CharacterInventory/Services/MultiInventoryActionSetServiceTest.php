@@ -26,7 +26,7 @@ class MultiInventoryActionSetServiceTest extends TestCase
     {
         parent::setUp();
 
-        $this->character = (new CharacterFactory)->createBaseCharacter()->getCharacter();
+        $this->character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $this->multiInventoryActionService = resolve(MultiInventoryActionService::class);
     }
 
@@ -105,7 +105,7 @@ class MultiInventoryActionSetServiceTest extends TestCase
     {
         $prefix = $this->createItemAffix(['name' => 'Bulk Disenchant Prefix', 'type' => 'prefix']);
         $item = $this->createItem(['cost' => 100, 'item_prefix_id' => $prefix->id]);
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $character = $this->character;
         $character->update(['inventory_max' => 0]);
         $goldDustBefore = $character->gold_dust;
         $set = $this->createInventorySet([

@@ -24,7 +24,7 @@ class MultiInventoryActionCraftedSetDisenchantServiceTest extends TestCase
     {
         parent::setUp();
 
-        $this->character = (new CharacterFactory)->createBaseCharacter()->getCharacter();
+        $this->character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $this->multiInventoryActionService = resolve(MultiInventoryActionService::class);
     }
 
@@ -40,7 +40,7 @@ class MultiInventoryActionCraftedSetDisenchantServiceTest extends TestCase
     {
         $prefix = $this->createItemAffix(['name' => 'Disenchant All Prefix', 'type' => 'prefix']);
         $enchantedWeapon = $this->createItem(['type' => 'weapon', 'item_prefix_id' => $prefix->id]);
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $character = $this->character;
         $goldDustBefore = $character->gold_dust;
         $set = $this->createInventorySet([
             'character_id' => $character->id,
