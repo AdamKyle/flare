@@ -6,5 +6,6 @@ export default interface UseManageMultipleSelectedItemsApiParams {
   character_id: number;
   apiParams: ItemSelectedType;
   url: string;
-  onSuccess: (inventory_count: InventoryCountDefinition) => void;
+  onSuccess: (inventory_count: InventoryCountDefinition | undefined) => void;
+  onError?: () => void;
 }

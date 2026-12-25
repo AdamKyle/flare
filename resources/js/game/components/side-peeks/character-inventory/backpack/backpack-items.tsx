@@ -8,6 +8,7 @@ import { match } from 'ts-pattern';
 import BackPackSelectionActions from './back-pack-selection-actions';
 import BackpackFilters from './components/backpack-filters';
 import { SelectedEquippableItemsOptions } from './enums/selected-equippable-items-options';
+import { useBackpackEquipAndMove } from './hooks/use-backpack-equip-and-move';
 import { useBackpackFilters } from './hooks/use-backpack-filters';
 import { useTargetedBackpackEquip } from './hooks/use-targeted-backpack-equip';
 import BackpackFilterDefinition from './types/backpack-filter-definition';
@@ -19,9 +20,7 @@ import { CharacterInventoryApiUrls } from '../api/enums/character-inventory-api-
 import { useManageMultipleSelectedItemsApi } from '../api/hooks/use-manage-multiple-selected-items-api';
 import { useEquipmentManagementRestriction } from '../hooks/use-equipment-management-restriction';
 import InventoryItemDetailStack from '../inventory-item/inventory-item-detail-stack';
-import { useMoveSelectedItemsApi } from './api/hooks/use-move-selected-items-api';
 import BackpackItemsProps from './types/backpack-items-props';
-import SetOptionDefinition from '../sets/definitions/set-options-definition';
 import { ItemSelectedType } from '../types/item-selected-type';
 
 import InventoryCountDefinition from 'game-data/api-data-definitions/character/inventory-counts-definition';
@@ -82,8 +81,6 @@ const BackpackItems = ({
   const [equippedItemSuccessMessage, setEquippedItemSuccessMessage] = useState<
     string | null
   >(null);
-  const [moveTargetSet, setMoveTargetSet] =
-    useState<SetOptionDefinition | null>(null);
 
   const { is_restricted } = useEquipmentManagementRestriction();
 
@@ -137,64 +134,42 @@ const BackpackItems = ({
     setSelection(update);
   };
 
-  const handleMultiActionApiSuccess = (
-    inventory_count: InventoryCountDefinition
-  ) => {
+  const refreshBackpack = (): void => {
+    setRefresh((previous) => !previous);
+  };
+
+  const resetSelectionAction = (): void => {
     setActionSelected(null);
     setIsSelectionDisabled(false);
     setCloseSuccessMessage(false);
     setSelection(null);
+  };
 
-    if (update_character) {
+  const handleSelectionActionStarted = (): void => {
+    setCloseSuccessMessage(true);
+  };
+
+  const handleMultiActionApiSuccess = (
+    inventory_count: InventoryCountDefinition | undefined
+  ) => {
+    resetSelectionAction();
+
+    if (update_character && inventory_count !== undefined) {
       update_character({ inventory_count: inventory_count });
     }
 
-    setRefresh((prev) => !prev);
+    refreshBackpack();
   };
 
-  const handleSelectionMoveOrEquipSuccess = (message: string): void => {
-    setActionSelected(null);
-    setIsSelectionDisabled(false);
-    setCloseSuccessMessage(false);
-    setSelection(null);
-    setMoveTargetSet(null);
-    setEquippedItemSuccessMessage(message);
-    setRefresh((prev) => !prev);
-    on_equipment_changed?.();
-  };
-
-  const handleEquipSelectedSuccess = (): void => {
-    handleSelectionMoveOrEquipSuccess('Equipped the selected items.');
-  };
-
-  const moveSelectedItemsApi = useMoveSelectedItemsApi({
+  const backpackEquipAndMove = useBackpackEquipAndMove({
     character_id: character.id,
-    on_success: handleSelectionMoveOrEquipSuccess,
+    handle_selection: handleSelection,
+    on_action_started: handleSelectionActionStarted,
+    on_action_completed: resetSelectionAction,
+    set_success_message: setEquippedItemSuccessMessage,
+    refresh_backpack: refreshBackpack,
+    on_equipment_changed,
   });
-
-  const handleEquipSelected = (selectedItems: ItemSelectedType): void => {
-    setCloseSuccessMessage(true);
-
-    handleSelection({
-      character_id: character.id,
-      onSuccess: handleEquipSelectedSuccess,
-      apiParams: selectedItems,
-      url: CharacterInventoryApiUrls.CHARACTER_EQUIP_SELECTED,
-    });
-  };
-
-  const handleMoveSelected = (selectedItems: ItemSelectedType): void => {
-    if (moveTargetSet === null) {
-      return;
-    }
-
-    setCloseSuccessMessage(true);
-
-    void moveSelectedItemsApi.moveSelectedItems({
-      set_id: moveTargetSet.set_id,
-      slot_ids: selectedItems.ids,
-    });
-  };
 
   const handleActionSectionSubmission = () => {
     if (!selection) {
@@ -202,13 +177,13 @@ const BackpackItems = ({
     }
 
     if (actionSelected === SelectedEquippableItemsOptions.EQUIP) {
-      handleEquipSelected(selection);
+      backpackEquipAndMove.equipSelected(selection);
 
       return;
     }
 
     if (actionSelected === SelectedEquippableItemsOptions.MOVE) {
-      handleMoveSelected(selection);
+      backpackEquipAndMove.moveSelected(selection);
 
       return;
     }
@@ -270,7 +245,7 @@ const BackpackItems = ({
   const onActionBarClose = () => {
     setActionSelected(null);
     setIsSelectionDisabled(false);
-    setMoveTargetSet(null);
+    backpackEquipAndMove.setMoveTargetSet(null);
     setCloseSuccessMessage(true);
   };
 
@@ -330,14 +305,10 @@ const BackpackItems = ({
   }
 
   const renderSuccessMessage = () => {
-    if (!successMessage && !equippedItemSuccessMessage) {
-      return;
-    }
+    const message = equippedItemSuccessMessage || successMessage;
 
-    let message = successMessage;
-
-    if (equippedItemSuccessMessage) {
-      message = equippedItemSuccessMessage;
+    if (!message) {
+      return null;
     }
 
     return (
@@ -364,14 +335,15 @@ const BackpackItems = ({
         action_type={actionSelected}
         on_action_bar_close={onActionBarClose}
         on_submit_action={handleActionSectionSubmission}
-        on_move_set_change={setMoveTargetSet}
-        is_loading={multipleSelectionLoading || moveSelectedItemsApi.loading}
+        on_move_set_change={backpackEquipAndMove.setMoveTargetSet}
+        is_loading={multipleSelectionLoading || backpackEquipAndMove.is_moving}
       />
     );
   };
 
   const renderSelectionError = () => {
-    const selectionError = multipleSelectionError ?? moveSelectedItemsApi.error;
+    const selectionError =
+      multipleSelectionError ?? backpackEquipAndMove.move_error;
 
     if (!selectionError) {
       return null;

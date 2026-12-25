@@ -2,5 +2,5 @@ import InventoryCountDefinition from 'game-data/api-data-definitions/character/i
 
 export default interface UseManageMultipleSelectedItemsResponse {
   message: string;
-  inventory_count: InventoryCountDefinition;
+  inventory_count?: InventoryCountDefinition;
 }

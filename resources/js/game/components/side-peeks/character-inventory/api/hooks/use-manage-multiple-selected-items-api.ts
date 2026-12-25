@@ -7,8 +7,6 @@ import UseManageMultipleSelectedItemsDefinition from './definitions/use-manage-m
 import UseManageMultipleSelectedItemsResponse from './definitions/use-manage-multiple-selected-items-response';
 import { ItemSelectedType } from '../../types/item-selected-type';
 
-import InventoryCountDefinition from 'game-data/api-data-definitions/character/inventory-counts-definition';
-
 export const useManageMultipleSelectedItemsApi =
   (): UseManageMultipleSelectedItemsDefinition => {
     const { apiHandler, getUrl } = useApiHandler();
@@ -31,7 +29,8 @@ export const useManageMultipleSelectedItemsApi =
       async (
         url: string,
         params: ItemSelectedType,
-        onSuccess: (inventory_count: InventoryCountDefinition) => void
+        onSuccess: UseManageMultipleSelectedItemsApiParams['onSuccess'],
+        onError: UseManageMultipleSelectedItemsApiParams['onError']
       ): Promise<void> => {
         abortControllerRef.current?.abort();
         const controller = new AbortController();
@@ -72,6 +71,8 @@ export const useManageMultipleSelectedItemsApi =
             return;
           }
 
+          onError?.();
+
           if (
             requestError instanceof AxiosError &&
             requestError.response?.data
@@ -96,7 +97,12 @@ export const useManageMultipleSelectedItemsApi =
       (params: UseManageMultipleSelectedItemsApiParams): void => {
         const url = getUrl(params.url, { character: params.character_id });
 
-        void processApiCall(url, params.apiParams, params.onSuccess);
+        void processApiCall(
+          url,
+          params.apiParams,
+          params.onSuccess,
+          params.onError
+        );
       },
       [getUrl, processApiCall]
     );
