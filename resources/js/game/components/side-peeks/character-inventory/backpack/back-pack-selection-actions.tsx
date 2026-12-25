@@ -18,10 +18,23 @@ const BackPackSelectionActions = ({
   on_action_bar_close,
   on_move_set_change,
   action_type,
+  has_move_target_set,
   is_loading,
 }: BackPackSelectionActionsProps) => {
   const handleMoveSetSelectionClear = (): void => {
     on_move_set_change(null);
+  };
+
+  const renderChooseSetHint = () => {
+    if (has_move_target_set) {
+      return null;
+    }
+
+    return (
+      <p role="status" className={clsx('mt-2', dangerConfirmTextStyles)}>
+        Choose a set first.
+      </p>
+    );
   };
 
   const renderEquipSelected = () => {
@@ -62,6 +75,7 @@ const BackPackSelectionActions = ({
           dont_show_equipped_set
           dont_show_batch_crafting_set
         />
+        {renderChooseSetHint()}
       </>
     );
   };

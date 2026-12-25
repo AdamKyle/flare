@@ -69,6 +69,7 @@ export const useBackpackEquipAndMove = ({
   return {
     is_moving: loading,
     move_error: error,
+    has_move_target_set: moveTargetSet !== null,
     setMoveTargetSet,
     equipSelected,
     moveSelected,

@@ -336,6 +336,7 @@ const BackpackItems = ({
         on_action_bar_close={onActionBarClose}
         on_submit_action={handleActionSectionSubmission}
         on_move_set_change={backpackEquipAndMove.setMoveTargetSet}
+        has_move_target_set={backpackEquipAndMove.has_move_target_set}
         is_loading={multipleSelectionLoading || backpackEquipAndMove.is_moving}
       />
     );
