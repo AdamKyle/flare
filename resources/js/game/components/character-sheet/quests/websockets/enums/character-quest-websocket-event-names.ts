@@ -1,4 +1,4 @@
 export enum CharacterQuestWebsocketEventNames {
-  UPDATE_QUESTS = 'App.Game.Quests.Events.UpdateQuests',
-  UPDATE_RAID_QUESTS = 'App.Game.Quests.Events.UpdateRaidQuests',
+  UPDATE_QUESTS = 'Game.Quests.Events.UpdateQuests',
+  UPDATE_RAID_QUESTS = 'Game.Quests.Events.UpdateRaidQuests',
 }
