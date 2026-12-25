@@ -8,14 +8,18 @@ use Psr\SimpleCache\InvalidArgumentException;
 
 class UpdateCharacterAttackTypesHandler
 {
-    private BuildCharacterAttackTypes $buildCharacterAttackTypes;
-
-    public function __construct(BuildCharacterAttackTypes $buildCharacterAttackTypes)
-    {
-        $this->buildCharacterAttackTypes = $buildCharacterAttackTypes;
-    }
+    /**
+     * @param BuildCharacterAttackTypes $buildCharacterAttackTypes
+     */
+    public function __construct(private readonly BuildCharacterAttackTypes $buildCharacterAttackTypes) {}
 
     /**
+     * Rebuild the Character's cached attack types.
+     *
+     * @param Character $character
+     * @param bool $ignoreReductions
+     * @return void
+     *
      * @throws InvalidArgumentException
      */
     public function updateCache(Character $character, bool $ignoreReductions = false): void

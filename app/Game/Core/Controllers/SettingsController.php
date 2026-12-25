@@ -122,7 +122,6 @@ class SettingsController extends Controller
      */
     public function disableAttackTypePopOvers(Request $request, User $user): RedirectResponse
     {
-
         $user->update([
             'disable_attack_type_popover' => $request->has('disable_attack_type_popover') ? $request->disable_attack_type_popover : false,
         ]);

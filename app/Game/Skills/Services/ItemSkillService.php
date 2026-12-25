@@ -6,6 +6,7 @@ use App\Flare\Models\Character;
 use App\Flare\Models\Item;
 use App\Flare\Models\ItemSkillProgression;
 use App\Game\Character\Concerns\FetchEquipped;
+use App\Game\Core\Items\Values\ItemType;
 use App\Game\Core\Traits\ResponseBuilder;
 
 class ItemSkillService
@@ -13,12 +14,12 @@ class ItemSkillService
     use FetchEquipped, ResponseBuilder;
 
     /**
-     * Set the skill to being trained.
+     * Start training the selected item skill on an equipped artifact.
      *
-     * @param Character $character The character managing the equipped item.
-     * @param int $itemId The equipped artifact identifier.
-     * @param int $itemSkillProgressionId The progression identifier.
-     * @return array The training result.
+     * @param Character $character
+     * @param int $itemId
+     * @param int $itemSkillProgressionId
+     * @return array
      */
     public function trainSkill(Character $character, int $itemId, int $itemSkillProgressionId): array
     {
@@ -58,10 +59,10 @@ class ItemSkillService
     /**
      * Stop training the selected item skill.
      *
-     * @param Character $character The character managing the equipped item.
-     * @param int $itemId The equipped artifact identifier.
-     * @param int $itemSkillProgressionId The progression identifier.
-     * @return array The stop-training result.
+     * @param Character $character
+     * @param int $itemId
+     * @param int $itemSkillProgressionId
+     * @return array
      */
     public function stopTrainingSkill(Character $character, int $itemId, int $itemSkillProgressionId): array
     {
@@ -89,8 +90,8 @@ class ItemSkillService
     /**
      * Determine whether the item-local parent requirement is satisfied.
      *
-     * @param ItemSkillProgression $itemSkillProgression The progression being trained.
-     * @return bool Whether training is allowed.
+     * @param ItemSkillProgression $itemSkillProgression
+     * @return bool
      */
     private function canTrainSkill(ItemSkillProgression $itemSkillProgression): bool
     {
@@ -116,9 +117,9 @@ class ItemSkillService
     /**
      * Fetch an equipped artifact owned by the character.
      *
-     * @param Character $character The character whose equipment is searched.
-     * @param int $itemId The artifact identifier.
-     * @return Item|null The equipped artifact when found.
+     * @param Character $character
+     * @param int $itemId
+     * @return Item|null
      */
     private function fetchItemWithSkill(Character $character, int $itemId): ?Item
     {
@@ -128,7 +129,7 @@ class ItemSkillService
             return null;
         }
 
-        $slot = $equippedItems->where('item.type', '=', 'artifact')->where('item.id', '=', $itemId)->first();
+        $slot = $equippedItems->where('item.type', '=', ItemType::ARTIFACT->value)->where('item.id', '=', $itemId)->first();
 
         if (is_null($slot)) {
             return null;
@@ -138,15 +139,14 @@ class ItemSkillService
     }
 
     /**
-     * fetch the skill progression record from the item
+     * Fetch the item's skill progression record by its id.
      *
-     * @param Item $item The item owning the progression.
-     * @param int $itemSkillProgressionId The progression identifier.
-     * @return ItemSkillProgression|null The matching progression.
+     * @param Item $item
+     * @param int $itemSkillProgressionId
+     * @return ItemSkillProgression|null
      */
     private function fetchItemSkillProgression(Item $item, int $itemSkillProgressionId): ?ItemSkillProgression
     {
-
         if ($item->itemSkillProgressions->isEmpty()) {
             return null;
         }
@@ -157,7 +157,7 @@ class ItemSkillService
     /**
      * Stop training every skill on the item.
      *
-     * @param Item $item The item whose progressions are updated.
+     * @param Item $item
      * @return void
      */
     private function stopTrainingOtherSkills(Item $item): void
@@ -168,8 +168,8 @@ class ItemSkillService
     /**
      * Normalize a max-level progression before training.
      *
-     * @param ItemSkillProgression $itemSkillProgression The progression being checked.
-     * @return bool Whether the progression is already maxed.
+     * @param ItemSkillProgression $itemSkillProgression
+     * @return bool
      */
     private function normalizeMaxLevelProgression(ItemSkillProgression $itemSkillProgression): bool
     {
