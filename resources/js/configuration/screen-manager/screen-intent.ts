@@ -14,7 +14,7 @@ export function setScreenIntent<K extends AppScreenName>(
 export function consumeScreenIntent<K extends AppScreenName>(
   name: K
 ): AppScreenPropsMap[K] | undefined {
-  const payload = intents[name] as AppScreenPropsMap[K] | undefined;
+  const payload: AppScreenPropsMap[K] | undefined = intents[name];
   if (payload) {
     delete intents[name];
   }

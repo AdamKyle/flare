@@ -17,9 +17,8 @@ export const useDynamicComponentVisibility =
     const [componentKey, setComponentKey] =
       useState<SidePeekComponentRegistrationEnum | null>(null);
 
-    const [componentProps, setComponentProps] = useState<AllSidePeekProps>(
-      defaultSidePeekProps as AllSidePeekProps
-    );
+    const [componentProps, setComponentProps] =
+      useState<AllSidePeekProps>(defaultSidePeekProps);
 
     const emitter = eventSystem.fetchOrCreateEventEmitter<SidePeekEventMap>(
       SidePeek.SIDE_PEEK

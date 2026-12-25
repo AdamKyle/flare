@@ -35,7 +35,7 @@ const BindMonsterStatSection = () => {
         return {
           monster_id: 0,
           toggle_monster_stat_visibility: () => {},
-        } as ScreenPropsOf<typeof Screens.MONSTER_DETAILS>;
+        };
       }
 
       return {

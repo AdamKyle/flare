@@ -22,7 +22,7 @@ export default class EventSystem implements EventSystemDefinition {
       throw new Error(`Emitter name: ${name} is already registered.`);
     }
 
-    const emitter = new EventEmitter<T>() as EventEmitterDefinition<T>;
+    const emitter: EventEmitterDefinition<T> = new EventEmitter<T>();
     this.emitters[name] = emitter;
 
     return emitter;
@@ -37,7 +37,7 @@ export default class EventSystem implements EventSystemDefinition {
       throw new Error(`${name} is not registered.`);
     }
 
-    return emitter as EventEmitterDefinition<T>;
+    return emitter;
   }
 
   fetchOrCreateEventEmitter<T extends EventMapDefinition>(

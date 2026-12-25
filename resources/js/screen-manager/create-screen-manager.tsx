@@ -1,7 +1,6 @@
 import clsx from 'clsx';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import React, {
-  Attributes,
   createContext,
   useContext,
   useEffect,
@@ -222,15 +221,11 @@ const createScreenManager = <TMap extends ScreenMap>() => {
       topRef.current?.focus({ preventScroll: true });
     }, [top?.key]);
 
-    const renderResolved = <K extends ScreenName<TMap>>(
-      name: K,
-      props: ScreenPropsOf<TMap, K>
-    ) => {
-      const component = navigation._resolve(
-        name
-      ) as React.ComponentType<unknown>;
+    const renderResolved = (entry: StackEntry<TMap>) => {
+      const ResolvedScreen = navigation._resolve(entry.name);
+      const screenProps = Object.assign({}, entry.props);
 
-      return React.createElement(component, props as Attributes);
+      return <ResolvedScreen {...screenProps} />;
     };
 
     const renderScreen = (screenView: ScreenView<TMap>) => {
@@ -260,7 +255,7 @@ const createScreenManager = <TMap extends ScreenMap>() => {
           aria-hidden={!is_top}
           inert={!is_top}
         >
-          {renderResolved(entry.name as never, entry.props as never)}
+          {renderResolved(entry)}
         </motion.div>
       );
     };
