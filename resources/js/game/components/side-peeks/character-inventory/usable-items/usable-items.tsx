@@ -11,13 +11,12 @@ import DestroyAlchemyActions from './components/destroy-alchemy-actions';
 import GemScrollUsableItemAction from './components/gem-scroll-usable-item-action';
 import SpecialUsableItemGuidance from './components/special-usable-item-guidance';
 import UsableItemsFilters from './components/usable-items-filters';
+import { useUsableItemDetailQuantity } from './hooks/use-usable-item-detail-quantity';
 import { useUsableItemFilters } from './hooks/use-usable-item-filters';
 import UsableItemsProps from './types/usable-items-props';
 import UsableItem from './usable-item';
-import {
-  isSelfUseAlchemyBoonItem,
-  resolveAlchemyLegalUseCount,
-} from './utils/resolve-alchemy-legal-use-count';
+import { buildUsableItemDetailOptions } from './utils/build-usable-item-detail-options';
+import { resolveAlchemyLegalUseCount } from './utils/resolve-alchemy-legal-use-count';
 import { useInfiniteScroll } from '../../../../../utils/hooks/use-infinite-scroll';
 import BaseUsableItemDefinition from '../../../../api-definitions/items/usable-item-definitions/base-usable-item-definition';
 import UsableItemsList from '../../components/items/usable-items-list';
@@ -29,7 +28,6 @@ import { useGameData } from 'game-data/hooks/use-game-data';
 
 import { Alert } from 'ui/alerts/alert';
 import { AlertVariant } from 'ui/alerts/enums/alert-variant';
-import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
 import { StackedCardContentMode } from 'ui/cards/enums/stacked-card-content-mode';
 import StackedCard from 'ui/cards/stacked-card';
 import NumberField from 'ui/forms/number-field';
@@ -53,8 +51,6 @@ const UsableItems = ({
   const [mutationSource, setMutationSource] = useState<
     'list' | 'detail' | null
   >(null);
-  const [detailQuantityMode, setDetailQuantityMode] = useState(false);
-  const [detailQuantity, setDetailQuantity] = useState(1);
   const [destroyMessage, setDestroyMessage] = useState<string | null>(null);
 
   const {
@@ -76,6 +72,21 @@ const UsableItems = ({
     setFilters,
   });
 
+  const detailLegalUseCount = itemToView
+    ? resolveAlchemyLegalUseCount(itemToView, activeBoons, new Date())
+    : 0;
+
+  const {
+    isQuantityMode: detailQuantityMode,
+    quantity: detailQuantity,
+    startQuantityMode,
+    resetQuantity,
+    changeQuantity: handleDetailQuantityChange,
+  } = useUsableItemDetailQuantity({
+    slot_id: itemToView?.slot_id ?? null,
+    legal_use_count: detailLegalUseCount,
+  });
+
   useEffect(() => {
     if (!initial_filter) {
       return;
@@ -91,10 +102,9 @@ const UsableItems = ({
       setItemToView(null);
     }
 
-    setDetailQuantityMode(false);
-    setDetailQuantity(1);
+    resetQuantity();
     setMutationSource(null);
-  }, [mutationSource, setRefresh]);
+  }, [mutationSource, setRefresh, resetQuantity]);
 
   const handleGemScrollActivated = (source: 'list' | 'detail'): void => {
     setRefresh((previousValue) => !previousValue);
@@ -103,8 +113,7 @@ const UsableItems = ({
       setItemToView(null);
     }
 
-    setDetailQuantityMode(false);
-    setDetailQuantity(1);
+    resetQuantity();
   };
 
   const {
@@ -151,11 +160,6 @@ const UsableItems = ({
     setItemToView(initial_item);
   }, [initial_item]);
 
-  useEffect(() => {
-    setDetailQuantityMode(false);
-    setDetailQuantity(1);
-  }, [itemToView?.slot_id]);
-
   const debouncedSetSearchText = useMemo(
     () => debounce((value: string) => setSearchText(value), 300),
     [setSearchText]
@@ -183,8 +187,7 @@ const UsableItems = ({
 
   const onCloseViewItem = () => {
     setItemToView(null);
-    setDetailQuantityMode(false);
-    setDetailQuantity(1);
+    resetQuantity();
   };
 
   const { handleScroll: handleInventoryScroll } = useInfiniteScroll({
@@ -220,117 +223,35 @@ const UsableItems = ({
 
   const usingSlotId = using || usingMany ? actingSlotId : null;
 
-  const detailLegalUseCount = itemToView
-    ? resolveAlchemyLegalUseCount(itemToView, activeBoons, new Date())
-    : 0;
-
-  const detailOptions: SidePeekOptionDefinition[] = useMemo(() => {
-    if (
-      !itemToView ||
-      itemToView.slot_id === null ||
-      !isSelfUseAlchemyBoonItem(itemToView)
-    ) {
-      return [];
-    }
-
-    const slotId = itemToView.slot_id;
-    const isMutating = using || usingMany;
-
-    if (!itemToView.can_stack) {
-      if (detailLegalUseCount < 1) {
-        return [];
-      }
-
-      return [
-        {
-          id: 'use-item',
-          label: 'Use Item',
-          loading_label: 'Using Item...',
-          variant: ButtonVariant.ALCHEMY,
-          loading: isMutating,
-          on_click: () => handleUseOne(slotId, 'detail'),
-        },
-      ];
-    }
-
-    if (itemToView.amount === 1) {
-      if (detailLegalUseCount !== 1) {
-        return [];
-      }
-
-      return [
-        {
-          id: 'use-item',
-          label: 'Use Item',
-          loading_label: 'Using Item...',
-          variant: ButtonVariant.ALCHEMY,
-          loading: isMutating,
-          on_click: () => handleUseOne(slotId, 'detail'),
-        },
-      ];
-    }
-
-    if (detailQuantityMode) {
-      return [
-        {
-          id: 'use-quantity',
-          label: `Use ${detailQuantity}`,
-          loading_label: `Using ${detailQuantity}...`,
-          variant: ButtonVariant.ALCHEMY,
-          loading: isMutating,
-          on_click: () => handleUseQuantity(slotId, detailQuantity, 'detail'),
-        },
-        {
-          id: 'cancel-quantity',
-          label: 'Cancel',
-          variant: ButtonVariant.DANGER,
-          disabled: isMutating,
-          on_click: () => {
-            setDetailQuantityMode(false);
-            setDetailQuantity(1);
-          },
-        },
-      ];
-    }
-
-    const options: SidePeekOptionDefinition[] = [];
-
-    if (detailLegalUseCount >= 1) {
-      options.push({
-        id: 'use-x',
-        label: 'Use X',
-        variant: ButtonVariant.ALCHEMY,
-        disabled: isMutating,
-        on_click: () => {
-          setDetailQuantity(1);
-          setDetailQuantityMode(true);
-        },
-      });
-    }
-
-    if (detailLegalUseCount === itemToView.amount && itemToView.amount > 1) {
-      options.push({
-        id: 'use-all',
-        label: 'Use All',
-        loading_label: 'Using All...',
-        variant: ButtonVariant.ALCHEMY,
-        loading: isMutating,
-        on_click: () => handleUseAll(slotId, 'detail'),
-      });
-    }
-
-    return options;
-  }, [
-    itemToView,
-    detailLegalUseCount,
-    detailQuantityMode,
-    detailQuantity,
-    using,
-    usingMany,
-    handleUseOne,
-    handleUseAll,
-    handleUseQuantity,
-  ]);
+  const detailOptions: SidePeekOptionDefinition[] = useMemo(
+    () =>
+      buildUsableItemDetailOptions({
+        item: itemToView,
+        legal_use_count: detailLegalUseCount,
+        is_quantity_mode: detailQuantityMode,
+        quantity: detailQuantity,
+        is_mutating: using || usingMany,
+        on_use_one: (slotId) => handleUseOne(slotId, 'detail'),
+        on_use_all: (slotId) => handleUseAll(slotId, 'detail'),
+        on_use_quantity: (slotId, quantity) =>
+          handleUseQuantity(slotId, quantity, 'detail'),
+        on_start_quantity_mode: startQuantityMode,
+        on_cancel_quantity_mode: resetQuantity,
+      }),
+    [
+      itemToView,
+      detailLegalUseCount,
+      detailQuantityMode,
+      detailQuantity,
+      using,
+      usingMany,
+      handleUseOne,
+      handleUseAll,
+      handleUseQuantity,
+      startQuantityMode,
+      resetQuantity,
+    ]
+  );
 
   useSidePeekOptions(detailOptions);
 
@@ -349,20 +270,6 @@ const UsableItems = ({
       </div>
     );
   }
-
-  const handleDetailQuantityChange = (value: string): void => {
-    const parsedQuantity = Number(value);
-
-    if (!Number.isFinite(parsedQuantity) || !Number.isInteger(parsedQuantity)) {
-      setDetailQuantity(1);
-
-      return;
-    }
-
-    setDetailQuantity(
-      Math.min(Math.max(parsedQuantity, 1), Math.max(detailLegalUseCount, 1))
-    );
-  };
 
   const handleAlchemyItemsDestroyed = (successMessage: string): void => {
     setDestroyMessage(successMessage);
