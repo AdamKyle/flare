@@ -7,7 +7,6 @@ import UseFactionLoyaltyStatusDefinition from './definitions/use-faction-loyalty
 import UseFactionLoyaltyStatusParams from './definitions/use-faction-loyalty-status-params';
 import FactionLoyaltyInfoDefinition from '../definitions/faction-loyalty-info-definition';
 import FactionLoyaltyUpdateEventDefinition from '../definitions/faction-loyalty-update-event-definition';
-import FactionLoyaltyWarningNoticeDefinition from '../definitions/faction-loyalty-warning-notice-definition';
 import FactionLoyaltyWarningStateDefinition from '../definitions/faction-loyalty-warning-state-definition';
 import { FactionLoyaltyWebSocketChannels } from '../enums/faction-loyalty-web-socket-channels';
 import { FactionLoyaltyWebSocketEventNames } from '../enums/faction-loyalty-web-socket-event-names';
@@ -16,20 +15,19 @@ import { FactionsApiUrls } from '../enums/factions-api-urls';
 import { ChannelType } from 'websockets/enums/channel-type';
 import { useWebsocket } from 'websockets/hooks/use-websocket';
 
+import { useGameData } from 'game-data/hooks/use-game-data';
+
 export const useFactionLoyaltyStatus = ({
   character_id: characterId,
   user_id: userId,
   is_pledged: isPledged,
-  initial_warning_notices: initialWarningNotices,
 }: UseFactionLoyaltyStatusParams): UseFactionLoyaltyStatusDefinition => {
   const { apiHandler, getUrl } = useApiHandler();
+  const { gameData, updateCharacter } = useGameData();
 
   const [info, setInfo] = useState<FactionLoyaltyInfoDefinition | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [liveWarningNotices, setLiveWarningNotices] = useState<
-    FactionLoyaltyWarningNoticeDefinition[] | null
-  >(null);
   const [liveUpdateCount, setLiveUpdateCount] = useState(0);
 
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -101,9 +99,11 @@ export const useFactionLoyaltyStatus = ({
 
   const applyWarningState = useCallback(
     (warningState: FactionLoyaltyWarningStateDefinition) => {
-      setLiveWarningNotices(warningState.warning_notices);
+      updateCharacter({
+        faction_loyalty_warning_notices: warningState.warning_notices,
+      });
     },
-    []
+    [updateCharacter]
   );
 
   const handleWarningState = useCallback(
@@ -140,7 +140,7 @@ export const useFactionLoyaltyStatus = ({
     info,
     loading,
     error,
-    warning_notices: liveWarningNotices ?? initialWarningNotices,
+    warning_notices: gameData?.character?.faction_loyalty_warning_notices ?? [],
     live_update_count: liveUpdateCount,
     refetch,
     apply_warning_state: applyWarningState,

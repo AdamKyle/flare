@@ -20,7 +20,6 @@ const FactionLoyaltyProvider = ({
     character_id: character?.id ?? 0,
     user_id: character?.user_id ?? 0,
     is_pledged: (character?.pledged_to_faction_id ?? null) !== null,
-    initial_warning_notices: character?.faction_loyalty_warning_notices ?? [],
   });
 
   return (
