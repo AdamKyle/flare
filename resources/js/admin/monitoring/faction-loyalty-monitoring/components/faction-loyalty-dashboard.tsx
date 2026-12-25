@@ -42,7 +42,7 @@ function LogDetails({ log }: LogDetailsProps) {
     setOpen(!open);
   };
 
-  const renderLogGroup = (title: string, logs: unknown[]) => {
+  const renderLogGroup = (title: string, logs: Record<string, unknown>[]) => {
     if (logs.length === 0) {
       return null;
     }

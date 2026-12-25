@@ -143,6 +143,10 @@ const AlchemyAmountScreen = (): ReactNode => {
     setListingPriceText(event.target.value);
   };
 
+  const handleAmountChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setAmountText(event.target.value);
+  };
+
   const renderAlchemyBagCapacity = (
     capacity: AlchemyBagCapacityDefinition | null
   ): ReactNode => {
@@ -185,10 +189,6 @@ const AlchemyAmountScreen = (): ReactNode => {
         />
       </div>
     );
-  };
-
-  const handleAmountChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setAmountText(event.target.value);
   };
 
   const renderItemOption = (option: DropdownItem): ReactNode => {

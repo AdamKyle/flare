@@ -31,6 +31,8 @@ const Input = ({
   };
 
   const placeHolder = place_holder ? place_holder : 'Type something ...';
+  const fallbackAriaLabel = id ? undefined : 'Input field';
+  const inputAriaLabel = aria_label ?? fallbackAriaLabel;
   const isControlled = value !== undefined;
   const inputValueProps = isControlled
     ? { value }
@@ -53,9 +55,6 @@ const Input = ({
       </button>
     );
   };
-
-  const fallbackAriaLabel = id ? undefined : 'Input field';
-  const inputAriaLabel = aria_label ?? fallbackAriaLabel;
 
   return (
     <div className="relative w-full">

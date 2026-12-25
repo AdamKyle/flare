@@ -109,6 +109,27 @@ const Dropdown = ({
   const isSearchable = Boolean(searchable);
   const isEndReachable = typeof on_end_reached === 'function';
 
+  const resolveTriggerLabel = (): string | undefined => {
+    if (aria_label !== undefined) {
+      return aria_label;
+    }
+
+    if (aria_labelled_by) {
+      return undefined;
+    }
+
+    return selection_placeholder ?? 'Select an option';
+  };
+
+  const guideTargetComplete = dataGuideTargetComplete ? 'true' : undefined;
+  const triggerExpanded = disabled ? false : isOpen;
+  const triggerControls = disabled ? undefined : listboxId;
+  const triggerLabel = resolveTriggerLabel();
+  const hasActiveDescendant = isOpen && focusedIndex !== null;
+  const activeDescendantId = hasActiveDescendant
+    ? `${listboxId}-option-${focusedIndex}`
+    : undefined;
+
   const displayItems: DropdownItem[] = useMemo(() => {
     if (isSearchControlled || !isSearchable) {
       return items;
@@ -440,13 +461,15 @@ const Dropdown = ({
     handleSearchChange(event.target.value);
   };
 
-  const renderItems = () =>
-    displayItems.map((item, index) => (
+  const renderItem = (item: DropdownItem, index: number) => {
+    const optionLabel = render_item_content ? item.label : undefined;
+
+    return (
       <li
         key={item.value + '-' + index}
         id={`${listboxId}-option-${index}`}
         role="option"
-        aria-label={render_item_content ? item.label : undefined}
+        aria-label={optionLabel}
         aria-selected={selectedValue === item.value}
         tabIndex={-1}
         onClick={handleItemClick(item)}
@@ -460,7 +483,10 @@ const Dropdown = ({
       >
         {renderItemContent(item)}
       </li>
-    ));
+    );
+  };
+
+  const renderItems = () => displayItems.map(renderItem);
 
   const renderSelectionText = () => {
     const resolveCurrent = (): DropdownItem | undefined => {
@@ -502,26 +528,6 @@ const Dropdown = ({
     );
   };
 
-  const resolveTriggerLabel = (): string | undefined => {
-    if (aria_label !== undefined) {
-      return aria_label;
-    }
-
-    if (aria_labelled_by) {
-      return undefined;
-    }
-
-    return selection_placeholder ?? 'Select an option';
-  };
-
-  const guideTargetComplete = dataGuideTargetComplete ? 'true' : undefined;
-  const triggerExpanded = disabled ? false : isOpen;
-  const triggerControls = disabled ? undefined : listboxId;
-  const triggerLabel = resolveTriggerLabel();
-  const hasActiveDescendant = isOpen && focusedIndex !== null;
-  const activeDescendantId = hasActiveDescendant
-    ? `${listboxId}-option-${focusedIndex}`
-    : undefined;
   const triggerClickHandler = disabled ? undefined : handleTriggerClick;
   const triggerKeyDownHandler = disabled ? undefined : handleKeyDown;
 

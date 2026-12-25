@@ -76,6 +76,7 @@ const MonsterListScreen = (): ReactNode => {
   const showLocationTypeFilter =
     MONSTER_LIST_CATEGORIES_WITH_LOCATION_TYPE.includes(category);
   const locationTypeItems: DropdownItem[] = buildMonsterLocationTypeItems();
+  const importLabel = importing ? 'Importing…' : 'Import';
 
   const handleRowActivate = (monster: MonsterListDefinition): void => {
     navigation.navigateTo(MonsterScreens.SHOW, { monster_id: monster.id });
@@ -115,8 +116,6 @@ const MonsterListScreen = (): ReactNode => {
   ) => {
     void handleFileSelected(event);
   };
-
-  const importLabel = importing ? 'Importing…' : 'Import';
 
   const renderLocationTypeFilter = (): ReactNode => {
     if (!showLocationTypeFilter) {
