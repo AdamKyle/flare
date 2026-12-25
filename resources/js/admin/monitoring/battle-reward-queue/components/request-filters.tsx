@@ -28,6 +28,7 @@ export default function RequestFilters({
           ? rewardQueueFilterOptions[name]
           : undefined;
         const label = name.replaceAll('_', ' ');
+        const inputType = name.startsWith('date_') ? 'date' : 'text';
 
         return (
           <label className="text-sm font-medium capitalize" key={name}>
@@ -48,7 +49,7 @@ export default function RequestFilters({
             ) : (
               <input
                 className="mt-1 w-full rounded border border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
-                type={name.startsWith('date_') ? 'date' : 'text'}
+                type={inputType}
                 value={value}
                 onChange={handleFilterChange(name)}
               />

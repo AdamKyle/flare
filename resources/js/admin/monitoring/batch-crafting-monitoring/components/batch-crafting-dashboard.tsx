@@ -303,6 +303,30 @@ export default function BatchCraftingDashboard() {
     );
   };
 
+  const renderSummaryCard = ({
+    label,
+    value,
+    filter,
+  }: BatchCraftingSummaryCard) => {
+    const cardClickHandler =
+      filter === null ? undefined : () => handleSummaryFilter(filter);
+    const cardAriaLabel =
+      filter === null ? undefined : `Filter recent runs by ${label}`;
+
+    return (
+      <MonitorCard
+        key={label}
+        onClick={cardClickHandler}
+        ariaLabel={cardAriaLabel}
+      >
+        <div className="text-sm text-gray-600 dark:text-gray-300">{label}</div>
+        <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
+          {value}
+        </div>
+      </MonitorCard>
+    );
+  };
+
   const renderLoading = () => {
     if (!loading) {
       return null;
@@ -336,26 +360,7 @@ export default function BatchCraftingDashboard() {
       {renderError()}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        {summaryCards.map(({ label, value, filter }) => {
-          return (
-            <MonitorCard
-              key={label}
-              onClick={
-                filter !== null ? () => handleSummaryFilter(filter) : undefined
-              }
-              ariaLabel={
-                filter !== null ? `Filter recent runs by ${label}` : undefined
-              }
-            >
-              <div className="text-sm text-gray-600 dark:text-gray-300">
-                {label}
-              </div>
-              <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
-                {value}
-              </div>
-            </MonitorCard>
-          );
-        })}
+        {summaryCards.map(renderSummaryCard)}
       </div>
 
       <div>

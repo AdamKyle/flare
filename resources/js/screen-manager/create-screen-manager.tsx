@@ -230,28 +230,37 @@ const createScreenManager = <TMap extends ScreenMap>() => {
 
     const renderScreen = (screenView: ScreenView<TMap>) => {
       const { entry, is_top, animation_state } = screenView;
+      const screenRef = is_top ? topRef : undefined;
+      const screenTabIndex = is_top ? -1 : undefined;
+      const screenVariants = reduceMotion ? undefined : slideVariants;
+      const screenInitial = reduceMotion ? false : 'hidden';
+      const screenAnimate = reduceMotion ? undefined : animation_state;
+      const screenExit = reduceMotion ? undefined : 'exit';
+      const screenTransition = reduceMotion
+        ? { duration: 0 }
+        : {
+            x: {
+              type: 'tween' as const,
+              duration: 0.25,
+              ease: 'easeOut' as const,
+            },
+            opacity: { duration: 0.15 },
+          };
 
       return (
         <motion.div
           key={entry.key}
-          ref={is_top ? topRef : undefined}
-          tabIndex={is_top ? -1 : undefined}
+          ref={screenRef}
+          tabIndex={screenTabIndex}
           className={clsx('focus:outline-none', {
             'relative z-10': is_top,
             'pointer-events-none absolute inset-0 z-0 opacity-0': !is_top,
           })}
-          variants={reduceMotion ? undefined : slideVariants}
-          initial={reduceMotion ? false : 'hidden'}
-          animate={reduceMotion ? undefined : animation_state}
-          exit={reduceMotion ? undefined : 'exit'}
-          transition={
-            reduceMotion
-              ? { duration: 0 }
-              : {
-                  x: { type: 'tween', duration: 0.25, ease: 'easeOut' },
-                  opacity: { duration: 0.15 },
-                }
-          }
+          variants={screenVariants}
+          initial={screenInitial}
+          animate={screenAnimate}
+          exit={screenExit}
+          transition={screenTransition}
           aria-hidden={!is_top}
           inert={!is_top}
         >

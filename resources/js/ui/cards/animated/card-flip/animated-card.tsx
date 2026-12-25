@@ -15,6 +15,8 @@ const AnimatedCard = ({
 
   const resolvedIsFlipped =
     typeof is_flipped === 'boolean' ? is_flipped : internalIsFlipped;
+  const cardRotation = resolvedIsFlipped ? 180 : 0;
+  const flipDuration = reduceMotion ? 0 : 0.45;
 
   const handleClickCard = () => {
     if (on_click_card) {
@@ -55,8 +57,8 @@ const AnimatedCard = ({
       <motion.div
         className="pointer-events-none relative z-10 h-full w-full"
         style={{ transformStyle: 'preserve-3d' }}
-        animate={{ rotateY: resolvedIsFlipped ? 180 : 0 }}
-        transition={{ duration: reduceMotion ? 0 : 0.45 }}
+        animate={{ rotateY: cardRotation }}
+        transition={{ duration: flipDuration }}
       >
         {renderFaces()}
       </motion.div>

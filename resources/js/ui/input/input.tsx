@@ -54,6 +54,9 @@ const Input = ({
     );
   };
 
+  const fallbackAriaLabel = id ? undefined : 'Input field';
+  const inputAriaLabel = aria_label ?? fallbackAriaLabel;
+
   return (
     <div className="relative w-full">
       <input
@@ -61,7 +64,7 @@ const Input = ({
         id={id}
         type="text"
         onChange={handleTextChange}
-        aria-label={aria_label ?? (id ? undefined : 'Input field')}
+        aria-label={inputAriaLabel}
         aria-describedby={described_by}
         aria-invalid={invalid}
         required={required}

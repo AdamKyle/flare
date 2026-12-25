@@ -132,20 +132,24 @@ const FormWizardNav = ({
     on_dot_click(index);
   };
 
-  const renderDot = (dot_view: DotViewModel) => (
-    <button
-      key={`dot-${dot_view.index}`}
-      type="button"
-      onClick={handleDotClick(dot_view.index)}
-      disabled={!!is_loading}
-      aria-current={dot_view.is_active ? 'step' : undefined}
-      aria-label={dot_view.aria_label}
-      className={clsx(
-        'focus-visible:ring-danube-400 h-3 w-3 rounded-full transition-colors duration-300 focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed',
-        dot_view.is_active ? 'bg-danube-600' : 'bg-gray-300 dark:bg-gray-600'
-      )}
-    />
-  );
+  const renderDot = (dot_view: DotViewModel) => {
+    const dotCurrent = dot_view.is_active ? 'step' : undefined;
+
+    return (
+      <button
+        key={`dot-${dot_view.index}`}
+        type="button"
+        onClick={handleDotClick(dot_view.index)}
+        disabled={!!is_loading}
+        aria-current={dotCurrent}
+        aria-label={dot_view.aria_label}
+        className={clsx(
+          'focus-visible:ring-danube-400 h-3 w-3 rounded-full transition-colors duration-300 focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed',
+          dot_view.is_active ? 'bg-danube-600' : 'bg-gray-300 dark:bg-gray-600'
+        )}
+      />
+    );
+  };
 
   const renderDots = () => {
     if (!dot_views.length) {

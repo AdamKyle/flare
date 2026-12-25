@@ -266,28 +266,33 @@ const Dropdown = ({
     displayItems.length,
   ]);
 
+  const handleClosedKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      on_open?.();
+      setIsOpen(true);
+      return;
+    }
+
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
+      return;
+    }
+
+    event.preventDefault();
+    on_open?.();
+    setIsOpen(true);
+    setFocusedIndex(
+      event.key === 'ArrowDown' ? 0 : Math.max(displayItems.length - 1, 0)
+    );
+  };
+
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (disabled) {
       return;
     }
 
     if (!isOpen) {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        on_open?.();
-        setIsOpen(true);
-        return;
-      }
-
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        event.preventDefault();
-        on_open?.();
-        setIsOpen(true);
-        setFocusedIndex(
-          event.key === 'ArrowDown' ? 0 : Math.max(displayItems.length - 1, 0)
-        );
-      }
-
+      handleClosedKeyDown(event);
       return;
     }
 
@@ -497,6 +502,29 @@ const Dropdown = ({
     );
   };
 
+  const resolveTriggerLabel = (): string | undefined => {
+    if (aria_label !== undefined) {
+      return aria_label;
+    }
+
+    if (aria_labelled_by) {
+      return undefined;
+    }
+
+    return selection_placeholder ?? 'Select an option';
+  };
+
+  const guideTargetComplete = dataGuideTargetComplete ? 'true' : undefined;
+  const triggerExpanded = disabled ? false : isOpen;
+  const triggerControls = disabled ? undefined : listboxId;
+  const triggerLabel = resolveTriggerLabel();
+  const hasActiveDescendant = isOpen && focusedIndex !== null;
+  const activeDescendantId = hasActiveDescendant
+    ? `${listboxId}-option-${focusedIndex}`
+    : undefined;
+  const triggerClickHandler = disabled ? undefined : handleTriggerClick;
+  const triggerKeyDownHandler = disabled ? undefined : handleKeyDown;
+
   const renderClearButton = () => {
     if (selectedValue === '' || disabled) {
       return null;
@@ -613,7 +641,7 @@ const Dropdown = ({
       ref={containerRef}
       className="relative w-full min-w-0"
       data-guide-target={dataGuideTarget}
-      data-guide-target-complete={dataGuideTargetComplete ? 'true' : undefined}
+      data-guide-target-complete={guideTargetComplete}
     >
       <div className="relative flex w-full items-center">
         <button
@@ -622,25 +650,16 @@ const Dropdown = ({
           type="button"
           disabled={disabled}
           aria-haspopup="listbox"
-          aria-expanded={disabled ? false : isOpen}
-          aria-controls={disabled ? undefined : listboxId}
-          aria-label={
-            aria_label ??
-            (aria_labelled_by
-              ? undefined
-              : (selection_placeholder ?? 'Select an option'))
-          }
+          aria-expanded={triggerExpanded}
+          aria-controls={triggerControls}
+          aria-label={triggerLabel}
           aria-labelledby={aria_labelled_by}
           aria-describedby={aria_described_by}
           aria-invalid={aria_invalid}
           aria-required={aria_required}
-          aria-activedescendant={
-            isOpen && focusedIndex !== null
-              ? `${listboxId}-option-${focusedIndex}`
-              : undefined
-          }
-          onClick={disabled ? undefined : handleTriggerClick}
-          onKeyDown={disabled ? undefined : handleKeyDown}
+          aria-activedescendant={activeDescendantId}
+          onClick={triggerClickHandler}
+          onKeyDown={triggerKeyDownHandler}
           className={clsx(
             'relative flex w-full min-w-0 items-center rounded-md border p-2 pr-16 pl-3 text-left',
             disabled
