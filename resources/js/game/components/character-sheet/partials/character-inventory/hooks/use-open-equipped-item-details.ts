@@ -7,6 +7,7 @@ import BaseInventoryItemDefinition from '../../../../side-peeks/character-invent
 
 export const useOpenEquippedItemDetails = ({
   character_id,
+  is_set_equipped,
   on_equipment_changed,
 }: UseOpenEquippedItemDetailsProps): UseOpenEquippedItemDetailsDefinition => {
   const sidePeekEmitter = useSidePeekEmitter();
@@ -25,6 +26,7 @@ export const useOpenEquippedItemDetails = ({
         item_type: equippedItem.type,
         position: equippedItem.position,
         item_name: equippedItem.name,
+        is_set_equipped,
         on_equipment_changed,
         allow_clicking_outside: true,
       }

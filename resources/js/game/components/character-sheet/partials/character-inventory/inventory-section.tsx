@@ -36,6 +36,8 @@ const InventorySection = ({
     },
   });
 
+  const isSetEquipped = (data?.set_name ?? null) !== null;
+
   const { openBackpack } = useOpenCharacterBackpack();
   const { openUsableInventory } = useOpenCharacterUsableInventory({
     character_id,
@@ -47,6 +49,7 @@ const InventorySection = ({
   });
   const { openEquippedItemDetails } = useOpenEquippedItemDetails({
     character_id,
+    is_set_equipped: isSetEquipped,
     on_equipment_changed: refetch,
   });
 

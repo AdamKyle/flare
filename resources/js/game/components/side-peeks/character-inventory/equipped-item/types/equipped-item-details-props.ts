@@ -9,5 +9,6 @@ export default interface EquippedItemDetailsProps extends SidePeekProps {
   item_type: InventoryItemTypes;
   position: InventoryPositionDefinition;
   item_name: string;
+  is_set_equipped: boolean;
   on_equipment_changed: () => void;
 }
