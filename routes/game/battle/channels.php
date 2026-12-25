@@ -5,16 +5,6 @@ Broadcast::channel('show-timeout-bar-{userId}', function ($user, $userId) {
     return $user->id === (int) $userId;
 });
 
-// When the character is dead
-Broadcast::channel('character-is-dead-{userId}', function ($user, $userId) {
-    return $user->id === (int) $userId;
-});
-
-// When the map-actions needed to be updated.
-Broadcast::channel('update-map-actions-{userId}', function ($user, $userId) {
-    return $user->id === (int) $userId;
-});
-
 // When we update a characters base stats.
 Broadcast::channel('update-character-base-stats-{userId}', function ($user, $userId) {
     return $user->id === (int) $userId;

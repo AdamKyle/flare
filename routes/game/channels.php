@@ -40,18 +40,8 @@ Broadcast::channel('global-timeout-{userId}', function ($user, $userId) {
     return $user->id === (int) $userId;
 });
 
-// When a user is timed out and they refresh or do some other action that they cannot.
-Broadcast::channel('open-timeout-modal-{userId}', function ($user, $userId) {
-    return $user->id === (int) $userId;
-});
-
 // When the player levels up the top bar should reflect that.
 Broadcast::channel('update-character-base-details-{userId}', function ($user, $userId) {
-    return $user->id === (int) $userId;
-});
-
-// When the characters factions update.
-Broadcast::channel('update-factions-{userId}', function ($user, $userId) {
     return $user->id === (int) $userId;
 });
 
