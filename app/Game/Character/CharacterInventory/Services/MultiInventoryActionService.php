@@ -141,7 +141,7 @@ class MultiInventoryActionService
         event(new UpdateCharacterCurrenciesEvent($character));
 
         $data = new Item($character, $this->characterInventoryCountTransformer);
-        $data = $this->manager->createData($data)->toArray();
+        $data = $this->manager->createData($data)->toArray()['data'];
 
         return $this->successResult([
             'message' => 'Sold all items for: '.number_format($totalSoldFor).' Gold (Minus 5% on each sale)',
@@ -374,7 +374,7 @@ class MultiInventoryActionService
         $character = $character->refresh();
 
         $data = new Item($character, $this->characterInventoryCountTransformer);
-        $data = $this->manager->createData($data)->toArray();
+        $data = $this->manager->createData($data)->toArray()['data'];
 
         return $this->successResult([
             'message' => 'Destroyed all selected selected items (with exception of artifacts. You must manually delete these powerful items. Click the item, click delete and confirm you want to do this, if you have the item.)',

@@ -44,6 +44,7 @@ class DisenchantManyService
             return $this->successResult([
                 'message' => 'No eligible items to disenchant.',
                 'disenchanted_item' => [],
+                'inventory_count' => $manager->createData(new Item($character, $characterInventoryCountTransformer))->toArray()['data'],
             ]);
         }
 
@@ -82,12 +83,10 @@ class DisenchantManyService
 
         $character = $character->refresh();
 
-        $data = new Item($character, $characterInventoryCountTransformer);
-
         return $this->successResult([
             'message' => 'Disenchanted items for: '.number_format($totalGoldDustAwarded).' Gold Dust',
             'disenchanted_item' => $perItemSummaries,
-            'inventory_count' => $data,
+            'inventory_count' => $manager->createData(new Item($character, $characterInventoryCountTransformer))->toArray()['data'],
         ]);
     }
 
