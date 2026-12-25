@@ -96,74 +96,28 @@ const GameDataProvider = (props: GameDataProviderProps) => {
   const handleOnCharacterUpdate = (
     character: UseCharterUpdateStreamResponse
   ) => {
-    setGameData((prev): GameDataDefinition | null => {
-      if (!prev || !prev.character) {
-        return prev;
-      }
-
-      return {
-        ...prev,
-        character: {
-          ...prev.character,
-          ...character.character,
-        },
-      };
-    });
+    updateCharacter(character.character);
   };
 
   const handleOnCraftingOptionsUpdate = (
     data: UseLocationBasedCraftingOptionsStreamResponse
   ) => {
-    setGameData((prev): GameDataDefinition | null => {
-      if (!prev || !prev.character) {
-        return prev;
-      }
-
-      return {
-        ...prev,
-        character: {
-          ...prev.character,
-          can_use_work_bench: data.canUseWorkBench,
-          can_access_queen: data.canUseQueenOfHearts,
-          can_access_labyrinth_oracle: data.canAccessLabyrinthOracle,
-          can_access_seer_camp: data.canAccessSeerCamp,
-        },
-      };
+    updateCharacter({
+      can_use_work_bench: data.canUseWorkBench,
+      can_access_queen: data.canUseQueenOfHearts,
+      can_access_labyrinth_oracle: data.canAccessLabyrinthOracle,
+      can_access_seer_camp: data.canAccessSeerCamp,
     });
   };
 
   const handleOnBoonsUpdate = (data: UseCharacterBoonsUpdateStreamResponse) => {
-    setGameData((prev): GameDataDefinition | null => {
-      if (!prev || !prev.character) {
-        return prev;
-      }
-
-      return {
-        ...prev,
-        character: {
-          ...prev.character,
-          active_boons: data.boons,
-        },
-      };
-    });
+    updateCharacter({ active_boons: data.boons });
   };
 
   const handleOnGemProgressionUpdate = (
     data: UseGemProgressionUpdateStreamResponse
   ) => {
-    setGameData((prev): GameDataDefinition | null => {
-      if (!prev || !prev.character) {
-        return prev;
-      }
-
-      return {
-        ...prev,
-        character: {
-          ...prev.character,
-          gem_progression: data.gemProgress,
-        },
-      };
-    });
+    updateCharacter({ gem_progression: data.gemProgress });
   };
 
   const handleUpdateAnnouncements = (data: AnnouncementMessageDefinition) => {
