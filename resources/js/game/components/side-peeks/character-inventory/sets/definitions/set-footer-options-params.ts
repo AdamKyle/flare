@@ -9,4 +9,5 @@ export default interface SetFooterOptionsParams {
   on_equip: () => void;
   on_unequip: () => void;
   on_empty: () => void;
+  on_rename: () => void;
 }

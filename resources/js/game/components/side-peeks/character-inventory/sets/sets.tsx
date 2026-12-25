@@ -7,6 +7,7 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 
@@ -14,7 +15,9 @@ import SetItemsResponseDefinition from './api/definitions/set-items-response-def
 import { useEmptySetApi } from './api/hooks/use-empty-set-api';
 import { useEquipSetApi } from './api/hooks/use-equip-set-api';
 import { useRemoveItemFromSetApi } from './api/hooks/use-remove-item-from-set-api';
+import { useRenameSetApi } from './api/hooks/use-rename-set-api';
 import { useUnequipSetApi } from './api/hooks/use-unequip-set-api';
+import RenameSetForm from './components/rename-set-form';
 import SetStatusNotices from './components/set-status-notices';
 import SetOptionDefinition from './definitions/set-options-definition';
 import SetChoices from './set-choices';
@@ -61,6 +64,9 @@ const Sets = ({
   const [setChoicesKey, setSetChoicesKey] = useState(0);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [duplicateItemId, setDuplicateItemId] = useState<number | null>(null);
+  const [isRenaming, setIsRenaming] = useState(false);
+
+  const renamedSetNameRef = useRef('');
 
   const {
     data,
@@ -161,6 +167,24 @@ const Sets = ({
     on_success: handleRemoveItemSuccess,
   });
 
+  const handleRenameSuccess = useCallback(
+    (message: string): void => {
+      const renamedTo = renamedSetNameRef.current;
+
+      setIsRenaming(false);
+      setSelectedSet((previousSet) =>
+        previousSet === null ? null : { ...previousSet, name: renamedTo }
+      );
+      handleSetActionSuccess(message);
+    },
+    [handleSetActionSuccess]
+  );
+
+  const renameSetApi = useRenameSetApi({
+    character_id,
+    on_success: handleRenameSuccess,
+  });
+
   const availability = useMemo(
     () => resolveSetActionAvailability(selectedSet),
     [selectedSet]
@@ -171,7 +195,7 @@ const Sets = ({
   const { emptySet, loading: isEmptying } = emptySetApi;
 
   const footerOptions = useMemo((): SidePeekOptionDefinition[] => {
-    if (selectedSet === null || slotId !== null) {
+    if (selectedSet === null || slotId !== null || isRenaming) {
       return [];
     }
 
@@ -186,10 +210,12 @@ const Sets = ({
       on_equip: () => void equipSet(setId),
       on_unequip: () => void unequipSet(),
       on_empty: () => void emptySet(setId),
+      on_rename: () => setIsRenaming(true),
     });
   }, [
     selectedSet,
     slotId,
+    isRenaming,
     availability,
     is_restricted,
     isEquipping,
@@ -208,11 +234,46 @@ const Sets = ({
 
   const handleSetChange = (set: SetOptionDefinition) => {
     setSuccessMessage(null);
+    setIsRenaming(false);
     selectSet(set);
+  };
+
+  const handleRenameSave = (setName: string): void => {
+    if (selectedSet === null) {
+      return;
+    }
+
+    renamedSetNameRef.current = setName;
+
+    void renameSetApi.renameSet({
+      set_id: selectedSet.set_id,
+      set_name: setName,
+    });
+  };
+
+  const handleRenameCancel = (): void => {
+    setIsRenaming(false);
+  };
+
+  const renderRenameForm = (): ReactNode => {
+    if (!isRenaming || selectedSet === null) {
+      return null;
+    }
+
+    return (
+      <RenameSetForm
+        current_name={selectedSet.name}
+        is_saving={renameSetApi.loading}
+        server_error={renameSetApi.error?.message ?? null}
+        on_save={handleRenameSave}
+        on_cancel={handleRenameCancel}
+      />
+    );
   };
 
   const handleClearSetSelection = () => {
     setSuccessMessage(null);
+    setIsRenaming(false);
     setSelectedSet(null);
     setSelectedSetId(null);
     setFilters({});
@@ -385,6 +446,7 @@ const Sets = ({
         />
       </div>
       <div className="flex flex-col gap-2 px-4 pt-2">
+        {renderRenameForm()}
         {renderSetStatus()}
         <DuplicateGemAbilityWarning
           duplicates={response?.duplicate_gem_abilities ?? []}

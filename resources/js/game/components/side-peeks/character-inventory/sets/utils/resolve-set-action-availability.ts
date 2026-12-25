@@ -9,6 +9,7 @@ export const resolveSetActionAvailability = (
       can_equip: false,
       can_unequip: false,
       can_empty: false,
+      can_rename: false,
       is_violating_set_rules: false,
     };
   }
@@ -22,6 +23,7 @@ export const resolveSetActionAvailability = (
     can_equip: isNormalUnequippedSet && passesSetRules,
     can_unequip: selectedSet.equipped,
     can_empty: hasItems && !selectedSet.equipped && selectedSet.can_empty,
+    can_rename: !selectedSet.is_batch_crafting_set,
     is_violating_set_rules: isNormalUnequippedSet && !passesSetRules,
   };
 };

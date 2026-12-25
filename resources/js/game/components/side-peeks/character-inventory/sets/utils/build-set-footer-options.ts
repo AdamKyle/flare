@@ -3,6 +3,23 @@ import SetFooterOptionsParams from '../definitions/set-footer-options-params';
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
 import SidePeekOptionDefinition from 'ui/side-peek/options/types/side-peek-option-definition';
 
+const buildRenameOption = (
+  params: SetFooterOptionsParams
+): SidePeekOptionDefinition[] => {
+  if (!params.availability.can_rename) {
+    return [];
+  }
+
+  return [
+    {
+      id: 'rename-set',
+      label: 'Rename Set',
+      variant: ButtonVariant.PRIMARY,
+      on_click: params.on_rename,
+    },
+  ];
+};
+
 export const buildSetFooterOptions = (
   params: SetFooterOptionsParams
 ): SidePeekOptionDefinition[] => {
@@ -19,6 +36,7 @@ export const buildSetFooterOptions = (
         loading: params.is_unequipping,
         on_click: params.on_unequip,
       },
+      ...buildRenameOption(params),
     ];
   }
 
@@ -47,5 +65,5 @@ export const buildSetFooterOptions = (
     });
   }
 
-  return options;
+  return [...options, ...buildRenameOption(params)];
 };

@@ -27,4 +27,5 @@ export enum CharacterInventoryApiUrls {
   CHARACTER_UNEQUIP = '/character/{character}/inventory/unequip',
   CHARACTER_EMPTY_SET = '/character/{character}/inventory-set/{inventorySet}/remove-all',
   CHARACTER_REMOVE_FROM_SET = '/character/{character}/inventory-set/remove',
+  CHARACTER_RENAME_SET = '/character/{character}/inventory-set/rename-set',
 }
