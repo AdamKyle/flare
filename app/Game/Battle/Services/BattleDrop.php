@@ -29,8 +29,6 @@ class BattleDrop
 
     private Monster $monster;
 
-    private ?Location $locationWithEffect;
-
     private ?Location $manualQuestItemLocation = null;
 
     private float $gameMapBonus;
@@ -62,19 +60,6 @@ class BattleDrop
     public function setMonster(Monster $monster): BattleDrop
     {
         $this->monster = $monster;
-
-        return $this;
-    }
-
-    /**
-     * Set the special Location whose drop effect applies to this drop resolution.
-     *
-     * @param ?Location $location
-     * @return BattleDrop
-     */
-    public function setSpecialLocation(?Location $location = null): BattleDrop
-    {
-        $this->locationWithEffect = $location;
 
         return $this;
     }
@@ -156,28 +141,19 @@ class BattleDrop
     }
 
     /**
-     * Handle fetching the drop for the player, attempting pickup unless the resolved Item is returned instead.
+     * Plan the Monster's random Item drop for the Character, or null when the drop check failed or no Item could be built.
      *
      * @param Character $character
      * @param bool $canGetDrop
-     * @param bool $returnItem
      * @return ?Item
      */
-    public function handleDrop(Character $character, bool $canGetDrop, bool $returnItem = false): ?Item
+    public function planDrop(Character $character, bool $canGetDrop): ?Item
     {
-        if ($canGetDrop) {
-            $drop = $this->getDropFromCache($character, $this->monster->gameMap->name, $this->locationWithEffect);
-
-            if (! is_null($drop)) {
-                if ((! is_null($drop->itemSuffix) || ! is_null($drop->itemPrefix)) && ! $returnItem) {
-                    $this->attemptToPickUpItem($character, $drop);
-                } else {
-                    return $drop;
-                }
-            }
+        if (! $canGetDrop) {
+            return null;
         }
 
-        return null;
+        return $this->rollDropItem($character);
     }
 
     /**
@@ -193,13 +169,11 @@ class BattleDrop
     }
 
     /**
-     * Handle the Monster's quest drop, attempting pickup unless the resolved Item is returned instead.
+     * Plan the Monster's own quest Item drop, or null when it has none or the drop check failed.
      *
-     * @param Character $character
-     * @param bool $returnItem
      * @return ?Item
      */
-    public function handleMonsterQuestDrop(Character $character, bool $returnItem = false): ?Item
+    public function planMonsterQuestDrop(): ?Item
     {
         if (is_null($this->monster->quest_item_id)) {
             return null;
@@ -211,13 +185,7 @@ class BattleDrop
             return null;
         }
 
-        if ($returnItem) {
-            return $this->monster->questItem;
-        }
-
-        $this->attemptToPickUpItem($character, $this->monster->questItem);
-
-        return null;
+        return $this->monster->questItem;
     }
 
     /**
@@ -357,11 +325,9 @@ class BattleDrop
      * Generate a random Item drop scaled to the Character's plane-based max level.
      *
      * @param Character $character
-     * @param string $gameMapName
-     * @param ?Location $locationWithEffect
      * @return ?Item
      */
-    private function getDropFromCache(Character $character, string $gameMapName, ?Location $locationWithEffect = null): ?Item
+    private function rollDropItem(Character $character): ?Item
     {
         return $this->randomItemDropBuilder->generateItem($this->getMaxLevelBasedOnPlane($character));
     }

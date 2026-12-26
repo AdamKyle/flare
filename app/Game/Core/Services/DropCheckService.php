@@ -88,7 +88,6 @@ class DropCheckService
         $this->findManualQuestItemLocation($characterMap);
 
         $this->battleDrop = $this->battleDrop->setMonster($this->monster)
-            ->setSpecialLocation($this->locationWithEffect)
             ->setManualQuestItemLocation($this->manualQuestItemLocation)
             ->setGameMapBonus($this->gameMapBonus)
             ->setQuestItemDropBonus($this->questItemDropBonus)
@@ -99,13 +98,13 @@ class DropCheckService
         $plannedQuestItemIds = [];
 
         for ($killIndex = 0; $killIndex < $killCount; $killIndex++) {
-            $normalDrop = $this->battleDrop->handleDrop($character, $this->canHaveDrop($character), true);
+            $normalDrop = $this->battleDrop->planDrop($character, $this->canHaveDrop($character));
 
             if (! is_null($normalDrop)) {
                 $this->appendPlannedDrop($plannedDrops, $plannedQuestItemIds, $normalDrop, 'monster_drop');
             }
 
-            $monsterQuestDrop = $this->battleDrop->handleMonsterQuestDrop($character, true);
+            $monsterQuestDrop = $this->battleDrop->planMonsterQuestDrop();
 
             if (! is_null($monsterQuestDrop)) {
                 $this->appendPlannedDrop($plannedDrops, $plannedQuestItemIds, $monsterQuestDrop, 'monster_quest_drop');
@@ -177,7 +176,6 @@ class DropCheckService
 
         $this->monster = $monster;
         $this->battleDrop = $this->battleDrop->setMonster($monster)
-            ->setSpecialLocation(null)
             ->setGameMapBonus($plan['game_map_bonus'] ?? 0.0)
             ->setLootingChance($plan['looting_chance'] ?? 0.0)
             ->resetRewardTotals();

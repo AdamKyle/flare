@@ -25,7 +25,6 @@ class DropCheckServiceApplyPlannedDropsTest extends TestCase
         $appliedItemIds = [];
         $battleDrop = Mockery::mock(BattleDrop::class);
         $battleDrop->shouldReceive('setMonster')->once()->andReturnSelf();
-        $battleDrop->shouldReceive('setSpecialLocation')->once()->with(null)->andReturnSelf();
         $battleDrop->shouldReceive('setGameMapBonus')->once()->andReturnSelf();
         $battleDrop->shouldReceive('setLootingChance')->once()->andReturnSelf();
         $battleDrop->shouldReceive('resetRewardTotals')->once()->andReturnSelf();
@@ -58,7 +57,6 @@ class DropCheckServiceApplyPlannedDropsTest extends TestCase
         $item = $this->createItem(['type' => 'weapon']);
         $battleDrop = Mockery::mock(BattleDrop::class);
         $battleDrop->shouldReceive('setMonster')->once()->andReturnSelf();
-        $battleDrop->shouldReceive('setSpecialLocation')->once()->with(null)->andReturnSelf();
         $battleDrop->shouldReceive('setGameMapBonus')->once()->andReturnSelf();
         $battleDrop->shouldReceive('setLootingChance')->once()->andReturnSelf();
         $battleDrop->shouldReceive('resetRewardTotals')->once()->andReturnSelf();
@@ -87,7 +85,6 @@ class DropCheckServiceApplyPlannedDropsTest extends TestCase
         $item = $this->createItem(['type' => 'weapon']);
         $battleDrop = Mockery::mock(BattleDrop::class);
         $battleDrop->shouldReceive('setMonster')->once()->andReturnSelf();
-        $battleDrop->shouldReceive('setSpecialLocation')->once()->with(null)->andReturnSelf();
         $battleDrop->shouldReceive('setGameMapBonus')->once()->andReturnSelf();
         $battleDrop->shouldReceive('setLootingChance')->once()->andReturnSelf();
         $battleDrop->shouldReceive('resetRewardTotals')->once()->andReturnSelf();
