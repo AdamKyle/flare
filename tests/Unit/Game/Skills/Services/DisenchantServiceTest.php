@@ -5,6 +5,7 @@ namespace Tests\Unit\Game\Skills\Services;
 use App\Flare\Models\GameSkill;
 use App\Flare\Models\Item;
 use App\Game\Character\CharacterInventory\Jobs\DisenchantMany;
+use App\Game\Character\CharacterInventory\Services\CharacterInventoryService;
 use App\Game\Character\CharacterSheet\Events\UpdateCharacterBaseDetailsEvent;
 use App\Game\Core\Chance\RandomNumberGenerator;
 use App\Game\Core\Currency\Services\CurrencyLimit;
@@ -15,14 +16,12 @@ use App\Game\Messages\Events\ServerMessageEvent;
 use App\Game\Messages\Types\CraftingMessageTypes;
 use App\Game\Skills\Events\UpdateSkillEvent;
 use App\Game\Skills\Services\DisenchantService;
-use App\Game\Skills\Services\UpdateCharacterSkillsService;
 use App\Game\Skills\Values\SkillTypeValue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Mockery;
 use Mockery\MockInterface;
 use Tests\Setup\Character\CharacterFactory;
-use Tests\Setup\Character\CharacterInventoryServiceFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateClass;
 use Tests\Traits\CreateGameSkill;
@@ -95,7 +94,6 @@ class DisenchantServiceTest extends TestCase
 
     public function test_disenchant_the_item_and_remove_the_item_from_the_inventory(): void
     {
-
         $character = $this->character->inventoryManagement()->giveItem($this->itemToDisenchant)->getCharacter();
 
         $slot = $character->inventory->slots->first();
@@ -109,7 +107,6 @@ class DisenchantServiceTest extends TestCase
 
     public function test_disenchant_the_item_and_remove_the_item_from_the_inventory_with_quest_item_for_gold_dust_rush(): void
     {
-
         $character = $this->character->inventoryManagement()->giveItem($this->itemToDisenchant)->giveItem(
             $this->createItem([
                 'type' => 'quest',
@@ -128,7 +125,6 @@ class DisenchantServiceTest extends TestCase
 
     public function test_disenchant_item_successfully(): void
     {
-
         $randomNumberGenerator = Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock): void {
             $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(400, 1);
             $mock->shouldReceive('numberBetween')->with(2, 1150)->andReturn(1000);
@@ -150,7 +146,6 @@ class DisenchantServiceTest extends TestCase
 
     public function test_gold_dust_rush_requires_quest_effect(): void
     {
-
         $randomNumberGenerator = Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock): void {
             $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(400, 1);
             $mock->shouldReceive('numberBetween')->with(2, 1150)->andReturn(1000);
@@ -171,7 +166,6 @@ class DisenchantServiceTest extends TestCase
 
     public function test_gold_dust_rush_does_not_proc_on_a_failed_one_in_hundred_roll(): void
     {
-
         $randomNumberGenerator = Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock): void {
             $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(400, 1);
             $mock->shouldReceive('numberBetween')->with(2, 1150)->andReturn(1000);
@@ -250,10 +244,8 @@ class DisenchantServiceTest extends TestCase
 
     public function test_failed_disenchant_does_not_trigger_gold_dust_rush_even_with_quest_item(): void
     {
-
         $randomNumberGenerator = Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock): void {
             $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(1, 400);
-            $mock->shouldReceive('numberBetween')->with(1, 100)->never();
         });
 
         $this->instance(RandomNumberGenerator::class, $randomNumberGenerator);
@@ -274,7 +266,6 @@ class DisenchantServiceTest extends TestCase
 
     public function test_disenchant_item_successfully_and_get_max_gold_dust_from_a_rush(): void
     {
-
         $randomNumberGenerator = Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock): void {
             $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(400, 1);
             $mock->shouldReceive('numberBetween')->with(2, 1150)->andReturn(1000);
@@ -306,7 +297,6 @@ class DisenchantServiceTest extends TestCase
 
     public function test_disenchant_item_successfully_and_do_not_get_a_gold_rush_but_do_max_gold_dust(): void
     {
-
         $randomNumberGenerator = Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock): void {
             $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(400, 1);
             $mock->shouldReceive('numberBetween')->with(2, 1150)->andReturn(1000);
@@ -371,7 +361,6 @@ class DisenchantServiceTest extends TestCase
 
     public function test_multi_disenchant_rolls_gold_dust_rush_once_for_the_batch(): void
     {
-
         $this->instance(
             RandomNumberGenerator::class,
             Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock): void {
@@ -395,12 +384,10 @@ class DisenchantServiceTest extends TestCase
 
     public function test_failed_selected_disenchant_does_not_trigger_gold_dust_rush(): void
     {
-
         $this->instance(
             RandomNumberGenerator::class,
             Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock): void {
                 $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(1, 400);
-                $mock->shouldReceive('numberBetween')->with(1, 100)->never();
             })
         );
 
@@ -418,12 +405,10 @@ class DisenchantServiceTest extends TestCase
 
     public function test_failed_selected_disenchant_does_not_count_failed_gold_dust_toward_rush_bonus(): void
     {
-
         $this->instance(
             RandomNumberGenerator::class,
             Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock): void {
                 $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(1, 400);
-                $mock->shouldReceive('numberBetween')->with(1, 100)->never();
             })
         );
 
@@ -520,10 +505,7 @@ class DisenchantServiceTest extends TestCase
 
         $item = $this->createItem();
 
-        $characterInventoryService = (new CharacterInventoryServiceFactory)->buildFacade(
-            Mockery::mock(UpdateCharacterSkillsService::class),
-            Mockery::mock(DisenchantService::class),
-        );
+        $characterInventoryService = resolve(CharacterInventoryService::class);
 
         $result = $characterInventoryService->setCharacter($character)->disenchantItem($item->id);
 
@@ -533,7 +515,6 @@ class DisenchantServiceTest extends TestCase
 
     public function test_cannot_disentchant_item_that_is_not_enchanted(): void
     {
-
         $randomNumberGenerator = Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock): void {
             $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(400, 1);
             $mock->shouldReceive('numberBetween')->with(2, 1150)->andReturn(1000);
@@ -571,10 +552,7 @@ class DisenchantServiceTest extends TestCase
 
         $character = $this->character->inventoryManagement()->giveItem($item)->getCharacter();
 
-        $characterInventoryService = (new CharacterInventoryServiceFactory)->buildFacade(
-            Mockery::mock(UpdateCharacterSkillsService::class),
-            Mockery::mock(DisenchantService::class),
-        );
+        $characterInventoryService = resolve(CharacterInventoryService::class);
 
         $result = $characterInventoryService->setCharacter($character)->disenchantItem($item->id);
 

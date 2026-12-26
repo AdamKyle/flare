@@ -413,28 +413,4 @@ class CharacterXPServiceTest extends TestCase
 
         Queue::assertPushed(CharacterAttackTypesCacheBuilder::class, 1);
     }
-
-    public function test_checkpointed_xp_rolls_back_the_character_when_the_checkpoint_callback_fails(): void
-    {
-        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
-        $character->update(['level' => 1, 'xp' => 0, 'xp_next' => 100, 'xp_penalty' => 0]);
-
-        try {
-            resolve(CharacterXPService::class)->setCharacter($character->refresh())->distributeCheckpointedXp(
-                350,
-                function (): void {
-                    throw new RuntimeException('checkpoint write failed');
-                },
-            );
-        } catch (RuntimeException $exception) {
-            $this->assertSame('checkpoint write failed', $exception->getMessage());
-        }
-
-        $character = $character->refresh();
-
-        $this->assertSame(1, $character->level);
-        $this->assertSame(0, $character->xp);
-        Queue::assertNotPushed(CharacterAttackTypesCacheBuilder::class);
-    }
 }

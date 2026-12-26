@@ -15,16 +15,16 @@ class ExplorationAutomationServiceFactory
     /**
      * Build a real ExplorationAutomationService instance with real collaborators for tests.
      *
-     * @param ?ExplorationLogService $explorationLogService
+     * @return ExplorationAutomationService
      */
-    public function build(?ExplorationLogService $explorationLogService = null): ExplorationAutomationService
+    public function build(): ExplorationAutomationService
     {
         $characterCacheDataFactory = new CharacterCacheDataFactory;
 
         return new ExplorationAutomationService(
             $characterCacheDataFactory->build(),
             new ExplorationCreatureCountCalculator($characterCacheDataFactory->buildCharacterStatBuilder()),
-            $explorationLogService ?? new ExplorationLogService(),
+            new ExplorationLogService(),
             new ExplorationWarningService(),
             new AutomationRestrictionService(),
             new MonitoredBugReportService(),

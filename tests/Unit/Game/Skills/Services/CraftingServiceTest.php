@@ -713,7 +713,6 @@ class CraftingServiceTest extends TestCase
 
     public function test_item_is_given_to_npc_when_doing_faction_loyalty_crafting()
     {
-
         $this->instance(
             RandomNumberGenerator::class,
             Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock) {
@@ -792,7 +791,6 @@ class CraftingServiceTest extends TestCase
 
     public function test_item_is_not_given_to_npc_when_doing_faction_loyalty_crafting()
     {
-
         $this->instance(
             RandomNumberGenerator::class,
             Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock) {

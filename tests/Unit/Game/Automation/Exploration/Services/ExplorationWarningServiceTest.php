@@ -44,7 +44,6 @@ class ExplorationWarningServiceTest extends TestCase
 
     public function test_create_warning_returns_state(): void
     {
-
         $log = $this->createExplorationLog([
             'character_id' => $this->character->id,
             'user_id' => $this->character->user_id,
@@ -61,7 +60,6 @@ class ExplorationWarningServiceTest extends TestCase
 
     public function test_get_state_returns_only_the_newest_warning(): void
     {
-
         $olderLog = $this->createExplorationLog([
             'character_id' => $this->character->id,
             'user_id' => $this->character->user_id,
@@ -100,7 +98,6 @@ class ExplorationWarningServiceTest extends TestCase
 
     public function test_dismiss_latest_soft_dismisses_warning_and_linked_log(): void
     {
-
         $log = $this->createExplorationLog([
             'character_id' => $this->character->id,
             'user_id' => $this->character->user_id,
@@ -126,7 +123,6 @@ class ExplorationWarningServiceTest extends TestCase
 
     public function test_dismiss_selected_soft_dismisses_warning_and_linked_log(): void
     {
-
         $log = $this->createExplorationLog([
             'character_id' => $this->character->id,
             'user_id' => $this->character->user_id,
@@ -152,7 +148,6 @@ class ExplorationWarningServiceTest extends TestCase
 
     public function test_dismiss_character_death_warning_also_dismisses_linked_panel(): void
     {
-
         $log = $this->createExplorationLog([
             'character_id' => $this->character->id,
             'user_id' => $this->character->user_id,
@@ -174,7 +169,6 @@ class ExplorationWarningServiceTest extends TestCase
 
     public function test_dismiss_latest_soft_dismisses_all_warnings_for_character_at_once(): void
     {
-
         $firstLog = $this->createExplorationLog([
             'character_id' => $this->character->id,
             'user_id' => $this->character->user_id,
@@ -213,7 +207,6 @@ class ExplorationWarningServiceTest extends TestCase
 
     public function test_dismiss_latest_does_nothing_when_no_warning_exists(): void
     {
-
         $result = $this->service->dismissLatest($this->character);
 
         $this->assertFalse($result['has_warning']);

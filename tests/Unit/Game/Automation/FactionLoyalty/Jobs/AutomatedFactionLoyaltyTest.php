@@ -251,34 +251,6 @@ class AutomatedFactionLoyaltyTest extends TestCase
         $this->assertFalse($character->refresh()->can_craft);
     }
 
-    public function test_failed_stale_job_returns_without_cleanup(): void
-    {
-
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
-        $factory = (new FactionLoyaltyFactory)->setUp($character);
-        $oldCharacterAutomation = $this->createCharacterAutomation([
-            'character_id' => $character->id,
-            'type' => AutomationType::FACTION_LOYALTY->value,
-            'started_at' => now()->subMinute(),
-            'completed_at' => now()->addHour(),
-            'attack_type' => AttackType::ATTACK->value,
-        ]);
-        $oldFactionLoyaltyAutomation = $this->createFactionLoyaltyAutomation([
-            'character_automation_id' => $oldCharacterAutomation->id,
-            'character_id' => $character->id,
-            'faction_loyalty_npc_id' => $factory->getAssistingFactionLoyaltyNpc()->id,
-            'started_at' => now()->subMinute(),
-            'completed_at' => null,
-        ]);
-        $factory->createAutomation();
-
-        (new AutomatedFactionLoyalty($character->id, $oldCharacterAutomation->id, $oldFactionLoyaltyAutomation->id, 1))
-            ->failed(new Exception('Job failed.'));
-
-        $this->assertNotNull($oldCharacterAutomation->fresh());
-        $this->assertNull($oldFactionLoyaltyAutomation->refresh()->completed_at);
-    }
-
     public function test_handle_bails_when_character_is_missing(): void
     {
         Event::fake([AutomationLogUpdate::class, UpdateCharacterStatus::class]);

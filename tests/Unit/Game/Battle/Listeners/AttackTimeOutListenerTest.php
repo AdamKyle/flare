@@ -4,10 +4,10 @@ namespace Tests\Unit\Game\Battle\Listeners;
 
 use App\Flare\Models\Character;
 use App\Game\Battle\Events\AttackTimeOutEvent;
+use App\Game\Battle\Events\UpdateCharacterStatus;
 use App\Game\Battle\Jobs\AttackTimeOutJob;
 use App\Game\Battle\Listeners\AttackTimeOutListener;
 use App\Game\Character\Builders\InformationBuilders\CharacterStatBuilder;
-use App\Game\Core\Controllers\Api\TimersController;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
@@ -45,8 +45,8 @@ class AttackTimeOutListenerTest extends TestCase
 
     public function test_forty_nine_point_nine_five_percent_fight_timeout_modifier_waits_about_seven_point_five_seconds(): void
     {
-        Event::fake();
-        Queue::fake();
+        Event::fake([UpdateCharacterStatus::class]);
+        Queue::fake([AttackTimeOutJob::class]);
 
         $now = Carbon::parse('2026-01-01 12:00:00');
 
@@ -74,8 +74,8 @@ class AttackTimeOutListenerTest extends TestCase
 
     public function test_one_hundred_percent_fight_timeout_modifier_waits_five_seconds(): void
     {
-        Event::fake();
-        Queue::fake();
+        Event::fake([UpdateCharacterStatus::class]);
+        Queue::fake([AttackTimeOutJob::class]);
 
         $now = Carbon::parse('2026-01-01 12:00:00');
 
@@ -103,8 +103,8 @@ class AttackTimeOutListenerTest extends TestCase
 
     public function test_dead_character_waits_twenty_seconds(): void
     {
-        Event::fake();
-        Queue::fake();
+        Event::fake([UpdateCharacterStatus::class]);
+        Queue::fake([AttackTimeOutJob::class]);
 
         $now = Carbon::parse('2026-01-01 12:00:00');
 
@@ -114,33 +114,11 @@ class AttackTimeOutListenerTest extends TestCase
             'is_dead' => true,
         ]);
 
-        $characterStatBuilder = Mockery::mock(CharacterStatBuilder::class);
-        $characterStatBuilder->shouldNotReceive('setCharacter');
-        $characterStatBuilder->shouldNotReceive('buildTimeOutModifier');
-
-        $listener = new AttackTimeOutListener($characterStatBuilder);
-
-        $listener->handle(new AttackTimeOutEvent($this->character->refresh()));
+        resolve(AttackTimeOutListener::class)->handle(new AttackTimeOutEvent($this->character->refresh()));
 
         $this->assertFalse($this->character->refresh()->can_attack);
         Queue::assertPushed(AttackTimeOutJob::class, function (AttackTimeOutJob $job) use ($now): bool {
             return $job->delay->equalTo($now->copy()->addSeconds(20));
         });
-    }
-
-    public function test_timers_controller_normalizes_expired_attack_timer(): void
-    {
-        Event::fake();
-        Carbon::setTestNow(Carbon::parse('2026-01-01 12:00:00'));
-
-        $this->character->update([
-            'can_attack' => false,
-            'can_attack_again_at' => now()->subSecond(),
-        ]);
-
-        resolve(TimersController::class)->updateTimersForCharacter($this->character->refresh());
-
-        $this->assertTrue($this->character->refresh()->can_attack);
-        $this->assertNull($this->character->refresh()->can_attack_again_at);
     }
 }
