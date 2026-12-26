@@ -15,7 +15,6 @@ use App\Game\Events\Services\GlobalEventGoalEligibilityService;
 use App\Game\Messages\Builders\ServerMessageBuilder;
 use App\Game\Messages\Events\ServerMessageEvent;
 use App\Game\Messages\Types\CraftingMessageTypes;
-use App\Game\Skills\Events\UpdateCharacterEnchantingList;
 use App\Game\Skills\Events\UpdateSkillEvent;
 use App\Game\Skills\Services\DisenchantService;
 use App\Game\Skills\Services\EnchantingAffixService;
@@ -139,8 +138,6 @@ class DisenchantServiceTest extends TestCase
         $character = $character->refresh();
 
         $this->assertEmpty($character->inventory->slots);
-
-        Event::assertDispatched(UpdateCharacterEnchantingList::class);
     }
 
     public function test_disenchant_the_item_and_remove_the_item_from_the_inventory_with_quest_item_for_gold_dust_rush(): void
@@ -166,8 +163,6 @@ class DisenchantServiceTest extends TestCase
         $character = $character->refresh();
 
         $this->assertCount(1, $character->inventory->slots->toArray());
-
-        Event::assertDispatched(UpdateCharacterEnchantingList::class);
     }
 
     public function test_disenchant_item_successfully(): void
@@ -194,8 +189,6 @@ class DisenchantServiceTest extends TestCase
 
         $this->assertEmpty($character->inventory->slots);
         $this->assertSame(1000, $character->gold_dust);
-
-        Event::assertDispatched(UpdateCharacterEnchantingList::class);
     }
 
     public function test_gold_dust_rush_requires_quest_effect(): void
@@ -307,8 +300,6 @@ class DisenchantServiceTest extends TestCase
         $this->assertEmpty($character->inventory->slots);
         $this->assertEquals(1, $character->gold_dust);
 
-        Event::assertDispatched(UpdateCharacterEnchantingList::class);
-
         Event::assertDispatched(function (ServerMessageEvent $event) {
             return $event->message === new ServerMessageBuilder()->build(CraftingMessageTypes::FAILED_TO_DISENCHANT);
         });
@@ -376,8 +367,6 @@ class DisenchantServiceTest extends TestCase
 
         $this->assertCount(1, $character->inventory->slots);
         $this->assertEquals(CurrencyLimit::MAX_GOLD_DUST, $character->gold_dust);
-
-        Event::assertDispatched(UpdateCharacterEnchantingList::class);
     }
 
     public function test_disenchant_item_successfully_and_do_not_get_a_gold_rush_but_do_max_gold_dust(): void
@@ -449,7 +438,6 @@ class DisenchantServiceTest extends TestCase
         $this->assertCount(1, $character->inventory->slots->toArray());
         $this->assertEquals(CurrencyLimit::MAX_GOLD_DUST, $character->gold_dust);
 
-        Event::assertDispatched(UpdateCharacterEnchantingList::class);
         Event::assertDispatched(UpdateSkillEvent::class);
     }
 
@@ -655,8 +643,6 @@ class DisenchantServiceTest extends TestCase
         $character = $character->refresh();
 
         $this->assertEmpty($character->inventory->slots);
-
-        Event::assertDispatched(UpdateCharacterEnchantingList::class);
     }
 
     public function test_cannot_disentchant_item_is_a_quest_item(): void
@@ -766,40 +752,5 @@ class DisenchantServiceTest extends TestCase
         $this->assertEquals($goldDustBefore + 1, $character->gold_dust);
 
         Event::assertNotDispatched(UpdateSkillEvent::class);
-    }
-
-    public function test_disenchant_dispatches_enchanting_list_update_with_the_real_remaining_inventory(): void
-    {
-        Event::fake();
-
-        $remainingItem = $this->createItem([
-            'cost' => 500,
-            'skill_level_required' => 1,
-            'skill_level_trivial' => 100,
-            'crafting_type' => 'weapon',
-            'type' => 'weapon',
-            'can_craft' => true,
-            'default_position' => 'hammer',
-        ]);
-
-        $character = $this->character
-            ->inventoryManagement()
-            ->giveItem($this->itemToDisenchant)
-            ->giveItem($remainingItem)
-            ->getCharacter();
-
-        $slot = $character->inventory->slots->firstWhere('item_id', $this->itemToDisenchant->id);
-
-        new DisenchantService(
-            $this->skillCheckService,
-            $this->randomNumberGenerator,
-            $this->chanceCalculator,
-            $this->enchantingAffixService,
-        )->setUp($character)->disenchantWithSkill($slot);
-
-        Event::assertDispatched(function (UpdateCharacterEnchantingList $event) use ($remainingItem) {
-            return $event->inventory->count() === 1
-                && $event->inventory->first()->item_id === $remainingItem->id;
-        });
     }
 }

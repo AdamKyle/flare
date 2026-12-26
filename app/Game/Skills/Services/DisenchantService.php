@@ -15,7 +15,6 @@ use App\Game\Core\Items\Values\ItemEffectType;
 use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Messages\Events\ServerMessageEvent;
 use App\Game\Messages\Types\CraftingMessageTypes;
-use App\Game\Skills\Events\UpdateCharacterEnchantingList;
 use App\Game\Skills\Events\UpdateSkillEvent;
 use Facades\App\Game\Messages\Handlers\ServerMessageHandler;
 
@@ -105,17 +104,11 @@ class DisenchantService
 
         if ($this->character->gold_dust >= CurrencyLimit::MAX_GOLD_DUST) {
 
-            $affixData = $this->enchantingAffixService->fetchAffixes($this->character->refresh());
+            $this->character->refresh();
 
             if ($disenchanted) {
                 event(new UpdateSkillEvent($this->disenchantingSkill));
             }
-
-            event(new UpdateCharacterEnchantingList(
-                $this->character->user,
-                $affixData['affixes'],
-                $affixData['character_inventory'],
-            ));
 
             $message = 'You are maxed on gold dust and '.(
                 $disenchanted ? ' you still managed to disenchant the item: '.$slot->item->affix_name :
@@ -145,13 +138,7 @@ class DisenchantService
 
         $slot->delete();
 
-        $affixData = $this->enchantingAffixService->fetchAffixes($this->character->refresh());
-
-        event(new UpdateCharacterEnchantingList(
-            $this->character->user,
-            $affixData['affixes'],
-            $affixData['character_inventory'],
-        ));
+        $this->character->refresh();
 
         event(new UpdateCharacterInventoryCountEvent($this->character));
     }
