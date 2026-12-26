@@ -8,7 +8,6 @@ use App\Flare\Models\ExplorationLog;
 use App\Flare\Models\ExplorationWarning;
 use App\Flare\Models\Monster;
 use App\Game\Automation\Exploration\Events\ExplorationOutputUpdated;
-use App\Game\Automation\Exploration\Events\ExplorationWarningState;
 use App\Game\Automation\Exploration\Values\ExplorationPhase;
 use App\Game\Core\Events\CharacterProgressChanged;
 use Carbon\CarbonInterface;
@@ -265,16 +264,6 @@ class ExplorationLogService
             'currencies_gained' => $currenciesGained,
             'summary' => $summary,
         ]);
-
-        try {
-            event(new ExplorationWarningState($character->user, false, []));
-        } catch (Throwable $throwable) {
-            Log::warning('ExplorationLogService::applyRewardContext failed to broadcast ExplorationWarningState.', [
-                'character_id' => $character->id,
-                'exception_class' => $throwable::class,
-                'exception_message' => $throwable->getMessage(),
-            ]);
-        }
 
         try {
             (new self)->broadcastOutputForCharacter($character);

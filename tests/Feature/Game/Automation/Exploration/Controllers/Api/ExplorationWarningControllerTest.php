@@ -5,7 +5,6 @@ namespace Tests\Feature\Game\Automation\Exploration\Controllers\Api;
 use App\Flare\Models\Character;
 use App\Flare\Models\ExplorationLog;
 use App\Flare\Models\ExplorationWarning;
-use App\Game\Automation\Exploration\Events\ExplorationWarningState;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
@@ -117,34 +116,6 @@ class ExplorationWarningControllerTest extends TestCase
         $this->assertNotNull($newerWarning->fresh()->dismissed_at);
         $this->assertNotNull(ExplorationLog::find($newerLog->id));
         $this->assertNotNull(ExplorationLog::find($newerLog->id)->panel_dismissed_at);
-    }
-
-    public function test_dismiss_broadcasts_cleared_warning_state(): void
-    {
-        Event::fake();
-
-        $log = $this->createExplorationLog([
-            'character_id' => $this->character->id,
-            'user_id' => $this->character->user_id,
-            'ended_at' => now(),
-        ]);
-
-        $this->createExplorationWarning([
-            'character_id' => $this->character->id,
-            'user_id' => $this->character->user_id,
-            'exploration_log_id' => $log->id,
-            'type' => 'fight',
-            'message' => 'Something went wrong.',
-        ]);
-
-        $this->actingAs($this->character->user)
-            ->call('POST', '/api/exploration/'.$this->character->id.'/warning/dismiss', [
-                '_token' => csrf_token(),
-            ]);
-
-        Event::assertDispatched(ExplorationWarningState::class, function (ExplorationWarningState $event): bool {
-            return $event->has_warning === false && $event->warnings === [];
-        });
     }
 
     public function test_dismiss_ended_dismisses_the_ended_exploration_log(): void

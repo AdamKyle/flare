@@ -5,17 +5,16 @@ namespace App\Game\Automation\Exploration\Services;
 use App\Flare\Models\Character;
 use App\Flare\Models\ExplorationLog;
 use App\Flare\Models\ExplorationWarning;
-use App\Game\Automation\Exploration\Events\ExplorationWarningState;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Log;
 
 class ExplorationWarningService
 {
     /**
-     * Return and broadcast the character's current Exploration warning state.
+     * Return the character's current Exploration warning state.
      *
-     * @param Character $character The character to resolve warning state for.
-     * @return array The current Exploration warning state.
+     * @param Character $character
+     * @return array
      */
     public function getState(Character $character): array
     {
@@ -35,8 +34,6 @@ class ExplorationWarningService
         }
 
         $hasWarning = count($warnings) > 0;
-
-        event(new ExplorationWarningState($character->user, $hasWarning, $warnings));
 
         return [
             'has_warning' => $hasWarning,

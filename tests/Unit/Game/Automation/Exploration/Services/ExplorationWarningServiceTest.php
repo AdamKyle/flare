@@ -5,7 +5,6 @@ namespace Tests\Unit\Game\Automation\Exploration\Services;
 use App\Flare\Models\Character;
 use App\Flare\Models\ExplorationLog;
 use App\Flare\Models\ExplorationWarning;
-use App\Game\Automation\Exploration\Events\ExplorationWarningState;
 use App\Game\Automation\Exploration\Services\ExplorationWarningService;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -62,10 +61,6 @@ class ExplorationWarningServiceTest extends TestCase
         $this->assertEquals('fight', $result['warnings'][0]['type']);
         $this->assertEquals('Something went wrong.', $result['warnings'][0]['message']);
         $this->assertEquals(1, ExplorationWarning::where('character_id', $this->character->id)->count());
-
-        Event::assertDispatched(ExplorationWarningState::class, function (ExplorationWarningState $event): bool {
-            return $event->has_warning === true;
-        });
     }
 
     public function test_create_warning_returns_current_state_when_lock_wait_timeout_occurs(): void
@@ -149,13 +144,6 @@ class ExplorationWarningServiceTest extends TestCase
         $this->assertEquals('newer', $result['warnings'][0]['type']);
         $this->assertEquals('Newer warning.', $result['warnings'][0]['message']);
         $this->assertNotEquals($olderWarning->id, $result['warnings'][0]['id']);
-
-        Event::assertDispatched(ExplorationWarningState::class, function (ExplorationWarningState $event) use ($newerWarning, $olderWarning): bool {
-            return $event->has_warning === true
-                && count($event->warnings) === 1
-                && $event->warnings[0]['id'] === $newerWarning->id
-                && $event->warnings[0]['id'] !== $olderWarning->id;
-        });
     }
 
     public function test_dismiss_latest_soft_dismisses_warning_and_linked_log(): void
@@ -183,10 +171,6 @@ class ExplorationWarningServiceTest extends TestCase
         $this->assertNotNull($warning->fresh()->dismissed_at);
         $this->assertNotNull(ExplorationLog::find($log->id));
         $this->assertNotNull(ExplorationLog::find($log->id)->panel_dismissed_at);
-
-        Event::assertDispatched(ExplorationWarningState::class, function (ExplorationWarningState $event): bool {
-            return $event->has_warning === false;
-        });
     }
 
     public function test_dismiss_selected_soft_dismisses_warning_and_linked_log(): void
@@ -214,10 +198,6 @@ class ExplorationWarningServiceTest extends TestCase
         $this->assertNotNull($warning->fresh()->dismissed_at);
         $this->assertNotNull(ExplorationLog::find($log->id));
         $this->assertNotNull(ExplorationLog::find($log->id)->panel_dismissed_at);
-
-        Event::assertDispatched(ExplorationWarningState::class, function (ExplorationWarningState $event): bool {
-            return $event->has_warning === false;
-        });
     }
 
     public function test_dismiss_character_death_warning_also_dismisses_linked_panel(): void
@@ -291,9 +271,5 @@ class ExplorationWarningServiceTest extends TestCase
 
         $this->assertFalse($result['has_warning']);
         $this->assertCount(0, $result['warnings']);
-
-        Event::assertDispatched(ExplorationWarningState::class, function (ExplorationWarningState $event): bool {
-            return $event->has_warning === false;
-        });
     }
 }

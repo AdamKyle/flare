@@ -5,7 +5,6 @@ namespace Tests\Unit\Game\Automation\Exploration\Services;
 use App\Flare\Models\ExplorationLog;
 use App\Flare\Models\ExplorationWarning;
 use App\Game\Automation\Exploration\Events\ExplorationOutputUpdated;
-use App\Game\Automation\Exploration\Events\ExplorationWarningState;
 use App\Game\Automation\Exploration\Services\ExplorationLogService;
 use App\Game\Automation\Exploration\Values\ExplorationPhase;
 use App\Game\Automation\Values\AutomationType;
@@ -459,31 +458,6 @@ class ExplorationLogServiceTest extends TestCase
         ExplorationLogService::applyRewardContext($log, $character, [], ['total_xp' => 10]);
 
         $this->assertSame(ExplorationPhase::ENDED->value, $log->fresh()->summary['phase']);
-    }
-
-    public function test_apply_reward_context_logs_a_warning_when_broadcasting_warning_state_fails(): void
-    {
-        $character = $this->character->getCharacter();
-
-        $log = $this->createExplorationLog([
-            'character_id' => $character->id,
-            'user_id' => $character->user_id,
-        ]);
-
-        Event::listen(ExplorationWarningState::class, function (): void {
-            throw new RuntimeException('Broadcast connection failed.');
-        });
-
-        Log::spy();
-
-        ExplorationLogService::applyRewardContext($log, $character, [], ['total_xp' => 42]);
-
-        $this->assertSame(42, $log->fresh()->xp_gained);
-        Log::shouldHaveReceived('warning')
-            ->once()
-            ->with('ExplorationLogService::applyRewardContext failed to broadcast ExplorationWarningState.', Mockery::on(
-                fn (array $context): bool => $context['character_id'] === $character->id
-            ));
     }
 
     public function test_apply_reward_context_logs_a_warning_when_broadcasting_exploration_output_fails(): void
