@@ -148,6 +148,7 @@ const GameChat = () => {
 
     return (
       <PillTabs
+        ariaLabel="Chat channels"
         tabs={tabs}
         additional_tab_css="w-full lg:w-2/3"
         onActiveIndexChange={handleActiveIndexChange}
