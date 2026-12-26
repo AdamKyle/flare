@@ -8,8 +8,6 @@ use App\Flare\Models\ExplorationLog;
 use App\Flare\Models\ExplorationWarning;
 use App\Flare\Models\Monster;
 use App\Game\Automation\Events\AutomationLogUpdate;
-use App\Game\Automation\Events\AutomationStatus;
-use App\Game\Automation\Events\AutomationTimeOut;
 use App\Game\Automation\Exploration\Events\ExplorationOutputUpdated;
 use App\Game\Automation\Exploration\Jobs\Exploration;
 use App\Game\Automation\Exploration\Services\ExplorationAutomationService;
@@ -161,21 +159,6 @@ class ExplorationAutomationServiceTest extends TestCase
         });
     }
 
-    public function test_begin_automation_dispatches_automation_time_out(): void
-    {
-        Queue::fake();
-        Event::fake();
-
-        $this->service->beginAutomation($this->character, [
-            'selected_monster_id' => $this->monster->id,
-            'auto_attack_length' => 1,
-            'move_down_the_list_every' => 10,
-            'attack_type' => AttackType::ATTACK->value,
-        ]);
-
-        Event::assertDispatched(AutomationTimeOut::class);
-    }
-
     public function test_begin_automation_dispatches_exploration_job(): void
     {
         Queue::fake();
@@ -241,15 +224,6 @@ class ExplorationAutomationServiceTest extends TestCase
         $this->service->stopExploration($this->character);
 
         $this->assertFalse(Cache::has('can-character-survive-'.$this->character->id));
-    }
-
-    public function test_stop_exploration_dispatches_automation_status(): void
-    {
-        Event::fake();
-
-        $this->service->stopExploration($this->character);
-
-        Event::assertDispatched(AutomationStatus::class);
     }
 
     public function test_set_time_delay_sets_default_delay(): void
@@ -385,15 +359,6 @@ class ExplorationAutomationServiceTest extends TestCase
         $automation = CharacterAutomation::query()->latest('id')->first();
 
         $this->assertFalse($automation->started_in_special_location);
-    }
-
-    public function test_stop_exploration_dispatches_automation_time_out(): void
-    {
-        Event::fake();
-
-        $this->service->stopExploration($this->character);
-
-        Event::assertDispatched(AutomationTimeOut::class);
     }
 
     public function test_stop_exploration_dispatches_update_character_status(): void

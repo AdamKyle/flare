@@ -11,8 +11,6 @@ use App\Flare\Models\ExplorationWarning;
 use App\Flare\Models\Monster;
 use App\Game\Automation\Calculations\BattleMessageTotalsCalculator;
 use App\Game\Automation\Events\AutomationLogUpdate;
-use App\Game\Automation\Events\AutomationStatus;
-use App\Game\Automation\Events\AutomationTimeOut;
 use App\Game\Automation\Exploration\Services\ExplorationCreatureCountCalculator;
 use App\Game\Automation\Exploration\Services\ExplorationLogService;
 use App\Game\Automation\Exploration\Services\ExplorationWarningService;
@@ -197,7 +195,6 @@ class Exploration implements ShouldQueue
 
                     $broadcastContext = ['character_id' => $this->character->id, 'automation_id' => $this->automationId];
                     $this->safelyDispatchBroadcastEvent(new UpdateCharacterStatus($character), $broadcastContext);
-                    $this->safelyDispatchBroadcastEvent(new AutomationTimeOut($character->user, 0), $broadcastContext);
                 }
 
                 return;
@@ -787,7 +784,6 @@ class Exploration implements ShouldQueue
 
         $broadcastContext = ['character_id' => $this->character->id, 'automation_id' => $this->automationId];
         $this->safelyDispatchBroadcastEvent(new UpdateCharacterStatus($character), $broadcastContext);
-        $this->safelyDispatchBroadcastEvent(new AutomationTimeOut($character->user, 0), $broadcastContext);
         event(new ExplorationMonitoringUpdated($this->character->id));
 
     }
@@ -828,8 +824,6 @@ class Exploration implements ShouldQueue
 
         $broadcastContext = ['character_id' => $this->character->id, 'automation_id' => $automation->id];
         $this->safelyDispatchBroadcastEvent(new UpdateCharacterStatus($character), $broadcastContext);
-        $this->safelyDispatchBroadcastEvent(new AutomationTimeOut($character->user, 0), $broadcastContext);
-        $this->safelyDispatchBroadcastEvent(new AutomationStatus($character->user, false), $broadcastContext);
         event(new ExplorationMonitoringUpdated($this->character->id));
     }
 
@@ -952,8 +946,6 @@ class Exploration implements ShouldQueue
         $character = $this->character->refresh();
         $broadcastContext = ['character_id' => $character->id, 'automation_id' => $this->automationId];
         $this->safelyDispatchBroadcastEvent(new UpdateCharacterStatus($character), $broadcastContext);
-        $this->safelyDispatchBroadcastEvent(new AutomationTimeOut($character->user, 0), $broadcastContext);
-        $this->safelyDispatchBroadcastEvent(new AutomationStatus($character->user, false), $broadcastContext);
         event(new ExplorationMonitoringUpdated($this->character->id));
     }
 

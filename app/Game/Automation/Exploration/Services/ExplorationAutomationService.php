@@ -7,8 +7,6 @@ use App\Flare\Models\Character;
 use App\Flare\Models\CharacterAutomation;
 use App\Flare\Models\Location;
 use App\Game\Automation\Events\AutomationLogUpdate;
-use App\Game\Automation\Events\AutomationStatus;
-use App\Game\Automation\Events\AutomationTimeOut;
 use App\Game\Automation\Exploration\Jobs\Exploration;
 use App\Game\Automation\Services\AutomationRestrictionService;
 use App\Game\Automation\Values\AutomationType;
@@ -74,8 +72,6 @@ class ExplorationAutomationService
 
         event($startMessage);
 
-        event(new AutomationTimeOut($character->user, now()->diffInSeconds($automation->completed_at)));
-
         $this->startAutomation($character, $automation->id, $attackType);
 
         return $this->successResult([
@@ -130,8 +126,6 @@ class ExplorationAutomationService
 
         $this->explorationWarningService->getState($character);
 
-        event(new AutomationTimeOut($character->user, 0));
-        event(new AutomationStatus($character->user, false));
         event(new UpdateCharacterStatus($character));
         event(new AutomationLogUpdate($character->user->id, 'Exploration has been stopped at player request.'));
 

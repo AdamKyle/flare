@@ -9,8 +9,6 @@ use App\Flare\Models\Location;
 use App\Flare\Models\Monster;
 use App\Game\Automation\Delve\Jobs\DelveExploration as DelveExplorationProcessing;
 use App\Game\Automation\Events\AutomationLogUpdate;
-use App\Game\Automation\Events\AutomationStatus;
-use App\Game\Automation\Events\AutomationTimeOut;
 use App\Game\Automation\Values\AutomationType;
 use App\Game\Battle\Events\UpdateCharacterStatus;
 use App\Game\Character\Builders\AttackBuilders\CharacterCacheData;
@@ -70,8 +68,6 @@ class DelveExplorationAutomationService
 
         event(new AutomationLogUpdate($character->user->id, 'The Delve will begin in '.$location->minutes_between_delve_fights.' minutes. every three minutes you will fight '.$params['pack_size'].' enemy(ies). You will fight a new pack of or creature every 3 minutes (randomly chosen beast). A pack is always made up of the same creature.'));
 
-        event(new AutomationTimeOut($character->user, now()->diffInSeconds($automation->completed_at)));
-
         $this->delveStatusBroadcastService->broadcast($character);
 
         $this->startAutomation($character, $location, $automation->id, $delveExploration->id, $params);
@@ -105,8 +101,6 @@ class DelveExplorationAutomationService
 
         Cache::delete('can-character-survive-'.$character->id);
 
-        event(new AutomationTimeOut($character->user, 0));
-        event(new AutomationStatus($character->user, false));
         event(new UpdateCharacterStatus($character));
         event(new AutomationLogUpdate($character->user->id, 'Delve has been stopped at player request.'));
         $this->delveStatusBroadcastService->broadcast($character);

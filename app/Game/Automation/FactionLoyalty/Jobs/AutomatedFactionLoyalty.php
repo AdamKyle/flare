@@ -10,8 +10,6 @@ use App\Flare\Models\FactionLoyaltyAutomation;
 use App\Flare\Models\FactionLoyaltyAutomationWarning;
 use App\Flare\Models\FactionLoyaltyNpc;
 use App\Game\Automation\Events\AutomationLogUpdate;
-use App\Game\Automation\Events\AutomationStatus;
-use App\Game\Automation\Events\AutomationTimeOut;
 use App\Game\Automation\FactionLoyalty\Coordinators\FactionLoyaltyAutomationActionCoordinator;
 use App\Game\Automation\FactionLoyalty\Coordinators\FactionLoyaltyNpcTaskCoordinator;
 use App\Game\Automation\FactionLoyalty\Enums\AutomatedCraftingResultType;
@@ -1061,8 +1059,6 @@ class AutomatedFactionLoyalty implements ShouldQueue
 
         $broadcastContext = ['character_id' => $this->characterId, 'automation_id' => $this->automationId];
         $this->safelyDispatchBroadcastEvent(new UpdateCharacterStatus($this->character), $broadcastContext);
-        $this->safelyDispatchBroadcastEvent(new AutomationTimeOut($this->character->user, 0), $broadcastContext);
-        $this->safelyDispatchBroadcastEvent(new AutomationStatus($this->character->user, false), $broadcastContext);
 
         if ($sendCompletionMessages) {
             $this->sendOutEventLogUpdate('The npc thanks you for your service.', true);
@@ -1155,8 +1151,6 @@ class AutomatedFactionLoyalty implements ShouldQueue
 
             $broadcastContext = ['character_id' => $this->characterId, 'automation_id' => $this->automationId];
             $this->safelyDispatchBroadcastEvent(new UpdateCharacterStatus($character), $broadcastContext);
-            $this->safelyDispatchBroadcastEvent(new AutomationTimeOut($character->user, 0), $broadcastContext);
-            $this->safelyDispatchBroadcastEvent(new AutomationStatus($character->user, false), $broadcastContext);
             event(new FactionLoyaltyMonitoringUpdated($this->characterId));
         }
     }

@@ -7,8 +7,6 @@ use App\Flare\Models\CharacterAutomation;
 use App\Flare\Models\FactionLoyaltyAutomation;
 use App\Flare\Models\FactionLoyaltyNpc;
 use App\Game\Automation\Events\AutomationLogUpdate;
-use App\Game\Automation\Events\AutomationStatus;
-use App\Game\Automation\Events\AutomationTimeOut;
 use App\Game\Automation\FactionLoyalty\Jobs\AutomatedFactionLoyalty;
 use App\Game\Automation\Values\AutomationType;
 use App\Game\Battle\Events\UpdateCharacterStatus;
@@ -84,8 +82,6 @@ class FactionLoyaltyAutomationService
 
         event(new AutomationLogUpdate($character->user->id, 'You have agreed to help the npc: '.$factionLoyaltyNpc->npc->real_name.', they are very happy with your choice and look forward to you starting in '.self::TIME_DELAY.' minute(s).'));
 
-        event(new AutomationTimeOut($character->user, now()->diffInSeconds($automation->completed_at)));
-
         Log::channel('faction_loyalty')->info('Faction loyalty automation dispatch requested.', [
             'character_id' => $character->id,
             'character_name' => $character->name,
@@ -159,8 +155,6 @@ class FactionLoyaltyAutomationService
 
         $character = $this->setCharacterCanCraft($character, true);
 
-        event(new AutomationTimeOut($character->user, 0));
-        event(new AutomationStatus($character->user, false));
         event(new UpdateCharacterStatus($character));
         event(new AutomationLogUpdate($character->user->id, 'You have stopped helping the npc in question and now they are sad.'));
 

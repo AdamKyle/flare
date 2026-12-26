@@ -13,7 +13,6 @@ use App\Flare\Models\Monster;
 use App\Game\Automation\Delve\Enums\DelveOutcome;
 use App\Game\Automation\Delve\Services\DelveStatusBroadcastService;
 use App\Game\Automation\Events\AutomationLogUpdate;
-use App\Game\Automation\Events\AutomationTimeOut;
 use App\Game\Automation\Values\AutomationType;
 use App\Game\Battle\Events\UpdateCharacterStatus;
 use App\Game\Battle\Handlers\BattleEventHandler;
@@ -232,8 +231,6 @@ class DelveExploration implements ShouldQueue
             $this->deletePackCache();
 
             event(new UpdateCharacterStatus($character));
-
-            event(new AutomationTimeOut($character->user, 0));
         } catch (MissingInventoryException $exception) {
             $this->character->user()->update(['will_be_deleted' => true]);
             Log::warning('Delve exploration stopped for a character with missing inventory.', [
@@ -512,8 +509,6 @@ class DelveExploration implements ShouldQueue
 
             $this->deletePackCache();
 
-            event(new AutomationTimeOut($this->character->user, 0));
-
             return true;
         }
 
@@ -593,8 +588,6 @@ class DelveExploration implements ShouldQueue
             $character = $this->character->refresh();
 
             event(new UpdateCharacterStatus($character));
-
-            event(new AutomationTimeOut($character->user, 0));
         }
 
         if (! is_null($delveExploration)) {

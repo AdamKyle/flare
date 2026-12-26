@@ -7,8 +7,6 @@ use App\Flare\Models\FactionLoyaltyAutomation;
 use App\Flare\Models\FactionLoyaltyAutomationWarning;
 use App\Flare\Models\Session;
 use App\Game\Automation\Events\AutomationLogUpdate;
-use App\Game\Automation\Events\AutomationStatus;
-use App\Game\Automation\Events\AutomationTimeOut;
 use App\Game\Automation\FactionLoyalty\Coordinators\FactionLoyaltyAutomationActionCoordinator;
 use App\Game\Automation\FactionLoyalty\Coordinators\FactionLoyaltyNpcTaskCoordinator;
 use App\Game\Automation\FactionLoyalty\Enums\AutomatedCraftingResultType;
@@ -247,8 +245,6 @@ class AutomatedFactionLoyaltyTest extends TestCase
             $factionLoyaltyAutomation->id,
         )->count());
         Event::assertDispatched(UpdateCharacterStatus::class);
-        Event::assertDispatched(AutomationTimeOut::class);
-        Event::assertDispatched(AutomationStatus::class);
     }
 
     public function test_failed_cleanup_does_not_create_duplicate_warnings(): void
@@ -353,7 +349,6 @@ class AutomatedFactionLoyaltyTest extends TestCase
         AutomatedFactionLoyalty::dispatch(999999, 1, 1, 3);
 
         Event::assertNotDispatched(AutomationLogUpdate::class);
-        Event::assertNotDispatched(AutomationTimeOut::class);
         Event::assertNotDispatched(UpdateCharacterStatus::class);
         $this->assertSame(0, CharacterAutomation::count());
         $this->assertSame(0, FactionLoyaltyAutomation::count());
