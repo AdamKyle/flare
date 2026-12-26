@@ -2,13 +2,10 @@
 
 namespace Tests\Unit\Game\Battle\Handlers;
 
-use App\Game\Battle\Events\CharacterRevive;
-use App\Game\Battle\Events\UpdateCharacterStatus;
 use App\Game\Battle\Handlers\BattleEventHandler;
 use App\Game\Character\Builders\InformationBuilders\CharacterStatBuilder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateItem;
@@ -19,8 +16,6 @@ class BattleEventHandlerReviveTest extends TestCase
 
     public function test_revive_puts_whole_health_into_the_monster_fight_cache(): void
     {
-        Event::fake([CharacterRevive::class, UpdateCharacterStatus::class]);
-
         $character = (new CharacterFactory)->createBaseCharacter()->inventoryManagement()
             ->giveItem($this->createItem(['type' => 'helmet', 'dur_mod' => 0.155]), true, 'helmet')
             ->getCharacter();
