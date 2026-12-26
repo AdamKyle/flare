@@ -86,21 +86,15 @@ const EquipItemActions = ({
       return foundComparison.equipped_item.slot_id;
     }
 
-    return itemToEquip.slot_id;
+    return null;
   };
 
   const handleConfirmation = (position: ItemPositions) => {
-    const slotId = resolveReplacementSlotId(position);
-
-    if (slotId === null) {
-      return;
-    }
-
     setEquippedPosition(position);
 
     on_confirm_action({
       position,
-      slot_id: slotId,
+      slot_id: resolveReplacementSlotId(position),
       equip_type: itemToEquip.type,
       item_id: itemToEquip.item_id,
     });
@@ -221,8 +215,6 @@ const EquipItemActions = ({
       return null;
     }
 
-    const label = `Replace Equipped: ${resolveItemTypeLabel(itemToEquip.type)}`;
-
     const positions = getItemPositions(itemToEquip);
 
     if (positions?.length !== 1) {
@@ -230,6 +222,14 @@ const EquipItemActions = ({
     }
 
     const [position] = positions;
+
+    const hasEquippedItemInPosition = comparisonRows.some(
+      (detail) => detail.position === position
+    );
+    const actionLabel = hasEquippedItemInPosition
+      ? 'Replace Equipped'
+      : 'Equip';
+    const label = `${actionLabel}: ${resolveItemTypeLabel(itemToEquip.type)}`;
 
     return (
       <div {...equipConfirmGuideTarget} className="flex justify-center">

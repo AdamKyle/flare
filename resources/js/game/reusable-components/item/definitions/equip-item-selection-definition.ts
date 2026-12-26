@@ -3,7 +3,7 @@ import { ItemPositions } from '../enums/item-positions';
 
 export default interface EquipItemSelectionDefinition {
   position: ItemPositions;
-  slot_id: number;
+  slot_id: number | null;
   equip_type: InventoryItemTypes;
   item_id: number;
 }

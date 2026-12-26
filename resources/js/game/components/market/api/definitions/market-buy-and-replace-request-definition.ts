@@ -3,6 +3,6 @@ import { InventoryItemTypes } from '../../../character-sheet/partials/character-
 
 export default interface MarketBuyAndReplaceRequestDefinition {
   position: ItemPositions;
-  slot_id: number;
+  slot_id: number | null;
   equip_type: InventoryItemTypes;
 }

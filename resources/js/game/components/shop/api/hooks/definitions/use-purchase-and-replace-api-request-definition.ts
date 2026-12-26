@@ -3,7 +3,7 @@ import { InventoryItemTypes } from '../../../../character-sheet/partials/charact
 
 export default interface UsePurchaseAndReplaceApiRequestDefinition {
   position: ItemPositions;
-  slot_id: number;
+  slot_id: number | null;
   equip_type: InventoryItemTypes;
   item_id_to_buy: number;
 }

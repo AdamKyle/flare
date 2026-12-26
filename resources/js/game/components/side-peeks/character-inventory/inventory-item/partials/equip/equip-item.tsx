@@ -5,6 +5,7 @@ import React, { useMemo } from 'react';
 import EquipComparison from './equip-comparison';
 import { TOP_ADVANCED_CHILD_FIELDS } from '../../../../../../reusable-components/item/constants/item-comparison-constants';
 import { UNSUPPORTED_EQUIPMENT_MESSAGE } from '../../../../../../reusable-components/item/constants/unsupported-equipment-message';
+import EquipItemSelectionDefinition from '../../../../../../reusable-components/item/definitions/equip-item-selection-definition';
 import { ItemBaseTypes } from '../../../../../../reusable-components/item/enums/item-base-type';
 import EquipItemActions from '../../../../../../reusable-components/item/equip-item-actions';
 import { getType } from '../../../../../../reusable-components/item/utils/get-type';
@@ -16,7 +17,6 @@ import {
 import { planeTextItemColors } from '../../../../../character-sheet/partials/character-inventory/styles/backpack-item-styles';
 import { useGuideTarget } from '../../../../../guide-quests/walkthrough/hooks/use-guide-target';
 import { GuideTargets } from '../../../../../guide-quests/walkthrough/registry/guide-targets';
-import UseEquipItemRequestParamsDefinition from '../../api/definitions/use-equip-item-request-params-definition';
 import { useEquipItem } from '../../api/hooks/use-equip-item';
 import { useGetInventoryItemComparisonDetails } from '../../api/hooks/use-get-inventory-item-comparison-details';
 import EquipItemProps from '../../types/partials/equip/equip-item-props';
@@ -98,13 +98,11 @@ const EquipItem = ({
     );
   }
 
-  const handleEquipItem = (
-    requestParams: UseEquipItemRequestParamsDefinition
-  ) => {
+  const handleEquipItem = (selection: EquipItemSelectionDefinition) => {
     setEquipmentRequestParams({
-      slot_id: requestParams.slot_id,
-      equip_type: requestParams.equip_type,
-      position: requestParams.position,
+      slot_id,
+      equip_type: selection.equip_type,
+      position: selection.position,
     });
   };
 
