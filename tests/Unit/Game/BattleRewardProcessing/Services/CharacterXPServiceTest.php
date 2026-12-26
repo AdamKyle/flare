@@ -122,7 +122,7 @@ class CharacterXPServiceTest extends TestCase
 
     public function test_checkpointed_xp_below_the_next_level_requirement_only_adds_xp(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $character->update(['level' => 1, 'xp' => 0, 'xp_next' => 100, 'xp_penalty' => 0]);
 
@@ -137,7 +137,7 @@ class CharacterXPServiceTest extends TestCase
 
     public function test_checkpointed_xp_that_exactly_meets_the_requirement_levels_up_once_with_no_left_over_xp(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $character->update(['level' => 1, 'xp' => 0, 'xp_next' => 100, 'xp_penalty' => 0]);
 
@@ -147,9 +147,51 @@ class CharacterXPServiceTest extends TestCase
         $this->assertSame(2, $character->refresh()->level);
     }
 
+    public function test_specified_xp_that_exactly_meets_the_requirement_levels_up_once_with_no_left_over_xp(): void
+    {
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $character->update(['level' => 1, 'xp' => 0, 'xp_next' => 100, 'xp_penalty' => 0]);
+
+        resolve(CharacterXPService::class)->setCharacter($character->refresh())->distributeSpecifiedXp(100);
+
+        $character = $character->refresh();
+
+        $this->assertSame(2, $character->level);
+        $this->assertSame(0, $character->xp);
+    }
+
+    public function test_specified_xp_over_the_requirement_carries_the_left_over_xp_into_the_next_level(): void
+    {
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $character->update(['level' => 1, 'xp' => 0, 'xp_next' => 100, 'xp_penalty' => 0]);
+
+        resolve(CharacterXPService::class)->setCharacter($character->refresh())->distributeSpecifiedXp(130);
+
+        $character = $character->refresh();
+
+        $this->assertSame(2, $character->level);
+        $this->assertSame(30, $character->xp);
+    }
+
+    public function test_specified_xp_that_exactly_meets_two_requirements_levels_up_twice_with_no_left_over_xp(): void
+    {
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $character->update(['level' => 1, 'xp' => 0, 'xp_next' => 100, 'xp_penalty' => 0]);
+
+        resolve(CharacterXPService::class)->setCharacter($character->refresh())->distributeSpecifiedXp(200);
+
+        $character = $character->refresh();
+
+        $this->assertSame(3, $character->level);
+        $this->assertSame(0, $character->xp);
+    }
+
     public function test_checkpointed_xp_overflow_applies_every_level_up_and_records_one_snapshot_per_level(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $character->update(['level' => 1, 'xp' => 0, 'xp_next' => 100, 'xp_penalty' => 0]);
 
@@ -168,7 +210,7 @@ class CharacterXPServiceTest extends TestCase
 
     public function test_checkpointed_xp_invokes_the_checkpoint_callback_once_with_the_final_character_and_progression(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $character->update(['level' => 1, 'xp' => 0, 'xp_next' => 100, 'xp_penalty' => 0]);
         $callbackCalls = [];
@@ -194,7 +236,7 @@ class CharacterXPServiceTest extends TestCase
 
     public function test_checkpointed_xp_for_thousands_of_levels_writes_the_character_once_and_stops_at_the_configured_max_level(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
         $this->createMaxLevelConfiguration(['max_level' => 5000, 'half_way' => 2500, 'three_quarters' => 3750, 'last_leg' => 4900]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->inventoryManagement()
             ->giveItem($this->createItem(['type' => 'quest', 'effect' => ItemEffectType::CONTINUE_LEVELING->value]))
@@ -219,7 +261,7 @@ class CharacterXPServiceTest extends TestCase
 
     public function test_checkpointed_xp_for_a_character_already_at_max_level_normalizes_xp_and_levels_up_nothing(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $character->update(['level' => 1000, 'xp' => 50, 'xp_next' => 100, 'xp_penalty' => 0]);
         $callbackCalls = [];
@@ -241,7 +283,7 @@ class CharacterXPServiceTest extends TestCase
 
     public function test_checkpointed_xp_with_an_additional_level_boon_records_one_snapshot_per_trigger(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $character->update(['level' => 1, 'xp' => 0, 'xp_next' => 100, 'xp_penalty' => 0]);
         $this->createCharacterBoon([
@@ -264,7 +306,7 @@ class CharacterXPServiceTest extends TestCase
 
     public function test_checkpointed_xp_raises_the_damage_stat_by_two_and_other_core_stats_by_one_per_level(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $character->update([
             'level' => 1,
@@ -286,8 +328,7 @@ class CharacterXPServiceTest extends TestCase
 
     public function test_checkpointed_xp_matches_the_per_level_path_when_maxed_stats_grow_stat_modifiers(): void
     {
-        Event::fake();
-        Queue::fake();
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
         $bulkCharacter = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $perLevelCharacter = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $startingState = [
@@ -317,7 +358,7 @@ class CharacterXPServiceTest extends TestCase
 
     public function test_checkpointed_xp_caps_stat_modifiers_at_their_maximums(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $character->update([
             'level' => 1,
@@ -341,8 +382,7 @@ class CharacterXPServiceTest extends TestCase
 
     public function test_checkpointed_xp_above_level_one_thousand_matches_the_per_level_penalised_next_level_requirement(): void
     {
-        Event::fake();
-        Queue::fake();
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
         $this->createMaxLevelConfiguration(['max_level' => 5000, 'half_way' => 2500, 'three_quarters' => 3750, 'last_leg' => 4900]);
         $bulkCharacter = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->inventoryManagement()
             ->giveItem($this->createItem(['type' => 'quest', 'effect' => ItemEffectType::CONTINUE_LEVELING->value]))
@@ -365,7 +405,7 @@ class CharacterXPServiceTest extends TestCase
 
     public function test_checkpointed_multi_level_xp_rebuilds_the_attack_cache_once(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $character->update(['level' => 1, 'xp' => 0, 'xp_next' => 100, 'xp_penalty' => 0]);
 
@@ -376,7 +416,7 @@ class CharacterXPServiceTest extends TestCase
 
     public function test_checkpointed_xp_rolls_back_the_character_when_the_checkpoint_callback_fails(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $character->update(['level' => 1, 'xp' => 0, 'xp_next' => 100, 'xp_penalty' => 0]);
 
