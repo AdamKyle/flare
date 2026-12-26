@@ -74,6 +74,21 @@ class GuideQuestProgressionServiceTest extends TestCase
         $this->assertSame([$root->id], collect($quests)->pluck('id')->all());
     }
 
+    public function test_running_event_quest_is_not_returned_below_its_unlock_level(): void
+    {
+        $character = (new CharacterFactory)->createBaseCharacter()->getCharacter();
+        $this->createEvent(['type' => EventType::WINTER_EVENT]);
+        $this->createGuideQuest([
+            'only_during_event' => EventType::WINTER_EVENT,
+            'unlock_at_level' => 5,
+        ]);
+
+        $quests = resolve(GuideQuestProgressionService::class)->currentQuests($character);
+
+        $this->assertSame(1, $character->level);
+        $this->assertSame([], collect($quests)->pluck('id')->all());
+    }
+
     public function test_running_event_quest_without_an_unlock_level_is_returned_at_level_one(): void
     {
         $character = (new CharacterFactory)->createBaseCharacter()->getCharacter();
