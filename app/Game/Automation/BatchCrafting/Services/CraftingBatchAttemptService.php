@@ -7,13 +7,13 @@ use App\Flare\Models\Item;
 use App\Game\Automation\BatchCrafting\Enums\BatchCraftingDisposition;
 use App\Game\Automation\BatchCrafting\Enums\BatchCraftingEndReason;
 use App\Game\Automation\BatchCrafting\Enums\BatchCraftingOutputDestination;
-use App\Game\Automation\BatchCrafting\Enums\CraftingBatchFailureReason;
 use App\Game\Automation\BatchCrafting\Values\BatchCraftingOperationResult;
 use App\Game\Character\CharacterInventory\Services\BatchCraftingSetService;
 use App\Game\Character\CharacterInventory\Services\CharacterInventoryService;
 use App\Game\Character\CharacterInventory\Services\InventorySetService;
 use App\Game\Messages\Handlers\ServerMessageHandler;
 use App\Game\Skills\Services\CraftingService;
+use App\Game\Skills\Values\CraftingFailureReason;
 use App\Game\Skills\Values\CraftingMessageMode;
 use Closure;
 use Facades\App\Game\Core\Items\Pricing\SellItemCalculator;
@@ -131,11 +131,11 @@ class CraftingBatchAttemptService
      */
     public function translateFailure(string $reason, int $goldCost): BatchCraftingOperationResult
     {
-        return match (CraftingBatchFailureReason::from($reason)) {
-            CraftingBatchFailureReason::NOT_ENOUGH_GOLD => BatchCraftingOperationResult::ended(BatchCraftingEndReason::NO_GOLD),
-            CraftingBatchFailureReason::SKILL_TOO_LOW => BatchCraftingOperationResult::ended(BatchCraftingEndReason::MAXED_OR_NOTHING_LEFT),
-            CraftingBatchFailureReason::FAILED_ROLL => BatchCraftingOperationResult::failed($goldCost),
-            CraftingBatchFailureReason::DESTINATION_FAILED => BatchCraftingOperationResult::failedAndEnded(BatchCraftingEndReason::FAILED, $goldCost),
+        return match (CraftingFailureReason::from($reason)) {
+            CraftingFailureReason::NOT_ENOUGH_GOLD => BatchCraftingOperationResult::ended(BatchCraftingEndReason::NO_GOLD),
+            CraftingFailureReason::SKILL_TOO_LOW => BatchCraftingOperationResult::ended(BatchCraftingEndReason::MAXED_OR_NOTHING_LEFT),
+            CraftingFailureReason::FAILED_ROLL => BatchCraftingOperationResult::failed($goldCost),
+            CraftingFailureReason::DESTINATION_FAILED => BatchCraftingOperationResult::failedAndEnded(BatchCraftingEndReason::FAILED, $goldCost),
         };
     }
 

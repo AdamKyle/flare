@@ -20,6 +20,7 @@ use App\Game\Skills\Handlers\HandleUpdatingCraftingGlobalEventGoal;
 use App\Game\Skills\Handlers\UpdateCraftingTasksForFactionLoyalty;
 use App\Game\Skills\Services\Traits\UpdateCharacterCurrency;
 use App\Game\Skills\Transformers\CraftableItemTransformer;
+use App\Game\Skills\Values\CraftingFailureReason;
 use App\Game\Skills\Values\CraftingMessageMode;
 use App\Game\Skills\Values\CraftingSkillGroup;
 use Facades\App\Game\Messages\Handlers\ServerMessageHandler;
@@ -345,7 +346,7 @@ class CraftingService
         if ($cost > $character->gold) {
             ServerMessageHandler::handleMessage($character->user, CharacterMessageTypes::NOT_ENOUGH_GOLD);
 
-            return ['success' => false, 'item' => null, 'reason' => 'not_enough_gold', 'xp_gained' => 0, 'destination' => null];
+            return ['success' => false, 'item' => null, 'reason' => CraftingFailureReason::NOT_ENOUGH_GOLD->value, 'xp_gained' => 0, 'destination' => null];
         }
 
         $result = $this->attemptToCraftItemForBatch($character, $this->fetchCraftingSkill($character, $craftingType), $item, $messageMode);
@@ -357,7 +358,7 @@ class CraftingService
         $destination = $destinationCreator($result['item']);
 
         if (! is_array($destination)) {
-            return ['success' => false, 'item' => null, 'reason' => 'destination_failed', 'xp_gained' => 0, 'destination' => null];
+            return ['success' => false, 'item' => null, 'reason' => CraftingFailureReason::DESTINATION_FAILED->value, 'xp_gained' => 0, 'destination' => null];
         }
 
         return $result + ['destination' => $destination];
@@ -379,7 +380,7 @@ class CraftingService
         if ($skill->level < $item->skill_level_required) {
             ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::TO_HARD_TO_CRAFT, $item->name);
 
-            return ['success' => false, 'item' => null, 'reason' => 'skill_too_low', 'xp_gained' => 0];
+            return ['success' => false, 'item' => null, 'reason' => CraftingFailureReason::SKILL_TOO_LOW->value, 'xp_gained' => 0];
         }
 
         if ($skill->level > $item->skill_level_trivial) {
@@ -409,7 +410,7 @@ class CraftingService
 
         $this->updateCharacterGold($character, $item);
 
-        return ['success' => false, 'item' => null, 'reason' => 'failed_roll', 'xp_gained' => 0];
+        return ['success' => false, 'item' => null, 'reason' => CraftingFailureReason::FAILED_ROLL->value, 'xp_gained' => 0];
     }
 
     /**

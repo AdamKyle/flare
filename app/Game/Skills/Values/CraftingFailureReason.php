@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Game\Automation\BatchCrafting\Enums;
+namespace App\Game\Skills\Values;
 
-enum CraftingBatchFailureReason: string
+enum CraftingFailureReason: string
 {
     case NOT_ENOUGH_GOLD = 'not_enough_gold';
     case SKILL_TOO_LOW = 'skill_too_low';
