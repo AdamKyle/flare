@@ -3,6 +3,8 @@
 namespace Tests\Unit\Game\Maps\Services;
 
 use App\Flare\Models\Kingdom;
+use App\Game\Automation\Values\AutomationType;
+use App\Game\Core\Combat\Values\AttackType;
 use App\Game\Maps\Services\TeleportService;
 use App\Game\Maps\Services\WalkingService;
 use App\Game\Maps\Values\LocationType;
@@ -15,13 +17,14 @@ use Illuminate\Support\Facades\Event;
 use Mockery;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
+use Tests\Traits\CreateCharacterAutomation;
 use Tests\Traits\CreateGameMap;
 use Tests\Traits\CreateItem;
 use Tests\Traits\CreateLocation;
 
 class TeleportServiceMovementRulesTest extends TestCase
 {
-    use CreateGameMap, CreateItem, CreateLocation, RefreshDatabase;
+    use CreateCharacterAutomation, CreateGameMap, CreateItem, CreateLocation, RefreshDatabase;
 
     protected function tearDown(): void
     {
@@ -190,6 +193,62 @@ class TeleportServiceMovementRulesTest extends TestCase
         $this->assertSame(200, $result['status']);
         $this->assertTrue($result['has_traversed']);
         $this->assertSame($twistedMemories->id, $character->refresh()->map->game_map_id);
+    }
+
+    public function test_teleporting_onto_an_ordinary_location_moves_the_character_without_traversing(): void
+    {
+        Cache::put('celestial-spawn-rate', 0);
+        $mapTileValue = Mockery::mock(MapTileValue::class);
+        $mapTileValue->shouldReceive('setUp')->andReturnSelf();
+        $mapTileValue->shouldReceive('canWalkOnWater')->andReturn(true);
+        $this->instance(MapTileValue::class, $mapTileValue);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createLocation(['game_map_id' => $character->map->game_map_id, 'x' => 32, 'y' => 32]);
+
+        $result = resolve(TeleportService::class)->setCoordinatesToTravelTo(32, 32)->setCost(0)->setTimeOutValue(0)->teleport($character, true);
+
+        $this->assertSame(200, $result['status']);
+        $this->assertFalse($result['has_traversed']);
+        $this->assertSame(32, $character->refresh()->map->character_position_x);
+    }
+
+    public function test_teleporting_on_a_plane_with_no_tile_rule_moves_the_character(): void
+    {
+        Cache::put('celestial-spawn-rate', 0);
+        $mapTileValue = Mockery::mock(MapTileValue::class);
+        $mapTileValue->shouldReceive('setUp')->andReturnSelf();
+        $this->instance(MapTileValue::class, $mapTileValue);
+        $gameMap = $this->createGameMap(['name' => MapName::SHADOW_PLANE->value, 'default' => false]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $gameMap)->getCharacter();
+
+        $result = resolve(TeleportService::class)->setCoordinatesToTravelTo(32, 32)->setCost(0)->setTimeOutValue(0)->teleport($character, true);
+
+        $this->assertSame(200, $result['status']);
+        $this->assertSame(32, $character->refresh()->map->character_position_x);
+    }
+
+    public function test_teleporting_while_exploring_from_a_special_location_is_refused(): void
+    {
+        Cache::put('celestial-spawn-rate', 0);
+        $mapTileValue = Mockery::mock(MapTileValue::class);
+        $mapTileValue->shouldReceive('setUp')->andReturnSelf();
+        $mapTileValue->shouldReceive('canWalkOnWater')->andReturn(true);
+        $this->instance(MapTileValue::class, $mapTileValue);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $this->createCharacterAutomation([
+            'character_id' => $character->id,
+            'type' => AutomationType::EXPLORING->value,
+            'started_at' => now(),
+            'completed_at' => now()->addHour(),
+            'attack_type' => AttackType::ATTACK->value,
+            'started_in_special_location' => true,
+        ]);
+        $this->createLocation(['game_map_id' => $character->map->game_map_id, 'x' => 32, 'y' => 16]);
+
+        $result = resolve(TeleportService::class)->setCoordinatesToTravelTo(32, 16)->setCost(0)->setTimeOutValue(0)->teleport($character->refresh(), true);
+
+        $this->assertSame(422, $result['status']);
+        $this->assertSame(16, $character->refresh()->map->character_position_x);
     }
 
     public function test_walking_onto_an_owned_kingdom_records_the_walk(): void
