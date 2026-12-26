@@ -476,6 +476,66 @@ class ShopControllerTest extends TestCase
         }));
     }
 
+    public function test_buy_and_replace_equips_the_bought_item_into_an_empty_hand(): void
+    {
+        $leftHandWeapon = $this->createItem(['type' => 'weapon']);
+        $newWeapon = $this->createItem(['type' => 'weapon', 'cost' => 100]);
+
+        $character = (new InventoryManagement($this->character))
+            ->giveItem($leftHandWeapon, true, 'left-hand')
+            ->getCharacter();
+
+        $character->update(['gold' => 100000, 'inventory_max' => 30]);
+
+        $response = $this->actingAs($character->user)
+            ->postJson('/api/shop/buy-and-replace/'.$character->id, [
+                'item_id_to_buy' => $newWeapon->id,
+                'position' => 'right-hand',
+                'slot_id' => null,
+                'equip_type' => 'weapon',
+            ]);
+
+        $response->assertOk();
+
+        $character = $character->refresh();
+
+        $this->assertSame(99900, $character->gold);
+        $this->assertTrue($character->inventory->slots()->where('item_id', $newWeapon->id)->where('equipped', true)->where('position', 'right-hand')->exists());
+        $this->assertTrue($character->inventory->slots()->where('item_id', $leftHandWeapon->id)->where('equipped', true)->where('position', 'left-hand')->exists());
+    }
+
+    public function test_buy_and_replace_replaces_an_item_worn_through_an_equipped_set(): void
+    {
+        $setShield = $this->createItem(['type' => 'shield']);
+        $newShield = $this->createItem(['type' => 'shield', 'cost' => 100]);
+
+        $character = (new InventorySetManagement($this->character))
+            ->createInventorySets()
+            ->putItemInSet($setShield, 0, 'left-hand', true)
+            ->getCharacter();
+
+        $equippedSet = $character->inventorySets()->where('is_equipped', true)->firstOrFail();
+        $setSlot = $equippedSet->slots()->firstOrFail();
+
+        $character->update(['gold' => 100000, 'inventory_max' => 30]);
+
+        $response = $this->actingAs($character->user)
+            ->postJson('/api/shop/buy-and-replace/'.$character->id, [
+                'item_id_to_buy' => $newShield->id,
+                'position' => 'left-hand',
+                'slot_id' => $setSlot->id,
+                'equip_type' => 'shield',
+            ]);
+
+        $response->assertOk();
+
+        $character = $character->refresh();
+
+        $this->assertSame(99900, $character->gold);
+        $this->assertTrue($equippedSet->slots()->where('item_id', $newShield->id)->where('position', 'left-hand')->where('equipped', true)->exists());
+        $this->assertTrue($character->inventory->slots()->where('item_id', $setShield->id)->where('equipped', false)->exists());
+    }
+
     public function test_buy_and_replace_rejects_a_slot_from_an_unequipped_set(): void
     {
         $setShield = $this->createItem(['type' => 'shield']);
