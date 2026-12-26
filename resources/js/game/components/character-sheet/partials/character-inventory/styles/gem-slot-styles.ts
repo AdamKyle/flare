@@ -6,10 +6,19 @@ interface TieredGem {
 
 export const gemSlotFocusRingStyles = (gem: TieredGem): string => {
   return match(gem)
-    .with({ tier: 2 }, () => 'focus:ring-emerald-800')
-    .with({ tier: 3 }, () => 'focus:ring-mango-tango-800')
-    .with({ tier: 4 }, () => 'focus:ring-marigold-800')
-    .otherwise(() => 'focus:ring-gray-800');
+    .with(
+      { tier: 2 },
+      () => 'focus:ring-emerald-800 dark:focus:ring-emerald-400'
+    )
+    .with(
+      { tier: 3 },
+      () => 'focus:ring-mango-tango-800 dark:focus:ring-mango-tango-400'
+    )
+    .with(
+      { tier: 4 },
+      () => 'focus:ring-marigold-800 dark:focus:ring-marigold-400'
+    )
+    .otherwise(() => 'focus:ring-gray-800 dark:focus:ring-gray-300');
 };
 
 const tieredGemTextColor = (gem: TieredGem, fallback: string): string => {
@@ -21,9 +30,9 @@ const tieredGemTextColor = (gem: TieredGem, fallback: string): string => {
 };
 
 export const gemSlotTextColor = (gem: TieredGem): string => {
-  return tieredGemTextColor(gem, 'text-gray-600 dark:text-gray-700');
+  return tieredGemTextColor(gem, 'text-gray-700 dark:text-gray-400');
 };
 
 export const getGemSlotTitleTextColor = (gem: TieredGem): string => {
-  return tieredGemTextColor(gem, 'text-gray-600 dark:text-gray-300');
+  return tieredGemTextColor(gem, 'text-gray-700 dark:text-gray-300');
 };
