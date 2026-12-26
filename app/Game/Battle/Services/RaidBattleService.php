@@ -19,6 +19,7 @@ use App\Game\BattleRewardProcessing\Jobs\RaidBossRewardHandler;
 use App\Game\Character\Builders\AttackBuilders\CharacterCacheData;
 use App\Game\Core\Chance\ChanceCalculator;
 use App\Game\Core\Chance\RandomNumberGenerator;
+use App\Game\Core\Combat\Values\ElementAttackData;
 use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Monsters\Services\BuildMonsterCacheService;
 use Exception;
@@ -39,6 +40,7 @@ class RaidBattleService
      * @param BattleEventHandler $battleEventHandler
      * @param ChanceCalculator $chanceCalculator
      * @param RandomNumberGenerator $randomNumberGenerator
+     * @param ElementAttackData $elementAttackData
      */
     public function __construct(
         private readonly BuildMonster $buildMonster,
@@ -48,6 +50,7 @@ class RaidBattleService
         private readonly BattleEventHandler $battleEventHandler,
         private readonly ChanceCalculator $chanceCalculator,
         private readonly RandomNumberGenerator $randomNumberGenerator,
+        private readonly ElementAttackData $elementAttackData,
     ) {}
 
     /**
@@ -78,7 +81,7 @@ class RaidBattleService
             $raidBoss = $raidBoss->refresh();
         }
 
-        $characterHealth = $character->getInformation()->buildHealth();
+        $characterHealth = round($character->getInformation()->buildHealth());
 
         $raidBossParticipation = RaidBossParticipation::where('character_id', $character->id)
             ->where('raid_id', $raidBoss->raid_id)
@@ -96,7 +99,7 @@ class RaidBattleService
             'damage_dealt' => ! is_null($raidBossParticipation) ? $raidBossParticipation->damage_dealt : 0,
             'is_raid_boss' => true,
             'elemental_atonemnt' => $elementData,
-            'highest_element' => $serverMonster->getHighestElementName($elementData, $serverMonster->getHighestElementDamage($elementData)),
+            'highest_element' => $this->elementAttackData->getHighestElementName($elementData, $this->elementAttackData->getHighestElementDamage($elementData)),
         ]);
     }
 
@@ -128,7 +131,7 @@ class RaidBattleService
             return $this->errorResult($e->getMessage());
         }
 
-        $characterHealth = $character->getInformation()->buildHealth();
+        $characterHealth = round($character->getInformation()->buildHealth());
 
         $monsterHealth = $serverMonster->getHealth();
 
@@ -142,7 +145,7 @@ class RaidBattleService
             'attacks_left' => 0,
             'is_raid_boss' => false,
             'elemental_atonemnt' => $elementData,
-            'highest_element' => $serverMonster->getHighestElementName($elementData, $serverMonster->getHighestElementDamage($elementData)),
+            'highest_element' => $this->elementAttackData->getHighestElementName($elementData, $this->elementAttackData->getHighestElementDamage($elementData)),
         ]);
     }
 
@@ -522,7 +525,7 @@ class RaidBattleService
             $cache = Cache::get('raid-monsters');
         }
 
-        $raidMonsters = $cache[$character->map->gameMap->name];
+        $raidMonsters = $cache[$character->map->gameMap->name]['data'];
         $monster = [];
 
         foreach ($raidMonsters as $raidMonster) {

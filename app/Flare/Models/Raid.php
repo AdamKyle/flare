@@ -48,7 +48,7 @@ class Raid extends Model
             return [];
         }
 
-        $raidMonsters = $raidMonsters[$gameMap->name];
+        $raidMonsters = $raidMonsters[$gameMap->name]['data'];
 
         $newRaidMonsters = [];
 
