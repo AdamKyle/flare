@@ -69,17 +69,7 @@ class CraftingService
      */
     public function fetchCraftableItems(Character $character, array $params, bool $merchantMessage = true): Collection
     {
-        $craftingType = $params['crafting_type'];
-        $defaultToWeapon = ItemType::validWeapons();
-
-        if (
-            (is_array($craftingType) && empty(array_diff($craftingType, $defaultToWeapon))) ||
-            (! is_array($craftingType) && in_array($craftingType, $defaultToWeapon))
-        ) {
-            $craftingType = 'weapon';
-        }
-
-        $skill = $this->fetchCraftingSkill($character, $craftingType);
+        $skill = $this->fetchCraftingSkill($character, $params['crafting_type']);
 
         return $this->getItems($character, $skill, $params['crafting_type'], $merchantMessage);
     }
@@ -107,17 +97,7 @@ class CraftingService
         string $itemType = '',
         bool $merchantMessage = true
     ): array {
-        $craftingType = $craftingParams['crafting_type'];
-        $defaultToWeapon = ItemType::validWeapons();
-
-        if (
-            (is_array($craftingType) && empty(array_diff($craftingType, $defaultToWeapon))) ||
-            (! is_array($craftingType) && in_array($craftingType, $defaultToWeapon))
-        ) {
-            $craftingType = 'weapon';
-        }
-
-        $skill = $this->fetchCraftingSkill($character, $craftingType);
+        $skill = $this->fetchCraftingSkill($character, $craftingParams['crafting_type']);
 
         $query = $this->buildCraftableItemsQuery($skill, $craftingParams['crafting_type']);
 
@@ -157,15 +137,6 @@ class CraftingService
      */
     public function getCraftingXP(Character $character, string|array $type): array
     {
-        $defaultToWeapon = ItemType::validWeapons();
-
-        if (
-            (is_array($type) && empty(array_diff($type, $defaultToWeapon))) ||
-            (! is_array($type) && in_array($type, $defaultToWeapon))
-        ) {
-            $type = 'weapon';
-        }
-
         $skill = $this->fetchCraftingSkill($character, $type);
 
         return [
@@ -174,6 +145,27 @@ class CraftingService
             'skill_name' => $skill->name,
             'level' => $skill->level,
         ];
+    }
+
+    /**
+     * Resolve the crafting type whose skill crafts the requested type(s), where any weapon type means Weapon Crafting.
+     *
+     * @param string|array $craftingType
+     * @return string|array
+     */
+    private function resolveCraftingSkillType(string|array $craftingType): string|array
+    {
+        $weaponTypes = ItemType::validWeapons();
+
+        if (is_array($craftingType) && empty(array_diff($craftingType, $weaponTypes))) {
+            return 'weapon';
+        }
+
+        if (! is_array($craftingType) && in_array($craftingType, $weaponTypes)) {
+            return 'weapon';
+        }
+
+        return $craftingType;
     }
 
     /**
@@ -396,15 +388,11 @@ class CraftingService
         }
 
         if ($skill->level > $item->skill_level_trivial) {
-            if (! $suppressRoutineMessages) {
-                ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::TO_EASY_TO_CRAFT);
-            }
+            $this->sendRoutineCraftMessage($character, $suppressRoutineMessages, CraftingMessageTypes::TO_EASY_TO_CRAFT);
 
             $this->updateCharacterGold($character, $item);
 
-            if (! $suppressRoutineMessages) {
-                ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::CRAFTED, $item->name);
-            }
+            $this->sendRoutineCraftMessage($character, $suppressRoutineMessages, CraftingMessageTypes::CRAFTED, $item->name);
 
             return ['success' => true, 'item' => $item, 'reason' => null, 'xp_gained' => 0];
         }
@@ -417,9 +405,7 @@ class CraftingService
 
             $this->updateCharacterGold($character, $item);
 
-            if (! $suppressRoutineMessages) {
-                ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::CRAFTED, $item->name);
-            }
+            $this->sendRoutineCraftMessage($character, $suppressRoutineMessages, CraftingMessageTypes::CRAFTED, $item->name);
 
             return ['success' => true, 'item' => $item, 'reason' => null, 'xp_gained' => $xpGained];
         }
@@ -432,6 +418,24 @@ class CraftingService
     }
 
     /**
+     * Send a routine craft message unless Batch Crafting suppresses routine messages.
+     *
+     * @param Character $character
+     * @param bool $suppressRoutineMessages
+     * @param CraftingMessageTypes $messageType
+     * @param string|null $itemName
+     * @return void
+     */
+    private function sendRoutineCraftMessage(Character $character, bool $suppressRoutineMessages, CraftingMessageTypes $messageType, ?string $itemName = null): void
+    {
+        if ($suppressRoutineMessages) {
+            return;
+        }
+
+        ServerMessageHandler::handleMessage($character->user, $messageType, $itemName);
+    }
+
+    /**
      * Return the character's crafting skill for the requested crafting type, or null when no such skill exists.
      *
      * @param Character $character
@@ -440,11 +444,7 @@ class CraftingService
      */
     public function getCraftingSkillForAutomation(Character $character, string $craftingType): ?Skill
     {
-        if (in_array($craftingType, ItemType::validWeapons())) {
-            $craftingType = 'weapon';
-        }
-
-        $gameSkill = GameSkill::where('name', ucfirst($craftingType).' Crafting')->first();
+        $gameSkill = GameSkill::where('name', ucfirst($this->resolveCraftingSkillType($craftingType)).' Crafting')->first();
 
         if (is_null($gameSkill)) {
             return null;
@@ -723,23 +723,19 @@ class CraftingService
     {
         $craftingTimeOut = null;
 
-        if (
-            $character->classType()->isBlacksmith() &&
-            (in_array($item->type, [ItemType::WEAPON->value, ItemType::STAVE->value, ItemType::HAMMER->value, ItemType::BOW->value, ItemType::GUN->value, ItemType::MACE->value, ItemType::FAN->value, ItemType::SCRATCH_AWL->value, ItemType::RING->value, ItemType::SWORD->value, ItemType::CENSOR->value, ItemType::CLAW->value, ItemType::WAND->value], true) ||
-                ArmourType::tryFrom($item->type) !== null)
-        ) {
+        if ($character->classType()->isBlacksmith() && $this->isBlacksmithItem($item)) {
             ServerMessageHandler::sendBasicMessage($character->user, 'As a Blacksmith, your crafting timeout is reduced by 25% for weapons (including rings) and armour.');
 
             $craftingTimeOut = ceil(10 - 10 * 0.25);
         }
 
-        if ($character->classType()->isBlacksmith() && in_array($item->type, [ItemType::SPELL_HEALING->value, ItemType::SPELL_DAMAGE->value], true)) {
+        if ($character->classType()->isBlacksmith() && $this->isSpell($item)) {
             ServerMessageHandler::sendBasicMessage($character->user, 'As a Blacksmith, your crafting timeout is increased by 25% for spell crafting.');
 
             $craftingTimeOut = ceil(10 + 10 * 0.25);
         }
 
-        if ($character->classType()->isArcaneAlchemist() && in_array($item->type, [ItemType::SPELL_HEALING->value, ItemType::SPELL_DAMAGE->value], true)) {
+        if ($character->classType()->isArcaneAlchemist() && $this->isSpell($item)) {
             ServerMessageHandler::sendBasicMessage($character->user, 'As a Arcane Alchemist, your crafting timeout is reduced by 15% for spell crafting.');
 
             $craftingTimeOut = ceil(10 - 10 * 0.15);
@@ -763,16 +759,44 @@ class CraftingService
             $cost = floor($cost - $cost * 0.30);
         }
 
-        if ($character->classType()->isBlacksmith() && (in_array($item->type, [ItemType::WEAPON->value, ItemType::STAVE->value, ItemType::HAMMER->value, ItemType::BOW->value, ItemType::GUN->value, ItemType::MACE->value, ItemType::FAN->value, ItemType::SCRATCH_AWL->value, ItemType::RING->value, ItemType::SWORD->value, ItemType::CENSOR->value, ItemType::CLAW->value, ItemType::WAND->value], true) || ArmourType::tryFrom($item->type) !== null
-        )) {
+        if ($character->classType()->isBlacksmith() && $this->isBlacksmithItem($item)) {
             $cost = floor($cost - $cost * 0.25);
         }
 
-        if ($character->classType()->isArcaneAlchemist() && (in_array($item->type, [ItemType::SPELL_HEALING->value, ItemType::SPELL_DAMAGE->value], true))) {
+        if ($character->classType()->isArcaneAlchemist() && $this->isSpell($item)) {
             $cost = floor($cost - $cost * 0.15);
         }
 
         return $cost;
+    }
+
+    /**
+     * Determine whether the item is a weapon, ring or armour, the items a Blacksmith crafts faster and cheaper.
+     *
+     * @param Item $item
+     * @return bool
+     */
+    private function isBlacksmithItem(Item $item): bool
+    {
+        $blacksmithWeaponTypes = [
+            ItemType::WEAPON->value, ItemType::STAVE->value, ItemType::HAMMER->value, ItemType::BOW->value,
+            ItemType::GUN->value, ItemType::MACE->value, ItemType::FAN->value, ItemType::SCRATCH_AWL->value,
+            ItemType::RING->value, ItemType::SWORD->value, ItemType::CENSOR->value, ItemType::CLAW->value,
+            ItemType::WAND->value,
+        ];
+
+        return in_array($item->type, $blacksmithWeaponTypes, true) || ArmourType::tryFrom($item->type) !== null;
+    }
+
+    /**
+     * Determine whether the item is a healing or damage spell.
+     *
+     * @param Item $item
+     * @return bool
+     */
+    private function isSpell(Item $item): bool
+    {
+        return in_array($item->type, [ItemType::SPELL_HEALING->value, ItemType::SPELL_DAMAGE->value], true);
     }
 
     /**
@@ -819,18 +843,12 @@ class CraftingService
      * Fetch the character's crafting skill for the requested crafting type.
      *
      * @param Character $character
-     * @param string $craftingType
+     * @param string|array $craftingType
      * @return Skill
      */
-    private function fetchCraftingSkill(Character $character, string $craftingType): Skill
+    private function fetchCraftingSkill(Character $character, string|array $craftingType): Skill
     {
-        if (
-            in_array($craftingType, ItemType::validWeapons())
-        ) {
-            $craftingType = 'weapon';
-        }
-
-        $gameSkill = GameSkill::where('name', ucfirst($craftingType).' Crafting')->first();
+        $gameSkill = GameSkill::where('name', ucfirst($this->resolveCraftingSkillType($craftingType)).' Crafting')->first();
 
         return Skill::where('game_skill_id', $gameSkill->id)->where('character_id', $character->id)->first();
     }
@@ -930,31 +948,39 @@ class CraftingService
      */
     public function pickUpItem(Character $character, Item $item, Skill $skill, bool $tooEasy = false, bool $updateGoldCost = true): void
     {
-        if ($this->craftForNpc) {
-            $result = $this->handleCraftingForNpc($character, $item, $skill, $tooEasy, $updateGoldCost);
-
-            if ($result) {
-                return;
-            }
+        if ($this->craftForNpc && $this->handleCraftingForNpc($character, $item, $skill, $tooEasy, $updateGoldCost)) {
+            return;
         }
 
-        if ($this->craftForEvent) {
-            $result = $this->handleCraftingForEvent($character, $item, $skill, $tooEasy, $updateGoldCost);
-
-            if ($result) {
-                return;
-            }
+        if ($this->craftForEvent && $this->handleCraftingForEvent($character, $item, $skill, $tooEasy, $updateGoldCost)) {
+            return;
         }
 
-        if ($this->attemptToPickUpItem($character, $item)) {
+        if (! $this->attemptToPickUpItem($character, $item)) {
+            return;
+        }
 
-            if (! $tooEasy) {
-                $this->skillService->assignXpToCraftingSkill($character->map->gameMap, $skill);
-            }
+        $this->awardCraftedItem($character, $item, $skill, $tooEasy, $updateGoldCost);
+    }
 
-            if ($updateGoldCost) {
-                $this->updateCharacterGold($character, $item);
-            }
+    /**
+     * Give the crafting XP for a non-trivial craft and charge the Gold cost when it applies.
+     *
+     * @param Character $character
+     * @param Item $item
+     * @param Skill $skill
+     * @param bool $tooEasy
+     * @param bool $updateGoldCost
+     * @return void
+     */
+    private function awardCraftedItem(Character $character, Item $item, Skill $skill, bool $tooEasy, bool $updateGoldCost): void
+    {
+        if (! $tooEasy) {
+            $this->skillService->assignXpToCraftingSkill($character->map->gameMap, $skill);
+        }
+
+        if ($updateGoldCost) {
+            $this->updateCharacterGold($character, $item);
         }
     }
 
@@ -972,21 +998,15 @@ class CraftingService
     {
         $this->updateCraftingTasksForFactionLoyalty->handleCraftingTask($character, $item);
 
-        if ($this->updateCraftingTasksForFactionLoyalty->handedOverItem()) {
-            if (! $tooEasy) {
-                $this->skillService->assignXpToCraftingSkill($character->map->gameMap, $skill);
-            }
-
-            if ($updateGoldCost) {
-                $this->updateCharacterGold($character, $item);
-            }
-
-            event(new FactionLoyaltyUpdate($character->user, $this->factionLoyaltyService->getLoyaltyInfoForPlane($character)));
-
-            return true;
+        if (! $this->updateCraftingTasksForFactionLoyalty->handedOverItem()) {
+            return false;
         }
 
-        return false;
+        $this->awardCraftedItem($character, $item, $skill, $tooEasy, $updateGoldCost);
+
+        event(new FactionLoyaltyUpdate($character->user, $this->factionLoyaltyService->getLoyaltyInfoForPlane($character)));
+
+        return true;
     }
 
     /**
@@ -1003,19 +1023,13 @@ class CraftingService
     {
         $this->handleUpdatingCraftingGlobalEventGoal->handleUpdatingCraftingGlobalEventGoal($character, $item);
 
-        if ($this->handleUpdatingCraftingGlobalEventGoal->handedOverItem()) {
-            if (! $tooEasy) {
-                $this->skillService->assignXpToCraftingSkill($character->map->gameMap, $skill);
-            }
-
-            if ($updateGoldCost) {
-                $this->updateCharacterGold($character, $item);
-            }
-
-            return true;
+        if (! $this->handleUpdatingCraftingGlobalEventGoal->handedOverItem()) {
+            return false;
         }
 
-        return false;
+        $this->awardCraftedItem($character, $item, $skill, $tooEasy, $updateGoldCost);
+
+        return true;
     }
 
     /**
@@ -1029,23 +1043,23 @@ class CraftingService
     {
         $this->lastCraftedInventorySlotId = null;
 
-        if (! $character->isInventoryFull()) {
-            $slot = $character->inventory->slots()->create([
-                'item_id' => $item->id,
-                'inventory_id' => $character->inventory->id,
-            ]);
+        if ($character->isInventoryFull()) {
+            ServerMessageHandler::handleMessage($character->user, CharacterMessageTypes::INVENTORY_IS_FULL);
 
-            $this->lastCraftedInventorySlotId = $slot->id;
-
-            event(new UpdateCharacterInventoryCountEvent($character));
-
-            ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::CRAFTED, $item->name, $slot->id);
-
-            return true;
+            return false;
         }
 
-        ServerMessageHandler::handleMessage($character->user, CharacterMessageTypes::INVENTORY_IS_FULL);
+        $slot = $character->inventory->slots()->create([
+            'item_id' => $item->id,
+            'inventory_id' => $character->inventory->id,
+        ]);
 
-        return false;
+        $this->lastCraftedInventorySlotId = $slot->id;
+
+        event(new UpdateCharacterInventoryCountEvent($character));
+
+        ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::CRAFTED, $item->name, $slot->id);
+
+        return true;
     }
 }
