@@ -12,6 +12,7 @@ use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBui
 use App\Game\Character\CharacterSheet\Events\UpdateCharacterBaseDetailsBroadcastEvent;
 use App\Game\Core\Events\WhosPlayingStatisticsUpdated;
 use App\Game\Events\Values\EventType;
+use App\Game\Maps\Events\RefreshCharacterMap;
 use App\Game\Maps\Validation\CanTravelToMap;
 use App\Game\Maps\Values\MapTileValue;
 use App\Game\Quests\Handlers\NpcQuestsHandler;
@@ -726,5 +727,66 @@ class QuestHandlerServiceTest extends TestCase
 
         Event::assertNotDispatched(UpdateCharacterBaseDetailsBroadcastEvent::class);
         Event::assertNotDispatched(WhosPlayingStatisticsUpdated::class);
+    }
+
+    public function test_move_character_tells_the_map_to_refresh(): void
+    {
+        Event::fake([RefreshCharacterMap::class]);
+
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $npc = $this->createNpc([
+            'game_map_id' => $character->map->game_map_id,
+            'x_position' => 64,
+            'y_position' => 96,
+        ]);
+        $this->createMonsterCache();
+        $mapTileValue = Mockery::mock(MapTileValue::class);
+        $mapTileValue->shouldReceive('setUp')->once()->andReturnSelf();
+        $mapTileValue->shouldReceive('canWalk')->once()->andReturn(true);
+        $this->app->instance(MapTileValue::class, $mapTileValue);
+
+        resolve(QuestHandlerService::class)->moveCharacter($character, $npc);
+
+        Event::assertDispatched(RefreshCharacterMap::class, function (RefreshCharacterMap $event) use ($character): bool {
+            return $event->userId === $character->user_id;
+        });
+    }
+
+    public function test_move_character_that_cannot_reach_the_npc_tile_does_not_refresh_the_map(): void
+    {
+        Event::fake([RefreshCharacterMap::class]);
+
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $npc = $this->createNpc([
+            'game_map_id' => $character->map->game_map_id,
+            'x_position' => 64,
+            'y_position' => 96,
+        ]);
+        $this->createMonsterCache();
+        $mapTileValue = Mockery::mock(MapTileValue::class);
+        $mapTileValue->shouldReceive('setUp')->once()->andReturnSelf();
+        $mapTileValue->shouldReceive('canWalk')->once()->andReturn(false);
+        $this->app->instance(MapTileValue::class, $mapTileValue);
+
+        resolve(QuestHandlerService::class)->moveCharacter($character, $npc);
+
+        Event::assertNotDispatched(RefreshCharacterMap::class);
+    }
+
+    public function test_move_character_without_the_plane_item_does_not_refresh_the_map(): void
+    {
+        Event::fake([RefreshCharacterMap::class]);
+
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $npcMap = $this->createGameMap(['name' => 'Labyrinth', 'default' => false]);
+        $npc = $this->createNpc(['game_map_id' => $npcMap->id, 'x_position' => 32, 'y_position' => 32]);
+        $this->createMonsterCache();
+        $canTravelToMap = Mockery::mock(CanTravelToMap::class);
+        $canTravelToMap->shouldReceive('canTravel')->once()->andReturn(false);
+        $this->app->instance(CanTravelToMap::class, $canTravelToMap);
+
+        resolve(QuestHandlerService::class)->moveCharacter($character, $npc);
+
+        Event::assertNotDispatched(RefreshCharacterMap::class);
     }
 }

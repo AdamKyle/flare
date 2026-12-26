@@ -4,11 +4,14 @@ namespace Tests\Unit\Game\Maps\Services;
 
 use App\Game\Battle\Values\CelestialConjureType;
 use App\Game\Core\Items\Values\ItemEffectType;
+use App\Game\Maps\Events\RefreshCharacterMap;
 use App\Game\Maps\Services\PctService;
 use App\Game\Maps\Values\MapName;
+use App\Game\Maps\Values\MapTileValue;
 use App\Game\Messages\Events\ServerMessageEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
+use Mockery;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateCelestials;
@@ -221,5 +224,131 @@ class PctServiceTest extends TestCase
         Event::assertNotDispatched(ServerMessageEvent::class, function (ServerMessageEvent $event) {
             return str_contains($event->message, 'Event Map Celestial');
         });
+    }
+
+    public function test_pct_teleport_on_the_same_plane_tells_the_map_to_refresh(): void
+    {
+        Event::fake([RefreshCharacterMap::class]);
+
+        $mapTileValue = Mockery::mock(MapTileValue::class);
+        $mapTileValue->shouldReceive('setUp')->andReturnSelf();
+        $mapTileValue->shouldReceive('canWalk')->andReturn(true);
+        $this->instance(MapTileValue::class, $mapTileValue);
+
+        $character = $this->characterFactory->getCharacter();
+        $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id]);
+        $this->createCelestialFight([
+            'monster_id' => $monster->id,
+            'character_id' => null,
+            'x_position' => 48,
+            'y_position' => 64,
+            'damaged_kingdom' => false,
+            'stole_treasury' => false,
+            'weakened_morale' => false,
+            'conjured_at' => now(),
+            'current_health' => 100,
+            'max_health' => 100,
+            'type' => CelestialConjureType::PUBLIC,
+        ]);
+
+        $result = resolve(PctService::class)->usePCT($character, true);
+
+        $this->assertTrue($result);
+        $this->assertSame(48, $character->refresh()->map->character_position_x);
+        $this->assertSame(64, $character->map->character_position_y);
+        Event::assertDispatched(RefreshCharacterMap::class, function (RefreshCharacterMap $event) use ($character): bool {
+            return $event->userId === $character->user_id;
+        });
+    }
+
+    public function test_pct_teleport_onto_another_plane_tells_the_map_to_refresh(): void
+    {
+        Event::fake([RefreshCharacterMap::class]);
+
+        $mapTileValue = Mockery::mock(MapTileValue::class);
+        $mapTileValue->shouldReceive('setUp')->andReturnSelf();
+        $mapTileValue->shouldReceive('canWalk')->andReturn(true);
+        $this->instance(MapTileValue::class, $mapTileValue);
+
+        $character = $this->characterFactory->inventoryManagement()->giveItem($this->createItem([
+            'type' => 'quest',
+            'effect' => ItemEffectType::LABYRINTH->value,
+        ]))->getCharacter();
+        $labyrinth = $this->createGameMap(['name' => MapName::LABYRINTH->value, 'default' => false, 'can_traverse' => true]);
+        $monster = $this->createMonster(['game_map_id' => $labyrinth->id]);
+        $this->createCelestialFight([
+            'monster_id' => $monster->id,
+            'character_id' => null,
+            'x_position' => 32,
+            'y_position' => 16,
+            'damaged_kingdom' => false,
+            'stole_treasury' => false,
+            'weakened_morale' => false,
+            'conjured_at' => now(),
+            'current_health' => 100,
+            'max_health' => 100,
+            'type' => CelestialConjureType::PUBLIC,
+        ]);
+
+        $result = resolve(PctService::class)->usePCT($character, true);
+
+        $this->assertTrue($result);
+        $this->assertSame($labyrinth->id, $character->refresh()->map->game_map_id);
+        Event::assertDispatched(RefreshCharacterMap::class, function (RefreshCharacterMap $event) use ($character): bool {
+            return $event->userId === $character->user_id;
+        });
+    }
+
+    public function test_pct_teleport_without_the_plane_item_does_not_refresh_the_map(): void
+    {
+        Event::fake([RefreshCharacterMap::class]);
+
+        $character = $this->characterFactory->getCharacter();
+        $labyrinth = $this->createGameMap(['name' => MapName::LABYRINTH->value, 'default' => false, 'can_traverse' => true]);
+        $monster = $this->createMonster(['game_map_id' => $labyrinth->id]);
+        $this->createCelestialFight([
+            'monster_id' => $monster->id,
+            'character_id' => null,
+            'x_position' => 32,
+            'y_position' => 16,
+            'damaged_kingdom' => false,
+            'stole_treasury' => false,
+            'weakened_morale' => false,
+            'conjured_at' => now(),
+            'current_health' => 100,
+            'max_health' => 100,
+            'type' => CelestialConjureType::PUBLIC,
+        ]);
+
+        $result = resolve(PctService::class)->usePCT($character, true);
+
+        $this->assertFalse($result);
+        Event::assertNotDispatched(RefreshCharacterMap::class);
+    }
+
+    public function test_pct_directions_do_not_refresh_the_map(): void
+    {
+        Event::fake([RefreshCharacterMap::class]);
+
+        $character = $this->characterFactory->getCharacter();
+        $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id]);
+        $this->createCelestialFight([
+            'monster_id' => $monster->id,
+            'character_id' => null,
+            'x_position' => 48,
+            'y_position' => 64,
+            'damaged_kingdom' => false,
+            'stole_treasury' => false,
+            'weakened_morale' => false,
+            'conjured_at' => now(),
+            'current_health' => 100,
+            'max_health' => 100,
+            'type' => CelestialConjureType::PUBLIC,
+        ]);
+
+        $result = resolve(PctService::class)->usePCT($character);
+
+        $this->assertTrue($result);
+        Event::assertNotDispatched(RefreshCharacterMap::class);
     }
 }
