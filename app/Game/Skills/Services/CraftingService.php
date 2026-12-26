@@ -11,7 +11,6 @@ use App\Game\Core\Events\CraftedItemTimeOutEvent;
 use App\Game\Core\Events\UpdateCharacterInventoryCountEvent;
 use App\Game\Core\Items\Values\ArmourType;
 use App\Game\Core\Items\Values\ItemType;
-use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Factions\FactionLoyalty\Events\FactionLoyaltyUpdate;
 use App\Game\Factions\FactionLoyalty\Services\FactionLoyaltyService;
 use App\Game\Messages\Events\ServerMessageEvent;
@@ -30,7 +29,7 @@ use Illuminate\Support\Collection as SupportCollection;
 
 class CraftingService
 {
-    use ResponseBuilder, UpdateCharacterCurrency;
+    use UpdateCharacterCurrency;
 
     private bool $craftForNpc = false;
 
@@ -293,8 +292,6 @@ class CraftingService
 
         $item = Item::find($params['item_to_craft']);
 
-        $skill = $this->fetchCraftingSkill($character, $params['type']);
-
         if (is_null($item)) {
             event(new ServerMessageEvent($character->user, 'Invalid Item'));
 
@@ -313,7 +310,7 @@ class CraftingService
             return false;
         }
 
-        return $this->attemptToCraftItem($character, $skill, $item);
+        return $this->attemptToCraftItem($character, $this->fetchCraftingSkill($character, $params['type']), $item);
     }
 
     /**
@@ -343,8 +340,6 @@ class CraftingService
         CraftingMessageMode $messageMode = CraftingMessageMode::STANDARD,
         ?callable $destinationCreator = null,
     ): array {
-        $skill = $this->fetchCraftingSkill($character, $craftingType);
-
         $cost = $this->getItemCost($character, $item);
 
         if ($cost > $character->gold) {
@@ -353,7 +348,7 @@ class CraftingService
             return ['success' => false, 'item' => null, 'reason' => 'not_enough_gold', 'xp_gained' => 0, 'destination' => null];
         }
 
-        $result = $this->attemptToCraftItemForBatch($character, $skill, $item, $messageMode);
+        $result = $this->attemptToCraftItemForBatch($character, $this->fetchCraftingSkill($character, $craftingType), $item, $messageMode);
 
         if (! $result['success'] || is_null($destinationCreator)) {
             return $result + ['destination' => null];
@@ -703,13 +698,7 @@ class CraftingService
             return CraftingSkillGroup::WEAPON;
         }
 
-        return match ($item->crafting_type) {
-            'weapon' => CraftingSkillGroup::WEAPON,
-            'armour' => CraftingSkillGroup::ARMOUR,
-            'ring' => CraftingSkillGroup::RING,
-            'spell' => CraftingSkillGroup::SPELL,
-            default => null,
-        };
+        return CraftingSkillGroup::tryFrom($item->crafting_type ?? '');
     }
 
     /**
@@ -913,7 +902,7 @@ class CraftingService
     private function buildCraftableItemsQuery(Skill $skill, string|array $craftingType): Builder
     {
         $twoHandedWeapons = [ItemType::BOW->value, ItemType::HAMMER->value, ItemType::STAVE->value];
-        $craftingTypes = ['armour', 'ring', 'spell'];
+        $craftingTypes = [CraftingSkillGroup::ARMOUR->value, CraftingSkillGroup::RING->value, CraftingSkillGroup::SPELL->value];
 
         $query = $this->baseCraftableItemsQuery($skill);
 
@@ -960,7 +949,7 @@ class CraftingService
             return;
         }
 
-        $this->awardCraftedItem($character, $item, $skill, $tooEasy, $updateGoldCost);
+        $this->applyCraftXpAndGoldCost($character, $item, $skill, $tooEasy, $updateGoldCost);
     }
 
     /**
@@ -973,7 +962,7 @@ class CraftingService
      * @param bool $updateGoldCost
      * @return void
      */
-    private function awardCraftedItem(Character $character, Item $item, Skill $skill, bool $tooEasy, bool $updateGoldCost): void
+    private function applyCraftXpAndGoldCost(Character $character, Item $item, Skill $skill, bool $tooEasy, bool $updateGoldCost): void
     {
         if (! $tooEasy) {
             $this->skillService->assignXpToCraftingSkill($character->map->gameMap, $skill);
@@ -1002,7 +991,7 @@ class CraftingService
             return false;
         }
 
-        $this->awardCraftedItem($character, $item, $skill, $tooEasy, $updateGoldCost);
+        $this->applyCraftXpAndGoldCost($character, $item, $skill, $tooEasy, $updateGoldCost);
 
         event(new FactionLoyaltyUpdate($character->user, $this->factionLoyaltyService->getLoyaltyInfoForPlane($character)));
 
@@ -1027,7 +1016,7 @@ class CraftingService
             return false;
         }
 
-        $this->awardCraftedItem($character, $item, $skill, $tooEasy, $updateGoldCost);
+        $this->applyCraftXpAndGoldCost($character, $item, $skill, $tooEasy, $updateGoldCost);
 
         return true;
     }

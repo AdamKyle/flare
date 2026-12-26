@@ -72,6 +72,8 @@ class ConjureService
 
         $xPosition = $this->getXPosition();
         $yPosition = $this->getYPosition();
+        $conjureTypeValue = $type === 'private' ? CelestialConjureType::PRIVATE : CelestialConjureType::PUBLIC;
+        $conjureType = new CelestialConjureType($conjureTypeValue);
 
         $celestialFight = CelestialFight::create([
             'monster_id' => $monster->id,
@@ -84,16 +86,15 @@ class ConjureService
             'weakened_morale' => false,
             'current_health' => $currentMonsterHealth,
             'max_health' => $currentMonsterHealth,
-            'type' => $type === 'private' ? CelestialConjureType::PRIVATE : CelestialConjureType::PUBLIC,
+            'type' => $conjureTypeValue,
         ]);
 
-        $type = new CelestialConjureType($type === 'private' ? CelestialConjureType::PRIVATE : CelestialConjureType::PUBLIC);
         $npc = Npc::where('type', NpcType::SUMMONER->value)->first();
         $plane = $character->map->gameMap->name;
 
         broadcast(new ServerMessageEvent($character->user, $this->npcServerMessageBuilder->build(NpcMessageTypes::LOCATION_OF_CONJURE, $npc, $celestialFight)));
 
-        if ($type->isPublic()) {
+        if ($conjureType->isPublic()) {
             event(new GlobalMessageEvent($monster->name.' has been conjured to the '.$plane.' plane at (X/Y): '.$xPosition.'/'.$yPosition.'.'));
         }
     }
