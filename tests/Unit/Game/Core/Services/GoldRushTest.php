@@ -3,6 +3,8 @@
 namespace Tests\Unit\Game\Core\Services;
 
 use App\Flare\Models\Character;
+use App\Game\Automation\Values\AutomationType;
+use App\Game\Core\Chance\RandomNumberGenerator;
 use App\Game\Core\Currency\Services\CurrencyLimit;
 use App\Game\Core\Events\UpdateCharacterCurrenciesEvent;
 use App\Game\Core\Services\GoldRush;
@@ -11,11 +13,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
+use Tests\Traits\CreateCharacterAutomation;
 use Tests\Traits\CreateUserSession;
 
 class GoldRushTest extends TestCase
 {
-    use CreateUserSession, RefreshDatabase;
+    use CreateCharacterAutomation, CreateUserSession, RefreshDatabase;
 
     private ?Character $character;
 
@@ -32,9 +35,54 @@ class GoldRushTest extends TestCase
 
     protected function tearDown(): void
     {
-        $this->character = null;
-
         parent::tearDown();
+
+        $this->character = null;
+    }
+
+    public function test_a_failed_gold_rush_roll_gives_no_gold_rush(): void
+    {
+        $this->character->map->gameMap->update(['drop_chance_bonus' => 0.0]);
+        $this->instance(RandomNumberGenerator::class, new class implements RandomNumberGenerator
+        {
+            public function numberBetween(int $minimum, int $maximum): int
+            {
+                return $maximum;
+            }
+        });
+
+        resolve(GoldRush::class)->processPotentialGoldRush($this->character->refresh(), 100, false);
+
+        $this->assertSame(100, $this->character->refresh()->gold);
+        Event::assertNotDispatched(ServerMessageEvent::class);
+    }
+
+    public function test_a_gold_rush_sends_no_currency_update_when_the_caller_asks_for_none(): void
+    {
+        Event::fake([ServerMessageEvent::class, UpdateCharacterCurrenciesEvent::class]);
+        $this->createUserSession($this->character->user);
+
+        resolve(GoldRush::class)->processPotentialGoldRush($this->character->refresh(), 20, false);
+
+        $this->assertSame(101, $this->character->refresh()->gold);
+        Event::assertNotDispatched(UpdateCharacterCurrenciesEvent::class);
+    }
+
+    public function test_a_gold_rush_sends_no_currency_update_to_an_auto_battling_character(): void
+    {
+        Event::fake([ServerMessageEvent::class, UpdateCharacterCurrenciesEvent::class]);
+        $this->createUserSession($this->character->user);
+        $this->createCharacterAutomation([
+            'character_id' => $this->character->id,
+            'type' => AutomationType::EXPLORING->value,
+            'started_at' => now(),
+            'completed_at' => now()->addHour(),
+        ]);
+
+        resolve(GoldRush::class)->processPotentialGoldRush($this->character->refresh(), 20);
+
+        $this->assertSame(101, $this->character->refresh()->gold);
+        Event::assertNotDispatched(UpdateCharacterCurrenciesEvent::class);
     }
 
     public function test_twenty_gold_gained_at_a_certain_chance_gives_one_gold_and_announces_the_gold_rush(): void

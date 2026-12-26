@@ -36,11 +36,27 @@ class GoldRush
 
         $this->giveGoldRush($character, $goldGained);
 
-        if (! $dispatchCurrencyUpdate || $character->is_auto_battling || ! $character->isLoggedIn()) {
+        if (! $this->shouldSendCurrencyUpdate($character, $dispatchCurrencyUpdate)) {
             return;
         }
 
         event(new UpdateCharacterCurrenciesEvent($character->refresh()));
+    }
+
+    /**
+     * Determine whether the caller wants a currency update and the character is logged in and not running an automation.
+     *
+     * @param Character $character
+     * @param bool $dispatchCurrencyUpdate
+     * @return bool
+     */
+    private function shouldSendCurrencyUpdate(Character $character, bool $dispatchCurrencyUpdate): bool
+    {
+        if (! $dispatchCurrencyUpdate || $character->is_auto_battling) {
+            return false;
+        }
+
+        return $character->isLoggedIn();
     }
 
     /**
