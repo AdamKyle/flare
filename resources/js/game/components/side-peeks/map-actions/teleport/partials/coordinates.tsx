@@ -83,6 +83,7 @@ const Coordinates = ({
           X Coordinate
         </label>
         <CoordinatesDropDown
+          key={selectedCoordinates.x}
           coordinates={coordinates.x}
           default_position={getPreSelectedCoordinate(selectedCoordinates.x)}
           on_select={onSelectXCoordinate}
@@ -94,6 +95,7 @@ const Coordinates = ({
           Y Coordinate
         </label>
         <CoordinatesDropDown
+          key={selectedCoordinates.y}
           coordinates={coordinates.y}
           default_position={getPreSelectedCoordinate(selectedCoordinates.y)}
           on_select={onSelectYCoordinate}
