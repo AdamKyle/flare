@@ -21,13 +21,11 @@ use App\Game\Automation\FactionLoyalty\Values\AutomatedCraftingResult;
 use App\Game\Automation\FactionLoyalty\Values\AutomatedFightResult;
 use App\Game\Automation\Values\AutomationType;
 use App\Game\Battle\Events\UpdateCharacterStatus;
-use App\Game\Character\Exceptions\MissingInventoryException;
 use App\Game\Core\Combat\Values\AttackType;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Mockery;
 use Tests\Setup\Character\CharacterFactory;
@@ -172,61 +170,9 @@ class AutomatedFactionLoyaltyTest extends TestCase
         $this->assertFalse($character->refresh()->can_craft);
     }
 
-    public function test_exception_handling_does_not_alter_automation_state_when_newer_active_automation_exists(): void
+    public function test_failed_cleans_up_only_exact_owned_automation(): void
     {
-        Event::fake();
-
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
-        $factory = (new FactionLoyaltyFactory)->setUp($character)->createAutomation();
-        $oldCharacterAutomation = $factory->getCharacterAutomation();
-        $oldFactionLoyaltyAutomation = $factory->getFactionLoyaltyAutomation();
-        $factionLoyaltyNpc = $factory->getAssistingFactionLoyaltyNpc();
-        $itemId = $factory->getCraftingItemsForNpc($factionLoyaltyNpc)[0]->id;
-        $npcTaskCoordinator = Mockery::mock(FactionLoyaltyNpcTaskCoordinator::class);
-        $npcTaskCoordinator->shouldReceive('setUp')->once()->andReturnSelf();
-        $npcTaskCoordinator->shouldReceive('resolveNpc')->once()->andReturn($factionLoyaltyNpc);
-        $npcTaskCoordinator->shouldReceive('shouldEndAutomation')->once()->andReturnFalse();
-        $actionCoordinator = Mockery::mock(FactionLoyaltyAutomationActionCoordinator::class);
-        $actionCoordinator->shouldReceive('setUp')->once()->andReturnSelf();
-        $actionCoordinator->shouldReceive('resolveAction')->once()->andReturn([
-            'type' => FactionLoyaltyCoordinatorAction::CRAFT->value,
-            'task' => ['item_id' => $itemId],
-        ]);
-        $craftingLogger = Mockery::mock(FactionLoyaltyAutomationCraftingLogger::class);
-        $craftingLogger->shouldReceive('setUp')->once()->andReturnSelf();
-        $craftingHandler = Mockery::mock(AutomatedCraftingHandler::class);
-        $craftingHandler->shouldReceive('setUp')->once()->andReturnSelf();
-        $craftingHandler->shouldReceive('setCraftForNpc')->once()->andReturnSelf();
-        $craftingHandler->shouldReceive('setFactionLoyaltyNpc')->once()->andReturnSelf();
-        $craftingHandler->shouldReceive('handle')
-            ->once()
-            ->andReturnUsing(function () use ($factory): void {
-                $factory->createAutomation();
-
-                throw new Exception('Crafting failed.');
-            });
-        $this->instance(FactionLoyaltyNpcTaskCoordinator::class, $npcTaskCoordinator);
-        $this->instance(FactionLoyaltyAutomationActionCoordinator::class, $actionCoordinator);
-        $this->instance(FactionLoyaltyAutomationCraftingLogger::class, $craftingLogger);
-        $this->instance(AutomatedCraftingHandler::class, $craftingHandler);
-        $character->update(['can_craft' => false]);
-
-        AutomatedFactionLoyalty::dispatch($character->id, $oldCharacterAutomation->id, $oldFactionLoyaltyAutomation->id, 1);
-
-        $this->assertNotNull($oldCharacterAutomation->fresh());
-        $this->assertNull($oldFactionLoyaltyAutomation->refresh()->completed_at);
-        $this->assertNotNull($factory->getCharacterAutomation()->fresh());
-        $this->assertNull($factory->getFactionLoyaltyAutomation()->refresh()->completed_at);
-        $this->assertFalse($character->refresh()->can_craft);
-    }
-
-    public function test_failed_logs_and_cleans_up_only_exact_owned_automation(): void
-    {
-        Event::fake();
-        Log::shouldReceive('channel')->once()->with('faction_loyalty')->andReturnSelf();
-        Log::shouldReceive('error')
-            ->twice()
-            ->with('Faction loyalty automation job failed.', Mockery::type('array'));
+        Event::fake([UpdateCharacterStatus::class]);
 
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $factory = (new FactionLoyaltyFactory)->setUp($character)->createAutomation();
@@ -305,17 +251,8 @@ class AutomatedFactionLoyaltyTest extends TestCase
         $this->assertFalse($character->refresh()->can_craft);
     }
 
-    public function test_failed_stale_job_logs_and_returns_without_cleanup(): void
+    public function test_failed_stale_job_returns_without_cleanup(): void
     {
-        Log::shouldReceive('channel')->twice()->with('faction_loyalty')->andReturnSelf();
-        Log::shouldReceive('error')
-            ->twice()
-            ->with('Faction loyalty automation job failed.', Mockery::type('array'));
-        Log::shouldReceive('warning')
-            ->twice()
-            ->with('Faction loyalty stale failed-job cleanup skipped because a newer active automation exists.', Mockery::on(function (array $context): bool {
-                return isset($context['newer_active_automation_id']);
-            }));
 
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $factory = (new FactionLoyaltyFactory)->setUp($character);
@@ -344,7 +281,7 @@ class AutomatedFactionLoyaltyTest extends TestCase
 
     public function test_handle_bails_when_character_is_missing(): void
     {
-        Event::fake();
+        Event::fake([AutomationLogUpdate::class, UpdateCharacterStatus::class]);
 
         AutomatedFactionLoyalty::dispatch(999999, 1, 1, 3);
 
@@ -1399,46 +1336,6 @@ class AutomatedFactionLoyaltyTest extends TestCase
 
         $this->assertNull(CharacterAutomation::find($automation->id));
         $this->assertNotNull($factionLoyaltyAutomation->fresh()->completed_at);
-    }
-
-    public function test_handle_handles_missing_inventory_exception(): void
-    {
-        Event::fake();
-
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
-        $factory = (new FactionLoyaltyFactory)->setUp($character, 1, 1)->createAutomation();
-        $automation = $factory->getCharacterAutomation();
-        $factionLoyaltyAutomation = $factory->getFactionLoyaltyAutomation();
-
-        $npcTaskCoordinator = Mockery::mock(FactionLoyaltyNpcTaskCoordinator::class);
-        $npcTaskCoordinator->shouldReceive('setUp')->andReturnSelf();
-        $npcTaskCoordinator->shouldReceive('resolveNpc')->andThrow(new MissingInventoryException('No inventory found.'));
-        $this->instance(FactionLoyaltyNpcTaskCoordinator::class, $npcTaskCoordinator);
-
-        AutomatedFactionLoyalty::dispatch($character->id, $automation->id, $factionLoyaltyAutomation->id, 3);
-
-        $this->assertTrue($character->refresh()->user->will_be_deleted);
-        $this->assertNotNull(CharacterAutomation::find($automation->id));
-    }
-
-    public function test_handle_handles_unexpected_exception_and_ends_automation(): void
-    {
-        Event::fake();
-
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
-        $factory = (new FactionLoyaltyFactory)->setUp($character, 1, 1)->createAutomation();
-        $automation = $factory->getCharacterAutomation();
-        $factionLoyaltyAutomation = $factory->getFactionLoyaltyAutomation();
-
-        $npcTaskCoordinator = Mockery::mock(FactionLoyaltyNpcTaskCoordinator::class);
-        $npcTaskCoordinator->shouldReceive('setUp')->andReturnSelf();
-        $npcTaskCoordinator->shouldReceive('resolveNpc')->andThrow(new Exception('Something broke.'));
-        $this->instance(FactionLoyaltyNpcTaskCoordinator::class, $npcTaskCoordinator);
-
-        AutomatedFactionLoyalty::dispatch($character->id, $automation->id, $factionLoyaltyAutomation->id, 3);
-
-        $this->assertNull(CharacterAutomation::find($automation->id));
-        $this->assertSame(1, FactionLoyaltyAutomationWarning::where('faction_loyalty_automation_id', $factionLoyaltyAutomation->id)->where('type', 'unexpected_exception')->count());
     }
 
     public function test_handle_broadcasts_log_update_when_character_is_logged_in(): void

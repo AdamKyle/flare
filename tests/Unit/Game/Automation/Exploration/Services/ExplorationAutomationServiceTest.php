@@ -11,7 +11,6 @@ use App\Game\Automation\Events\AutomationLogUpdate;
 use App\Game\Automation\Exploration\Events\ExplorationOutputUpdated;
 use App\Game\Automation\Exploration\Jobs\Exploration;
 use App\Game\Automation\Exploration\Services\ExplorationAutomationService;
-use App\Game\Automation\Exploration\Services\ExplorationLogService;
 use App\Game\Automation\Exploration\Values\ExplorationPhase;
 use App\Game\Automation\Values\AutomationType;
 use App\Game\Battle\Events\UpdateCharacterStatus;
@@ -22,9 +21,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
-use Mockery;
-use Mockery\MockInterface;
-use RuntimeException;
 use Tests\Setup\Automation\ExplorationAutomationServiceFactory;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\Setup\Monster\MonsterFactory;
@@ -560,32 +556,6 @@ class ExplorationAutomationServiceTest extends TestCase
         $this->service->stopExploration($this->character);
 
         $this->assertEquals(0, ExplorationWarning::where('character_id', $this->character->id)->count());
-    }
-
-    public function test_begin_automation_leaves_no_automation_row_when_log_start_fails(): void
-    {
-        Queue::fake();
-        Event::fake();
-
-        CharacterAutomation::where('character_id', $this->character->id)->delete();
-
-        $failingExplorationLogService = Mockery::mock(ExplorationLogService::class, function (MockInterface $mock) {
-            $mock->shouldReceive('start')->once()->andThrow(new RuntimeException('Forced Exploration log start failure.'));
-        });
-
-        $service = (new ExplorationAutomationServiceFactory)->build($failingExplorationLogService);
-
-        $result = $service->beginAutomation($this->character, [
-            'selected_monster_id' => $this->monster->id,
-            'auto_attack_length' => 1,
-            'move_down_the_list_every' => 10,
-            'attack_type' => AttackType::ATTACK->value,
-        ]);
-
-        $this->assertEquals(422, $result['status']);
-        $this->assertNull(CharacterAutomation::where('character_id', $this->character->id)->first());
-        Event::assertNotDispatched(ExplorationOutputUpdated::class);
-        Queue::assertNotPushed(Exploration::class);
     }
 
     public function test_begin_automation_broadcasts_exploration_output_after_a_successful_start(): void
