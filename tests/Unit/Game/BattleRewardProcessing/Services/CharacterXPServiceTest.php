@@ -284,11 +284,10 @@ class CharacterXPServiceTest extends TestCase
         $this->assertSame(13, $character->str);
     }
 
-    public function test_checkpointed_xp_matches_the_per_level_path_when_maxed_stats_grow_stat_modifiers(): void
+    public function test_checkpointed_xp_grows_stat_modifiers_when_maxed_stats_level_up(): void
     {
         Queue::fake([CharacterAttackTypesCacheBuilder::class]);
         $bulkCharacter = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
-        $perLevelCharacter = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $startingState = [
             'level' => 1,
             'xp' => 0,
@@ -301,19 +300,25 @@ class CharacterXPServiceTest extends TestCase
             'base_damage_stat_mod' => 0,
         ];
         $bulkCharacter->update($startingState);
-        $perLevelCharacter->update($startingState);
 
         resolve(CharacterXPService::class)->setCharacter($bulkCharacter->refresh())->distributeCheckpointedXp(350);
-        $perLevelService = resolve(CharacterXPService::class)->setCharacter($perLevelCharacter->refresh());
-        $perLevelService->handleCharacterLevelUp(250);
-        $perLevelService->handleCharacterLevelUp(150);
-        $perLevelService->handleCharacterLevelUp(50);
-
-        $comparedAttributes = ['level', 'xp', 'xp_next', 'str', 'dur', 'dex', 'chr', 'int', 'agi', 'focus', 'base_stat_mod', 'base_damage_stat_mod'];
 
         $this->assertSame(
-            $perLevelCharacter->refresh()->only($comparedAttributes),
-            $bulkCharacter->refresh()->only($comparedAttributes),
+            [
+                'level' => 4,
+                'xp' => 50,
+                'xp_next' => 100,
+                'str' => MaxReincarnationStats::MAX_STATS,
+                'dur' => 4,
+                'dex' => MaxReincarnationStats::MAX_STATS,
+                'chr' => 4,
+                'int' => 4,
+                'agi' => 4,
+                'focus' => 4,
+                'base_stat_mod' => 0.0003,
+                'base_damage_stat_mod' => 0.0003,
+            ],
+            $bulkCharacter->refresh()->only(['level', 'xp', 'xp_next', 'str', 'dur', 'dex', 'chr', 'int', 'agi', 'focus', 'base_stat_mod', 'base_damage_stat_mod']),
         );
     }
 
@@ -341,25 +346,19 @@ class CharacterXPServiceTest extends TestCase
         $this->assertSame(0.50, $character->base_damage_stat_mod);
     }
 
-    public function test_checkpointed_xp_above_level_one_thousand_matches_the_per_level_penalised_next_level_requirement(): void
+    public function test_checkpointed_xp_above_level_one_thousand_uses_the_penalised_next_level_requirement(): void
     {
         Queue::fake([CharacterAttackTypesCacheBuilder::class]);
         $this->createMaxLevelConfiguration(['max_level' => 5000, 'half_way' => 2500, 'three_quarters' => 3750, 'last_leg' => 4900]);
         $bulkCharacter = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->inventoryManagement()
             ->giveItem($this->createItem(['type' => 'quest', 'effect' => ItemEffectType::CONTINUE_LEVELING->value]))
             ->getCharacter();
-        $perLevelCharacter = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->inventoryManagement()
-            ->giveItem($this->createItem(['type' => 'quest', 'effect' => ItemEffectType::CONTINUE_LEVELING->value]))
-            ->getCharacter();
-        $startingState = ['level' => 1500, 'xp' => 0, 'xp_next' => 1500, 'xp_penalty' => 0.05];
-        $bulkCharacter->update($startingState);
-        $perLevelCharacter->update($startingState);
+        $bulkCharacter->update(['level' => 1500, 'xp' => 0, 'xp_next' => 1500, 'xp_penalty' => 0.05]);
 
         resolve(CharacterXPService::class)->setCharacter($bulkCharacter->refresh())->distributeCheckpointedXp(1510);
-        resolve(CharacterXPService::class)->setCharacter($perLevelCharacter->refresh())->handleCharacterLevelUp(10);
 
         $this->assertSame(
-            $perLevelCharacter->refresh()->only(['level', 'xp', 'xp_next']),
+            ['level' => 1501, 'xp' => 10, 'xp_next' => 1119],
             $bulkCharacter->refresh()->only(['level', 'xp', 'xp_next']),
         );
     }

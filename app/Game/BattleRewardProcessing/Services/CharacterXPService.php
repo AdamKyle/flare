@@ -20,7 +20,6 @@ use App\Game\Gems\Values\AreaGemRewardEffect;
 use App\Game\Gems\Values\ResolvedAreaGemEffects;
 use App\Game\Gems\Values\ResolvedCharacterGemEffects;
 use App\Game\Messages\Events\ServerMessageEvent;
-use App\Game\Messages\Types\CharacterMessageTypes;
 use App\Game\Skills\Services\SkillService;
 use Closure;
 use Facades\App\Game\BattleRewardProcessing\Calculators\XPCalculator;
@@ -140,37 +139,6 @@ class CharacterXPService
     public function getCharacter(): Character
     {
         return $this->character->refresh();
-    }
-
-    /**
-     * Handle character level up.
-     *
-     * @param int $leftOverXP
-     * @param bool $shouldBuildCache
-     * @return void
-     */
-    public function handleCharacterLevelUp(int $leftOverXP, bool $shouldBuildCache = false): void
-    {
-        if (! $this->canCharacterGainXP($this->character)) {
-            $this->character = $this->normalizeCharacterMaxLevel($this->character);
-
-            return;
-        }
-
-        $this->characterService->levelUpCharacter($this->character, $leftOverXP);
-        $this->character = $this->character->refresh();
-
-        if (! $this->canCharacterGainXP($this->character)) {
-            $this->character = $this->normalizeCharacterMaxLevel($this->character);
-        }
-
-        $character = $this->character->refresh();
-
-        if ($shouldBuildCache || $leftOverXP < $character->xp_next) {
-            CharacterAttackTypesCacheBuilder::dispatch($character);
-        }
-
-        ServerMessageHandler::handleMessage($character->user, CharacterMessageTypes::LEVEL_UP, $character->level);
     }
 
     /**
