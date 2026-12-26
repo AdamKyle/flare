@@ -18,6 +18,8 @@ const BatchCraftingIntroductionScreen = (): ReactNode => {
   const { acknowledging, acknowledgeInfo, error } =
     useBatchCraftingActions(characterId);
 
+  const formError = error ? { message: error } : null;
+
   const handleRequestNext = async (currentIndex: number): Promise<boolean> => {
     if (currentIndex !== INTRODUCTION_TOTAL_STEPS - 1) {
       return true;
@@ -40,7 +42,7 @@ const BatchCraftingIntroductionScreen = (): ReactNode => {
       is_loading={acknowledging}
       on_request_next={handleRequestNext}
       finish_label="I Understand"
-      form_error={error ? { message: error } : null}
+      form_error={formError}
       embedded
       icon_navigation
     >

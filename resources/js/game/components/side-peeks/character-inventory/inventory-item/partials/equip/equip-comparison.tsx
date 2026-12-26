@@ -13,6 +13,11 @@ const EquipComparison = ({
 }: EquipComparisonProps) => {
   const [showAdvanced, setShowAdvanced] = useState(false);
 
+  const advancedToggleIcon = showAdvanced ? 'fa-eye-slash' : 'fa-eye';
+  const advancedToggleLabel = showAdvanced
+    ? 'Hide advanced details'
+    : 'Show advanced details';
+
   const handleToggleAdvanced = () => {
     setShowAdvanced((previous) => !previous);
   };
@@ -36,19 +41,12 @@ const EquipComparison = ({
         <IconButton
           on_click={handleToggleAdvanced}
           icon={
-            <i
-              className={`fas ${showAdvanced ? 'fa-eye-slash' : 'fa-eye'}`}
-              aria-hidden="true"
-            />
+            <i className={`fas ${advancedToggleIcon}`} aria-hidden="true" />
           }
           variant={ButtonVariant.PRIMARY}
-          label={
-            showAdvanced ? 'Hide advanced details' : 'Show advanced details'
-          }
+          label={advancedToggleLabel}
           additional_css="px-3"
-          aria_label={
-            showAdvanced ? 'Hide advanced details' : 'Show advanced details'
-          }
+          aria_label={advancedToggleLabel}
         />
       </div>
       <ItemComparisonColumn
