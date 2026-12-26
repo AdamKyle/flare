@@ -76,6 +76,15 @@ class BattleMessageHandlerTest extends TestCase
         Event::assertDispatched(ServerMessageEvent::class, fn (ServerMessageEvent $event): bool => $event->message === 'You gained: 10 Faction Points, which puts you at: 10 points. You need: 90 more points to gain a new level!');
     }
 
+    public function test_faction_point_message_names_the_last_point_needed(): void
+    {
+        $user = $this->createUserSession($this->createUser(['show_faction_point_message' => true]));
+
+        $this->battleMessageHandler->handleFactionPointGain($user, 10, 99, 100);
+
+        Event::assertDispatched(ServerMessageEvent::class, fn (ServerMessageEvent $event): bool => $event->message === 'You gained: 10 Faction Points, which puts you at: 99 points. You need: 1 more points to gain a new level!');
+    }
+
     public function test_currency_message_contract(): void
     {
         $user = $this->createUserSession($this->createUser(['show_copper_coins_per_kill' => true]));

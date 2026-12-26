@@ -462,6 +462,24 @@ class MarketControllerTest extends TestCase
         $this->assertTrue($buyer->refresh()->inventory->slots()->where('item_id', $listing->item_id)->where('equipped', true)->exists());
     }
 
+    public function test_buy_and_replace_rejects_a_replacement_slot_that_does_not_exist(): void
+    {
+        $scenario = (new MarketScenarioFactory)->createScenario(['gold' => 5000, 'inventory_max' => 75], ['type' => 'shield']);
+        $buyer = $scenario->buyer()->getCharacter();
+        $listing = $scenario->listing();
+
+        $response = $this->actingAs($buyer->user)->postJson('/api/market-board/items/'.$listing->id.'/buy-and-replace/'.$buyer->id, [
+            'position' => 'left-hand',
+            'slot_id' => 999999,
+            'equip_type' => 'shield',
+        ]);
+
+        $response->assertStatus(422);
+        $this->assertSame('The equipped item you chose to replace could not be found.', $response->json('message'));
+        $this->assertTrue(MarketBoard::whereKey($listing->id)->exists());
+        $this->assertFalse($listing->refresh()->is_locked);
+    }
+
     public function test_buy_and_replace_accepts_the_trinket_equipment_position(): void
     {
         $scenario = (new MarketScenarioFactory)->createScenario(['gold' => 5000, 'inventory_max' => 75], ['type' => 'trinket']);

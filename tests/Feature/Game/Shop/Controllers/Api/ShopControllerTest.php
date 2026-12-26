@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\Setup\Character\InventoryManagement;
+use Tests\Setup\Character\InventorySetManagement;
 use Tests\TestCase;
 use Tests\Traits\CreateItem;
 use Tests\Traits\CreateItemAffix;
@@ -473,6 +474,33 @@ class ShopControllerTest extends TestCase
         $this->assertNotNull($character->inventory->slots->first(function ($slot) use ($newShield) {
             return $slot->item_id === $newShield->id && $slot->equipped;
         }));
+    }
+
+    public function test_buy_and_replace_rejects_a_slot_from_an_unequipped_set(): void
+    {
+        $setShield = $this->createItem(['type' => 'shield']);
+        $newShield = $this->createItem(['type' => 'shield', 'cost' => 100]);
+
+        $character = (new InventorySetManagement($this->character))
+            ->createInventorySets()
+            ->putItemInSet($setShield, 0, 'left-hand')
+            ->getCharacter();
+
+        $setSlot = $character->inventorySets()->firstOrFail()->slots()->firstOrFail();
+
+        $character->update(['gold' => 100000, 'inventory_max' => 30]);
+
+        $response = $this->actingAs($character->user)
+            ->call('POST', '/api/shop/buy-and-replace/'.$character->id, [
+                'item_id_to_buy' => $newShield->id,
+                'position' => 'left-hand',
+                'slot_id' => $setSlot->id,
+                'equip_type' => 'shield',
+            ]);
+
+        $response->assertStatus(422);
+        $this->assertSame('The equipped item you chose to replace could not be found.', json_decode($response->getContent(), true)['message']);
+        $this->assertSame(100000, $character->refresh()->gold);
     }
 
     public function test_buy_and_replace_rejects_an_unknown_equipment_position(): void
