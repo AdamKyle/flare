@@ -5,4 +5,5 @@ export default interface CoordinatesDropDownProps {
   default_position: DropdownItem;
   on_select: (selectedItem: DropdownItem) => void;
   on_clear: () => void;
+  aria_labelled_by: string;
 }

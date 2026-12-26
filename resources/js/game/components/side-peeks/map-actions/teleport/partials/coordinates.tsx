@@ -79,11 +79,15 @@ const Coordinates = ({
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div className="grid gap-2">
-        <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+        <span
+          id="teleport-x-coordinate-label"
+          className="text-sm font-semibold text-gray-700 dark:text-gray-300"
+        >
           X Coordinate
-        </label>
+        </span>
         <CoordinatesDropDown
           key={selectedCoordinates.x}
+          aria_labelled_by="teleport-x-coordinate-label"
           coordinates={coordinates.x}
           default_position={getPreSelectedCoordinate(selectedCoordinates.x)}
           on_select={onSelectXCoordinate}
@@ -91,11 +95,15 @@ const Coordinates = ({
         />
       </div>
       <div className="grid gap-2">
-        <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+        <span
+          id="teleport-y-coordinate-label"
+          className="text-sm font-semibold text-gray-700 dark:text-gray-300"
+        >
           Y Coordinate
-        </label>
+        </span>
         <CoordinatesDropDown
           key={selectedCoordinates.y}
+          aria_labelled_by="teleport-y-coordinate-label"
           coordinates={coordinates.y}
           default_position={getPreSelectedCoordinate(selectedCoordinates.y)}
           on_select={onSelectYCoordinate}

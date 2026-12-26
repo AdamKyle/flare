@@ -11,6 +11,7 @@ const CoordinatesDropDown = ({
   default_position,
   on_select,
   on_clear,
+  aria_labelled_by,
 }: CoordinatesDropDownProps) => {
   if (isEmpty(coordinates)) {
     return null;
@@ -34,6 +35,7 @@ const CoordinatesDropDown = ({
       on_clear={on_clear}
       selection_placeholder={'Select a coordinate'}
       pre_selected_item={default_position}
+      aria_labelled_by={aria_labelled_by}
     />
   );
 };
