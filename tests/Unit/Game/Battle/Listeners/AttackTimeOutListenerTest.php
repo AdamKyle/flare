@@ -2,43 +2,24 @@
 
 namespace Tests\Unit\Game\Battle\Listeners;
 
-use App\Flare\Models\Character;
 use App\Game\Battle\Events\AttackTimeOutEvent;
 use App\Game\Battle\Events\UpdateCharacterStatus;
 use App\Game\Battle\Jobs\AttackTimeOutJob;
-use App\Game\Battle\Listeners\AttackTimeOutListener;
-use App\Game\Character\Builders\InformationBuilders\CharacterStatBuilder;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
-use Mockery;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
+use Tests\Traits\CreateGameSkill;
 
 class AttackTimeOutListenerTest extends TestCase
 {
-    use RefreshDatabase;
-
-    private ?Character $character;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->character = (new CharacterFactory)
-            ->createBaseCharacter()
-            ->givePlayerLocation()
-            ->getCharacter();
-    }
+    use CreateGameSkill, RefreshDatabase;
 
     protected function tearDown(): void
     {
-        Mockery::close();
-
         Carbon::setTestNow();
-
-        $this->character = null;
 
         parent::tearDown();
     }
@@ -52,21 +33,14 @@ class AttackTimeOutListenerTest extends TestCase
 
         Carbon::setTestNow($now);
 
-        $characterStatBuilder = Mockery::mock(CharacterStatBuilder::class);
-        $characterStatBuilder->shouldReceive('setCharacter')
-            ->once()
-            ->with($this->character)
-            ->andReturnSelf();
-        $characterStatBuilder->shouldReceive('buildTimeOutModifier')
-            ->once()
-            ->with('fight_time_out')
-            ->andReturn(0.4995);
+        $character = (new CharacterFactory)->createBaseCharacter()
+            ->assignSkill($this->createGameSkill(['name' => 'Fight Timeout Training', 'fight_time_out_mod_bonus_per_level' => 0.4995]))
+            ->givePlayerLocation()
+            ->getCharacter();
 
-        $listener = new AttackTimeOutListener($characterStatBuilder);
+        event(new AttackTimeOutEvent($character));
 
-        $listener->handle(new AttackTimeOutEvent($this->character));
-
-        $this->assertFalse($this->character->refresh()->can_attack);
+        $this->assertFalse($character->refresh()->can_attack);
         Queue::assertPushed(AttackTimeOutJob::class, function (AttackTimeOutJob $job) use ($now): bool {
             return abs($job->delay->diffInMilliseconds($now, true) - 7500) <= 5;
         });
@@ -81,21 +55,14 @@ class AttackTimeOutListenerTest extends TestCase
 
         Carbon::setTestNow($now);
 
-        $characterStatBuilder = Mockery::mock(CharacterStatBuilder::class);
-        $characterStatBuilder->shouldReceive('setCharacter')
-            ->once()
-            ->with($this->character)
-            ->andReturnSelf();
-        $characterStatBuilder->shouldReceive('buildTimeOutModifier')
-            ->once()
-            ->with('fight_time_out')
-            ->andReturn(1.0);
+        $character = (new CharacterFactory)->createBaseCharacter()
+            ->assignSkill($this->createGameSkill(['name' => 'Fight Timeout Training', 'fight_time_out_mod_bonus_per_level' => 1.0]))
+            ->givePlayerLocation()
+            ->getCharacter();
 
-        $listener = new AttackTimeOutListener($characterStatBuilder);
+        event(new AttackTimeOutEvent($character));
 
-        $listener->handle(new AttackTimeOutEvent($this->character));
-
-        $this->assertFalse($this->character->refresh()->can_attack);
+        $this->assertFalse($character->refresh()->can_attack);
         Queue::assertPushed(AttackTimeOutJob::class, function (AttackTimeOutJob $job) use ($now): bool {
             return $job->delay->equalTo($now->copy()->addSeconds(5));
         });
@@ -110,13 +77,12 @@ class AttackTimeOutListenerTest extends TestCase
 
         Carbon::setTestNow($now);
 
-        $this->character->update([
-            'is_dead' => true,
-        ]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $character->update(['is_dead' => true]);
 
-        resolve(AttackTimeOutListener::class)->handle(new AttackTimeOutEvent($this->character->refresh()));
+        event(new AttackTimeOutEvent($character->refresh()));
 
-        $this->assertFalse($this->character->refresh()->can_attack);
+        $this->assertFalse($character->refresh()->can_attack);
         Queue::assertPushed(AttackTimeOutJob::class, function (AttackTimeOutJob $job) use ($now): bool {
             return $job->delay->equalTo($now->copy()->addSeconds(20));
         });
