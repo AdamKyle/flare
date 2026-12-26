@@ -17,7 +17,6 @@ use App\Game\Factions\FactionLoyalty\Services\FactionLoyaltyService;
 use App\Game\Messages\Events\ServerMessageEvent;
 use App\Game\Messages\Types\CharacterMessageTypes;
 use App\Game\Messages\Types\CraftingMessageTypes;
-use App\Game\Npcs\Actions\QueenOfHearts\Services\RandomEnchantmentService;
 use App\Game\Skills\Handlers\HandleUpdatingCraftingGlobalEventGoal;
 use App\Game\Skills\Handlers\UpdateCraftingTasksForFactionLoyalty;
 use App\Game\Skills\Services\Traits\UpdateCharacterCurrency;
@@ -33,54 +32,43 @@ class CraftingService
 {
     use ResponseBuilder, UpdateCharacterCurrency;
 
-    private RandomEnchantmentService $randomEnchantmentService;
-
-    private SkillService $skillService;
-
-    private ItemListCostTransformerService $itemListCostTransformerService;
-
-    private SkillCheckService $skillCheckService;
-
-    private UpdateCraftingTasksForFactionLoyalty $updateCraftingTasksForFactionLoyalty;
-
-    private HandleUpdatingCraftingGlobalEventGoal $handleUpdatingCraftingGlobalEventGoal;
-
     private bool $craftForNpc = false;
 
     private bool $craftForEvent = false;
 
     private ?int $lastCraftedInventorySlotId = null;
 
+    /**
+     * @param SkillService $skillService
+     * @param ItemListCostTransformerService $itemListCostTransformerService
+     * @param SkillCheckService $skillCheckService
+     * @param UpdateCraftingTasksForFactionLoyalty $updateCraftingTasksForFactionLoyalty
+     * @param HandleUpdatingCraftingGlobalEventGoal $handleUpdatingCraftingGlobalEventGoal
+     * @param FactionLoyaltyService $factionLoyaltyService
+     * @param Pagination $pagination
+     * @param CraftableItemTransformer $craftableItemTransformer
+     */
     public function __construct(
-        RandomEnchantmentService $randomEnchantmentService,
-        SkillService $skillService,
-        ItemListCostTransformerService $itemListCostTransformerService,
-        SkillCheckService $skillCheckService,
-        UpdateCraftingTasksForFactionLoyalty $updateCraftingTasksForFactionLoyalty,
-        HandleUpdatingCraftingGlobalEventGoal $handleUpdatingCraftingGlobalEventGoal,
+        private readonly SkillService $skillService,
+        private readonly ItemListCostTransformerService $itemListCostTransformerService,
+        private readonly SkillCheckService $skillCheckService,
+        private readonly UpdateCraftingTasksForFactionLoyalty $updateCraftingTasksForFactionLoyalty,
+        private readonly HandleUpdatingCraftingGlobalEventGoal $handleUpdatingCraftingGlobalEventGoal,
         private readonly FactionLoyaltyService $factionLoyaltyService,
         private readonly Pagination $pagination,
         private readonly CraftableItemTransformer $craftableItemTransformer,
-    ) {
-        $this->randomEnchantmentService = $randomEnchantmentService;
-        $this->skillService = $skillService;
-        $this->itemListCostTransformerService = $itemListCostTransformerService;
-        $this->skillCheckService = $skillCheckService;
-        $this->updateCraftingTasksForFactionLoyalty = $updateCraftingTasksForFactionLoyalty;
-        $this->handleUpdatingCraftingGlobalEventGoal = $handleUpdatingCraftingGlobalEventGoal;
-    }
+    ) {}
 
     /**
      * Fetch all craftable items for a character matching the requested crafting type(s).
      *
-     * @param Character $character The character requesting craftable items.
-     * @param array $params The request params, including the requested crafting type(s).
-     * @param bool $merchantMessage Whether to send the Merchant cost-reduction server message.
-     * @return Collection The craftable items available to the character.
+     * @param Character $character
+     * @param array $params
+     * @param bool $merchantMessage
+     * @return Collection
      */
     public function fetchCraftableItems(Character $character, array $params, bool $merchantMessage = true): Collection
     {
-
         $craftingType = $params['crafting_type'];
         $defaultToWeapon = ItemType::validWeapons();
 
@@ -97,17 +85,17 @@ class CraftingService
     }
 
     /**
-     * Fetch paginated craftable items for a character, with optional search, armour subtype, and item type filtering.
+     * Fetch a page of craftable items for a character, filtered by search text, armour subtype and item type.
      *
-     * @param Character $character The character requesting craftable items.
-     * @param array $craftingParams The request params, including the requested crafting type(s).
-     * @param int $perPage The number of items to return per page.
-     * @param int $page The page number to return.
-     * @param string $searchText The optional search text to filter items by name, type, or crafting type.
-     * @param string $armourSubtype The optional armour subtype to filter items by.
-     * @param string $itemType The optional specific item type to filter items by.
-     * @param bool $merchantMessage Whether to send the Merchant cost-reduction server message.
-     * @return array The paginated, transformed craftable items.
+     * @param Character $character
+     * @param array $craftingParams
+     * @param int $perPage
+     * @param int $page
+     * @param string $searchText
+     * @param string $armourSubtype
+     * @param string $itemType
+     * @param bool $merchantMessage
+     * @return array
      */
     public function fetchPaginatedCraftableItems(
         Character $character,
@@ -163,13 +151,12 @@ class CraftingService
     /**
      * Return the character's current crafting XP progress for the requested crafting type.
      *
-     * @param Character $character The character requesting crafting XP.
-     * @param string|array $type The requested crafting type(s).
-     * @return array{current_xp: int, next_level_xp: int, skill_name: string, level: int} The crafting XP progress.
+     * @param Character $character
+     * @param string|array $type
+     * @return array
      */
     public function getCraftingXP(Character $character, string|array $type): array
     {
-
         $defaultToWeapon = ItemType::validWeapons();
 
         if (
@@ -192,8 +179,8 @@ class CraftingService
     /**
      * Return the character's current and maximum Inventory counts.
      *
-     * @param Character $character The character being checked.
-     * @return array{current_count: int, max_inventory: int} The current and maximum Inventory counts.
+     * @param Character $character
+     * @return array
      */
     public function getInventoryCount(Character $character): array
     {
@@ -206,8 +193,8 @@ class CraftingService
     /**
      * Return the character's current and maximum Alchemy Bag counts.
      *
-     * @param Character $character The character being checked.
-     * @return array{current_count: int, max_inventory: int} The current and maximum Alchemy Bag counts.
+     * @param Character $character
+     * @return array
      */
     public function getAlchemyBagCount(Character $character): array
     {
@@ -220,8 +207,8 @@ class CraftingService
     /**
      * Return the character's current and maximum Gem Bag counts.
      *
-     * @param Character $character The character being checked.
-     * @return array{current_count: int, max_inventory: int} The current and maximum Gem Bag counts.
+     * @param Character $character
+     * @return array
      */
     public function getGemBagCount(Character $character): array
     {
@@ -232,15 +219,12 @@ class CraftingService
     }
 
     /**
-     * Resolve the highest currently craftable item for each requested item type, in one query.
+     * Resolve the highest currently craftable item for each requested item type in one query.
      *
-     * Used by Craft Set recommendation to default every required position to the best
-     * craftable equipment item for its discipline without querying once per item type.
-     *
-     * @param Skill $skill The character's already-resolved Crafting skill for the group.
-     * @param string $craftingType The Crafting group used to query craftable items.
-     * @param array<int, string> $itemTypes The requested item types to resolve.
-     * @return Collection<string, Item> The highest craftable item for each resolved item type, keyed by item type.
+     * @param Skill $skill
+     * @param string $craftingType
+     * @param array $itemTypes
+     * @return Collection
      */
     public function fetchBestCraftableItemsByTypeForAutomation(Skill $skill, string $craftingType, array $itemTypes): Collection
     {
@@ -254,14 +238,11 @@ class CraftingService
     }
 
     /**
-     * Resolve the highest currently craftable weapon for one explicitly requested weapon type.
+     * Resolve the highest currently craftable weapon of the requested weapon type, or null when none is craftable.
      *
-     * Used by Craft Set hand recommendation to default a selected hand weapon type to the
-     * character's best currently craftable candidate for that type.
-     *
-     * @param Character $character The character requesting the recommendation.
-     * @param string $weaponType The requested weapon type.
-     * @return Item|null The highest craftable candidate, or null when the character has no Weapon Crafting skill or nothing is craftable.
+     * @param Character $character
+     * @param string $weaponType
+     * @return Item|null
      */
     public function findBestCraftableWeaponForAutomation(Character $character, string $weaponType): ?Item
     {
@@ -282,13 +263,10 @@ class CraftingService
     }
 
     /**
-     * Resolve the highest currently craftable Shield for the character.
+     * Resolve the highest currently craftable Shield through Armour Crafting, or null when none is craftable.
      *
-     * Used by Craft Set hand recommendation to default a selected Shield hand type to the
-     * character's best currently craftable Shield through the Armour Crafting discipline.
-     *
-     * @param Character $character The character requesting the recommendation.
-     * @return Item|null The highest craftable Shield, or null when the character has no Armour Crafting skill or nothing is craftable.
+     * @param Character $character
+     * @return Item|null
      */
     public function findBestCraftableShieldForAutomation(Character $character): ?Item
     {
@@ -307,14 +285,11 @@ class CraftingService
     }
 
     /**
-     * Attempt to craft and pick up the requested item for the character.
+     * Attempt to craft the requested item, charging Gold only when it is picked up or the craft fails.
      *
-     * Gold is only taken from a player if they can pick up the item they crafted or
-     * if they fail to craft the item.
-     *
-     * @param Character $character The character crafting the item.
-     * @param array $params The request params, including the item to craft and crafting type.
-     * @return bool True when the item was successfully crafted.
+     * @param Character $character
+     * @param array $params
+     * @return bool
      */
     public function craft(Character $character, array $params): bool
     {
@@ -350,9 +325,9 @@ class CraftingService
     }
 
     /**
-     * Return the inventory slot id created by the most recent successful craft, if any.
+     * Return the inventory slot id created by the most recent successful craft, or null when nothing was picked up.
      *
-     * @return int|null The last crafted inventory slot id, or null when nothing was picked up.
+     * @return int|null
      */
     public function getLastCraftedInventorySlotId(): ?int
     {
@@ -360,21 +335,14 @@ class CraftingService
     }
 
     /**
-     * Craft an item directly for Batch Crafting, with no InventorySlot involved.
+     * Craft an item for Batch Crafting without picking it up, reporting failures as results instead of throwing.
      *
-     * Uses the same skill requirement, gold affordability, and success/failure roll
-     * rules as craft(), charging gold and assigning crafting XP exactly like craft()
-     * does on a successful roll. Never picks up the item into inventory. When a
-     * destination creator is supplied and it cannot accept the crafted item, the
-     * attempt is reported back as a normal failure with reason "destination_failed"
-     * rather than throwing.
-     *
-     * @param Character $character The character crafting the item.
-     * @param Item $item The item to craft.
-     * @param string $craftingType The crafting type used to craft the item.
-     * @param CraftingMessageMode $messageMode The server-message mode controlling which messages are sent.
-     * @param callable|null $destinationCreator The optional callback that places the crafted item and returns its destination.
-     * @return array{success: bool, item: Item|null, reason: string|null, xp_gained: int, destination: array|null} The outcome of the craft attempt.
+     * @param Character $character
+     * @param Item $item
+     * @param string $craftingType
+     * @param CraftingMessageMode $messageMode
+     * @param callable|null $destinationCreator
+     * @return array
      */
     public function craftForBatch(
         Character $character,
@@ -409,19 +377,13 @@ class CraftingService
     }
 
     /**
-     * Attempt to craft an item for Batch Crafting without picking it up into inventory.
-     * Mirrors attemptToCraftItem()'s manual Server Messages so batch crafting reads
-     * the same as manual crafting in the player's chat/Server Message feed.
+     * Attempt a Batch Crafting craft with the same server messages as manual crafting, minus the routine ones in batch mode.
      *
-     * When $messageMode is BATCH_CRAFTING, the "too easy" and "You crafted a: X!"
-     * messages are suppressed because the batch handler sends one canonical outcome
-     * message instead. Failure messages are never suppressed.
-     *
-     * @param Character $character The character crafting the item.
-     * @param Skill $skill The character's crafting skill for the item's crafting type.
-     * @param Item $item The item to craft.
-     * @param CraftingMessageMode $messageMode The server-message mode controlling which messages are sent.
-     * @return array{success: bool, item: Item|null, reason: string|null, xp_gained: int} The outcome of the craft attempt.
+     * @param Character $character
+     * @param Skill $skill
+     * @param Item $item
+     * @param CraftingMessageMode $messageMode
+     * @return array
      */
     private function attemptToCraftItemForBatch(Character $character, Skill $skill, Item $item, CraftingMessageMode $messageMode = CraftingMessageMode::STANDARD): array
     {
@@ -470,11 +432,11 @@ class CraftingService
     }
 
     /**
-     * Return the character's crafting skill for the requested crafting type, for automation use.
+     * Return the character's crafting skill for the requested crafting type, or null when no such skill exists.
      *
-     * @param Character $character The character requesting the skill.
-     * @param string $craftingType The requested crafting type.
-     * @return Skill|null The character's crafting skill, or null when the crafting type has no matching skill.
+     * @param Character $character
+     * @param string $craftingType
+     * @return Skill|null
      */
     public function getCraftingSkillForAutomation(Character $character, string $craftingType): ?Skill
     {
@@ -496,13 +458,9 @@ class CraftingService
     /**
      * Resolve the character's Crafting skills for the requested Crafting skill groups in one operation.
      *
-     * Used when a caller needs more than one Crafting skill group (for example, walking the
-     * Experience cycle across all four disciplines) so the same skills are not re-queried once
-     * per group encountered.
-     *
-     * @param Character $character The character requesting the skills.
-     * @param array<int, CraftingSkillGroup> $craftingGroups The requested Crafting skill groups.
-     * @return SupportCollection<string, Skill|null> The resolved skills keyed by their requested Crafting skill group value.
+     * @param Character $character
+     * @param array $craftingGroups
+     * @return SupportCollection
      */
     public function resolveCraftingSkillsForGroups(Character $character, array $craftingGroups): SupportCollection
     {
@@ -525,9 +483,9 @@ class CraftingService
     /**
      * Return the Gold cost to craft the item for the character, for automation use.
      *
-     * @param Character $character The character crafting the item.
-     * @param Item $item The item being crafted.
-     * @return int The Gold cost to craft the item.
+     * @param Character $character
+     * @param Item $item
+     * @return int
      */
     public function getItemCostForAutomation(Character $character, Item $item): int
     {
@@ -535,15 +493,11 @@ class CraftingService
     }
 
     /**
-     * Fetch every currently craftable, non-trivial candidate item for one Crafting skill group.
+     * Fetch every currently craftable, non-trivial candidate item for one Crafting skill group in one query.
      *
-     * Executes exactly one query per call so a caller resolving multiple Experience cycle
-     * targets within the same discipline can preload candidates once instead of querying
-     * per target.
-     *
-     * @param Skill $skill The character's already-resolved Crafting skill for the group.
-     * @param CraftingSkillGroup $group The Crafting skill group being queried.
-     * @return Collection The non-trivial craftable candidate items for the group.
+     * @param Skill $skill
+     * @param CraftingSkillGroup $group
+     * @return Collection
      */
     public function fetchMeaningfulExperienceCandidates(Skill $skill, CraftingSkillGroup $group): Collection
     {
@@ -564,15 +518,12 @@ class CraftingService
     }
 
     /**
-     * Resolve the cheapest currently craftable item for the target, for low-cost automation crafting.
+     * Resolve the cheapest currently craftable item for the target, breaking cost ties by the lower item id.
      *
-     * Orders by cost first, with a stable secondary order by item id, so a tie between equally
-     * cheap candidates always resolves to the same Item for the same database state.
-     *
-     * @param Skill $skill The character's already-resolved crafting skill for the target's discipline.
-     * @param string|array $craftingType The crafting type group used to query craftable items.
-     * @param string|null $itemType The optional specific item type narrowing the target within the group.
-     * @return Item|null The cheapest currently craftable item, or null when no candidate exists.
+     * @param Skill $skill
+     * @param string|array $craftingType
+     * @param string|null $itemType
+     * @return Item|null
      */
     public function findInexpensiveCraftableItem(Skill $skill, string|array $craftingType, ?string $itemType = null): ?Item
     {
@@ -586,13 +537,10 @@ class CraftingService
     }
 
     /**
-     * Resolve the cheapest currently craftable item for each requested Crafting skill group, in one bounded query.
+     * Resolve the cheapest currently craftable item for each Crafting skill group with a resolved skill, in one query.
      *
-     * Used when a caller needs the fallback candidate for every Crafting discipline (there are
-     * only four closed groups) without executing a query per group from inside a loop.
-     *
-     * @param SupportCollection<string, Skill|null> $skillsByGroup The character's already-resolved Crafting skills, keyed by Crafting skill group value.
-     * @return SupportCollection<string, Item|null> The cheapest craftable item per Crafting skill group value.
+     * @param SupportCollection $skillsByGroup
+     * @return SupportCollection
      */
     public function findInexpensiveCraftableItemsForGroups(SupportCollection $skillsByGroup): SupportCollection
     {
@@ -617,9 +565,9 @@ class CraftingService
     /**
      * Fetch every currently craftable candidate item across the requested Crafting skill groups, in one query.
      *
-     * @param SupportCollection<int, CraftingSkillGroup> $eligibleGroups The Crafting skill groups with a resolved skill.
-     * @param SupportCollection<string, Skill|null> $skillsByGroup The character's already-resolved Crafting skills, keyed by Crafting skill group value.
-     * @return SupportCollection<string, Collection<int, Item>> The candidate items, grouped by their Crafting skill group value.
+     * @param SupportCollection $eligibleGroups
+     * @param SupportCollection $skillsByGroup
+     * @return SupportCollection
      */
     private function fetchCraftableCandidatesForGroups(SupportCollection $eligibleGroups, SupportCollection $skillsByGroup): SupportCollection
     {
@@ -646,9 +594,9 @@ class CraftingService
     /**
      * Constrain a query to items belonging to the given Crafting skill group.
      *
-     * @param Builder $query The query being constrained.
-     * @param CraftingSkillGroup $group The Crafting skill group to constrain to.
-     * @return Builder The constrained query.
+     * @param Builder $query
+     * @param CraftingSkillGroup $group
+     * @return Builder
      */
     private function constrainQueryToCraftingGroup(Builder $query, CraftingSkillGroup $group): Builder
     {
@@ -663,8 +611,8 @@ class CraftingService
     /**
      * Determine whether the given Crafting skill has reached its maximum level.
      *
-     * @param Skill $skill The Crafting skill being checked.
-     * @return bool True when the skill is at or above its maximum level.
+     * @param Skill $skill
+     * @return bool
      */
     public function isSkillMaxed(Skill $skill): bool
     {
@@ -672,14 +620,11 @@ class CraftingService
     }
 
     /**
-     * Resolve one exact item by id, but only when the character can currently craft it.
+     * Resolve one item by id only when the character can currently craft it, using the normal craftability rules.
      *
-     * Applies the same craftability constraints used by the normal Crafting query path
-     * (skill level, prefix/suffix, holy stacks, sockets) scoped to the requested item id.
-     *
-     * @param Character $character The character requesting the item.
-     * @param int $itemId The exact item id to resolve.
-     * @return Item|null The exact item when it exists and is currently craftable, otherwise null.
+     * @param Character $character
+     * @param int $itemId
+     * @return Item|null
      */
     public function findCraftableItemForAutomation(Character $character, int $itemId): ?Item
     {
@@ -703,14 +648,11 @@ class CraftingService
     }
 
     /**
-     * Resolve every currently craftable item among the requested item ids, in one bounded operation.
+     * Resolve every currently craftable item among the requested item ids, keyed by item id, in one bounded operation.
      *
-     * Used by Set-based automation planning so per-position/per-hand item resolution does not run
-     * one query per requested item.
-     *
-     * @param Character $character The character resolving craftable items.
-     * @param array<int, int> $itemIds The requested item ids.
-     * @return SupportCollection<int, Item> The currently craftable items among the requested ids, keyed by item id.
+     * @param Character $character
+     * @param array $itemIds
+     * @return SupportCollection
      */
     public function findCraftableItemsForAutomation(Character $character, array $itemIds): SupportCollection
     {
@@ -735,11 +677,11 @@ class CraftingService
     }
 
     /**
-     * Determine whether a resolved item is craftable given the character's already-resolved Crafting skills.
+     * Determine whether an item's Crafting skill group has a resolved skill that meets its level requirement.
      *
-     * @param Item $item The candidate item.
-     * @param SupportCollection<string, Skill|null> $skillsByGroup The character's Crafting skills, keyed by Crafting skill group value.
-     * @return bool True when the item's Crafting skill group has a skill meeting its level requirement.
+     * @param Item $item
+     * @param SupportCollection $skillsByGroup
+     * @return bool
      */
     private function itemIsCraftableWithResolvedSkills(Item $item, SupportCollection $skillsByGroup): bool
     {
@@ -750,10 +692,10 @@ class CraftingService
     }
 
     /**
-     * Resolve the Crafting skill group that owns a given item's crafting discipline.
+     * Resolve the Crafting skill group that owns an item's crafting discipline, or null when it has none.
      *
-     * @param Item $item The item being classified.
-     * @return CraftingSkillGroup|null The owning Crafting skill group, or null when the item has no known group.
+     * @param Item $item
+     * @return CraftingSkillGroup|null
      */
     private function resolveCraftingSkillGroupForItem(Item $item): ?CraftingSkillGroup
     {
@@ -771,11 +713,11 @@ class CraftingService
     }
 
     /**
-     * Apply the character's class-specific crafting timeout adjustment for the item.
+     * Start the character's crafting timeout, adjusted for their class and the item.
      *
-     * @param Character $character The character crafting the item.
-     * @param Item $item The item being crafted.
-     * @return void This method does not return a value.
+     * @param Character $character
+     * @param Item $item
+     * @return void
      */
     private function handleCraftingTimeOut(Character $character, Item $item): void
     {
@@ -809,9 +751,9 @@ class CraftingService
     /**
      * Return the character's class-adjusted Gold cost to craft the item.
      *
-     * @param Character $character The character crafting the item.
-     * @param Item $item The item being crafted.
-     * @return int The class-adjusted Gold cost.
+     * @param Character $character
+     * @param Item $item
+     * @return int
      */
     private function getItemCost(Character $character, Item $item): int
     {
@@ -834,12 +776,12 @@ class CraftingService
     }
 
     /**
-     * Attempt to craft and pick up the item, applying skill checks, gold cost, and XP.
+     * Attempt to craft and pick up the item, applying the skill checks, Gold cost and XP.
      *
-     * @param Character $character The character crafting the item.
-     * @param Skill $skill The character's crafting skill for the item's crafting type.
-     * @param Item $item The item to craft.
-     * @return bool True when the item was successfully crafted and picked up.
+     * @param Character $character
+     * @param Skill $skill
+     * @param Item $item
+     * @return bool
      */
     private function attemptToCraftItem(Character $character, Skill $skill, Item $item): bool
     {
@@ -876,13 +818,12 @@ class CraftingService
     /**
      * Fetch the character's crafting skill for the requested crafting type.
      *
-     * @param Character $character The character requesting the skill.
-     * @param string $craftingType The requested crafting type.
-     * @return Skill The character's crafting skill.
+     * @param Character $character
+     * @param string $craftingType
+     * @return Skill
      */
     private function fetchCraftingSkill(Character $character, string $craftingType): Skill
     {
-
         if (
             in_array($craftingType, ItemType::validWeapons())
         ) {
@@ -895,13 +836,13 @@ class CraftingService
     }
 
     /**
-     * Return a list of items the player can craft for the requested crafting type(s), cost-reduced.
+     * Return the cost-reduced items the character can craft for the requested crafting type(s).
      *
-     * @param Character $character The character requesting craftable items.
-     * @param Skill $skill The character's crafting skill for the requested crafting type(s).
-     * @param string|array $craftingType The requested crafting type(s).
-     * @param bool $merchantMessage Whether to send the Merchant cost-reduction server message.
-     * @return SupportCollection The cost-reduced craftable items.
+     * @param Character $character
+     * @param Skill $skill
+     * @param string|array $craftingType
+     * @param bool $merchantMessage
+     * @return SupportCollection
      */
     private function getItems(Character $character, Skill $skill, string|array $craftingType, bool $merchantMessage = true): SupportCollection
     {
@@ -913,13 +854,10 @@ class CraftingService
     }
 
     /**
-     * Resolve the cheapest currently craftable weapon across every weapon subtype, in one query.
+     * Resolve the cheapest currently craftable weapon across every weapon subtype, breaking cost ties by the lower id.
      *
-     * Orders by cost first, with a stable secondary order by item id, so a tie between equally
-     * cheap weapons always resolves to the same Item for the same database state.
-     *
-     * @param Skill $skill The character's already-resolved weapon crafting skill.
-     * @return Item|null The cheapest currently craftable weapon, or null when nothing is craftable.
+     * @param Skill $skill
+     * @return Item|null
      */
     public function findInexpensiveCraftableWeaponForAutomation(Skill $skill): ?Item
     {
@@ -931,10 +869,10 @@ class CraftingService
     }
 
     /**
-     * Build the shared eligible-craftable-items base query constraints for a character's skill.
+     * Build the shared craftable-items base query for a character's skill.
      *
-     * @param Skill $skill The character's crafting skill.
-     * @return Builder The base eligible-craftable-items query.
+     * @param Skill $skill
+     * @return Builder
      */
     private function baseCraftableItemsQuery(Skill $skill): Builder
     {
@@ -948,11 +886,11 @@ class CraftingService
     }
 
     /**
-     * Build the base eligible-craftable-items query for a character's skill and requested crafting type(s).
+     * Build the craftable-items query for a character's skill and the requested crafting type(s).
      *
-     * @param Skill $skill The character's crafting skill for the requested crafting type(s).
-     * @param string|array $craftingType The requested crafting type(s).
-     * @return Builder The base eligible-craftable-items query.
+     * @param Skill $skill
+     * @param string|array $craftingType
+     * @return Builder
      */
     private function buildCraftableItemsQuery(Skill $skill, string|array $craftingType): Builder
     {
@@ -981,18 +919,17 @@ class CraftingService
     }
 
     /**
-     * Handle picking up the crafted item into inventory, NPC handoff, or event handoff.
+     * Hand the crafted item to an NPC task or event goal when one takes it, otherwise pick it up into the inventory.
      *
-     * @param Character $character The character who crafted the item.
-     * @param Item $item The crafted item.
-     * @param Skill $skill The character's crafting skill for the item's crafting type.
-     * @param bool $tooEasy Whether the craft was trivial and should not award XP.
-     * @param bool $updateGoldCost Whether to charge the character's Gold for the craft.
-     * @return void This method does not return a value.
+     * @param Character $character
+     * @param Item $item
+     * @param Skill $skill
+     * @param bool $tooEasy
+     * @param bool $updateGoldCost
+     * @return void
      */
     public function pickUpItem(Character $character, Item $item, Skill $skill, bool $tooEasy = false, bool $updateGoldCost = true): void
     {
-
         if ($this->craftForNpc) {
             $result = $this->handleCraftingForNpc($character, $item, $skill, $tooEasy, $updateGoldCost);
 
@@ -1022,14 +959,14 @@ class CraftingService
     }
 
     /**
-     * Hand the crafted item over to an active NPC faction loyalty crafting task, when one exists.
+     * Hand the crafted item to an active NPC faction loyalty crafting task, returning whether it was taken.
      *
-     * @param Character $character The character who crafted the item.
-     * @param Item $item The crafted item.
-     * @param Skill $skill The character's crafting skill for the item's crafting type.
-     * @param bool $tooEasy Whether the craft was trivial and should not award XP.
-     * @param bool $updateGoldCost Whether to charge the character's Gold for the craft.
-     * @return bool True when the item was handed over to an NPC faction loyalty task.
+     * @param Character $character
+     * @param Item $item
+     * @param Skill $skill
+     * @param bool $tooEasy
+     * @param bool $updateGoldCost
+     * @return bool
      */
     private function handleCraftingForNpc(Character $character, Item $item, Skill $skill, bool $tooEasy, bool $updateGoldCost): bool
     {
@@ -1053,14 +990,14 @@ class CraftingService
     }
 
     /**
-     * Hand the crafted item over to an active global event crafting goal, when one exists.
+     * Hand the crafted item to an active global event crafting goal, returning whether it was taken.
      *
-     * @param Character $character The character who crafted the item.
-     * @param Item $item The crafted item.
-     * @param Skill $skill The character's crafting skill for the item's crafting type.
-     * @param bool $tooEasy Whether the craft was trivial and should not award XP.
-     * @param bool $updateGoldCost Whether to charge the character's Gold for the craft.
-     * @return bool True when the item was handed over to a global event crafting goal.
+     * @param Character $character
+     * @param Item $item
+     * @param Skill $skill
+     * @param bool $tooEasy
+     * @param bool $updateGoldCost
+     * @return bool
      */
     private function handleCraftingForEvent(Character $character, Item $item, Skill $skill, bool $tooEasy, bool $updateGoldCost): bool
     {
@@ -1082,11 +1019,11 @@ class CraftingService
     }
 
     /**
-     * Attempt to pick up the crafted item into the character's inventory.
+     * Pick the crafted item up into the character's inventory, returning false when the inventory is full.
      *
-     * @param Character $character The character who crafted the item.
-     * @param Item $item The crafted item.
-     * @return bool True when the item was picked up into inventory.
+     * @param Character $character
+     * @param Item $item
+     * @return bool
      */
     private function attemptToPickUpItem(Character $character, Item $item): bool
     {
