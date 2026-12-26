@@ -247,22 +247,8 @@ class BattleRewardService
     {
         $this->sharedContext = $sharedContext;
 
-        if ($request->source_type === BattleRewardRequestSourceType::FACTION_LOYALTY) {
-            $this->character = Character::find($request->character_id);
-            $this->earnedCurrencies = [];
-
-            if (is_null($this->character)) {
-                return BattleRewardProcessingResult::success();
-            }
-        } else {
-            $payload = $request->handler_payload;
-
-            $this->setUp($request->character_id, $payload['monster_id']);
-            $this->setContext($payload['context'] ?? []);
-
-            if (is_null($this->character) || is_null($this->monster)) {
-                return BattleRewardProcessingResult::success();
-            }
+        if (! $this->loadRewardSubject($request)) {
+            return BattleRewardProcessingResult::success();
         }
 
         $this->battleRewardMessageContext->start($request->id, $this->character->id, $this->character->user_id);
@@ -315,6 +301,51 @@ class BattleRewardService
         } finally {
             $this->battleRewardMessageContext->clear();
         }
+    }
+
+    /**
+     * Load the character, and the monster for battle-like requests, returning whether the request still has a subject.
+     *
+     * @param CharacterBattleRewardRequest $request
+     * @return bool
+     */
+    private function loadRewardSubject(CharacterBattleRewardRequest $request): bool
+    {
+        if ($request->source_type === BattleRewardRequestSourceType::FACTION_LOYALTY) {
+            return $this->loadFactionLoyaltySubject($request);
+        }
+
+        return $this->loadBattleSubject($request);
+    }
+
+    /**
+     * Load the character for a faction loyalty request, returning whether the character still exists.
+     *
+     * @param CharacterBattleRewardRequest $request
+     * @return bool
+     */
+    private function loadFactionLoyaltySubject(CharacterBattleRewardRequest $request): bool
+    {
+        $this->character = Character::find($request->character_id);
+        $this->earnedCurrencies = [];
+
+        return ! is_null($this->character);
+    }
+
+    /**
+     * Load the character, monster and context for a battle-like request, returning whether both still exist.
+     *
+     * @param CharacterBattleRewardRequest $request
+     * @return bool
+     */
+    private function loadBattleSubject(CharacterBattleRewardRequest $request): bool
+    {
+        $payload = $request->handler_payload;
+
+        $this->setUp($request->character_id, $payload['monster_id']);
+        $this->setContext($payload['context'] ?? []);
+
+        return ! is_null($this->character) && ! is_null($this->monster);
     }
 
     /**
@@ -1134,28 +1165,25 @@ class BattleRewardService
      */
     private function handleFactionPoints(): void
     {
-
         $gameMap = $this->character->map->gameMap;
 
         if ($gameMap->mapType()->isPurgatory()) {
             return;
         }
 
-        if (! isset($this->context['total_faction_points'])) {
-            if ($this->character->is_auto_battling) {
-                return;
-            }
-
-            $this->factionHandler->handleFaction($this->character, $this->monster);
+        if (isset($this->context['total_faction_points'])) {
+            $this->factionHandler->awardFactionPointsFromBatch($this->character, $this->context['total_faction_points']);
 
             $this->character = $this->character->refresh();
 
             return;
         }
 
-        $totalPoints = $this->context['total_faction_points'];
+        if ($this->character->is_auto_battling) {
+            return;
+        }
 
-        $this->factionHandler->awardFactionPointsFromBatch($this->character, $totalPoints);
+        $this->factionHandler->handleFaction($this->character, $this->monster);
 
         $this->character = $this->character->refresh();
     }
