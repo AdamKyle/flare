@@ -92,4 +92,17 @@ class TimersControllerTest extends TestCase
         $this->assertTrue($this->character->refresh()->can_attack);
         $this->assertNull($this->character->can_attack_again_at);
     }
+
+    public function test_an_attack_timer_that_has_not_run_out_keeps_the_character_locked(): void
+    {
+        $this->character->update([
+            'can_attack' => false,
+            'can_attack_again_at' => now()->addSeconds(30),
+        ]);
+
+        resolve(TimersController::class)->updateTimersForCharacter($this->character->refresh());
+
+        $this->assertFalse($this->character->refresh()->can_attack);
+        $this->assertTrue($this->character->can_attack_again_at->equalTo(now()->addSeconds(30)));
+    }
 }
