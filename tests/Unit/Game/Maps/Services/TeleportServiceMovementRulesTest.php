@@ -8,8 +8,10 @@ use App\Game\Maps\Services\WalkingService;
 use App\Game\Maps\Values\LocationType;
 use App\Game\Maps\Values\MapName;
 use App\Game\Maps\Values\MapTileValue;
+use App\Game\Messages\Events\ServerMessageEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
 use Mockery;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
@@ -26,6 +28,135 @@ class TeleportServiceMovementRulesTest extends TestCase
         Cache::forget('celestial-spawn-rate');
 
         parent::tearDown();
+    }
+
+    public function test_teleporting_onto_surface_water_without_the_item_names_the_missing_quest_item(): void
+    {
+        Event::fake([ServerMessageEvent::class]);
+        $mapTileValue = Mockery::mock(MapTileValue::class);
+        $mapTileValue->shouldReceive('setUp')->andReturnSelf();
+        $mapTileValue->shouldReceive('canWalkOnWater')->andReturn(false);
+        $this->instance(MapTileValue::class, $mapTileValue);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+
+        $result = resolve(TeleportService::class)->setCoordinatesToTravelTo(32, 32)->setCost(0)->setTimeOutValue(0)->teleport($character);
+
+        $this->assertSame(422, $result['status']);
+        Event::assertDispatched(ServerMessageEvent::class, fn (ServerMessageEvent $event): bool => $event->message === 'You are missing a specific quest item for that. Click the map name under the map to see what item you need.');
+    }
+
+    public function test_teleporting_onto_dungeon_death_water_without_the_item_names_the_missing_quest_item(): void
+    {
+        Event::fake([ServerMessageEvent::class]);
+        $mapTileValue = Mockery::mock(MapTileValue::class);
+        $mapTileValue->shouldReceive('setUp')->andReturnSelf();
+        $mapTileValue->shouldReceive('canWalkOnDeathWater')->andReturn(false);
+        $this->instance(MapTileValue::class, $mapTileValue);
+        $gameMap = $this->createGameMap(['name' => MapName::DUNGEONS->value, 'default' => false]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $gameMap)->getCharacter();
+
+        $result = resolve(TeleportService::class)->setCoordinatesToTravelTo(32, 32)->setCost(0)->setTimeOutValue(0)->teleport($character);
+
+        $this->assertSame(422, $result['status']);
+        Event::assertDispatched(ServerMessageEvent::class, fn (ServerMessageEvent $event): bool => str_starts_with($event->message, 'You are missing a specific quest item'));
+    }
+
+    public function test_teleporting_onto_hell_magma_without_the_item_names_the_missing_quest_item(): void
+    {
+        Event::fake([ServerMessageEvent::class]);
+        $mapTileValue = Mockery::mock(MapTileValue::class);
+        $mapTileValue->shouldReceive('setUp')->andReturnSelf();
+        $mapTileValue->shouldReceive('canWalkOnMagma')->andReturn(false);
+        $this->instance(MapTileValue::class, $mapTileValue);
+        $gameMap = $this->createGameMap(['name' => MapName::HELL->value, 'default' => false]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $gameMap)->getCharacter();
+
+        $result = resolve(TeleportService::class)->setCoordinatesToTravelTo(32, 32)->setCost(0)->setTimeOutValue(0)->teleport($character);
+
+        $this->assertSame(422, $result['status']);
+        Event::assertDispatched(ServerMessageEvent::class, fn (ServerMessageEvent $event): bool => str_starts_with($event->message, 'You are missing a specific quest item'));
+    }
+
+    public function test_teleporting_onto_ice_plane_ice_without_the_item_names_the_missing_quest_item(): void
+    {
+        Event::fake([ServerMessageEvent::class]);
+        $mapTileValue = Mockery::mock(MapTileValue::class);
+        $mapTileValue->shouldReceive('setUp')->andReturnSelf();
+        $mapTileValue->shouldReceive('canWalkOnIcePlaneIce')->andReturn(false);
+        $this->instance(MapTileValue::class, $mapTileValue);
+        $gameMap = $this->createGameMap(['name' => MapName::ICE_PLANE->value, 'default' => false]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $gameMap)->getCharacter();
+
+        $result = resolve(TeleportService::class)->setCoordinatesToTravelTo(32, 32)->setCost(0)->setTimeOutValue(0)->teleport($character);
+
+        $this->assertSame(422, $result['status']);
+        Event::assertDispatched(ServerMessageEvent::class, fn (ServerMessageEvent $event): bool => str_starts_with($event->message, 'You are missing a specific quest item'));
+    }
+
+    public function test_teleporting_onto_delusional_memories_water_without_the_item_names_the_missing_quest_item(): void
+    {
+        Event::fake([ServerMessageEvent::class]);
+        $mapTileValue = Mockery::mock(MapTileValue::class);
+        $mapTileValue->shouldReceive('setUp')->andReturnSelf();
+        $mapTileValue->shouldReceive('canWalkOnDelusionalMemoriesWater')->andReturn(false);
+        $this->instance(MapTileValue::class, $mapTileValue);
+        $gameMap = $this->createGameMap(['name' => MapName::DELUSIONAL_MEMORIES->value, 'default' => false]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $gameMap)->getCharacter();
+
+        $result = resolve(TeleportService::class)->setCoordinatesToTravelTo(32, 32)->setCost(0)->setTimeOutValue(0)->teleport($character);
+
+        $this->assertSame(422, $result['status']);
+        Event::assertDispatched(ServerMessageEvent::class, fn (ServerMessageEvent $event): bool => str_starts_with($event->message, 'You are missing a specific quest item'));
+    }
+
+    public function test_teleporting_onto_purgatory_water_warns_of_the_void(): void
+    {
+        Event::fake([ServerMessageEvent::class]);
+        $mapTileValue = Mockery::mock(MapTileValue::class);
+        $mapTileValue->shouldReceive('setUp')->andReturnSelf();
+        $mapTileValue->shouldReceive('canWalkOnPurgatoryWater')->andReturn(false);
+        $this->instance(MapTileValue::class, $mapTileValue);
+        $gameMap = $this->createGameMap(['name' => MapName::PURGATORY->value, 'default' => false]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $gameMap)->getCharacter();
+
+        $result = resolve(TeleportService::class)->setCoordinatesToTravelTo(32, 32)->setCost(0)->setTimeOutValue(0)->teleport($character);
+
+        $this->assertSame(422, $result['status']);
+        Event::assertDispatched(ServerMessageEvent::class, fn (ServerMessageEvent $event): bool => $event->message === 'You would slip away into the void if you tried to go that way, child!');
+    }
+
+    public function test_teleporting_onto_twisted_memories_water_warns_of_distorted_memories(): void
+    {
+        Event::fake([ServerMessageEvent::class]);
+        $mapTileValue = Mockery::mock(MapTileValue::class);
+        $mapTileValue->shouldReceive('setUp')->andReturnSelf();
+        $mapTileValue->shouldReceive('canWalkOnTwistedMemoriesWater')->andReturn(false);
+        $this->instance(MapTileValue::class, $mapTileValue);
+        $gameMap = $this->createGameMap(['name' => MapName::TWISTED_MEMORIES->value, 'default' => false]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16, $gameMap)->getCharacter();
+
+        $result = resolve(TeleportService::class)->setCoordinatesToTravelTo(32, 32)->setCost(0)->setTimeOutValue(0)->teleport($character);
+
+        $this->assertSame(422, $result['status']);
+        Event::assertDispatched(ServerMessageEvent::class, fn (ServerMessageEvent $event): bool => $event->message === 'Your own memories would become too distorted and you would be lost to your darkness child!');
+    }
+
+    public function test_teleporting_into_a_location_without_its_quest_item_is_refused_with_the_item_name(): void
+    {
+        Event::fake([ServerMessageEvent::class]);
+        $mapTileValue = Mockery::mock(MapTileValue::class);
+        $mapTileValue->shouldReceive('setUp')->andReturnSelf();
+        $mapTileValue->shouldReceive('canWalkOnWater')->andReturn(true);
+        $this->instance(MapTileValue::class, $mapTileValue);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $item = $this->createItem(['type' => 'quest', 'name' => 'Gate Key']);
+        $this->createLocation(['game_map_id' => $character->map->game_map_id, 'x' => 32, 'y' => 32, 'required_quest_item_id' => $item->id]);
+
+        $result = resolve(TeleportService::class)->setCoordinatesToTravelTo(32, 32)->setCost(0)->setTimeOutValue(0)->teleport($character);
+
+        $this->assertSame(422, $result['status']);
+        $this->assertSame(16, $character->refresh()->map->character_position_x);
+        Event::assertDispatched(ServerMessageEvent::class, fn (ServerMessageEvent $event): bool => $event->message === 'Cannot enter this location without a Gate Key');
     }
 
     public function test_teleporting_to_coordinates_off_the_grid_is_refused(): void
