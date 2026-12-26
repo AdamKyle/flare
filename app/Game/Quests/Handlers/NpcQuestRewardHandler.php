@@ -19,7 +19,6 @@ use App\Game\Messages\Events\GlobalMessageEvent;
 use App\Game\Messages\Events\ServerMessageEvent;
 use App\Game\Messages\Types\Concerns\BaseMessageType;
 use App\Game\Messages\Types\NpcMessageTypes;
-use App\Game\Quests\Events\UnlockSkillEvent;
 
 class NpcQuestRewardHandler
 {
@@ -282,8 +281,6 @@ class NpcQuestRewardHandler
         $this->npcServerMessage($npc, $character, NpcMessageTypes::SKILL_UNLOCKED);
 
         event(new ServerMessageEvent($character->user, 'Unlocked: '.$gameSkill->name.' This skill can now be leveled!'));
-
-        event(new UnlockSkillEvent($character->user));
 
         event(new UpdateCharacterStatus($character));
     }
