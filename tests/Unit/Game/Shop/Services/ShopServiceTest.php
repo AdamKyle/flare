@@ -2,32 +2,12 @@
 
 namespace Tests\Unit\Game\Shop\Services;
 
-use App\Flare\Pagination\Pagination;
-use App\Flare\Transformers\Serializer\PlainDataSerializer;
-use App\Game\Character\CharacterAttack\Transformers\CharacterAttackTransformer;
-use App\Game\Character\CharacterInventory\Services\EquipItemService;
-use App\Game\Character\CharacterInventory\Services\InventorySetService;
-use App\Game\Character\CharacterInventory\Transformers\CharacterInventoryCountTransformer;
-use App\Game\Character\CharacterInventory\Validations\SetHandsValidation;
-use App\Game\Core\Chance\PhpRandomNumberGenerator;
 use App\Game\Core\Currency\Services\CurrencyLimit;
-use App\Game\Core\Items\Enricher\EquippableEnricher;
-use App\Game\Core\Items\Enricher\ItemEnricherFactory;
-use App\Game\Core\Items\Transformers\QuestItemTransformer;
-use App\Game\Core\Items\Transformers\UsableItemTransformer;
 use App\Game\Shop\Events\BuyItemEvent;
 use App\Game\Shop\Services\ShopService;
-use App\Game\Skills\Services\DisenchantService;
-use App\Game\Skills\Services\SkillBonusContextService;
-use App\Game\Skills\Services\SkillBonusService;
-use App\Game\Skills\Services\UpdateCharacterSkillsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
-use League\Fractal\Manager;
-use Mockery;
 use Tests\Setup\Character\CharacterFactory;
-use Tests\Setup\Character\CharacterInventoryServiceFactory;
-use Tests\Setup\Items\ItemTransformerFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateGameSkill;
 use Tests\Traits\CreateItem;
@@ -51,39 +31,12 @@ class ShopServiceTest extends TestCase
             ]), 5
         )->givePlayerLocation();
 
-        $manager = new Manager;
-        $randomNumberGenerator = new PhpRandomNumberGenerator;
-        $equippableItemTransformer = (new ItemTransformerFactory)->buildEquippableItemTransformer();
-        $questItemTransformer = new QuestItemTransformer;
-        $inventorySetService = new InventorySetService(new SetHandsValidation);
-        $skillBonusService = new SkillBonusService(new SkillBonusContextService);
-
-        $itemEnricherFactory = new ItemEnricherFactory(
-            new EquippableEnricher,
-            $equippableItemTransformer,
-            new UsableItemTransformer,
-            $questItemTransformer,
-            new PlainDataSerializer,
-            $manager,
-        );
-
-        $this->shopService = new ShopService(
-            new EquipItemService($manager, new CharacterAttackTransformer, $inventorySetService),
-            (new CharacterInventoryServiceFactory)->buildFacade(
-                Mockery::mock(UpdateCharacterSkillsService::class),
-                Mockery::mock(DisenchantService::class),
-            ),
-            new CharacterInventoryCountTransformer,
-            (new ItemTransformerFactory)->buildItemTransformer($itemEnricherFactory),
-            new Pagination($manager),
-        );
+        $this->shopService = resolve(ShopService::class);
     }
 
     protected function tearDown(): void
     {
         parent::tearDown();
-
-        Mockery::close();
 
         $this->character = null;
         $this->shopService = null;
