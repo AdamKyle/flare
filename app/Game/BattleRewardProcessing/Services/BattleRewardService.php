@@ -1193,7 +1193,7 @@ class BattleRewardService
     }
 
     /**
-     * Send the faction loyalty update event.
+     * Send the faction loyalty update event when the character is pledged to a faction.
      *
      * @return void
      */
@@ -1203,8 +1203,14 @@ class BattleRewardService
             return;
         }
 
+        $loyaltyInfo = $this->factionLoyaltyService->getLoyaltyInfoForPlane($this->character);
+
+        if ($loyaltyInfo['status'] !== 200) {
+            return;
+        }
+
         $this->safelyDispatchBroadcastEvent(
-            new FactionLoyaltyUpdate($this->character->user, $this->factionLoyaltyService->getLoyaltyInfoForPlane($this->character)),
+            new FactionLoyaltyUpdate($this->character->user, $loyaltyInfo),
             ['character_id' => $this->character->id]
         );
     }
