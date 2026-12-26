@@ -59,7 +59,7 @@ const DraggableContainerWrapper = ({
       onKeyDown={onKeyDown}
       className={clsx(
         'relative overflow-hidden rounded border border-gray-300 select-none dark:border-gray-700',
-        'focus-visible:ring-danube-500 dark:focus-visible:ring-danube-300 focus:outline-none focus-visible:ring focus-visible:ring-offset-2',
+        'focus-visible:ring-danube-500 dark:focus-visible:ring-danube-300 focus:outline-none focus-visible:ring focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-900',
         additional_css
       )}
     >

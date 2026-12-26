@@ -6,6 +6,9 @@ import { CoordinateTypes } from '../enums/coordinate-types';
 
 import { DropdownItem } from 'ui/drop-down/types/drop-down-item';
 
+const X_COORDINATE_LABEL_ID = 'teleport-x-coordinate-label';
+const Y_COORDINATE_LABEL_ID = 'teleport-y-coordinate-label';
+
 const Coordinates = ({
   coordinates,
   x,
@@ -80,14 +83,14 @@ const Coordinates = ({
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div className="grid gap-2">
         <span
-          id="teleport-x-coordinate-label"
+          id={X_COORDINATE_LABEL_ID}
           className="text-sm font-semibold text-gray-700 dark:text-gray-300"
         >
           X Coordinate
         </span>
         <CoordinatesDropDown
           key={selectedCoordinates.x}
-          aria_labelled_by="teleport-x-coordinate-label"
+          aria_labelled_by={X_COORDINATE_LABEL_ID}
           coordinates={coordinates.x}
           default_position={getPreSelectedCoordinate(selectedCoordinates.x)}
           on_select={onSelectXCoordinate}
@@ -96,14 +99,14 @@ const Coordinates = ({
       </div>
       <div className="grid gap-2">
         <span
-          id="teleport-y-coordinate-label"
+          id={Y_COORDINATE_LABEL_ID}
           className="text-sm font-semibold text-gray-700 dark:text-gray-300"
         >
           Y Coordinate
         </span>
         <CoordinatesDropDown
           key={selectedCoordinates.y}
-          aria_labelled_by="teleport-y-coordinate-label"
+          aria_labelled_by={Y_COORDINATE_LABEL_ID}
           coordinates={coordinates.y}
           default_position={getPreSelectedCoordinate(selectedCoordinates.y)}
           on_select={onSelectYCoordinate}
