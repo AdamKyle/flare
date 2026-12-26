@@ -2,7 +2,6 @@
 
 namespace App\Game\Maps\Services;
 
-use App\Flare\Models\CelestialFight;
 use App\Flare\Models\Character;
 use App\Flare\Models\GameMap;
 use App\Flare\Models\Item as ItemModel;
@@ -25,16 +24,12 @@ use App\Game\Maps\Transformers\LocationsTransformer;
 use App\Game\Monsters\Services\MonsterListService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Query\JoinClause;
-use Illuminate\Support\Facades\Storage;
 use League\Fractal\Manager;
 use League\Fractal\Resource\Collection as LeagueCollection;
 
 class LocationService
 {
     use KingdomCache, UpdateRaidMonstersForLocation;
-
-    private bool $canSettle = false;
 
     private ?Location $location = null;
 
@@ -71,8 +66,6 @@ class LocationService
 
         $gameMap = $character->map->gameMap;
 
-        $this->kingdomManagement($gameMap);
-
         return [
             'tiles' => $gameMap->tile_map ?? [],
             'character_position' => $this->getCharacterPositionData($character->map),
@@ -84,53 +77,6 @@ class LocationService
             'enemy_kingdoms' => $this->getCondensedEnemyKingdoms($character),
             'has_conjurable_celestials' => Monster::conjurableOnMap($character->map->game_map_id)->exists(),
         ];
-    }
-
-    /**
-     * Build the Character's map broadcast payload, optionally including the map's locations and raid-corrupted locations.
-     *
-     * @param Character $character
-     * @param bool $includeLocationData
-     * @param Raid|null $raid
-     * @return array
-     */
-    public function getLocationData(Character $character, bool $includeLocationData = true, ?Raid $raid = null): array
-    {
-        $this->locationBasedEvents($character);
-
-        $map = $character->map->gameMap;
-
-        $this->kingdomManagement($map);
-
-        $lockedLocation = $this->getLockedLocation($character);
-        $mapType = $map->mapType();
-
-        $locationData = [
-            'map_url' => Storage::disk('maps')->url($character->map_url),
-            'locations' => [],
-            'character_map' => $character->map,
-            'can_move' => $character->can_move,
-            'can_move_again_at' => $character->can_move_again_at,
-            'coordinates' => $this->coordinatesCache->getFromCache(),
-            'celestial_id' => $this->getCelestialEntityId($character),
-            'can_settle_kingdom' => $this->canSettle,
-            'my_kingdoms' => $this->getKingdoms($character),
-            'npc_kingdoms' => $this->npcOwnedKingdomsQuery($character)->select('id', 'x_position', 'y_position', 'npc_owned', 'name')->get(),
-            'other_kingdoms' => $this->getEnemyKingdoms($character),
-            'lockedLocationType' => $lockedLocation?->type,
-            'can_access_hell_forged_shop' => $mapType->isHell(),
-            'can_access_purgatory_chains_shop' => $mapType->isPurgatory(),
-            'can_access_twisted_earth_shop' => $mapType->isTwistedMemories(),
-            'can_access_hell_forged' => $mapType->isHell(),
-            'can_access_purgatory_chains' => $mapType->isPurgatory(),
-            'can_access_twisted_memories' => $mapType->isTwistedMemories(),
-        ];
-
-        if ($includeLocationData) {
-            $locationData['locations'] = array_merge($this->fetchLocationData($character), $this->fetchCorruptedLocationData($raid));
-        }
-
-        return $locationData;
     }
 
     /**
@@ -298,21 +244,6 @@ class LocationService
     }
 
     /**
-     * Return the quest-item-locked Location at the Character's position, when there is one.
-     *
-     * @param Character $character
-     * @return Location|null
-     */
-    private function getLockedLocation(Character $character): ?Location
-    {
-        return Location::where('x', $character->map->character_position_x)
-            ->where('y', $character->map->character_position_y)
-            ->where('game_map_id', $character->map->game_map_id)
-            ->whereNotNull('required_quest_item_id')
-            ->first();
-    }
-
-    /**
      * Return the condensed rows for NPC-owned kingdoms on the Character's map.
      *
      * @param Character $character
@@ -372,25 +303,6 @@ class LocationService
     }
 
     /**
-     * Return the id of the accessible Celestial fight at the Character's position, when there is one.
-     *
-     * @param Character $character
-     * @return int|null
-     */
-    private function getCelestialEntityId(Character $character): ?int
-    {
-        return CelestialFight::with('monster')
-            ->accessibleToCharacter($character)
-            ->join('monsters', fn (JoinClause $join): JoinClause => $join->on('monsters.id', 'celestial_fights.monster_id')
-                ->where('celestial_fights.x_position', $character->map->character_position_x)
-                ->where('celestial_fights.y_position', $character->map->character_position_y)
-                ->where('monsters.game_map_id', $character->map->game_map_id))
-            ->select('celestial_fights.id')
-            ->first()
-            ?->id;
-    }
-
-    /**
      * Resolve the Location at the Character's position.
      *
      * @param Character $character
@@ -402,18 +314,5 @@ class LocationService
             ->where('y', $character->y_position)
             ->where('game_map_id', $character->map->game_map_id)
             ->first();
-    }
-
-    /**
-     * Allow settling a kingdom when the Character is not on a Location and not inside a generated Gem World.
-     *
-     * @param GameMap $gameMap
-     * @return void
-     */
-    private function kingdomManagement(GameMap $gameMap): void
-    {
-        if (is_null($this->location) && ! $gameMap->isGeneratedGemMap()) {
-            $this->canSettle = true;
-        }
     }
 }

@@ -5,18 +5,6 @@ Broadcast::channel('show-timeout-move-{userId}', function ($user, $userId) {
     return $user->id === (int) $userId;
 });
 
-// When updating the map for a user.
-Broadcast::channel('update-map-{userId}', function ($user, $userId) {
-    return $user->id === (int) $userId;
-});
-
-// When updating the map location data for a user.
-// - traverse
-// - /pct
-Broadcast::channel('location-data-for-maps-{userId}', function ($user, $userId) {
-    return $user->id === (int) $userId;
-});
-
 // When we update the monsters list based on location.
 Broadcast::channel('update-monsters-list-{userId}', function ($user, $userId) {
     return $user->id === (int) $userId;
@@ -24,11 +12,6 @@ Broadcast::channel('update-monsters-list-{userId}', function ($user, $userId) {
 
 // When we update the raid monsters list based on location.
 Broadcast::channel('update-raid-monsters-list-{userId}', function ($user, $userId) {
-    return $user->id === (int) $userId;
-});
-
-// When a user is traveling to another plane.
-Broadcast::channel('update-plane-{userId}', function ($user, $userId) {
     return $user->id === (int) $userId;
 });
 

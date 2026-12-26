@@ -12,7 +12,6 @@ use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBui
 use App\Game\Character\CharacterSheet\Events\UpdateCharacterBaseDetailsBroadcastEvent;
 use App\Game\Core\Events\WhosPlayingStatisticsUpdated;
 use App\Game\Events\Values\EventType;
-use App\Game\Maps\Events\UpdateMap;
 use App\Game\Maps\Validation\CanTravelToMap;
 use App\Game\Maps\Values\MapTileValue;
 use App\Game\Quests\Handlers\NpcQuestsHandler;
@@ -561,40 +560,8 @@ class QuestHandlerServiceTest extends TestCase
         $this->assertEquals(96, $result->map->character_position_y);
     }
 
-    public function test_move_character_fires_update_map_after_final_position_is_saved(): void
+    public function test_move_character_on_same_map_updates_xy(): void
     {
-        Event::fake([UpdateMap::class]);
-
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
-
-        $npcMap = $this->createGameMap(['name' => 'Labyrinth', 'default' => false]);
-        $npc = $this->createNpc(['game_map_id' => $npcMap->id, 'x_position' => 64, 'y_position' => 96]);
-
-        $this->createMonsterCache();
-
-        $canTravelToMap = Mockery::mock(CanTravelToMap::class);
-        $canTravelToMap->shouldReceive('canTravel')->andReturn(true);
-
-        $mapTileValue = Mockery::mock(MapTileValue::class);
-        $mapTileValue->shouldReceive('setUp')->andReturnSelf();
-        $mapTileValue->shouldReceive('canWalk')->andReturn(true);
-
-        $this->app->instance(CanTravelToMap::class, $canTravelToMap);
-        $this->app->instance(MapTileValue::class, $mapTileValue);
-
-        $service = resolve(QuestHandlerService::class);
-
-        $result = $service->moveCharacter($character, $npc);
-
-        $this->assertEquals(64, $result->map->character_position_x);
-        $this->assertEquals(96, $result->map->character_position_y);
-        Event::assertDispatched(UpdateMap::class);
-    }
-
-    public function test_move_character_on_same_map_updates_xy_and_fires_update_map(): void
-    {
-        Event::fake([UpdateMap::class]);
-
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
 
         $npc = $this->createNpc([
@@ -618,7 +585,6 @@ class QuestHandlerServiceTest extends TestCase
         $this->assertInstanceOf(Character::class, $result);
         $this->assertEquals(64, $result->map->character_position_x);
         $this->assertEquals(96, $result->map->character_position_y);
-        Event::assertDispatched(UpdateMap::class);
     }
 
     public function test_move_character_dispatches_attack_types_cache_builder_when_map_changes(): void

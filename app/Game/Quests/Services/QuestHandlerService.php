@@ -14,7 +14,6 @@ use App\Game\Character\CharacterSheet\Events\UpdateCharacterBaseDetailsEvent;
 use App\Game\Core\Events\WhosPlayingStatisticsUpdated;
 use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Events\Values\EventType;
-use App\Game\Maps\Events\UpdateMap;
 use App\Game\Maps\Events\UpdateMonsterList;
 use App\Game\Maps\Events\UpdateRaidMonsters;
 use App\Game\Maps\Validation\CanTravelToMap;
@@ -194,8 +193,6 @@ class QuestHandlerService
         if ($oldMapDetails->gameMap->id !== $character->map->gameMap->id) {
             event(new ServerMessageEvent($character->user, 'You were moved (at no gold cost or time out) from: '.$oldMapDetails->gameMap->name.' to: '.$character->map->gameMap->name.' in order to hand in the quest.'));
         }
-
-        event(new UpdateMap($character->user));
 
         if ($mapChanged) {
             CharacterAttackTypesCacheBuilder::dispatch($character);

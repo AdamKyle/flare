@@ -17,9 +17,7 @@ use App\Game\Core\Events\WhosPlayingStatisticsUpdated;
 use App\Game\Core\Items\Values\ItemEffectType;
 use App\Game\Gems\Progression\Services\CharacterAreaGemEffectService;
 use App\Game\Maps\Events\MoveTimeOutEvent;
-use App\Game\Maps\Events\UpdateMap;
 use App\Game\Maps\Events\UpdateMonsterList;
-use App\Game\Maps\Jobs\UpdateMapLocationsJob;
 use App\Game\Maps\Services\Common\UpdateRaidMonstersForLocation;
 use App\Game\Maps\Values\MapName;
 use App\Game\Maps\Values\MapTileValue;
@@ -124,7 +122,6 @@ class TraverseService
 
         $character = $character->refresh();
 
-        $this->updateMap($character);
         $this->updateActions($mapId, $character, $oldMap);
         $this->updateKingdomOwnedKingdom($character);
 
@@ -415,18 +412,5 @@ class TraverseService
     private function updateActionTypeCache(Character $character, float $deduction): void
     {
         CharacterAttackTypesCacheBuilderWithDeductions::dispatch($character, $deduction)->delay(now()->addSeconds(2));
-    }
-
-    /**
-     * Queue the map location refresh and send the map update for the new plane.
-     *
-     * @param Character $character
-     * @return void
-     */
-    private function updateMap(Character $character): void
-    {
-        UpdateMapLocationsJob::dispatch($character->id)->delay(now()->addSecond());
-
-        event(new UpdateMap($character->user, false));
     }
 }

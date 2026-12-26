@@ -5,7 +5,6 @@ namespace Tests\Unit\Game\Maps\Services;
 use App\Game\Automation\Services\AutomationRestrictionService;
 use App\Game\Battle\Values\CelestialConjureType;
 use App\Game\Core\Items\Values\ItemEffectType;
-use App\Game\Maps\Services\LocationService;
 use App\Game\Maps\Services\PctService;
 use App\Game\Maps\Services\TraverseService;
 use App\Game\Maps\Values\MapName;
@@ -39,7 +38,6 @@ class PctServiceTest extends TestCase
             Mockery::mock(TraverseService::class),
             new MapTileValue,
             new AutomationRestrictionService,
-            Mockery::mock(LocationService::class),
         );
     }
 

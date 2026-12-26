@@ -5,7 +5,6 @@ namespace Tests\Unit\Game\Events\Services;
 use App\Game\Core\Values\FactionLevel;
 use App\Game\Events\Services\MoveCharacterAfterEventService;
 use App\Game\Maps\Events\MoveTimeOutEvent;
-use App\Game\Maps\Events\UpdateMap;
 use App\Game\Maps\Values\MapName;
 use App\Game\Maps\Values\MapTileValue;
 use Facades\App\Game\Maps\Cache\CoordinatesCache as CoordinatesCacheFacade;
@@ -30,7 +29,6 @@ class MoveCharacterAfterEventServiceTest extends TestCase
         parent::setUp();
 
         EventFacade::fake([
-            UpdateMap::class,
             MoveTimeOutEvent::class,
         ]);
 

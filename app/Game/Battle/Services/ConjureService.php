@@ -13,7 +13,6 @@ use App\Game\Character\CharacterSheet\Events\UpdateCharacterBaseDetailsEvent;
 use App\Game\Core\Chance\RandomNumberGenerator;
 use App\Game\Events\Values\EventType;
 use App\Game\Maps\Contracts\CoordinatesQuery;
-use App\Game\Maps\Events\UpdateMap;
 use App\Game\Maps\Values\MapName;
 use App\Game\Messages\Builders\NpcServerMessageBuilder;
 use App\Game\Messages\Events\GlobalMessageEvent;
@@ -92,8 +91,6 @@ class ConjureService
         if ($type->isPublic()) {
             event(new GlobalMessageEvent($monster->name.' has been conjured to the '.$plane.' plane at (X/Y): '.$x.'/'.$y.'.'));
         }
-
-        event(new UpdateMap($character->user));
     }
 
     /**
