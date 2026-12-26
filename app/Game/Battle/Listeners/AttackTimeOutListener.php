@@ -6,7 +6,6 @@ use App\Game\Battle\Events\AttackTimeOutEvent;
 use App\Game\Battle\Events\UpdateCharacterStatus;
 use App\Game\Battle\Jobs\AttackTimeOutJob;
 use App\Game\Character\Builders\InformationBuilders\CharacterStatBuilder;
-use Exception;
 
 class AttackTimeOutListener
 {
@@ -20,8 +19,6 @@ class AttackTimeOutListener
      *
      * @param AttackTimeOutEvent $event
      * @return void
-     *
-     * @throws Exception
      */
     public function handle(AttackTimeOutEvent $event): void
     {

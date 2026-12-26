@@ -226,8 +226,7 @@ class QuestHandlerService
     }
 
     /**
-     * Resolve the Character's current Game Map's canonical Monster dataset, repairing only
-     * that Map's cache entry on a miss rather than rebuilding every Map.
+     * Resolve the Character's current Game Map Monster dataset, rebuilding only that Map's cache entry on a miss.
      *
      * @param Character $character
      * @return array
