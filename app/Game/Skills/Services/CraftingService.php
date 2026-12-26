@@ -462,7 +462,7 @@ class CraftingService
             return ['success' => true, 'item' => $item, 'reason' => null, 'xp_gained' => $xpGained];
         }
 
-        ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::FAILED_TO_CRAFT);
+        ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::FAILED_TO_CRAFT, $item->name);
 
         $this->updateCharacterGold($character, $item);
 
@@ -866,7 +866,7 @@ class CraftingService
             return true;
         }
 
-        ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::FAILED_TO_CRAFT);
+        ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::FAILED_TO_CRAFT, $item->name);
 
         $this->updateCharacterGold($character, $item);
 
