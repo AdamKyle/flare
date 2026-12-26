@@ -6,7 +6,6 @@ use App\Game\Battle\Events\AttackTimeOutEvent;
 use App\Game\Battle\Events\UpdateCharacterStatus;
 use App\Game\Battle\Jobs\AttackTimeOutJob;
 use App\Game\Character\Builders\InformationBuilders\CharacterStatBuilder;
-use App\Game\Core\Events\ShowTimeOutEvent;
 use Exception;
 
 class AttackTimeOutListener
@@ -43,8 +42,6 @@ class AttackTimeOutListener
         ]);
 
         event(new UpdateCharacterStatus($event->character, attackCooldownSecondsOverride: $time));
-
-        event(new ShowTimeOutEvent($event->character->user, $time));
 
         AttackTimeOutJob::dispatch($event->character)->delay(now()->addMilliseconds($timeInMilliseconds));
     }

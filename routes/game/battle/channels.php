@@ -1,10 +1,5 @@
 <?php
 
-// When setting the attack timeout bar.
-Broadcast::channel('show-timeout-bar-{userId}', function ($user, $userId) {
-    return $user->id === (int) $userId;
-});
-
 // When we update a characters base stats.
 Broadcast::channel('update-character-base-stats-{userId}', function ($user, $userId) {
     return $user->id === (int) $userId;

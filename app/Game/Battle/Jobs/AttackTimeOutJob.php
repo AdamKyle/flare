@@ -4,7 +4,6 @@ namespace App\Game\Battle\Jobs;
 
 use App\Flare\Models\Character;
 use App\Game\Battle\Events\UpdateCharacterStatus;
-use App\Game\Core\Events\ShowTimeOutEvent;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -39,7 +38,5 @@ class AttackTimeOutJob implements ShouldQueue
         ]);
 
         event(new UpdateCharacterStatus($this->character->refresh()));
-
-        broadcast(new ShowTimeOutEvent($this->character->user, 0));
     }
 }

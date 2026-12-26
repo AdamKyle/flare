@@ -7,7 +7,6 @@ use App\Game\Automation\Services\AutomationRestrictionService;
 use App\Game\Battle\Events\UpdateCharacterStatus;
 use App\Game\Battle\Services\AttackTimerService;
 use App\Game\Core\Events\ShowCraftingTimeOutEvent;
-use App\Game\Core\Events\ShowTimeOutEvent as EventsShowTimeOutEvent;
 use App\Game\Maps\Events\ShowTimeOutEvent;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
@@ -25,8 +24,6 @@ class TimersController extends Controller
         event(new ShowTimeOutEvent($character->user, true, false, $this->remainingSeconds($character->can_move_again_at)));
 
         event(new ShowCraftingTimeOutEvent($character->user, $this->remainingSeconds($character->can_craft_again_at)));
-
-        event(new EventsShowTimeOutEvent($character->user, $this->remainingSeconds($character->can_attack_again_at)));
 
         event(new UpdateCharacterStatus($character));
 
