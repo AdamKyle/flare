@@ -102,7 +102,7 @@ class CharacterGemRollService implements CharacterGemRollFacts
             return [];
         }
 
-        $abilityId = $abilityIds[$this->randomNumberGenerator->numberBetween(0, count($abilityIds) - 1)];
+        $abilityId = $abilityIds[$this->rollNumber(0, count($abilityIds) - 1)];
 
         return [
             CharacterGemRoll::withAbility(1, $abilityId),
@@ -167,7 +167,7 @@ class CharacterGemRollService implements CharacterGemRollFacts
         $picked = [];
 
         while (count($picked) < $count) {
-            $index = $this->randomNumberGenerator->numberBetween(0, count($remaining) - 1);
+            $index = $this->rollNumber(0, count($remaining) - 1);
 
             $picked[] = $remaining[$index];
 
@@ -208,7 +208,7 @@ class CharacterGemRollService implements CharacterGemRollFacts
     private function rollAmount(int $tier, CharacterGemModifierType $modifierType): float
     {
         $range = $this->amountRange($tier, $modifierType);
-        $amount = $this->randomNumberGenerator->numberBetween($range->minimum, $range->maximum);
+        $amount = $this->rollNumber($range->minimum, $range->maximum);
 
         return $range->percentage ? $amount / 100 : $amount;
     }
@@ -251,5 +251,18 @@ class CharacterGemRollService implements CharacterGemRollFacts
             $maximum,
             $modifierType !== CharacterGemModifierType::ADDITIONAL_LEVEL_GAIN,
         );
+    }
+
+    // Protected: the random seam tests partial-mock (phpunit-mocking exception 2).
+    /**
+     * Roll a random number between the minimum and maximum, inclusive.
+     *
+     * @param int $minimum
+     * @param int $maximum
+     * @return int
+     */
+    protected function rollNumber(int $minimum, int $maximum): int
+    {
+        return $this->randomNumberGenerator->numberBetween($minimum, $maximum);
     }
 }

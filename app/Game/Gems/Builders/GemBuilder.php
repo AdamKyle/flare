@@ -67,7 +67,7 @@ class GemBuilder
      */
     public function buildGem(int $tier): ?Gem
     {
-        $name = $this->names[$this->randomNumberGenerator->numberBetween(0, count($this->names) - 1)];
+        $name = $this->rollName();
         $rolls = $this->characterGemRollService->rollForTier($tier);
 
         if (empty($rolls)) {
@@ -157,5 +157,16 @@ class GemBuilder
         }
 
         return CharacterGemRoll::withAbility($modifier->roll_position, $modifier->game_gem_ability_id);
+    }
+
+    // Protected: the random seam tests partial-mock (phpunit-mocking exception 2).
+    /**
+     * Pick a random name for a new Gem.
+     *
+     * @return string
+     */
+    protected function rollName(): string
+    {
+        return $this->names[$this->randomNumberGenerator->numberBetween(0, count($this->names) - 1)];
     }
 }

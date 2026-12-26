@@ -7,10 +7,12 @@ use App\Flare\Models\GameSkill;
 use App\Flare\Models\GemBagSlot;
 use App\Game\Character\CharacterInventory\Transformers\CharacterGemSlotsTransformer;
 use App\Game\Core\Chance\ChanceCalculator;
+use App\Game\Core\Chance\RandomNumberGenerator;
 use App\Game\Core\Currency\Services\CurrencyLimit;
 use App\Game\Gems\Builders\GemBuilder;
 use App\Game\Gems\Contracts\CharacterGemDetails;
 use App\Game\Gems\Contracts\CharacterGemRollFacts;
+use App\Game\Gems\Services\CharacterGemRollService;
 use App\Game\Gems\Values\GemTierValue;
 use App\Game\Messages\Builders\ServerMessageBuilder;
 use App\Game\Messages\Events\ServerMessageEvent;
@@ -350,12 +352,22 @@ class GemServiceTest extends TestCase
         Event::assertDispatched(ServerMessageEvent::class);
     }
 
-    public function test_each_gem_craft_creates_its_own_slot()
+    public function test_crafting_the_same_gem_twice_creates_two_separate_slots()
     {
         Event::fake([ServerMessageEvent::class, UpdateSkillEvent::class]);
 
+        $characterGemRollService = Mockery::mock(CharacterGemRollService::class, [resolve(RandomNumberGenerator::class), resolve(ChanceCalculator::class)])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $characterGemRollService->shouldReceive('rollNumber')->andReturnUsing(fn (int $minimum, int $maximum): int => $minimum);
+
+        $gemBuilder = Mockery::mock(GemBuilder::class, [resolve(RandomNumberGenerator::class), $characterGemRollService])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $gemBuilder->shouldReceive('rollName')->twice()->andReturn('Rubyvenite');
+
         $gemService = Mockery::mock(GemService::class, [
-            resolve(GemBuilder::class),
+            $gemBuilder,
             resolve(ChanceCalculator::class),
             resolve(CharacterGemDetails::class),
             resolve(ServerMessageBuilder::class),
@@ -381,6 +393,7 @@ class GemServiceTest extends TestCase
         $this->assertEquals(200, $firstResult['status']);
         $this->assertEquals(200, $secondResult['status']);
         $this->assertEquals(2, $character->gemBag->gemSlots->count());
+        $this->assertSame($character->gemBag->gemSlots->first()->gem_id, $character->gemBag->gemSlots->last()->gem_id);
         $this->assertEquals(1, $character->gemBag->gemSlots->first()->amount);
         $this->assertEquals(1, $character->gemBag->gemSlots->last()->amount);
 
