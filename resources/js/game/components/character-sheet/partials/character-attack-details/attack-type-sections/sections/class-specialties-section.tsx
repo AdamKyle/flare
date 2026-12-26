@@ -13,7 +13,7 @@ const ClassSpecialtiesSection = ({
     return (
       <li key={classSpecialty.name}>
         <strong>{classSpecialty.name}</strong>{' '}
-        <span className="text-green-700 dark:text-green-500">
+        <span className="text-emerald-700 dark:text-emerald-500">
           +{(classSpecialty.amount * 100).toFixed(2)}%
         </span>
       </li>

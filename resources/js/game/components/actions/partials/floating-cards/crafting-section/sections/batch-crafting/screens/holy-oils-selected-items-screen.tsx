@@ -181,7 +181,7 @@ const HolyOilsSelectedItemsScreen = (): ReactNode => {
           min={1}
           value={listingPriceText}
           onChange={handleListingPriceChange}
-          className="w-full rounded-md border border-gray-500 bg-white p-2 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+          className="focus:ring-danube-500 dark:focus:ring-danube-300 w-full rounded-md border border-gray-500 bg-white p-2 text-gray-900 focus:ring-2 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
         />
       </div>
     );

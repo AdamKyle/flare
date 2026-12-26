@@ -96,7 +96,7 @@ const CoreMobileNavBar = (): ReactNode => {
             className={clsx(
               iconClass,
               'text-base',
-              isActive && 'text-blue-600 dark:text-blue-400'
+              isActive && 'text-danube-700 dark:text-danube-300'
             )}
             aria-hidden="true"
           />
@@ -107,7 +107,7 @@ const CoreMobileNavBar = (): ReactNode => {
         <span
           className={clsx(
             'mt-0.5 text-xs leading-3',
-            isActive && 'text-blue-600 dark:text-blue-400'
+            isActive && 'text-danube-700 dark:text-danube-300'
           )}
         >
           {label}

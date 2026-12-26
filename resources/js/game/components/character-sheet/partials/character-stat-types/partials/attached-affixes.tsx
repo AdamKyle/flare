@@ -22,10 +22,10 @@ const AttachedAffixes = ({
       : 0;
     return (
       <li key={attachedAffix.id}>
-        <span className="text-slate-700 dark:text-slate-400">
+        <span className="text-gray-700 dark:text-gray-300">
           {attachedAffix.name}
         </span>{' '}
-        <span className="text-green-700 dark:text-green-500">
+        <span className="text-emerald-700 dark:text-emerald-500">
           (+
           {(modifierValue * 100).toFixed(2)}
           %) towards {getStatName(stat_type)}

@@ -40,19 +40,19 @@ const RingDamage = ({ break_down, type }: AttackTypesBreakDownProps) => {
           <ol className="ml-2 list-inside list-decimal space-y-4 text-gray-500 dark:text-gray-400">
             <li>
               <strong>Spell Evasion</strong>{' '}
-              <span className="text-green-700 dark:text-green-500">
+              <span className="text-emerald-700 dark:text-emerald-500">
                 +{(break_down.regular.spell_evasion * 100).toFixed(2)}%
               </span>
             </li>
             <li>
               <strong>Affix Damage Reduction</strong>{' '}
-              <span className="text-green-700 dark:text-green-500">
+              <span className="text-emerald-700 dark:text-emerald-500">
                 +{(break_down.regular.affix_damage_reduction * 100).toFixed(2)}%
               </span>
             </li>
             <li>
               <strong>Enemy Healing Reduction</strong>{' '}
-              <span className="text-green-700 dark:text-green-500">
+              <span className="text-emerald-700 dark:text-emerald-500">
                 +{(break_down.regular.healing_reduction * 100).toFixed(2)}%
               </span>
             </li>

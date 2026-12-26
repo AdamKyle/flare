@@ -3,14 +3,14 @@ import React, { ReactNode } from 'react';
 
 import AttachedAffixes from './attached-affixes';
 import EquippedItemProps from './types/equipped-item-props';
-import { itemTextColor } from '../../../../../util/item-colors/item-text-color';
 import { getStatName } from '../../../enums/stat-types';
+import { planeTextItemColors } from '../../character-inventory/styles/backpack-item-styles';
 
 const EquippedItem = ({
   equipped_item,
   stat_type,
 }: EquippedItemProps): ReactNode => {
-  const itemColor = itemTextColor(equipped_item.item_details);
+  const itemColor = planeTextItemColors(equipped_item.item_details);
 
   const renderItemBaseStat = () => {
     if (equipped_item.item_base_stat <= 0) {
@@ -26,7 +26,7 @@ const EquippedItem = ({
         <span className={clsx(itemColor)}>
           {equipped_item.item_details.name}
         </span>{' '}
-        <span className="text-green-700 dark:text-green-500">
+        <span className="text-emerald-700 dark:text-emerald-500">
           (+{(equipped_item.item_base_stat * 100).toFixed(2)}%)
         </span>
       </>

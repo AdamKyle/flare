@@ -96,7 +96,7 @@ const ServerMessages = ({ server_messages }: ServerMessagesProps) => {
       {...serverMessagesPanelGuideTarget}
     >
       <Card>
-        <div className="h-96 w-full overflow-y-auto rounded-md bg-gray-700 p-2 text-pink-200 dark:bg-gray-800 dark:text-pink-400">
+        <div className="text-wisp-pink-200 dark:text-wisp-pink-400 h-96 w-full overflow-y-auto rounded-md bg-gray-700 p-2 dark:bg-gray-800">
           <ul className="space-y-2">{server_messages.map(renderMessage)}</ul>
         </div>
       </Card>

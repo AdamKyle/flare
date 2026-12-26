@@ -85,7 +85,12 @@ const MapTabContent = ({
   return (
     <>
       <div className="text-center">
-        <Map additional_css={'h-[350px] border-2 border-slate-600'} zoom={2} />
+        <Map
+          additional_css={
+            'h-[350px] border-2 border-gray-600 dark:border-gray-700'
+          }
+          zoom={2}
+        />
       </div>
       {renderTimerBar()}
       {renderMapError()}

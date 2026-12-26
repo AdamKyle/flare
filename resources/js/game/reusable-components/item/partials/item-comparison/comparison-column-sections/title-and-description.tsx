@@ -1,11 +1,11 @@
 import clsx from 'clsx';
 import React from 'react';
 
-import { itemTextColor } from '../../../../../util/item-colors/item-text-color';
+import { planeTextItemColors } from '../../../../../components/character-sheet/partials/character-inventory/styles/backpack-item-styles';
 import TitleAndDescriptionProps from '../../../types/partials/item-comparison/comparison-column-sections/title-and-description-props';
 
 const TitleAndDescription = ({ item }: TitleAndDescriptionProps) => {
-  const color = itemTextColor(item);
+  const color = planeTextItemColors(item);
 
   return (
     <>

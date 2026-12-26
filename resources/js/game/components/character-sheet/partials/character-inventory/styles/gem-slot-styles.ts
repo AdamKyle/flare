@@ -6,16 +6,16 @@ interface TieredGem {
 
 export const gemSlotFocusRingStyles = (gem: TieredGem): string => {
   return match(gem)
-    .with({ tier: 2 }, () => 'focus:ring-green-800')
-    .with({ tier: 3 }, () => 'focus:ring-amber-800')
+    .with({ tier: 2 }, () => 'focus:ring-emerald-800')
+    .with({ tier: 3 }, () => 'focus:ring-mango-tango-800')
     .with({ tier: 4 }, () => 'focus:ring-marigold-800')
     .otherwise(() => 'focus:ring-gray-800');
 };
 
 const tieredGemTextColor = (gem: TieredGem, fallback: string): string => {
   return match(gem)
-    .with({ tier: 2 }, () => 'text-green-700 dark:text-green-600')
-    .with({ tier: 3 }, () => 'text-amber-600 dark:text-amber-500')
+    .with({ tier: 2 }, () => 'text-emerald-700 dark:text-emerald-500')
+    .with({ tier: 3 }, () => 'text-mango-tango-800 dark:text-mango-tango-500')
     .with({ tier: 4 }, () => 'text-marigold-800 dark:text-marigold-400')
     .otherwise(() => fallback);
 };

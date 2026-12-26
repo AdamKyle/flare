@@ -13,7 +13,7 @@ const AncestralItemSkillSection = ({
     return (
       <li key={ancestralSkillInfo.name}>
         <strong>{ancestralSkillInfo.name}</strong>{' '}
-        <span className="text-green-700 dark:text-green-500">
+        <span className="text-emerald-700 dark:text-emerald-500">
           +{(ancestralSkillInfo.increase_amount * 100).toFixed(2)}%
         </span>
       </li>
