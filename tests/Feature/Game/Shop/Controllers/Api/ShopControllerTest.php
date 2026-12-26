@@ -536,6 +536,43 @@ class ShopControllerTest extends TestCase
         $this->assertTrue($character->inventory->slots()->where('item_id', $setShield->id)->where('equipped', false)->exists());
     }
 
+    public function test_buy_and_replace_requires_the_slot_id_key(): void
+    {
+        $newWeapon = $this->createItem(['type' => 'weapon', 'cost' => 100]);
+
+        $this->character->update(['gold' => 100000]);
+
+        $response = $this->actingAs($this->character->user)
+            ->postJson('/api/shop/buy-and-replace/'.$this->character->id, [
+                'item_id_to_buy' => $newWeapon->id,
+                'position' => 'right-hand',
+                'equip_type' => 'weapon',
+            ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('slot_id');
+        $this->assertSame(100000, $this->character->refresh()->gold);
+    }
+
+    public function test_buy_and_replace_rejects_a_slot_id_that_is_not_a_number(): void
+    {
+        $newWeapon = $this->createItem(['type' => 'weapon', 'cost' => 100]);
+
+        $this->character->update(['gold' => 100000]);
+
+        $response = $this->actingAs($this->character->user)
+            ->postJson('/api/shop/buy-and-replace/'.$this->character->id, [
+                'item_id_to_buy' => $newWeapon->id,
+                'position' => 'right-hand',
+                'slot_id' => 'abc',
+                'equip_type' => 'weapon',
+            ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('slot_id');
+        $this->assertSame(100000, $this->character->refresh()->gold);
+    }
+
     public function test_buy_and_replace_rejects_a_slot_from_an_unequipped_set(): void
     {
         $setShield = $this->createItem(['type' => 'shield']);

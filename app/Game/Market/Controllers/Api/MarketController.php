@@ -103,7 +103,7 @@ class MarketController extends Controller
     }
 
     /**
-     * Buy a listing and equip it in place of one of the character's equipped Items.
+     * Buy a listing and equip it in the chosen position, replacing the equipped Item there when one is chosen.
      *
      * @param MarketBuyAndReplaceRequest $request
      * @param MarketBoard $marketBoard

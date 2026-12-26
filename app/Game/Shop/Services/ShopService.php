@@ -7,9 +7,9 @@ use App\Flare\Models\InventorySlot;
 use App\Flare\Models\Item;
 use App\Flare\Pagination\Pagination;
 use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilder;
+use App\Game\Character\CharacterInventory\Contracts\EquippedSlotQuery;
 use App\Game\Character\CharacterInventory\Exceptions\EquipItemException;
 use App\Game\Character\CharacterInventory\Mappings\ItemTypeMapping;
-use App\Game\Character\CharacterInventory\Services\CharacterInventoryComparisonService;
 use App\Game\Character\CharacterInventory\Services\CharacterInventoryService;
 use App\Game\Character\CharacterInventory\Services\EquipItemService;
 use App\Game\Character\CharacterInventory\Transformers\CharacterInventoryCountTransformer;
@@ -33,7 +33,7 @@ class ShopService
     /**
      * @param EquipItemService $equipItemService
      * @param CharacterInventoryService $characterInventoryService
-     * @param CharacterInventoryComparisonService $characterInventoryComparisonService
+     * @param EquippedSlotQuery $equippedSlotQuery
      * @param CharacterInventoryCountTransformer $characterInventoryCountTransformer
      * @param ItemTransformer $itemTransformer
      * @param Pagination $pagination
@@ -41,7 +41,7 @@ class ShopService
     public function __construct(
         private readonly EquipItemService $equipItemService,
         private readonly CharacterInventoryService $characterInventoryService,
-        private readonly CharacterInventoryComparisonService $characterInventoryComparisonService,
+        private readonly EquippedSlotQuery $equippedSlotQuery,
         private readonly CharacterInventoryCountTransformer $characterInventoryCountTransformer,
         private readonly ItemTransformer $itemTransformer,
         private readonly Pagination $pagination
@@ -123,7 +123,7 @@ class ShopService
     }
 
     /**
-     * Purchase a Shop Item and equip it in place of one of the character's equipped Items.
+     * Purchase a Shop Item and equip it in the chosen position, replacing the equipped Item there when one is chosen.
      *
      * @param Character $character
      * @param Item $item
@@ -316,7 +316,7 @@ class ShopService
     }
 
     /**
-     * Resolve why the character cannot buy an Item to replace one of their equipped Items.
+     * Resolve why the character cannot buy an Item to equip in the chosen position or to replace the chosen equipped Item.
      *
      * @param Character $character
      * @param Item $item
@@ -339,7 +339,7 @@ class ShopService
 
         $replacementSlotId = $requestData['slot_id'];
 
-        if (! is_null($replacementSlotId) && ! $this->characterInventoryComparisonService->hasEquippedSlot($character, $replacementSlotId)) {
+        if (! is_null($replacementSlotId) && ! $this->equippedSlotQuery->hasEquippedSlot($character, $replacementSlotId)) {
             return 'The equipped item you chose to replace could not be found.';
         }
 

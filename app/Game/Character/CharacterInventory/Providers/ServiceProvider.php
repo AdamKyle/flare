@@ -3,6 +3,8 @@
 namespace App\Game\Character\CharacterInventory\Providers;
 
 use App\Game\Character\CharacterInventory\Contracts\CurrencyCacheIssuer;
+use App\Game\Character\CharacterInventory\Contracts\EquippedSlotQuery;
+use App\Game\Character\CharacterInventory\Services\CharacterInventoryComparisonService;
 use App\Game\Character\CharacterInventory\Services\CurrencyCacheGenerator;
 use Illuminate\Support\ServiceProvider as ApplicationServiceProvider;
 
@@ -18,6 +20,8 @@ class ServiceProvider extends ApplicationServiceProvider
         $this->app->bind(CurrencyCacheIssuer::class, function () {
             return new CurrencyCacheGenerator;
         });
+
+        $this->app->bind(EquippedSlotQuery::class, CharacterInventoryComparisonService::class);
     }
 
     /**

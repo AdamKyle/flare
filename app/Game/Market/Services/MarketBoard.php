@@ -110,7 +110,7 @@ class MarketBoard
     }
 
     /**
-     * Purchase a listing and equip it in place of one of the character's equipped Items.
+     * Purchase a listing and equip it in the chosen position, replacing the equipped Item there when one is chosen.
      *
      * @param Character $character
      * @param MarketBoardModel $listing
@@ -238,7 +238,7 @@ class MarketBoard
     }
 
     /**
-     * Resolve why the purchased Item cannot replace the chosen equipped Item.
+     * Resolve why the purchased Item cannot be equipped in the chosen position or replace the chosen equipped Item.
      *
      * @param Character $character
      * @param Item $item

@@ -105,6 +105,52 @@ class CharacterInventoryComparisonServiceTest extends TestCase
         $this->assertSame('ring', $type);
     }
 
+    public function test_has_equipped_slot_is_true_for_an_equipped_inventory_slot(): void
+    {
+        $character = $this->character->inventoryManagement()
+            ->giveItem($this->createItem(['type' => 'weapon']), true, 'left-hand')
+            ->getCharacter();
+
+        $slot = $character->inventory->slots()->where('equipped', true)->firstOrFail();
+
+        $this->assertTrue($this->characterInventoryComparisonService->hasEquippedSlot($character, $slot->id));
+    }
+
+    public function test_has_equipped_slot_is_false_for_an_unequipped_inventory_slot(): void
+    {
+        $character = $this->character->inventoryManagement()
+            ->giveItem($this->createItem(['type' => 'weapon']))
+            ->getCharacter();
+
+        $slot = $character->inventory->slots()->where('equipped', false)->firstOrFail();
+
+        $this->assertFalse($this->characterInventoryComparisonService->hasEquippedSlot($character, $slot->id));
+    }
+
+    public function test_has_equipped_slot_is_true_for_a_slot_in_the_equipped_set(): void
+    {
+        $character = $this->character->inventorySetManagement()
+            ->createInventorySets()
+            ->putItemInSet($this->createItem(['type' => 'shield']), 0, 'left-hand', true)
+            ->getCharacter();
+
+        $setSlot = $character->inventorySets()->where('is_equipped', true)->firstOrFail()->slots()->firstOrFail();
+
+        $this->assertTrue($this->characterInventoryComparisonService->hasEquippedSlot($character, $setSlot->id));
+    }
+
+    public function test_has_equipped_slot_is_false_for_a_slot_in_an_unequipped_set(): void
+    {
+        $character = $this->character->inventorySetManagement()
+            ->createInventorySets()
+            ->putItemInSet($this->createItem(['type' => 'shield']), 0, 'left-hand')
+            ->getCharacter();
+
+        $setSlot = $character->inventorySets()->firstOrFail()->slots()->firstOrFail();
+
+        $this->assertFalse($this->characterInventoryComparisonService->hasEquippedSlot($character, $setSlot->id));
+    }
+
     public function test_get_type_returns_null_for_unknown_item_type(): void
     {
         $item = $this->createItem(['type' => 'not-a-real-type']);

@@ -5,12 +5,13 @@ namespace App\Game\Character\CharacterInventory\Services;
 use App\Flare\Models\Character;
 use App\Flare\Models\InventorySlot;
 use App\Flare\Models\Item;
+use App\Game\Character\CharacterInventory\Contracts\EquippedSlotQuery;
 use App\Game\Core\Items\Values\ArmourType;
 use App\Game\Core\Items\Values\ItemType;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Log;
 
-class CharacterInventoryComparisonService
+class CharacterInventoryComparisonService implements EquippedSlotQuery
 {
     /**
      * Return equipped slots matching the comparison positions.

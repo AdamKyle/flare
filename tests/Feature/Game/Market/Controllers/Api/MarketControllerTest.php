@@ -489,6 +489,39 @@ class MarketControllerTest extends TestCase
         $this->assertTrue($buyer->inventory->slots()->where('item_id', $leftHandWeapon->id)->where('equipped', true)->where('position', 'left-hand')->exists());
     }
 
+    public function test_buy_and_replace_requires_the_slot_id_key(): void
+    {
+        $scenario = (new MarketScenarioFactory)->createScenario(['gold' => 5000, 'inventory_max' => 75], ['type' => 'weapon']);
+        $buyer = $scenario->buyer()->getCharacter();
+        $listing = $scenario->listing();
+
+        $response = $this->actingAs($buyer->user)->postJson('/api/market-board/items/'.$listing->id.'/buy-and-replace/'.$buyer->id, [
+            'position' => 'right-hand',
+            'equip_type' => 'weapon',
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('slot_id');
+        $this->assertTrue(MarketBoard::whereKey($listing->id)->exists());
+    }
+
+    public function test_buy_and_replace_rejects_a_slot_id_that_is_not_a_number(): void
+    {
+        $scenario = (new MarketScenarioFactory)->createScenario(['gold' => 5000, 'inventory_max' => 75], ['type' => 'weapon']);
+        $buyer = $scenario->buyer()->getCharacter();
+        $listing = $scenario->listing();
+
+        $response = $this->actingAs($buyer->user)->postJson('/api/market-board/items/'.$listing->id.'/buy-and-replace/'.$buyer->id, [
+            'position' => 'right-hand',
+            'slot_id' => 'abc',
+            'equip_type' => 'weapon',
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('slot_id');
+        $this->assertTrue(MarketBoard::whereKey($listing->id)->exists());
+    }
+
     public function test_buy_and_replace_rejects_a_replacement_slot_that_does_not_exist(): void
     {
         $scenario = (new MarketScenarioFactory)->createScenario(['gold' => 5000, 'inventory_max' => 75], ['type' => 'shield']);
