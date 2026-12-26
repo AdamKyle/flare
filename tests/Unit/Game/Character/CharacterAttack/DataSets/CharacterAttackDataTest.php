@@ -3,15 +3,18 @@
 namespace Tests\Unit\Game\Character\CharacterAttack\DataSets;
 
 use App\Flare\Models\Character;
+use App\Game\Character\Builders\InformationBuilders\CharacterStatBuilder;
 use App\Game\Character\CharacterAttack\DataSets\CharacterAttackData;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\Setup\Character\CharacterFactory;
+use Tests\Setup\Character\InventoryManagement;
 use Tests\TestCase;
+use Tests\Traits\CreateItem;
 
 class CharacterAttackDataTest extends TestCase
 {
-    use RefreshDatabase;
+    use CreateItem, RefreshDatabase;
 
     private ?Character $character;
 
@@ -51,5 +54,20 @@ class CharacterAttackDataTest extends TestCase
         $attackTypes = (new CharacterAttackData)->fetchAttackTypes($character);
 
         $this->assertSame(['attack' => 10], $attackTypes);
+    }
+
+    public function test_attack_data_health_is_the_built_health_rounded_to_a_whole_number(): void
+    {
+        $character = (new InventoryManagement($this->character))
+            ->giveItem($this->createItem(['type' => 'helmet', 'dur_mod' => 0.155]), true, 'helmet')
+            ->getCharacter();
+
+        $characterStatBuilder = resolve(CharacterStatBuilder::class)->setCharacter($character);
+        $builtHealth = $characterStatBuilder->buildHealth();
+
+        $attackData = resolve(CharacterAttackData::class)->attackData($character, $characterStatBuilder);
+
+        $this->assertNotSame(round($builtHealth), $builtHealth);
+        $this->assertSame(round($builtHealth), $attackData['health']);
     }
 }
