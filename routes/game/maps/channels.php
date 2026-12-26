@@ -5,6 +5,11 @@ Broadcast::channel('show-timeout-move-{userId}', function ($user, $userId) {
     return $user->id === (int) $userId;
 });
 
+// When the server moves the character and the map must refetch.
+Broadcast::channel('refresh-character-map-{userId}', function ($user, int $userId) {
+    return $user->id === $userId;
+});
+
 // When we update the monsters list based on location.
 Broadcast::channel('update-monsters-list-{userId}', function ($user, $userId) {
     return $user->id === (int) $userId;

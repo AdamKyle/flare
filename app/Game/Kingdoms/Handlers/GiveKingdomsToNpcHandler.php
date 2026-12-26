@@ -6,6 +6,7 @@ use App\Flare\Models\Kingdom;
 use App\Flare\Models\User;
 use App\Game\Core\Traits\KingdomCache;
 use App\Game\Kingdoms\Events\UpdateGlobalMap;
+use App\Game\Maps\Events\RefreshCharacterMap;
 
 class GiveKingdomsToNpcHandler
 {
@@ -31,6 +32,8 @@ class GiveKingdomsToNpcHandler
         ]);
 
         event(new UpdateGlobalMap($character));
+
+        event(new RefreshCharacterMap($character->user_id));
     }
 
     /**
@@ -60,5 +63,7 @@ class GiveKingdomsToNpcHandler
         $this->rebuildCharacterKingdomCache($character);
 
         event(new UpdateGlobalMap($character));
+
+        event(new RefreshCharacterMap($character->user_id));
     }
 }

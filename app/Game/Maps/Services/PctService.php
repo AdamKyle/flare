@@ -9,6 +9,7 @@ use App\Game\Automation\Services\AutomationRestrictionService;
 use App\Game\Battle\Values\CelestialConjureType;
 use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilder;
 use App\Game\Core\Items\Values\ItemEffectType;
+use App\Game\Maps\Events\RefreshCharacterMap;
 use App\Game\Maps\Values\MapName;
 use App\Game\Maps\Values\MapTileValue;
 use App\Game\Messages\Events\ServerMessageEvent;
@@ -110,6 +111,8 @@ class PctService
 
         $character = $character->refresh();
 
+        event(new RefreshCharacterMap($character->user_id));
+
         event(new ServerMessageEvent($character->user, 'Child! I have done it. I have used the magics to move you to: (X/Y) '.$celestialFight->x_position.'/'.$celestialFight->y_position));
 
         return true;
@@ -163,6 +166,8 @@ class PctService
         $this->rebuildCharacterStats($character, $oldMapId);
 
         $this->traverseService->updateActions($character->map->game_map_id, $character, GameMap::find($oldMapId));
+
+        event(new RefreshCharacterMap($character->user_id));
 
         event(new ServerMessageEvent($character->user, 'Child! I have done it. I have used the magics to move you to: (X/Y) '.$celestialFight->x_position.'/'.$celestialFight->y_position.' on the plane: '.$celestialFight->monster->gameMap->name));
     }

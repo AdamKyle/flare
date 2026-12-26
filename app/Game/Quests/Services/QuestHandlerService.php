@@ -14,6 +14,7 @@ use App\Game\Character\CharacterSheet\Events\UpdateCharacterBaseDetailsEvent;
 use App\Game\Core\Events\WhosPlayingStatisticsUpdated;
 use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Events\Values\EventType;
+use App\Game\Maps\Events\RefreshCharacterMap;
 use App\Game\Maps\Events\UpdateMonsterList;
 use App\Game\Maps\Events\UpdateRaidMonsters;
 use App\Game\Maps\Validation\CanTravelToMap;
@@ -203,6 +204,8 @@ class QuestHandlerService
         }
 
         $this->updateMapDetails($character);
+
+        event(new RefreshCharacterMap($character->user_id));
 
         return $character;
     }
