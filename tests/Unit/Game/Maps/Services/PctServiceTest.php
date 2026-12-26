@@ -2,17 +2,13 @@
 
 namespace Tests\Unit\Game\Maps\Services;
 
-use App\Game\Automation\Services\AutomationRestrictionService;
 use App\Game\Battle\Values\CelestialConjureType;
 use App\Game\Core\Items\Values\ItemEffectType;
 use App\Game\Maps\Services\PctService;
-use App\Game\Maps\Services\TraverseService;
 use App\Game\Maps\Values\MapName;
-use App\Game\Maps\Values\MapTileValue;
 use App\Game\Messages\Events\ServerMessageEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
-use Mockery;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateCelestials;
@@ -34,11 +30,7 @@ class PctServiceTest extends TestCase
 
         $this->characterFactory = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation();
 
-        $this->pctService = new PctService(
-            Mockery::mock(TraverseService::class),
-            new MapTileValue,
-            new AutomationRestrictionService,
-        );
+        $this->pctService = resolve(PctService::class);
     }
 
     protected function tearDown(): void
@@ -51,7 +43,7 @@ class PctServiceTest extends TestCase
 
     public function test_use_pct_sends_restriction_message_and_returns_false_when_automation_is_running(): void
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->characterFactory->getCharacter();
 
@@ -69,7 +61,7 @@ class PctServiceTest extends TestCase
 
     public function test_use_pct_does_not_send_restriction_message_when_no_automation_is_running(): void
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $result = $this->pctService->usePCT($this->characterFactory->getCharacter());
 
@@ -79,7 +71,7 @@ class PctServiceTest extends TestCase
 
     public function test_use_pct_prefers_characters_own_private_celestial_over_public(): void
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->characterFactory->getCharacter();
 
@@ -132,7 +124,7 @@ class PctServiceTest extends TestCase
 
     public function test_use_pct_gives_directions_to_event_map_celestial_when_character_has_access_item(): void
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->characterFactory->inventoryManagement()->giveItem($this->createItem([
             'type' => 'quest',
@@ -173,7 +165,7 @@ class PctServiceTest extends TestCase
 
     public function test_use_pct_falls_back_to_non_event_map_celestial_when_character_lacks_access_item(): void
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->characterFactory->getCharacter();
 
