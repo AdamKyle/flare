@@ -129,7 +129,7 @@ class SetCharacterSkill extends Command
             return null;
         }
 
-        if (! $skill->baseSkill->can_train && ! $this->isCraftingSkill($skill)) {
+        if (! $skill->baseSkill->can_train && ! $skill->baseSkill->skillType()->isCrafting()) {
             $this->error('The '.$skillName.' skill is neither trainable nor a crafting skill.');
 
             return null;
@@ -207,17 +207,6 @@ class SetCharacterSkill extends Command
     }
 
     /**
-     * Determine whether the skill is one of the crafting skills.
-     *
-     * @param Skill $skill
-     * @return bool
-     */
-    private function isCraftingSkill(Skill $skill): bool
-    {
-        return $skill->baseSkill->skillType()->isCrafting();
-    }
-
-    /**
      * Set the skill to the level with the game's XP needed for that level and the XP the given amount short.
      *
      * @param Skill $skill
@@ -253,7 +242,7 @@ class SetCharacterSkill extends Command
     }
 
     /**
-     * Rebuild the character's attack data and send its updated training skills.
+     * Rebuild the character's attack data and send its updated training and crafting skills.
      *
      * @param Character $character
      * @return void
@@ -264,6 +253,7 @@ class SetCharacterSkill extends Command
 
         $this->updateCharacterAttackTypesHandler->updateCache($character);
         $this->updateCharacterSkillsService->updateCharacterSkills($character);
+        $this->updateCharacterSkillsService->updateCharacterCraftingSkills($character);
     }
 
     /**
