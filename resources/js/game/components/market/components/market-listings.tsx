@@ -212,7 +212,7 @@ const MarketListings = (): ReactNode => {
 
     if (data.length === 0) {
       return (
-        <p className="py-6 text-center text-sm text-gray-600 dark:text-gray-400">
+        <p className="py-6 text-center text-sm text-gray-700 dark:text-gray-400">
           No listings match your filters.
         </p>
       );

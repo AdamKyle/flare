@@ -277,7 +277,7 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
       return (
         <div className="py-8 text-center">
           <h4 className="text-lg font-semibold">You&apos;re all caught up</h4>
-          <p className="mt-2 text-gray-600 dark:text-gray-300">
+          <p className="mt-2 text-gray-700 dark:text-gray-300">
             You have no available Guide Quests right now. New guides will appear
             as you unlock features.
           </p>

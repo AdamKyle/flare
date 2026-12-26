@@ -137,7 +137,7 @@ const ExplorationCurrenciesChart = ({
 
   if (activeLines.length === 0) {
     return (
-      <p className="text-sm text-gray-600 italic dark:text-gray-400">
+      <p className="text-sm text-gray-700 italic dark:text-gray-400">
         Currency gains will appear on the chart once an encounter rewards them.
       </p>
     );
@@ -164,7 +164,7 @@ const ExplorationCurrenciesBreakDown = ({
 
   if (currencyEntries.length === 0) {
     return (
-      <p className="text-sm text-gray-600 italic dark:text-gray-400">
+      <p className="text-sm text-gray-700 italic dark:text-gray-400">
         Currency totals will appear once an encounter rewards them.
       </p>
     );

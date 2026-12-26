@@ -179,7 +179,7 @@ const MonsterExplorationConfiguration = ({
         />
 
         {isNil(selectedMonsterId) && !blockingAutomation && (
-          <p className="text-xs text-gray-600 dark:text-gray-400">
+          <p className="text-xs text-gray-700 dark:text-gray-400">
             Select a monster above to begin Exploration.
           </p>
         )}

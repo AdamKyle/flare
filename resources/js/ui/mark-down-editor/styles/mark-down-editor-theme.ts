@@ -3,7 +3,7 @@ import type { EditorThemeClasses } from 'lexical';
 export const mark_down_editor_theme: EditorThemeClasses = {
   paragraph: 'mb-2 leading-6 text-gray-900 dark:text-gray-100',
   quote:
-    'border-l-4 pl-4 italic text-gray-600 dark:text-gray-300 border-gray-300 dark:border-gray-600',
+    'border-l-4 pl-4 italic text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600',
   heading: {
     h1: 'mt-4 mb-2 text-3xl font-bold text-gray-900 dark:text-gray-100',
     h2: 'mt-3 mb-2 text-2xl font-semibold text-gray-900 dark:text-gray-100',

@@ -18,7 +18,7 @@ const DevouringSection = ({ adjustments, show }: DevouringSectionProps) => {
       </h4>
       <Separator />
       <AdjustmentGroup adjustments={adjustments} fields={DEVOURING_FIELDS} />
-      <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+      <p className="mt-1 text-sm text-gray-700 dark:text-gray-400">
         <em>
           Devouring Darkness voids the enemies&apos; chance to void your
           enchantments, while Devouring Light voids the enemies&apos; special

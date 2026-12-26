@@ -93,7 +93,7 @@ const ExplorationProgressChart = ({
       lines={PROGRESS_LINES}
       accessibility_label="Exploration progress line chart showing cumulative fights, kills, XP gained, skill XP gained, and faction points gained over elapsed Exploration time."
       empty_state={
-        <p className="text-sm text-gray-600 italic dark:text-gray-400">
+        <p className="text-sm text-gray-700 italic dark:text-gray-400">
           Exploration progress will appear once the first encounter completes.
         </p>
       }

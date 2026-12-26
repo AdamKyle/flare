@@ -19,7 +19,7 @@ const FactualLink = ({
     <button
       type="button"
       onClick={handleOpenFactual}
-      className="focus-visible:ring-brand-600 dark:focus-visible:ring-brand-400 rounded-sm font-medium text-gray-900 underline decoration-gray-400 underline-offset-2 hover:text-gray-600 focus:outline-none focus-visible:ring-2 dark:text-gray-100 dark:decoration-gray-500 dark:hover:text-gray-300"
+      className="focus-visible:ring-brand-600 dark:focus-visible:ring-brand-400 rounded-sm font-medium text-gray-900 underline decoration-gray-400 underline-offset-2 hover:text-gray-900 focus:outline-none focus-visible:ring-2 dark:text-gray-100 dark:decoration-gray-500 dark:hover:text-gray-300"
     >
       {label}
     </button>

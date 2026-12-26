@@ -26,7 +26,7 @@ const GemContextProfileDetail = ({
 
   return (
     <div className="flex h-full flex-col gap-4 overflow-y-auto px-4 py-4 sm:px-5">
-      <p className="text-sm text-gray-600 dark:text-gray-400">{description}</p>
+      <p className="text-sm text-gray-700 dark:text-gray-400">{description}</p>
       {context.sources.map(renderSource)}
     </div>
   );

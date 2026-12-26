@@ -147,14 +147,20 @@ const MyMarketListings = (): ReactNode => {
     </>
   );
 
-  const renderListing = (listing: MarketListingDefinition): ReactNode => (
-    <MarketListingCard
-      key={listing.id}
-      listing={listing}
-      actions={renderListingActions(listing)}
-      status={listing.is_locked ? 'Locked while being edited.' : undefined}
-    />
-  );
+  const renderListing = (listing: MarketListingDefinition): ReactNode => {
+    const lockedStatus = listing.is_locked
+      ? 'Locked while being edited.'
+      : undefined;
+
+    return (
+      <MarketListingCard
+        key={listing.id}
+        listing={listing}
+        actions={renderListingActions(listing)}
+        status={lockedStatus}
+      />
+    );
+  };
 
   const renderLoadingMore = (): ReactNode => {
     if (!isLoadingMore) {
@@ -175,7 +181,7 @@ const MyMarketListings = (): ReactNode => {
 
     if (data.length === 0) {
       return (
-        <p className="py-6 text-center text-sm text-gray-600 dark:text-gray-400">
+        <p className="py-6 text-center text-sm text-gray-700 dark:text-gray-400">
           You have no items listed on the Market.
         </p>
       );

@@ -32,7 +32,7 @@ const GemSlot = ({ gem_slot, on_view_gem }: GemSlotProps): ReactNode => {
         aria-label={`View ${gem_slot.name} details`}
       />
       <i
-        className="ra ra-bone-knife pointer-events-none relative text-2xl text-gray-800 dark:text-gray-600"
+        className="ra ra-bone-knife pointer-events-none relative text-2xl text-gray-800 dark:text-gray-400"
         aria-hidden="true"
       ></i>
       <div className="pointer-events-none relative min-w-0 flex-1 text-left">

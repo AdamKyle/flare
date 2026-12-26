@@ -11,7 +11,7 @@ const resolveIconClassName = (value: number): string => {
     return 'fas fa-chevron-down text-rose-600 dark:text-rose-400';
   }
 
-  return 'fas fa-minus text-gray-600 dark:text-gray-400';
+  return 'fas fa-minus text-gray-700 dark:text-gray-400';
 };
 
 const resolveValueClassName = (value: number): string => {

@@ -94,6 +94,8 @@ const BaseToolTip = (props: BaseToolTipProps) => {
     'text-sm': size !== 'md',
   });
 
+  const describedBy = open ? tooltipId : undefined;
+
   const renderContentNode = (): ReactNode => {
     if (typeof content === 'string') {
       return <p className={contentClassName}>{content}</p>;
@@ -110,7 +112,7 @@ const BaseToolTip = (props: BaseToolTipProps) => {
           type="button"
           aria-label={triggerAriaLabel ?? label}
           aria-expanded={open}
-          aria-describedby={open ? tooltipId : undefined}
+          aria-describedby={describedBy}
           onClick={toggleTip}
           className="focus-visible:ring-danube-500 dark:focus-visible:ring-danube-300 inline-flex items-center justify-center rounded focus:outline-none focus-visible:ring-2"
         >
@@ -125,9 +127,9 @@ const BaseToolTip = (props: BaseToolTipProps) => {
         type="button"
         aria-label={`Explain ${label}`}
         aria-expanded={open}
-        aria-describedby={open ? tooltipId : undefined}
+        aria-describedby={describedBy}
         onClick={toggleTip}
-        className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded text-gray-600 dark:text-gray-400"
+        className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded text-gray-700 dark:text-gray-400"
       >
         <i className="fas fa-info-circle" aria-hidden="true" />
       </button>

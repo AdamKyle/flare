@@ -40,11 +40,11 @@ const MarketListingCard = ({
         {listing.name}
       </h3>
       <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm text-gray-800 dark:text-gray-200">
-        <dt className="text-gray-600 dark:text-gray-400">Type</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Type</dt>
         <dd>{resolveMarketItemTypeLabel(listing.type)}</dd>
-        <dt className="text-gray-600 dark:text-gray-400">Seller</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Seller</dt>
         <dd className="break-words">{listing.character_name}</dd>
-        <dt className="text-gray-600 dark:text-gray-400">Price</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Price</dt>
         <dd>
           <CurrencyDisplay
             currency={CurrencyType.GOLD}
@@ -53,7 +53,7 @@ const MarketListingCard = ({
             additional_css="font-semibold"
           />
         </dd>
-        <dt className="text-gray-600 dark:text-gray-400">Listed</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Listed</dt>
         <dd>
           <time dateTime={listing.listed_at}>
             {formatDistanceToNowStrict(new Date(listing.listed_at), {

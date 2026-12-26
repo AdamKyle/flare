@@ -87,7 +87,7 @@ const GemProgressionPanel = ({
 
   if (!mergedData || mergedData.profile === null) {
     return (
-      <div className="p-4 text-sm text-gray-600 dark:text-gray-400">
+      <div className="p-4 text-sm text-gray-700 dark:text-gray-400">
         You are not currently inside a generated Gem World.
       </div>
     );

@@ -51,7 +51,7 @@ const ResurrectionChanceSection = ({
           />
         </dd>
       </dl>
-      <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+      <p className="mt-1 text-sm text-gray-700 dark:text-gray-400">
         <em>
           This will increase or decrease your chance by the shown amount to be
           resurrected on death. Having two healing spells stacks the chance.

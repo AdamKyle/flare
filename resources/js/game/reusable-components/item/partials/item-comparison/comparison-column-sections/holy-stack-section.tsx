@@ -18,7 +18,7 @@ const HolyStackSection = ({ adjustments, show }: HolyStackSectionProps) => {
       </h4>
       <Separator />
       <AdjustmentGroup adjustments={adjustments} fields={HOLY_STACK_FIELDS} />
-      <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+      <p className="mt-1 text-sm text-gray-700 dark:text-gray-400">
         <em>
           These effects are percentage-based stack adjustments that influence
           Devouring Darkness and stat-related bonuses during combat.

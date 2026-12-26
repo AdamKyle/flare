@@ -34,7 +34,7 @@ const GemProgressHistoryList = ({
 
   if (data.length === 0) {
     return (
-      <p className="text-sm text-gray-600 dark:text-gray-400">
+      <p className="text-sm text-gray-700 dark:text-gray-400">
         No Gem World progression yet.
       </p>
     );

@@ -78,7 +78,7 @@ const OtherClassesPanel = ({
         <h3 className="text-sm font-semibold tracking-wide text-gray-900 uppercase dark:text-gray-100">
           Other Classes
         </h3>
-        <p className="text-xs text-gray-600 dark:text-gray-400">
+        <p className="text-xs text-gray-700 dark:text-gray-400">
           Select a Class to view its progression, specialties, and requirements.
         </p>
       </div>

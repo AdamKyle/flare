@@ -65,10 +65,12 @@ const PassiveSkillTree = ({
   };
 
   const emptyState = (
-    <p className="text-sm text-gray-600 dark:text-gray-400">
+    <p className="text-sm text-gray-700 dark:text-gray-400">
       No Passive Skills are available.
     </p>
   );
+
+  const nodeActivateHandler = onActivate ? handleActivate : undefined;
 
   return (
     <Tree<PassiveSkillTreeNodeData>
@@ -76,7 +78,7 @@ const PassiveSkillTree = ({
       branches={treeData.branches}
       render_node={renderNode}
       render_list_node={renderNode}
-      on_node_activate={onActivate ? handleActivate : undefined}
+      on_node_activate={nodeActivateHandler}
       accessibility_label="Passive Skill tree"
       mobile_mode={TreeMobileMode.ONLY_WHATS_AVAILABLE}
       empty_state={emptyState}

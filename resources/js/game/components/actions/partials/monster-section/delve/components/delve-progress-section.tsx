@@ -83,7 +83,7 @@ const DelveProgressChart = ({
       lines={PROGRESS_LINES}
       accessibility_label="Delve progress line chart showing cumulative rounds, wins, timeouts, and the enemy strength increase over elapsed Delve time."
       empty_state={
-        <p className="text-sm text-gray-600 italic dark:text-gray-400">
+        <p className="text-sm text-gray-700 italic dark:text-gray-400">
           Delve progress will appear once the first round completes.
         </p>
       }

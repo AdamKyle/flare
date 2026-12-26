@@ -76,7 +76,7 @@ const ExplorationCombatSummaryChart = ({
       lines={COMBAT_LINES}
       accessibility_label="Combat summary line chart showing cumulative weapon damage, spell damage, healing, and blocked damage over elapsed Exploration time."
       empty_state={
-        <p className="text-sm text-gray-600 italic dark:text-gray-400">
+        <p className="text-sm text-gray-700 italic dark:text-gray-400">
           Combat totals will appear once the first encounter completes.
         </p>
       }

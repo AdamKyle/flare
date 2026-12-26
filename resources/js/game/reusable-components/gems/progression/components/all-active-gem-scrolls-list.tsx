@@ -50,7 +50,9 @@ const AllActiveGemScrollsList = ({
       return null;
     }
 
-    return <ApiErrorAlert apiError={mutationError ?? successMessage ?? ''} />;
+    const alertMessage = mutationError ?? successMessage ?? '';
+
+    return <ApiErrorAlert apiError={alertMessage} />;
   };
 
   if (loading && data.length === 0) {
@@ -64,7 +66,7 @@ const AllActiveGemScrollsList = ({
   if (data.length === 0) {
     return (
       <div className="flex h-full min-h-0 flex-col px-4 py-4 sm:px-5">
-        <p className="text-sm text-gray-600 dark:text-gray-400">
+        <p className="text-sm text-gray-700 dark:text-gray-400">
           No active Gem Scrolls across any Gem World.
         </p>
       </div>

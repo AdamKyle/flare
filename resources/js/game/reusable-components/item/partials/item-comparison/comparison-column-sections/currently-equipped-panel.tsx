@@ -13,7 +13,7 @@ const CurrentlyEquippedPanel = ({
   const renderType = () => {
     return (
       <>
-        <span className="mx-2 text-gray-500 dark:text-gray-400">•</span>
+        <span className="mx-2 text-gray-700 dark:text-gray-400">•</span>
         <span className="font-medium">Type:</span>{' '}
         <span className="capitalize">{equippedItem.type}</span>
       </>
@@ -27,7 +27,7 @@ const CurrentlyEquippedPanel = ({
 
     return (
       <>
-        <span className="mx-2 text-gray-500 dark:text-gray-400">•</span>
+        <span className="mx-2 text-gray-700 dark:text-gray-400">•</span>
         <span className="font-medium">Two-Handed</span>
       </>
     );

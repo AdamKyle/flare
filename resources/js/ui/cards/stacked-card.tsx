@@ -31,6 +31,8 @@ const StackedCard = ({
   const isFullBleed = contentMode === StackedCardContentMode.FULL_BLEED;
   const titleId = useId();
   const displayTitle = ariaLabel ?? 'Details';
+  const cardAriaLabel = isFullBleed ? undefined : displayTitle;
+  const cardLabelledBy = isFullBleed ? titleId : undefined;
 
   const parentLayerContext = useStackedCardLayerContext();
 
@@ -115,7 +117,7 @@ const StackedCard = ({
         onClick={backAction}
         aria-label="Go back"
         title="Go back"
-        className="focus-visible:ring-danube-500 dark:focus-visible:ring-danube-300 flex h-9 w-9 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 dark:text-gray-300 dark:hover:bg-gray-700"
+        className="focus-visible:ring-danube-500 dark:focus-visible:ring-danube-300 flex h-9 w-9 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 dark:text-gray-300 dark:hover:bg-gray-700"
       >
         <i className="fas fa-arrow-left" aria-hidden="true" />
       </button>
@@ -138,7 +140,7 @@ const StackedCard = ({
         onClick={onClose}
         aria-label={`Close ${displayTitle}`}
         data-guide-target={closeButtonDataGuideTarget}
-        className="focus-visible:ring-danube-500 dark:focus-visible:ring-danube-300 flex h-9 w-9 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 dark:text-gray-300 dark:hover:bg-gray-700"
+        className="focus-visible:ring-danube-500 dark:focus-visible:ring-danube-300 flex h-9 w-9 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 dark:text-gray-300 dark:hover:bg-gray-700"
       >
         <i className="fas fa-times" aria-hidden="true" />
       </button>
@@ -197,8 +199,8 @@ const StackedCard = ({
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
-            aria-label={isFullBleed ? undefined : displayTitle}
-            aria-labelledby={isFullBleed ? titleId : undefined}
+            aria-label={cardAriaLabel}
+            aria-labelledby={cardLabelledBy}
             aria-hidden={!isPresent || isCoveredByChildLayer}
             inert={!isPresent || isCoveredByChildLayer}
             onKeyDown={handleDialogKeyDown}

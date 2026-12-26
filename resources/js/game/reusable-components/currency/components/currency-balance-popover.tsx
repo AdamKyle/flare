@@ -16,7 +16,7 @@ const CurrencyBalancePopover = ({
     }
 
     return (
-      <p className="text-[10px] text-gray-600 dark:text-gray-400">
+      <p className="text-[10px] text-gray-700 dark:text-gray-400">
         You can have a max of: {formatNumberWithCommas(limit)}
       </p>
     );
@@ -34,7 +34,7 @@ const CurrencyBalancePopover = ({
         <span>{presentation.label}</span>
       </p>
       <hr className="border-gray-200 dark:border-gray-700" />
-      <div className="space-y-1 text-[10px] text-gray-600 dark:text-gray-400">
+      <div className="space-y-1 text-[10px] text-gray-700 dark:text-gray-400">
         <p>{presentation.obtained_from}</p>
         <p>{presentation.used_for}</p>
       </div>

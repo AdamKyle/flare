@@ -18,7 +18,7 @@ const AreaGemEffectSummary = ({ context }: AreaGemContextProps): ReactNode => {
 
   if (allRows.length === 0) {
     return (
-      <p className="text-sm text-gray-600 dark:text-gray-400">
+      <p className="text-sm text-gray-700 dark:text-gray-400">
         This Gem World currently has no active effects.
       </p>
     );

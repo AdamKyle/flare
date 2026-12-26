@@ -40,7 +40,7 @@ const GemScrollUsableItemAction = ({
 
   if (loading) {
     return (
-      <div className="text-sm text-gray-600 dark:text-gray-400" role="status">
+      <div className="text-sm text-gray-700 dark:text-gray-400" role="status">
         Checking your Gem World status…
       </div>
     );
@@ -55,12 +55,12 @@ const GemScrollUsableItemAction = ({
       return null;
     }
 
+    const feedbackVariant = mutationError
+      ? AlertVariant.DANGER
+      : AlertVariant.SUCCESS;
+
     return (
-      <Alert
-        variant={mutationError ? AlertVariant.DANGER : AlertVariant.SUCCESS}
-      >
-        {mutationError ?? successMessage}
-      </Alert>
+      <Alert variant={feedbackVariant}>{mutationError ?? successMessage}</Alert>
     );
   };
 

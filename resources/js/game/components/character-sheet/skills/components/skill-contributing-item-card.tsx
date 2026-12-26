@@ -77,7 +77,7 @@ const SkillContributingItemCard = ({
       on_click={handleOpenItem}
     >
       <i
-        className="ra ra-bone-knife text-2xl text-gray-800 dark:text-gray-600"
+        className="ra ra-bone-knife text-2xl text-gray-800 dark:text-gray-400"
         aria-hidden="true"
       />
       <span className="flex flex-col">

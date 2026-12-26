@@ -22,7 +22,7 @@ const CorruptedLocationDetails = ({
         <button
           type="button"
           onClick={handleInfoClick}
-          className="rounded p-1 text-gray-600 hover:text-gray-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none dark:text-gray-400 dark:hover:text-gray-200"
+          className="rounded p-1 text-gray-700 hover:text-gray-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none dark:text-gray-400 dark:hover:text-gray-200"
           aria-label={`More info about ${label}`}
         >
           <i className="fas fa-info-circle" aria-hidden="true" />

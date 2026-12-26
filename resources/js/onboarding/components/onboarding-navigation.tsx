@@ -71,7 +71,7 @@ const OnboardingNavigation = ({
       <div className="flex items-center justify-between gap-2">
         <div>{renderBackButton()}</div>
 
-        <p className="text-sm text-gray-600 dark:text-gray-400">
+        <p className="text-sm text-gray-700 dark:text-gray-400">
           Step {step} of {total}
         </p>
 

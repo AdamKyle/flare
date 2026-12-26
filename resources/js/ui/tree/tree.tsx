@@ -287,7 +287,7 @@ const Tree = <TData,>({
 
   if (!isStructureValid) {
     return (
-      <p className="text-sm text-gray-600 dark:text-gray-400" role="alert">
+      <p className="text-sm text-gray-700 dark:text-gray-400" role="alert">
         This Tree could not be displayed because its structure is invalid.
       </p>
     );

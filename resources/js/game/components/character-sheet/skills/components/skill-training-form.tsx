@@ -111,7 +111,7 @@ const SkillTrainingForm = ({
         />
         <p
           id={helpId}
-          className="text-xs text-gray-600 dark:text-gray-400"
+          className="text-xs text-gray-700 dark:text-gray-400"
           data-guide-target={GuideTargets.SKILL_XP_SACRIFICE_HELP}
         >
           This percentage of the XP you earn goes to this Skill instead of your

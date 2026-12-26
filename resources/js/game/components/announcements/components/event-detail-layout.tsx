@@ -46,7 +46,7 @@ const EventDetailLayout = ({
             <div className="mx-auto max-w-2xl text-sm leading-relaxed text-gray-700 dark:text-gray-200">
               {intro}
             </div>
-            <p className="mx-auto mt-4 max-w-2xl border-t border-gray-200 pt-2 text-xs text-gray-600 dark:border-gray-700 dark:text-gray-300">
+            <p className="mx-auto mt-4 max-w-2xl border-t border-gray-200 pt-2 text-xs text-gray-700 dark:border-gray-700 dark:text-gray-300">
               Select a card to flip it and learn more.
             </p>
           </div>

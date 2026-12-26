@@ -17,7 +17,7 @@ const GemDetails = ({ gem }: GemDetailsProps) => {
           <h2 className={clsx('text-xl font-semibold', itemColor)}>
             {gem.name}
           </h2>
-          <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+          <p className="mt-1 text-sm text-gray-700 dark:text-gray-400">
             Tier {gem.tier}
           </p>
         </div>

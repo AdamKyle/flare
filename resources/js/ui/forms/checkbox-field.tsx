@@ -28,7 +28,7 @@ const CheckboxField = ({
     return (
       <p
         id={descriptionId}
-        className="mt-1 ml-6 text-xs text-gray-600 dark:text-gray-400"
+        className="mt-1 ml-6 text-xs text-gray-700 dark:text-gray-400"
       >
         {description}
       </p>

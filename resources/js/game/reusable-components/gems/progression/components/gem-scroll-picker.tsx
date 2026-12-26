@@ -75,7 +75,7 @@ const GemScrollPicker = ({
 
   if (loading) {
     return (
-      <div className="text-sm text-gray-600 dark:text-gray-400" role="status">
+      <div className="text-sm text-gray-700 dark:text-gray-400" role="status">
         Loading matching Gem Scrolls…
       </div>
     );
@@ -91,7 +91,7 @@ const GemScrollPicker = ({
 
   if (dropdownItems.length === 0) {
     return (
-      <div className="text-sm text-gray-600 dark:text-gray-400">
+      <div className="text-sm text-gray-700 dark:text-gray-400">
         You have no matching Gem Scrolls in your Alchemy Bag.
       </div>
     );

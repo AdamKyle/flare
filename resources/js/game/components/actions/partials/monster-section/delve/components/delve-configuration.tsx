@@ -108,7 +108,7 @@ const DelveConfiguration = ({
         />
         <p
           id={packSizeHelpId}
-          className="text-xs text-gray-600 dark:text-gray-400"
+          className="text-xs text-gray-700 dark:text-gray-400"
         >
           {isPackSizeInvalid
             ? 'Enter a whole number of enemies, one or more.'

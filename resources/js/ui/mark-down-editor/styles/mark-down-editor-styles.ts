@@ -14,7 +14,7 @@ export const toolbar_container_classes =
   'flex items-center gap-1 px-2 py-2 rounded-t-xl bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 backdrop-blur supports-[backdrop-filter]:backdrop-blur-md';
 
 export const toolbar_button_classes =
-  'px-2 py-1 text-sm rounded-md border border-gray-300 dark:border-gray-700 bg-danube-100 hover:bg-danube-200 active:bg-danube-300 dark:bg-danube-200 dark:hover:bg-danube-800 dark:active:bg-danube-700 text-gray-800 dark:text-gray-900';
+  'px-2 py-1 text-sm rounded-md border border-gray-300 dark:border-gray-700 bg-danube-100 hover:bg-danube-200 active:bg-danube-300 dark:bg-danube-200 dark:hover:bg-danube-800 dark:active:bg-danube-700 text-gray-800 dark:text-gray-400';
 
 export const preview_container_classes =
   'w-full max-w-none min-h-[12rem] max-h-[28rem] overflow-y-auto px-4 py-3 prose prose-sm sm:prose-base dark:prose-invert bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100';

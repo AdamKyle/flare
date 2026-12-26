@@ -26,7 +26,7 @@ const DelveRewardCheckpointsSection = ({
       <div className="min-w-0">
         <p className="font-medium text-gray-900 dark:text-gray-100">
           {checkpoint.label}{' '}
-          <span className="text-sm text-gray-600 dark:text-gray-400">
+          <span className="text-sm text-gray-700 dark:text-gray-400">
             ({checkpoint.requirement})
           </span>
         </p>
@@ -40,7 +40,7 @@ const DelveRewardCheckpointsSection = ({
           'shrink-0 text-sm font-semibold',
           checkpoint.reached
             ? 'text-emerald-700 dark:text-emerald-400'
-            : 'text-gray-600 dark:text-gray-400'
+            : 'text-gray-700 dark:text-gray-400'
         )}
       >
         <i

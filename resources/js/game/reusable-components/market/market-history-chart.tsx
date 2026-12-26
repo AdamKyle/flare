@@ -108,12 +108,12 @@ const MarketHistoryChart = ({ item_type }: MarketHistoryChartProps) => {
         accessibility_label="Market history line chart showing Gold sale prices over time."
         show_legend={false}
         empty_state={
-          <div className="py-10 text-center text-sm text-gray-600 italic dark:text-gray-400">
+          <div className="py-10 text-center text-sm text-gray-700 italic dark:text-gray-400">
             No market history data available for this period.
           </div>
         }
         footer={
-          <p className="mt-2 text-center text-xs text-gray-600 italic dark:text-gray-400">
+          <p className="mt-2 text-center text-xs text-gray-700 italic dark:text-gray-400">
             This chart shows what items of the same type sold for over the last
             90 days.
           </p>

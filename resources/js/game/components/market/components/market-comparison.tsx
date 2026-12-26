@@ -119,7 +119,7 @@ const MarketComparison = ({
     return (
       <div className="space-y-4">
         <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-          <dt className="text-gray-600 dark:text-gray-400">Listed price</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Listed price</dt>
           <dd>
             <CurrencyDisplay
               currency={CurrencyType.GOLD}
@@ -127,7 +127,7 @@ const MarketComparison = ({
               display_mode={CurrencyDisplayMode.EXACT}
             />
           </dd>
-          <dt className="text-gray-600 dark:text-gray-400">
+          <dt className="text-gray-700 dark:text-gray-400">
             Total with 5% tax
           </dt>
           <dd>

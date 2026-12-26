@@ -8,8 +8,8 @@ import ProgressBarProps from 'ui/loading-bar/types/progress-bar-props';
 const ProgressBar = (props: ProgressBarProps): ReactNode => (
   <div className="my-4 flex w-full flex-col items-center space-y-2">
     <div className="flex w-full justify-between text-xs">
-      <span className="text-gray-600 dark:text-gray-300">{props.label}</span>
-      <span className="text-gray-600 dark:text-gray-300">
+      <span className="text-gray-700 dark:text-gray-300">{props.label}</span>
+      <span className="text-gray-700 dark:text-gray-300">
         {props.progress}%
       </span>
     </div>
