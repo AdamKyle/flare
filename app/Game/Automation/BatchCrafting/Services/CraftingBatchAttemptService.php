@@ -20,6 +20,13 @@ use Facades\App\Game\Core\Items\Pricing\SellItemCalculator;
 
 class CraftingBatchAttemptService
 {
+    /**
+     * @param CraftingService $craftingService
+     * @param BatchCraftingSetService $batchCraftingSetService
+     * @param CharacterInventoryService $characterInventoryService
+     * @param InventorySetService $inventorySetService
+     * @param ServerMessageHandler $serverMessageHandler
+     */
     public function __construct(
         private readonly CraftingService $craftingService,
         private readonly BatchCraftingSetService $batchCraftingSetService,
@@ -31,9 +38,9 @@ class CraftingBatchAttemptService
     /**
      * Return the character's current class-adjusted Gold cost to craft the item.
      *
-     * @param Character $character The character crafting the item.
-     * @param Item $item The item being crafted.
-     * @return int The Gold cost to craft the item.
+     * @param Character $character
+     * @param Item $item
+     * @return int
      */
     public function goldCostFor(Character $character, Item $item): int
     {
@@ -43,13 +50,13 @@ class CraftingBatchAttemptService
     /**
      * Attempt to craft the item and apply the requested Batch Crafting disposition to the outcome.
      *
-     * @param Character $character The character running the batch.
-     * @param BatchCraftingDisposition $disposition The configured crafting disposition.
-     * @param Item $item The item to craft.
-     * @param string $craftingType The crafting type used to craft the item.
-     * @param int $goldCost The Gold cost of this attempt.
-     * @param Closure|null $placeItem The retained-item placement callback, when keeping the item.
-     * @return BatchCraftingOperationResult The outcome of the craft attempt.
+     * @param Character $character
+     * @param BatchCraftingDisposition $disposition
+     * @param Item $item
+     * @param string $craftingType
+     * @param int $goldCost
+     * @param Closure|null $placeItem
+     * @return BatchCraftingOperationResult
      */
     public function attempt(Character $character, BatchCraftingDisposition $disposition, Item $item, string $craftingType, int $goldCost, ?Closure $placeItem): BatchCraftingOperationResult
     {
@@ -73,10 +80,10 @@ class CraftingBatchAttemptService
     /**
      * Resolve the retained item's output destination placement callback, or a capacity end reason.
      *
-     * @param Character $character The character running the batch.
-     * @param string $outputDestination The requested output destination value.
-     * @param int|null $outputSetId The selected target Inventory Set id, required only for the Inventory Set destination.
-     * @return BatchCraftingEndReason|Closure The capacity end reason, or the placement callback.
+     * @param Character $character
+     * @param string $outputDestination
+     * @param int|null $outputSetId
+     * @return BatchCraftingEndReason|Closure
      */
     public function resolveRetainedDestination(Character $character, string $outputDestination, ?int $outputSetId = null): BatchCraftingEndReason|Closure
     {
@@ -92,9 +99,9 @@ class CraftingBatchAttemptService
     /**
      * Sell the crafted item for Gold on behalf of a disposition that discards a displaced item.
      *
-     * @param Character $character The character who crafted the item.
-     * @param Item $item The item being sold.
-     * @return int The Gold gained from the sale.
+     * @param Character $character
+     * @param Item $item
+     * @return int
      */
     public function sellForDisplacement(Character $character, Item $item): int
     {
@@ -111,9 +118,9 @@ class CraftingBatchAttemptService
     /**
      * Destroy a displaced item on behalf of a disposition that discards it.
      *
-     * @param Character $character The character who crafted the item.
-     * @param Item $item The item being destroyed.
-     * @return void This method does not return a value.
+     * @param Character $character
+     * @param Item $item
+     * @return void
      */
     public function destroyForDisplacement(Character $character, Item $item): void
     {
@@ -125,9 +132,9 @@ class CraftingBatchAttemptService
     /**
      * Translate a CraftingService failure reason into a Batch Crafting operation result.
      *
-     * @param string $reason The CraftingService failure reason value.
-     * @param int $goldCost The Gold cost of the attempt.
-     * @return BatchCraftingOperationResult The translated operation result.
+     * @param string $reason
+     * @param int $goldCost
+     * @return BatchCraftingOperationResult
      */
     public function translateFailure(string $reason, int $goldCost): BatchCraftingOperationResult
     {
@@ -142,11 +149,11 @@ class CraftingBatchAttemptService
     /**
      * Send the Keep server message and record the kept crafting outcome.
      *
-     * @param Character $character The character who crafted the item.
-     * @param Item $item The crafted item.
-     * @param array{destination: string, id: int} $destination The resolved retained-item destination.
-     * @param int $goldCost The Gold cost of the attempt.
-     * @return BatchCraftingOperationResult The kept operation result.
+     * @param Character $character
+     * @param Item $item
+     * @param array $destination
+     * @param int $goldCost
+     * @return BatchCraftingOperationResult
      */
     private function applyKeep(Character $character, Item $item, array $destination, int $goldCost): BatchCraftingOperationResult
     {
@@ -168,10 +175,10 @@ class CraftingBatchAttemptService
     /**
      * Sell the crafted item and record the sold crafting outcome.
      *
-     * @param Character $character The character who crafted the item.
-     * @param Item $item The crafted item.
-     * @param int $goldCost The Gold cost of the attempt.
-     * @return BatchCraftingOperationResult The sold operation result.
+     * @param Character $character
+     * @param Item $item
+     * @param int $goldCost
+     * @return BatchCraftingOperationResult
      */
     private function applySell(Character $character, Item $item, int $goldCost): BatchCraftingOperationResult
     {
@@ -183,10 +190,10 @@ class CraftingBatchAttemptService
     /**
      * Destroy the crafted item and record the destroyed crafting outcome.
      *
-     * @param Character $character The character who crafted the item.
-     * @param Item $item The crafted item.
-     * @param int $goldCost The Gold cost of the attempt.
-     * @return BatchCraftingOperationResult The destroyed operation result.
+     * @param Character $character
+     * @param Item $item
+     * @param int $goldCost
+     * @return BatchCraftingOperationResult
      */
     private function applyDestroy(Character $character, Item $item, int $goldCost): BatchCraftingOperationResult
     {
@@ -198,8 +205,8 @@ class CraftingBatchAttemptService
     /**
      * Resolve the Inventory destination placement callback, or a capacity end reason.
      *
-     * @param Character $character The character running the batch.
-     * @return BatchCraftingEndReason|Closure The capacity end reason, or the placement callback.
+     * @param Character $character
+     * @return BatchCraftingEndReason|Closure
      */
     private function resolveInventoryDestination(Character $character): BatchCraftingEndReason|Closure
     {
@@ -229,8 +236,8 @@ class CraftingBatchAttemptService
     /**
      * Resolve the Crafted Items Set destination placement callback, or a capacity end reason.
      *
-     * @param Character $character The character running the batch.
-     * @return BatchCraftingEndReason|Closure The capacity end reason, or the placement callback.
+     * @param Character $character
+     * @return BatchCraftingEndReason|Closure
      */
     private function resolveCraftedItemsSetDestination(Character $character): BatchCraftingEndReason|Closure
     {
@@ -255,9 +262,9 @@ class CraftingBatchAttemptService
     /**
      * Resolve the selected normal Inventory Set destination placement callback, or a capacity end reason.
      *
-     * @param Character $character The character running the batch.
-     * @param int|null $outputSetId The selected target Inventory Set id.
-     * @return BatchCraftingEndReason|Closure The capacity end reason, or the placement callback.
+     * @param Character $character
+     * @param int|null $outputSetId
+     * @return BatchCraftingEndReason|Closure
      */
     private function resolveInventorySetDestination(Character $character, ?int $outputSetId): BatchCraftingEndReason|Closure
     {
