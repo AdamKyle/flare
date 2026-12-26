@@ -115,11 +115,11 @@ class MarketBoard
      * @param Character $character
      * @param MarketBoardModel $listing
      * @param string $position
-     * @param int $replacementSlotId
+     * @param int|null $replacementSlotId
      * @param string $equipType
      * @return array
      */
-    public function purchaseAndReplace(Character $character, MarketBoardModel $listing, string $position, int $replacementSlotId, string $equipType): array
+    public function purchaseAndReplace(Character $character, MarketBoardModel $listing, string $position, ?int $replacementSlotId, string $equipType): array
     {
         $reservationError = $this->reserveListing($character, $listing);
 
@@ -243,17 +243,12 @@ class MarketBoard
      * @param Character $character
      * @param Item $item
      * @param string $position
-     * @param int $replacementSlotId
+     * @param int|null $replacementSlotId
      * @return array|null
      */
-    private function resolveReplacementBlocker(Character $character, Item $item, string $position, int $replacementSlotId): ?array
+    private function resolveReplacementBlocker(Character $character, Item $item, string $position, ?int $replacementSlotId): ?array
     {
-        $replacementExists = $character->inventory->slots()
-            ->whereKey($replacementSlotId)
-            ->where('equipped', true)
-            ->exists();
-
-        if (! $replacementExists) {
+        if (! is_null($replacementSlotId) && ! $this->hasEquippedReplacement($character, $replacementSlotId)) {
             return $this->errorResult('The equipped item you chose to replace could not be found.');
         }
 
@@ -264,6 +259,21 @@ class MarketBoard
         }
 
         return null;
+    }
+
+    /**
+     * Determine whether the replacement slot is one of the character's equipped inventory slots.
+     *
+     * @param Character $character
+     * @param int $replacementSlotId
+     * @return bool
+     */
+    private function hasEquippedReplacement(Character $character, int $replacementSlotId): bool
+    {
+        return $character->inventory->slots()
+            ->whereKey($replacementSlotId)
+            ->where('equipped', true)
+            ->exists();
     }
 
     /**

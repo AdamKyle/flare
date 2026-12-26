@@ -116,7 +116,7 @@ class MarketController extends Controller
             $character,
             $marketBoard,
             $request->string('position')->toString(),
-            $request->integer('slot_id'),
+            $request->validated('slot_id'),
             $request->string('equip_type')->toString(),
         ));
     }

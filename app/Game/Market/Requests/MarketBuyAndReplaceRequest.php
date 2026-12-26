@@ -29,7 +29,7 @@ class MarketBuyAndReplaceRequest extends FormRequest
     {
         return [
             'position' => ['required', 'string', Rule::enum(EquippablePositionType::class)],
-            'slot_id' => 'required|integer',
+            'slot_id' => ['present', 'nullable', 'integer'],
             'equip_type' => [
                 'required',
                 'string',
@@ -48,7 +48,6 @@ class MarketBuyAndReplaceRequest extends FormRequest
         return [
             'position.required' => 'Select the position the purchased item should be equipped in.',
             'position.'.Enum::class => 'Select a valid equipment position.',
-            'slot_id.required' => 'Select the equipped item to replace.',
             'equip_type.required' => 'The item type to equip is missing.',
             'equip_type.'.Enum::class => 'The item type to equip is not valid.',
         ];
