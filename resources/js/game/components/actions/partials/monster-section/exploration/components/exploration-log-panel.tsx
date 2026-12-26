@@ -16,6 +16,7 @@ import ExplorationLogPanelProps from '../types/exploration-log-panel-props';
 import { formatExplorationDuration } from '../utils/format-exploration-duration';
 import { resolveExplorationAttackTypeLabel } from '../utils/resolve-exploration-attack-type-label';
 import { resolveExplorationPhaseStatus } from '../utils/resolve-exploration-phase-status';
+import { resolveExplorationStopReasonLabel } from '../utils/resolve-exploration-stop-reason-label';
 
 import { formatNumberWithCommas } from 'game-utils/format-number';
 
@@ -140,7 +141,9 @@ const ExplorationLogPanel = ({
           {!isActive && output.stopped_reason && (
             <>
               <Dt>Reason</Dt>
-              <Dd>{output.stopped_reason}</Dd>
+              <Dd>
+                {resolveExplorationStopReasonLabel(output.stopped_reason)}
+              </Dd>
             </>
           )}
         </Dl>
