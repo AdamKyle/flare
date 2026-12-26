@@ -377,7 +377,7 @@ class CraftingService
         $suppressRoutineMessages = $messageMode === CraftingMessageMode::BATCH_CRAFTING;
 
         if ($skill->level < $item->skill_level_required) {
-            ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::TO_HARD_TO_CRAFT);
+            ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::TO_HARD_TO_CRAFT, $item->name);
 
             return ['success' => false, 'item' => null, 'reason' => 'skill_too_low', 'xp_gained' => 0];
         }
@@ -799,7 +799,7 @@ class CraftingService
     private function attemptToCraftItem(Character $character, Skill $skill, Item $item): bool
     {
         if ($skill->level < $item->skill_level_required) {
-            ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::TO_HARD_TO_CRAFT);
+            ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::TO_HARD_TO_CRAFT, $item->name);
 
             return false;
         }

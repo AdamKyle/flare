@@ -345,7 +345,7 @@ class EnchantingService
             }
 
             if ($enchantingSkill->level < $affix->skill_level_required) {
-                ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::TO_HARD_TO_CRAFT);
+                ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::TO_HARD_TO_CRAFT, $affix->name);
 
                 return ['success' => false, 'item' => null, 'reason' => 'skill_too_low'];
             }
@@ -670,7 +670,7 @@ class EnchantingService
             $this->wasTooEasy = false;
 
             if ($enchantingSkill->level < $affix->skill_level_required) {
-                ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::TO_HARD_TO_CRAFT);
+                ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::TO_HARD_TO_CRAFT, $affix->name);
 
                 return false;
             }

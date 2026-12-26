@@ -292,7 +292,7 @@ class AlchemyService
 
         if ($skill->level < $item->skill_level_required) {
 
-            ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::TO_HARD_TO_CRAFT);
+            ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::TO_HARD_TO_CRAFT, $item->name);
 
             $result = $this->pickUpItem($character, $item, $skill, true, $bypassBagCapacity);
 

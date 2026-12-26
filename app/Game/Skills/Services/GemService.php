@@ -76,11 +76,11 @@ class GemService
         $characterSkill = $this->getCraftingSkill($character);
 
         if ($this->skillLevelToHigh($characterSkill, $tier)) {
-            return $this->failedCraftResult($character, 'This gem tier is too hard. You lost your investment and start to cry.');
+            return $this->failedCraftResult($character, 'This Tier '.$tier.' gem is too hard. You lost your investment and start to cry.');
         }
 
         if (! $this->canCraft($characterSkill, (new GemTierValue($tier))->maxForTier()['chance'])) {
-            return $this->failedCraftResult($character, 'You failed to craft the gem, the item explodes before you into a pile of wasted effort and time.');
+            return $this->failedCraftResult($character, 'You failed to craft the Tier '.$tier.' gem, the item explodes before you into a pile of wasted effort and time.');
         }
 
         $gemBagEntry = $this->giveGem($character, $tier);

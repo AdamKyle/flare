@@ -144,7 +144,7 @@ class TrinketCraftingService
         }
 
         if ($trinkentrySkill->level < $item->skill_level_required) {
-            ServerMessageHandler::handlemessage($character->user, CraftingMessageTypes::TO_HARD_TO_CRAFT);
+            ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::TO_HARD_TO_CRAFT, $item->name);
 
             return ['items' => $this->fetchItemsToCraft($character), 'result_preview' => null];
         }
@@ -165,7 +165,7 @@ class TrinketCraftingService
         $this->deductCraftingCost($character, $item);
 
         if (! $this->canCraft($trinkentrySkill)) {
-            event(new ServerMessageEvent($character->user, 'You failed to craft the trinket. All your efforts fall apart before your eyes!'));
+            event(new ServerMessageEvent($character->user, 'You failed to craft: '.$item->name.'. All your efforts fall apart before your eyes!'));
 
             return ['items' => $this->fetchItemsToCraft($character), 'result_preview' => null];
         }
@@ -231,7 +231,7 @@ class TrinketCraftingService
         }
 
         if ($trinkentrySkill->level < $item->skill_level_required) {
-            ServerMessageHandler::handlemessage($character->user, CraftingMessageTypes::TO_HARD_TO_CRAFT);
+            ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::TO_HARD_TO_CRAFT, $item->name);
 
             return ['success' => false, 'item' => null, 'reason' => 'skill_too_low', 'destination' => null];
         }
@@ -257,7 +257,7 @@ class TrinketCraftingService
         if (! $this->canCraft($trinkentrySkill)) {
             $this->deductCraftingCost($character, $item);
 
-            event(new ServerMessageEvent($character->user, 'You failed to craft the trinket. All your efforts fall apart before your eyes!'));
+            event(new ServerMessageEvent($character->user, 'You failed to craft: '.$item->name.'. All your efforts fall apart before your eyes!'));
 
             return ['success' => false, 'item' => null, 'reason' => 'failed_roll', 'destination' => null];
         }
