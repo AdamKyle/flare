@@ -439,7 +439,7 @@ const Dropdown = ({
       className={clsx(
         'fas fa-chevron-down',
         disabled
-          ? 'text-gray-700 dark:text-gray-500'
+          ? 'text-gray-400 dark:text-gray-500'
           : 'text-gray-700 dark:text-gray-300'
       )}
     />
@@ -521,7 +521,7 @@ const Dropdown = ({
       <span
         className={clsx(
           disabled
-            ? 'text-gray-700 dark:text-gray-500'
+            ? 'text-gray-400 dark:text-gray-500'
             : 'text-gray-700 dark:text-gray-400'
         )}
       >
@@ -671,7 +671,7 @@ const Dropdown = ({
           className={clsx(
             'relative flex w-full min-w-0 items-center rounded-md border p-2 pr-16 pl-3 text-left',
             disabled
-              ? 'cursor-not-allowed border-gray-300 bg-gray-100 text-gray-700 opacity-80 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-500'
+              ? 'cursor-not-allowed border-gray-300 bg-gray-100 text-gray-400 opacity-80 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-500'
               : 'focus:ring-danube-500 dark:focus:ring-danube-300 border-gray-500 bg-white focus:ring-2 focus:outline-none dark:border-gray-700 dark:bg-gray-800'
           )}
         >
