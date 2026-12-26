@@ -192,17 +192,19 @@ class CharacterXPService
             return;
         }
 
-        if ($this->character->xp >= $this->character->xp_next) {
-            $leftOverXP = $this->character->xp - $this->character->xp_next;
-
-            if ($leftOverXP > 0) {
-                $this->handleMultipleLevelUps($leftOverXP);
-            }
-
-            if ($leftOverXP <= 0) {
-                $this->handleCharacterLevelUp(0);
-            }
+        if ($this->character->xp < $this->character->xp_next) {
+            return;
         }
+
+        $leftOverXP = $this->character->xp - $this->character->xp_next;
+
+        if ($leftOverXP > 0) {
+            $this->handleMultipleLevelUps($leftOverXP);
+
+            return;
+        }
+
+        $this->handleCharacterLevelUp(0);
     }
 
     /**
@@ -521,7 +523,6 @@ class CharacterXPService
      */
     private function handleMultipleLevelUps(int $leftOverXP, bool $shouldBuildCache = false): void
     {
-
         $this->handleCharacterLevelUp($leftOverXP, $shouldBuildCache);
 
         if (! is_null($this->heartbeatCallback)) {
@@ -537,15 +538,7 @@ class CharacterXPService
         }
 
         if ($leftOverXP >= $this->character->xp_next) {
-            $leftOverXP = $this->character->xp - $this->character->xp_next;
-
-            if ($leftOverXP > 0) {
-                $this->handleMultipleLevelUps($leftOverXP, false);
-            }
-
-            if ($leftOverXP <= 0) {
-                $this->handleMultipleLevelUps(0, true);
-            }
+            $leftOverXP = $this->continueLevelUps();
         }
 
         if ($leftOverXP < $this->character->xp_next) {
@@ -555,6 +548,26 @@ class CharacterXPService
 
             $this->character = $this->character->refresh();
         }
+    }
+
+    /**
+     * Apply the next level up from the character's XP over the requirement and return that left-over XP.
+     *
+     * @return int
+     */
+    private function continueLevelUps(): int
+    {
+        $leftOverXP = $this->character->xp - $this->character->xp_next;
+
+        if ($leftOverXP > 0) {
+            $this->handleMultipleLevelUps($leftOverXP);
+
+            return $leftOverXP;
+        }
+
+        $this->handleMultipleLevelUps(0, true);
+
+        return $leftOverXP;
     }
 
     /**
