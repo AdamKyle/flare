@@ -39,7 +39,7 @@
     @click.away="open = false"
     class="relative mb-5"
 >
-    <label for="combobox-{{ $name }}" class="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-300">
+    <label for="combobox-{{ $name }}" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
         {{ $label }}
     </label>
 
@@ -80,7 +80,7 @@
     />
 
     <i
-        class="fas fa-chevron-down pointer-events-none absolute inset-y-0 right-3 my-auto text-gray-500 dark:text-gray-400"
+        class="fas fa-chevron-down pointer-events-none absolute inset-y-0 right-3 my-auto text-gray-700 dark:text-gray-400"
         aria-hidden="true"
     ></i>
 
@@ -107,7 +107,7 @@
                 x-text="o.label"
             ></li>
         </template>
-        <li x-show="filtered.length === 0" class="px-3 py-2 text-gray-500 dark:text-gray-400">No results</li>
+        <li x-show="filtered.length === 0" class="px-3 py-2 text-gray-700 dark:text-gray-400">No results</li>
     </ul>
 
     @error($name)

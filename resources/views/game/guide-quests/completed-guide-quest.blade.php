@@ -267,7 +267,7 @@
                             </div>
                         @endif
                     @empty
-                        <div class="text-center text-sm text-gray-600 dark:text-gray-400">No content yet.</div>
+                        <div class="text-center text-sm text-gray-700 dark:text-gray-400">No content yet.</div>
                     @endforelse
                 </div>
             </x-core.cards.card-with-title>

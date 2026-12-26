@@ -17,7 +17,7 @@
 @endphp
 
 <div class="mb-5">
-    <label for="{{ $name }}" class="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-300">
+    <label for="{{ $name }}" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
         {{ $label }}
     </label>
 

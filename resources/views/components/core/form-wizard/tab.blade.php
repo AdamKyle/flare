@@ -17,5 +17,5 @@
     data-target="{{ '#' . $target }}"
 >
     {{ $primaryTitle }}
-    <small class="block text-gray-600 dark:text-gray-400">{{ $secondaryTitle }}</small>
+    <small class="block text-gray-700 dark:text-gray-400">{{ $secondaryTitle }}</small>
 </button>

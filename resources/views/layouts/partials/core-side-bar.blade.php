@@ -3,7 +3,7 @@
         type="button"
         id="admin-sidebar-close"
         aria-label="Close Admin navigation"
-        class="focus:ring-danube-500 absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 focus:ring-2 focus:outline-none dark:text-gray-400 dark:hover:bg-gray-800"
+        class="focus:ring-danube-500 absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 focus:ring-2 focus:outline-none dark:text-gray-400 dark:hover:bg-gray-800"
     >
         <i class="fas fa-times" aria-hidden="true"></i>
     </button>
@@ -12,14 +12,14 @@
 
     <nav aria-label="Admin" class="no-scrollbar flex flex-col overflow-y-auto duration-300 ease-linear">
         <div>
-            <h3 class="mb-4 text-xs leading-[20px] text-gray-600 uppercase dark:text-gray-400">
+            <h3 class="mb-4 text-xs leading-[20px] text-gray-700 uppercase dark:text-gray-400">
                 <span class="menu-group-title">Dashboard</span>
             </h3>
             <ul class="mb-6 flex flex-col gap-4">
                 <li>
                     <a href="{{ route('home') }}" class="menu-item group menu-item-inactive">
                         <i
-                            class="fas fa-th-large text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-300"
+                            class="fas fa-th-large text-gray-700 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-gray-300"
                             aria-hidden="true"
                         ></i>
                         <span class="menu-item-text">Dashboard</span>
@@ -29,7 +29,7 @@
         </div>
 
         <div>
-            <h3 class="mb-4 text-xs leading-[20px] text-gray-600 uppercase dark:text-gray-400">
+            <h3 class="mb-4 text-xs leading-[20px] text-gray-700 uppercase dark:text-gray-400">
                 <span class="menu-group-title">Manage</span>
             </h3>
             <div class="mb-6 flex flex-col gap-3">
@@ -43,7 +43,7 @@
                         class="menu-item group menu-item-inactive w-full text-left"
                     >
                         <i
-                            class="fas fa-user-shield text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-300"
+                            class="fas fa-user-shield text-gray-700 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-gray-300"
                             aria-hidden="true"
                         ></i>
                         <span class="menu-item-text">Character</span>
@@ -76,7 +76,7 @@
                                     aria-label="Toggle Class Masteries"
                                     aria-controls="admin-nav-class-masteries"
                                     aria-expanded="false"
-                                    class="focus:ring-danube-500 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 focus:ring-2 focus:outline-none dark:text-gray-400 dark:hover:bg-white/5"
+                                    class="focus:ring-danube-500 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 focus:ring-2 focus:outline-none dark:text-gray-400 dark:hover:bg-white/5"
                                 >
                                     <i class="fas fa-chevron-right" aria-hidden="true"></i>
                                 </button>
@@ -137,7 +137,7 @@
                         class="menu-item group menu-item-inactive w-full text-left"
                     >
                         <i
-                            class="fas fa-map-marked-alt text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-300"
+                            class="fas fa-map-marked-alt text-gray-700 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-gray-300"
                             aria-hidden="true"
                         ></i>
                         <span class="menu-item-text">Maps</span>
@@ -160,7 +160,7 @@
                                     aria-label="Toggle Map Gems"
                                     aria-controls="admin-nav-map-gems"
                                     aria-expanded="false"
-                                    class="focus:ring-danube-500 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 focus:ring-2 focus:outline-none dark:text-gray-400 dark:hover:bg-white/5"
+                                    class="focus:ring-danube-500 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 focus:ring-2 focus:outline-none dark:text-gray-400 dark:hover:bg-white/5"
                                 >
                                     <i class="fas fa-chevron-right" aria-hidden="true"></i>
                                 </button>
@@ -194,7 +194,7 @@
                                     aria-label="Toggle Location Gems"
                                     aria-controls="admin-nav-location-gems"
                                     aria-expanded="false"
-                                    class="focus:ring-danube-500 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 focus:ring-2 focus:outline-none dark:text-gray-400 dark:hover:bg-white/5"
+                                    class="focus:ring-danube-500 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 focus:ring-2 focus:outline-none dark:text-gray-400 dark:hover:bg-white/5"
                                 >
                                     <i class="fas fa-chevron-right" aria-hidden="true"></i>
                                 </button>
@@ -235,7 +235,7 @@
                         class="menu-item group menu-item-inactive w-full text-left"
                     >
                         <i
-                            class="fas fa-hammer text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-300"
+                            class="fas fa-hammer text-gray-700 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-gray-300"
                             aria-hidden="true"
                         ></i>
                         <span class="menu-item-text">Craftable</span>
@@ -265,7 +265,7 @@
                         class="menu-item group menu-item-inactive w-full text-left"
                     >
                         <i
-                            class="ra ra-tower text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-300"
+                            class="ra ra-tower text-gray-700 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-gray-300"
                             aria-hidden="true"
                         ></i>
                         <span class="menu-item-text">Kingdoms</span>
@@ -305,7 +305,7 @@
                         class="menu-item group menu-item-inactive w-full text-left"
                     >
                         <i
-                            class="fas fa-ellipsis-h text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-300"
+                            class="fas fa-ellipsis-h text-gray-700 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-gray-300"
                             aria-hidden="true"
                         ></i>
                         <span class="menu-item-text">Misc</span>
@@ -348,7 +348,7 @@
         </div>
 
         <div>
-            <h3 class="mb-4 text-xs leading-[20px] text-gray-600 uppercase dark:text-gray-400">
+            <h3 class="mb-4 text-xs leading-[20px] text-gray-700 uppercase dark:text-gray-400">
                 <span class="menu-group-title">Monitoring</span>
             </h3>
             <ul class="mb-6 flex flex-col gap-4">
@@ -361,7 +361,7 @@
                         class="menu-item group menu-item-inactive w-full text-left"
                     >
                         <i
-                            class="fas fa-chart-line text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-300"
+                            class="fas fa-chart-line text-gray-700 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-gray-300"
                             aria-hidden="true"
                         ></i>
                         <span class="menu-item-text">Monitoring</span>

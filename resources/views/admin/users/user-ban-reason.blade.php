@@ -40,14 +40,14 @@
                         <div class="w-full">
                             <textarea
                                 id="reason"
-                                class="block w-full rounded-md border bg-white px-3 py-2 text-sm text-gray-900 shadow-sm placeholder:text-gray-500 focus:outline-none focus:ring-2 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-400 {{ $reasonHasError ? 'border-red-600 focus:border-red-600 focus:ring-red-600 dark:border-red-500 dark:focus:border-red-500 dark:focus:ring-red-500' : 'border-gray-300 focus:border-primary-500 focus:ring-primary-500 dark:border-gray-600' }}"
+                                class="block w-full rounded-md border bg-white px-3 py-2 text-sm text-gray-900 shadow-sm placeholder:text-gray-700 focus:outline-none focus:ring-2 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-400 {{ $reasonHasError ? 'border-red-600 focus:border-red-600 focus:ring-red-600 dark:border-red-500 dark:focus:border-red-500 dark:focus:ring-red-500' : 'border-gray-300 focus:border-primary-500 focus:ring-primary-500 dark:border-gray-600' }}"
                                 name="reason"
                                 required
                                 autofocus
                                 aria-describedby="reason-help{{ $reasonHasError ? ' reason-error' : '' }}"
                                 @if ($reasonHasError) aria-invalid="true" @endif
                             >{{ old('reason', $email ?? '') }}</textarea>
-                            <small id="reason-help" class="mt-2 block text-sm text-gray-600 dark:text-gray-400"
+                            <small id="reason-help" class="mt-2 block text-sm text-gray-700 dark:text-gray-400"
                                 >This reason will be emailed to the user as a reason why.</small>
 
                             @error('reason')

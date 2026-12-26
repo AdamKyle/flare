@@ -51,7 +51,7 @@
         @endforeach
     </select>
     @if ($helpText)
-        <p id="{{ $fieldId }}-help" class="mt-2 text-sm text-gray-600 dark:text-gray-400">{{ $helpText }}</p>
+        <p id="{{ $fieldId }}-help" class="mt-2 text-sm text-gray-700 dark:text-gray-400">{{ $helpText }}</p>
     @endif
     @error($fieldName)
         <p id="{{ $fieldId }}-error" class="mt-2 text-sm font-medium text-red-700 dark:text-red-400" role="alert">

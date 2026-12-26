@@ -27,7 +27,7 @@
         && page === '{{ $pageKey }}'
       )
         ? '{{ $icon }} text-danube-500 dark:text-danube-400'
-        : '{{ $icon }} text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-300'"
+        : '{{ $icon }} text-gray-700 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-gray-300'"
             aria-hidden="true"
         ></i>
 

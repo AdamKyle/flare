@@ -22,7 +22,7 @@
         <i
             :class="selected === '{{ $key }}'
         ? '{{ $icon }} text-danube-500 dark:text-danube-400'
-        : '{{ $icon }} text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-300'"
+        : '{{ $icon }} text-gray-700 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-gray-300'"
         ></i>
 
         <span class="menu-item-text dark:text-gray-400">{{ $name }}</span>
@@ -30,7 +30,7 @@
         <i
             :class="selected === '{{ $key }}'
         ? 'fas fa-chevron-down ml-auto text-danube-500 dark:text-danube-400'
-        : 'fas fa-chevron-right ml-auto text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-300'"
+        : 'fas fa-chevron-right ml-auto text-gray-700 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-gray-300'"
         ></i>
     </a>
 

@@ -5,7 +5,7 @@
         <div class="w-full max-w-md space-y-4">
             <header class="text-center">
                 <h1 class="text-3xl font-extrabold text-gray-900 dark:text-gray-100">Welcome Back!</h1>
-                <p class="mt-2 text-sm text-gray-600 uppercase dark:text-gray-400">
+                <p class="mt-2 text-sm text-gray-700 uppercase dark:text-gray-400">
                     Child! Countless adventures await us!
                 </p>
             </header>

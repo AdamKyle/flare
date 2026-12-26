@@ -11,7 +11,7 @@
                 <div class="rounded-md bg-gray-100 p-4 dark:bg-gray-800">
                     <dl>
                         <dt class="font-semibold text-gray-700 dark:text-white">For Platform:</dt>
-                        <dd class="text-gray-500 dark:text-gray-300">{{ Str::title($foundBug->platform) }}</dd>
+                        <dd class="text-gray-700 dark:text-gray-300">{{ Str::title($foundBug->platform) }}</dd>
                     </dl>
                 </div>
 
@@ -40,7 +40,7 @@
                         />
                     </div>
                 @empty
-                    <p class="text-gray-500 dark:text-gray-300">No Images Attached</p>
+                    <p class="text-gray-700 dark:text-gray-300">No Images Attached</p>
                 @endforelse
             </div>
 

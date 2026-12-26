@@ -5,7 +5,7 @@
         <div class="w-full max-w-md space-y-4">
             <header class="text-center">
                 <h1 class="text-3xl font-extrabold text-gray-900 dark:text-gray-100">Begin Your Journey</h1>
-                <p class="mt-2 text-sm text-gray-600 uppercase dark:text-gray-400">Let's roll that character up!</p>
+                <p class="mt-2 text-sm text-gray-700 uppercase dark:text-gray-400">Let's roll that character up!</p>
             </header>
 
             @if (config('app.disabled_reg_and_login'))
@@ -95,7 +95,7 @@
                 {{-- Character Creation Header --}}
                 <div>
                     <h3 class="text-lg font-medium text-gray-700 dark:text-gray-300">Character Creation</h3>
-                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                    <p class="mt-1 text-sm text-gray-700 dark:text-gray-400">
                         Check out
                         <a href="/information/races-and-classes" class="text-blue-600 hover:underline">
                             Races and Classes
@@ -118,7 +118,7 @@
                                 x-on:blur="tooltip = false"
                                 x-on:click="tooltip = ! tooltip"
                                 aria-describedby="name-hint"
-                                class="text-gray-400 hover:text-gray-600 focus:outline-none dark:text-gray-500 dark:hover:text-gray-300"
+                                class="text-gray-700 hover:text-gray-900 focus:outline-none dark:text-gray-500 dark:hover:text-gray-300"
                             >
                                 <i class="far fa-question-circle" aria-hidden="true"></i>
                                 <span class="sr-only">Name requirements</span>
@@ -180,7 +180,7 @@
                             @endforeach
                         </select>
                         <i
-                            class="fas fa-chevron-down pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 transform text-gray-400 dark:text-gray-500"
+                            class="fas fa-chevron-down pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 transform text-gray-700 dark:text-gray-500"
                             aria-hidden="true"
                         ></i>
                     </div>
@@ -212,7 +212,7 @@
                             @endforeach
                         </select>
                         <i
-                            class="fas fa-chevron-down pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 transform text-gray-400 dark:text-gray-500"
+                            class="fas fa-chevron-down pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 transform text-gray-700 dark:text-gray-500"
                             aria-hidden="true"
                         ></i>
                     </div>

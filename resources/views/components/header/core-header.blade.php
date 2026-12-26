@@ -13,7 +13,7 @@
                     aria-label="Open Admin navigation"
                     aria-controls="admin-sidebar"
                     aria-expanded="false"
-                    class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg border-gray-200 text-gray-500 lg:h-11 lg:w-11 lg:border dark:border-gray-800 dark:text-gray-400"
+                    class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg border-gray-200 text-gray-700 lg:h-11 lg:w-11 lg:border dark:border-gray-800 dark:text-gray-400"
                 >
                     <i class="fas fa-bars" aria-hidden="true"></i>
                 </button>
@@ -44,7 +44,7 @@
                     id="app-header-dark-mode-toggle"
                     type="button"
                     aria-label="Toggle dark mode"
-                    class="relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                    class="relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
                 >
                     <i class="fas fa-moon hidden dark:block" aria-hidden="true"></i>
                     <i class="fas fa-sun dark:hidden" aria-hidden="true"></i>

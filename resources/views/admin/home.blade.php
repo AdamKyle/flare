@@ -12,7 +12,7 @@
                     </div>
                     <div class="text-meta-3 text-right text-sm font-medium">
                         <span>{{ $bugsPercentage }}%</span>
-                        <div class="text-xs text-gray-500">Last 7 days share</div>
+                        <div class="text-xs text-gray-700 dark:text-gray-400">Last 7 days share</div>
                     </div>
                 </div>
             </x-core.cards.card>
@@ -27,7 +27,7 @@
                     </div>
                     <div class="text-meta-3 text-right text-sm font-medium">
                         <span>{{ $suggestionPercentage }}%</span>
-                        <div class="text-xs text-gray-500">Last 7 days share</div>
+                        <div class="text-xs text-gray-700 dark:text-gray-400">Last 7 days share</div>
                     </div>
                 </div>
             </x-core.cards.card>
@@ -47,7 +47,7 @@
                                 Character Reward Queue
                             </a>
                         </div>
-                        <span class="text-xs text-gray-500"> {{ $rewardQueueSummary['processing'] }} processing </span>
+                        <span class="text-xs text-gray-700 dark:text-gray-400"> {{ $rewardQueueSummary['processing'] }} processing </span>
                     </div>
                     <div
                         class="mt-3 flex h-10 items-end gap-1 overflow-hidden"
@@ -63,7 +63,7 @@
                                 title="{{ $point['period'] }}: {{ $volume }}"
                             ></span>
                         @empty
-                            <span class="text-xs text-gray-500">No requests in the last hour.</span>
+                            <span class="text-xs text-gray-700 dark:text-gray-400">No requests in the last hour.</span>
                         @endforelse
                     </div>
                 </div>
@@ -123,7 +123,7 @@
                                     Batch Crafting Monitoring
                                 </a>
                             </div>
-                            <span class="text-xs text-gray-500"> {{ $batchCraftingSummary['total_runs'] }} runs </span>
+                            <span class="text-xs text-gray-700 dark:text-gray-400"> {{ $batchCraftingSummary['total_runs'] }} runs </span>
                         </div>
                         <div
                             class="mt-3 flex h-10 items-end gap-1 overflow-hidden"
@@ -139,14 +139,14 @@
                                     title="{{ $point['period'] }}: {{ $volume }}"
                                 ></span>
                             @empty
-                                <span class="text-xs text-gray-500">No batch crafting runs in this period.</span>
+                                <span class="text-xs text-gray-700 dark:text-gray-400">No batch crafting runs in this period.</span>
                             @endforelse
                         </div>
                     </div>
                 </x-core.cards.card>
 
                 <x-core.cards.card>
-                    <i class="fas fa-file-alt text-gray-500 dark:text-gray-400"></i>
+                    <i class="fas fa-file-alt text-gray-700 dark:text-gray-400"></i>
                     <div class="mt-4 flex items-center justify-between">
                         <div>
                             <h4 class="text-lg font-semibold text-black dark:text-white">Application Logs</h4>
