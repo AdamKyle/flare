@@ -104,17 +104,24 @@ class BattleRewardFactionPointsTest extends TestCase
         $this->assertSame(0, $this->faction->refresh()->current_points);
     }
 
-    public function test_a_faction_loyalty_request_loads_only_the_character_and_finishes(): void
+    public function test_a_faction_loyalty_request_runs_its_steps_without_a_monster(): void
     {
+        $goldBefore = $this->character->gold;
         $request = $this->createCharacterBattleRewardRequest([
             'character_id' => $this->character->id,
             'source_type' => BattleRewardRequestSourceType::FACTION_LOYALTY,
-            'handler_payload' => [],
+            'handler_payload' => ['gold_amount' => 10],
+        ]);
+        $step = $this->createCharacterBattleRewardRequestStep([
+            'character_battle_reward_request_id' => $request->id,
+            'character_id' => $this->character->id,
+            'step_name' => BattleRewardStepName::FACTION_LOYALTY_CURRENCIES,
         ]);
 
         $result = resolve(BattleRewardService::class)->processLedgerAwareRewards($request);
 
         $this->assertTrue($result->successful());
-        $this->assertSame(0, $this->faction->refresh()->current_points);
+        $this->assertSame(BattleRewardStepStatus::COMPLETED, $step->refresh()->status);
+        $this->assertSame($goldBefore + 10, $this->character->refresh()->gold);
     }
 }
