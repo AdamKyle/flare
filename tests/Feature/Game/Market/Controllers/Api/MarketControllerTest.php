@@ -540,6 +540,30 @@ class MarketControllerTest extends TestCase
         $this->assertFalse($listing->refresh()->is_locked);
     }
 
+    public function test_buy_and_replace_rejects_a_slot_from_an_unequipped_set(): void
+    {
+        $scenario = (new MarketScenarioFactory)->createScenario(['gold' => 5000, 'inventory_max' => 75], ['type' => 'shield']);
+
+        $buyer = $scenario->buyer()->inventorySetManagement()
+            ->createInventorySets()
+            ->putItemInSet($this->createItem(['type' => 'shield']), 0, 'left-hand')
+            ->getCharacter();
+
+        $listing = $scenario->listing();
+        $setSlot = $buyer->inventorySets()->firstOrFail()->slots()->firstOrFail();
+
+        $response = $this->actingAs($buyer->user)->postJson('/api/market-board/items/'.$listing->id.'/buy-and-replace/'.$buyer->id, [
+            'position' => 'left-hand',
+            'slot_id' => $setSlot->id,
+            'equip_type' => 'shield',
+        ]);
+
+        $response->assertStatus(422);
+        $this->assertSame('The equipped item you chose to replace could not be found.', $response->json('message'));
+        $this->assertTrue(MarketBoard::whereKey($listing->id)->exists());
+        $this->assertFalse($listing->refresh()->is_locked);
+    }
+
     public function test_buy_and_replace_accepts_the_trinket_equipment_position(): void
     {
         $scenario = (new MarketScenarioFactory)->createScenario(['gold' => 5000, 'inventory_max' => 75], ['type' => 'trinket']);
