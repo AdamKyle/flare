@@ -540,6 +540,33 @@ class MarketControllerTest extends TestCase
         $this->assertFalse($listing->refresh()->is_locked);
     }
 
+    public function test_buy_and_replace_replaces_an_item_worn_through_an_equipped_set(): void
+    {
+        $scenario = (new MarketScenarioFactory)->createScenario(['gold' => 5000, 'inventory_max' => 75], ['type' => 'shield']);
+
+        $setShield = $this->createItem(['type' => 'shield']);
+
+        $buyer = $scenario->buyer()->inventorySetManagement()
+            ->createInventorySets()
+            ->putItemInSet($setShield, 0, 'left-hand', true)
+            ->getCharacter();
+
+        $listing = $scenario->listing();
+        $equippedSet = $buyer->inventorySets()->where('is_equipped', true)->firstOrFail();
+        $setSlot = $equippedSet->slots()->firstOrFail();
+
+        $response = $this->actingAs($buyer->user)->postJson('/api/market-board/items/'.$listing->id.'/buy-and-replace/'.$buyer->id, [
+            'position' => 'left-hand',
+            'slot_id' => $setSlot->id,
+            'equip_type' => 'shield',
+        ]);
+
+        $response->assertOk();
+        $this->assertFalse(MarketBoard::whereKey($listing->id)->exists());
+        $this->assertTrue($equippedSet->slots()->where('item_id', $listing->item_id)->where('position', 'left-hand')->where('equipped', true)->exists());
+        $this->assertTrue($buyer->refresh()->inventory->slots()->where('item_id', $setShield->id)->where('equipped', false)->exists());
+    }
+
     public function test_buy_and_replace_rejects_a_slot_from_an_unequipped_set(): void
     {
         $scenario = (new MarketScenarioFactory)->createScenario(['gold' => 5000, 'inventory_max' => 75], ['type' => 'shield']);
