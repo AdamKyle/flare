@@ -4,26 +4,21 @@ namespace Tests\Unit\Game\Skills\Services;
 
 use App\Flare\Models\GameSkill;
 use App\Flare\Models\Item;
-use App\Flare\Pagination\Pagination;
 use App\Game\Character\CharacterInventory\Exceptions\BatchCraftingDestinationFullException;
 use App\Game\Character\Values\CharacterClass;
+use App\Game\Core\Chance\RandomNumberGenerator;
 use App\Game\Core\Currency\Services\CurrencyLimit;
-use App\Game\Core\Items\Transformers\CraftingItemPreviewTransformer;
 use App\Game\Messages\Builders\ServerMessageBuilder;
 use App\Game\Messages\Events\ServerMessageEvent;
 use App\Game\Messages\Types\CharacterMessageTypes;
 use App\Game\Messages\Types\CraftingMessageTypes;
-use App\Game\Skills\Services\CraftingService;
-use App\Game\Skills\Services\ItemListCostTransformerService;
+use App\Game\Skills\Services\SkillBonusService;
 use App\Game\Skills\Services\SkillCheckService;
-use App\Game\Skills\Services\SkillService;
 use App\Game\Skills\Services\TrinketCraftingService;
-use App\Game\Skills\Transformers\TrinketCraftingItemTransformer;
 use App\Game\Skills\Values\SkillTypeValue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Mockery;
-use Mockery\MockInterface;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateClass;
@@ -87,7 +82,7 @@ class TrinketCraftingServiceTest extends TestCase
 
     public function test_get_trinkets_to_craft_as_merchant()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = (new CharacterFactory)->createBaseCharacter([], $this->createClass([
             'name' => CharacterClass::MERCHANT->value,
@@ -121,22 +116,16 @@ class TrinketCraftingServiceTest extends TestCase
 
     public function test_batch_destination_race_throws_batch_crafting_destination_full_exception(): void
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
         $character = $this->character->getCharacter();
         $character->skills()->where('game_skill_id', $this->trinketSkill->id)->update(['xp' => 40]);
         $character->update(['gold_dust' => 2000, 'copper_coins' => 3000]);
-        $trinketService = Mockery::mock(TrinketCraftingService::class, function (MockInterface $mock) {
-            $mock->makePartial()->shouldAllowMockingProtectedMethods()->shouldReceive('canCraft')->once()->andReturn(true);
-        });
-        $trinketService->__construct(
-            resolve(CraftingService::class),
-            resolve(SkillCheckService::class),
-            resolve(ItemListCostTransformerService::class),
-            resolve(SkillService::class),
-            resolve(Pagination::class),
-            resolve(CraftingItemPreviewTransformer::class),
-            resolve(TrinketCraftingItemTransformer::class),
-        );
+        $skillCheckService = Mockery::mock(SkillCheckService::class, [resolve(RandomNumberGenerator::class), resolve(SkillBonusService::class)])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $skillCheckService->shouldReceive('rollD400')->andReturn(400, 1);
+        $this->instance(SkillCheckService::class, $skillCheckService);
+        $trinketService = resolve(TrinketCraftingService::class);
 
         $this->expectException(BatchCraftingDestinationFullException::class);
 
@@ -150,21 +139,15 @@ class TrinketCraftingServiceTest extends TestCase
 
     public function test_successful_batch_trinket_craft_awards_trinketry_xp_after_destination_acceptance(): void
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
         $character = $this->character->getCharacter();
         $character->update(['gold_dust' => 2000, 'copper_coins' => 2000]);
-        $trinketService = Mockery::mock(TrinketCraftingService::class, function (MockInterface $mock) {
-            $mock->makePartial()->shouldAllowMockingProtectedMethods()->shouldReceive('canCraft')->once()->andReturn(true);
-        });
-        $trinketService->__construct(
-            resolve(CraftingService::class),
-            resolve(SkillCheckService::class),
-            resolve(ItemListCostTransformerService::class),
-            resolve(SkillService::class),
-            resolve(Pagination::class),
-            resolve(CraftingItemPreviewTransformer::class),
-            resolve(TrinketCraftingItemTransformer::class),
-        );
+        $skillCheckService = Mockery::mock(SkillCheckService::class, [resolve(RandomNumberGenerator::class), resolve(SkillBonusService::class)])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $skillCheckService->shouldReceive('rollD400')->andReturn(400, 1);
+        $this->instance(SkillCheckService::class, $skillCheckService);
+        $trinketService = resolve(TrinketCraftingService::class);
 
         $result = $trinketService->craftForBatch(
             $character->refresh(),
@@ -182,21 +165,15 @@ class TrinketCraftingServiceTest extends TestCase
 
     public function test_successful_batch_trinket_craft_without_retained_destination_awards_trinketry_xp(): void
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
         $character = $this->character->getCharacter();
         $character->update(['gold_dust' => 2000, 'copper_coins' => 2000]);
-        $trinketService = Mockery::mock(TrinketCraftingService::class, function (MockInterface $mock) {
-            $mock->makePartial()->shouldAllowMockingProtectedMethods()->shouldReceive('canCraft')->once()->andReturn(true);
-        });
-        $trinketService->__construct(
-            resolve(CraftingService::class),
-            resolve(SkillCheckService::class),
-            resolve(ItemListCostTransformerService::class),
-            resolve(SkillService::class),
-            resolve(Pagination::class),
-            resolve(CraftingItemPreviewTransformer::class),
-            resolve(TrinketCraftingItemTransformer::class),
-        );
+        $skillCheckService = Mockery::mock(SkillCheckService::class, [resolve(RandomNumberGenerator::class), resolve(SkillBonusService::class)])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $skillCheckService->shouldReceive('rollD400')->andReturn(400, 1);
+        $this->instance(SkillCheckService::class, $skillCheckService);
+        $trinketService = resolve(TrinketCraftingService::class);
 
         $result = $trinketService->craftForBatch($character->refresh(), $this->trinket, true);
 
@@ -208,22 +185,16 @@ class TrinketCraftingServiceTest extends TestCase
 
     public function test_failed_batch_trinket_roll_does_not_award_xp(): void
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
         $character = $this->character->getCharacter();
         $character->skills()->where('game_skill_id', $this->trinketSkill->id)->update(['xp' => 40]);
         $character->update(['gold_dust' => 2000, 'copper_coins' => 2000]);
-        $trinketService = Mockery::mock(TrinketCraftingService::class, function (MockInterface $mock) {
-            $mock->makePartial()->shouldAllowMockingProtectedMethods()->shouldReceive('canCraft')->once()->andReturn(false);
-        });
-        $trinketService->__construct(
-            resolve(CraftingService::class),
-            resolve(SkillCheckService::class),
-            resolve(ItemListCostTransformerService::class),
-            resolve(SkillService::class),
-            resolve(Pagination::class),
-            resolve(CraftingItemPreviewTransformer::class),
-            resolve(TrinketCraftingItemTransformer::class),
-        );
+        $skillCheckService = Mockery::mock(SkillCheckService::class, [resolve(RandomNumberGenerator::class), resolve(SkillBonusService::class)])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $skillCheckService->shouldReceive('rollD400')->andReturn(1, 400);
+        $this->instance(SkillCheckService::class, $skillCheckService);
+        $trinketService = resolve(TrinketCraftingService::class);
 
         $result = $trinketService->craftForBatch($character->refresh(), $this->trinket, true);
 
@@ -239,7 +210,7 @@ class TrinketCraftingServiceTest extends TestCase
 
     public function test_too_easy_batch_trinket_does_not_award_xp(): void
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
         $character = $this->character->getCharacter();
         $character->skills()->where('game_skill_id', $this->trinketSkill->id)->update(['level' => 11, 'xp' => 40]);
         $character->update(['gold_dust' => 2000, 'copper_coins' => 2000]);
@@ -254,7 +225,7 @@ class TrinketCraftingServiceTest extends TestCase
 
     public function test_unaffordable_batch_trinket_does_not_award_xp(): void
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
         $character = $this->character->getCharacter();
         $character->skills()->where('game_skill_id', $this->trinketSkill->id)->update(['xp' => 40]);
 
@@ -284,7 +255,7 @@ class TrinketCraftingServiceTest extends TestCase
 
     public function test_cannot_afford_to_craft_trinket()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -297,7 +268,7 @@ class TrinketCraftingServiceTest extends TestCase
 
     public function test_cannot_afford_to_craft_trinket_not_enoughn_copper_coins()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -314,7 +285,7 @@ class TrinketCraftingServiceTest extends TestCase
 
     public function test_cannot_craft_trinket_when_too_hard()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -338,7 +309,7 @@ class TrinketCraftingServiceTest extends TestCase
 
     public function test_craft_trinket_when_too_easy()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -366,7 +337,7 @@ class TrinketCraftingServiceTest extends TestCase
 
     public function test_fail_to_craft_the_trinket()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -377,19 +348,12 @@ class TrinketCraftingServiceTest extends TestCase
 
         $character = $character->refresh();
 
-        $trinketService = Mockery::mock(TrinketCraftingService::class, function (MockInterface $mock) {
-            $mock->makePartial()->shouldAllowMockingProtectedMethods()->shouldReceive('canCraft')->once()->andReturn(false);
-        });
-
-        $trinketService->__construct(
-            resolve(CraftingService::class),
-            resolve(SkillCheckService::class),
-            resolve(ItemListCostTransformerService::class),
-            resolve(SkillService::class),
-            resolve(Pagination::class),
-            resolve(CraftingItemPreviewTransformer::class),
-            resolve(TrinketCraftingItemTransformer::class),
-        );
+        $skillCheckService = Mockery::mock(SkillCheckService::class, [resolve(RandomNumberGenerator::class), resolve(SkillBonusService::class)])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $skillCheckService->shouldReceive('rollD400')->andReturn(1, 400);
+        $this->instance(SkillCheckService::class, $skillCheckService);
+        $trinketService = resolve(TrinketCraftingService::class);
 
         $trinketService->craft($character, $this->trinket);
 
@@ -433,19 +397,12 @@ class TrinketCraftingServiceTest extends TestCase
 
         $character = $character->refresh();
 
-        $trinketService = Mockery::mock(TrinketCraftingService::class, function (MockInterface $mock) {
-            $mock->makePartial()->shouldAllowMockingProtectedMethods()->shouldReceive('canCraft')->once()->andReturn(true);
-        });
-
-        $trinketService->__construct(
-            resolve(CraftingService::class),
-            resolve(SkillCheckService::class),
-            resolve(ItemListCostTransformerService::class),
-            resolve(SkillService::class),
-            resolve(Pagination::class),
-            resolve(CraftingItemPreviewTransformer::class),
-            resolve(TrinketCraftingItemTransformer::class),
-        );
+        $skillCheckService = Mockery::mock(SkillCheckService::class, [resolve(RandomNumberGenerator::class), resolve(SkillBonusService::class)])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $skillCheckService->shouldReceive('rollD400')->andReturn(400, 1);
+        $this->instance(SkillCheckService::class, $skillCheckService);
+        $trinketService = resolve(TrinketCraftingService::class);
 
         $trinketService->craft($character, $this->trinket);
 
@@ -469,19 +426,12 @@ class TrinketCraftingServiceTest extends TestCase
 
         $character = $character->refresh();
 
-        $trinketService = Mockery::mock(TrinketCraftingService::class, function (MockInterface $mock) {
-            $mock->makePartial()->shouldAllowMockingProtectedMethods()->shouldReceive('canCraft')->once()->andReturn(true);
-        });
-
-        $trinketService->__construct(
-            resolve(CraftingService::class),
-            resolve(SkillCheckService::class),
-            resolve(ItemListCostTransformerService::class),
-            resolve(SkillService::class),
-            resolve(Pagination::class),
-            resolve(CraftingItemPreviewTransformer::class),
-            resolve(TrinketCraftingItemTransformer::class),
-        );
+        $skillCheckService = Mockery::mock(SkillCheckService::class, [resolve(RandomNumberGenerator::class), resolve(SkillBonusService::class)])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $skillCheckService->shouldReceive('rollD400')->andReturn(400, 1);
+        $this->instance(SkillCheckService::class, $skillCheckService);
+        $trinketService = resolve(TrinketCraftingService::class);
 
         $trinketService->craft($character, $this->trinket);
 
@@ -497,7 +447,7 @@ class TrinketCraftingServiceTest extends TestCase
 
     public function test_craft_the_item_but_inventory_is_full()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -509,19 +459,12 @@ class TrinketCraftingServiceTest extends TestCase
 
         $character = $character->refresh();
 
-        $trinketService = Mockery::mock(TrinketCraftingService::class, function (MockInterface $mock) {
-            $mock->makePartial()->shouldAllowMockingProtectedMethods()->shouldReceive('canCraft')->once()->andReturn(true);
-        });
-
-        $trinketService->__construct(
-            resolve(CraftingService::class),
-            resolve(SkillCheckService::class),
-            resolve(ItemListCostTransformerService::class),
-            resolve(SkillService::class),
-            resolve(Pagination::class),
-            resolve(CraftingItemPreviewTransformer::class),
-            resolve(TrinketCraftingItemTransformer::class),
-        );
+        $skillCheckService = Mockery::mock(SkillCheckService::class, [resolve(RandomNumberGenerator::class), resolve(SkillBonusService::class)])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $skillCheckService->shouldReceive('rollD400')->andReturn(400, 1);
+        $this->instance(SkillCheckService::class, $skillCheckService);
+        $trinketService = resolve(TrinketCraftingService::class);
 
         $trinketService->craft($character, $this->trinket);
 

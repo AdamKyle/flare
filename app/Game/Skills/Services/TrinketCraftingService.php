@@ -19,40 +19,33 @@ use Illuminate\Database\Eloquent\Builder;
 
 class TrinketCraftingService
 {
-    private CraftingService $craftingService;
-
-    private SkillCheckService $skillCheckService;
-
-    private ItemListCostTransformerService $itemListCostTransformerService;
-
-    private SkillService $skillService;
-
-    private Pagination $pagination;
-
+    /**
+     * @param CraftingService $craftingService
+     * @param SkillCheckService $skillCheckService
+     * @param ItemListCostTransformerService $itemListCostTransformerService
+     * @param SkillService $skillService
+     * @param Pagination $pagination
+     * @param CraftingItemPreviewTransformer $craftingItemPreviewTransformer
+     * @param TrinketCraftingItemTransformer $trinketCraftingItemTransformer
+     */
     public function __construct(
-        CraftingService $craftingService,
-        SkillCheckService $skillCheckService,
-        ItemListCostTransformerService $itemListCostTransformerService,
-        SkillService $skillService,
-        Pagination $pagination,
+        private readonly CraftingService $craftingService,
+        private readonly SkillCheckService $skillCheckService,
+        private readonly ItemListCostTransformerService $itemListCostTransformerService,
+        private readonly SkillService $skillService,
+        private readonly Pagination $pagination,
         private readonly CraftingItemPreviewTransformer $craftingItemPreviewTransformer,
         private readonly TrinketCraftingItemTransformer $trinketCraftingItemTransformer,
-    ) {
-        $this->craftingService = $craftingService;
-        $this->skillCheckService = $skillCheckService;
-        $this->itemListCostTransformerService = $itemListCostTransformerService;
-        $this->skillService = $skillService;
-        $this->pagination = $pagination;
-    }
+    ) {}
 
     /**
      * Fetches a paginated, searchable list of Trinkets eligible for crafting.
      *
-     * @param Character $character The character requesting the list.
-     * @param int $perPage The number of items per page.
-     * @param int $page The requested page number.
-     * @param string $search The optional item name search text.
-     * @return array The paginated craftable Trinket payload.
+     * @param Character $character
+     * @param int $perPage
+     * @param int $page
+     * @param string $search
+     * @return array
      */
     public function fetchPaginatedItemsToCraft(Character $character, int $perPage, int $page, string $search = ''): array
     {
@@ -78,9 +71,9 @@ class TrinketCraftingService
     /**
      * Fetch trinkets the player can craft.
      *
-     * @param Character $character The character requesting the list.
-     * @param bool $showMerchantMessage Whether to attach the merchant discount message.
-     * @return array The craftable Trinket payload.
+     * @param Character $character
+     * @param bool $showMerchantMessage
+     * @return array
      */
     public function fetchItemsToCraft(Character $character, bool $showMerchantMessage = true): array
     {
@@ -98,8 +91,8 @@ class TrinketCraftingService
     /**
      * Build the base eligible-Trinket query for the given Trinketry skill level.
      *
-     * @param Skill $trinketrySkill The character's Trinketry skill.
-     * @return Builder The base eligible-Trinket query.
+     * @param Skill $trinketrySkill
+     * @return Builder
      */
     private function buildTrinketItemsQuery(Skill $trinketrySkill): Builder
     {
@@ -111,8 +104,8 @@ class TrinketCraftingService
     /**
      * Return the character's current Trinketry skill XP facts.
      *
-     * @param Character $character The character requesting the XP facts.
-     * @return array The Trinketry XP facts.
+     * @param Character $character
+     * @return array
      */
     public function fetchSkillXP(Character $character): array
     {
@@ -129,9 +122,9 @@ class TrinketCraftingService
     /**
      * Attempt to craft the item, removing currency, rolling the craft, and giving the item to the player.
      *
-     * @param Character $character The character crafting the item.
-     * @param Item $item The item being crafted.
-     * @return array The updated craftable items and the resulting item preview, when kept.
+     * @param Character $character
+     * @param Item $item
+     * @return array
      */
     public function craft(Character $character, Item $item): array
     {
@@ -181,7 +174,7 @@ class TrinketCraftingService
     /**
      * Build the preview for the trinket inventory slot created by the most recent pickUpItem() call.
      *
-     * @return array|null The crafted item preview, or null when no slot was created.
+     * @return array|null
      */
     private function buildResultPreview(): ?array
     {
@@ -201,16 +194,13 @@ class TrinketCraftingService
     }
 
     /**
-     * Craft a trinket directly for Batch Crafting, with no InventorySlot involved.
+     * Craft a trinket for Batch Crafting under the same cost, skill and roll rules as a manual craft, without picking it up.
      *
-     * Preserves the same affordability, skill requirement, success/failure roll, and
-     * currency spending rules as craft(), but never picks the item up into inventory.
-     *
-     * @param Character $character The character crafting the item.
-     * @param Item $item The item being crafted.
-     * @param bool $suppressSuccessServerMessage Whether to suppress the success server message.
-     * @param callable|null $destinationCreator The optional retained-destination callback.
-     * @return array The batch craft outcome.
+     * @param Character $character
+     * @param Item $item
+     * @param bool $suppressSuccessServerMessage
+     * @param callable|null $destinationCreator
+     * @return array
      */
     public function craftForBatch(
         Character $character,
@@ -282,8 +272,8 @@ class TrinketCraftingService
     /**
      * Fetch the crafting skill for the player.
      *
-     * @param Character $character The character requesting the skill.
-     * @return Skill The character's Trinketry skill.
+     * @param Character $character
+     * @return Skill
      */
     private function fetchCharacterSkill(Character $character): Skill
     {
@@ -293,8 +283,8 @@ class TrinketCraftingService
     /**
      * Resolve the character's Trinketry skill, tolerating its absence.
      *
-     * @param Character $character The character being checked.
-     * @return Skill|null The character's Trinketry skill, or null when it does not exist.
+     * @param Character $character
+     * @return Skill|null
      */
     public function findTrinketrySkill(Character $character): ?Skill
     {
@@ -310,8 +300,8 @@ class TrinketCraftingService
     /**
      * Find the character's highest-requirement Trinket that still meaningfully grants XP.
      *
-     * @param Character $character The character requesting the target.
-     * @return Item|null The resolved meaningful item, or null when none currently applies.
+     * @param Character $character
+     * @return Item|null
      */
     public function findMeaningfulBatchItem(Character $character): ?Item
     {
@@ -331,9 +321,9 @@ class TrinketCraftingService
     /**
      * Resolve the Gold Dust and Copper Coin cost facts for crafting the given item.
      *
-     * @param Character $character The character being charged.
-     * @param Item $item The item being priced.
-     * @return array The Gold Dust and Copper Coin cost facts.
+     * @param Character $character
+     * @param Item $item
+     * @return array
      */
     public function craftingCost(Character $character, Item $item): array
     {
@@ -364,9 +354,9 @@ class TrinketCraftingService
     /**
      * Determine whether the character can afford the item's Gold Dust and Copper Coin cost.
      *
-     * @param Character $character The character being checked.
-     * @param Item $item The item being priced.
-     * @return bool True when the character can afford the item.
+     * @param Character $character
+     * @param Item $item
+     * @return bool
      */
     private function canAfford(Character $character, Item $item): bool
     {
@@ -379,9 +369,9 @@ class TrinketCraftingService
     /**
      * Deduct the item's crafting cost from the character's currencies.
      *
-     * @param Character $character The character being charged.
-     * @param Item $item The item being crafted.
-     * @return void This method does not return a value.
+     * @param Character $character
+     * @param Item $item
+     * @return void
      */
     private function deductCraftingCost(Character $character, Item $item): void
     {
@@ -396,15 +386,12 @@ class TrinketCraftingService
     }
 
     /**
-     * Can the character craft this item?
+     * Determine whether the Trinketry Skill check beats the difficulty roll.
      *
-     * Kept protected as an existing test seam: TrinketCraftingServiceTest mocks this method to
-     * force a deterministic craft roll outcome.
-     *
-     * @param Skill $trinketSkill The character's Trinketry skill.
-     * @return bool True when the craft roll succeeds.
+     * @param Skill $trinketSkill
+     * @return bool
      */
-    protected function canCraft(Skill $trinketSkill): bool
+    private function canCraft(Skill $trinketSkill): bool
     {
         return $this->skillCheckService->characterRoll($trinketSkill) > $this->skillCheckService->getDCCheck($trinketSkill);
     }
