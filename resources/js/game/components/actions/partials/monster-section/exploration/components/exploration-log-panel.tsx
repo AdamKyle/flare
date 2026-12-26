@@ -53,6 +53,10 @@ const ExplorationLogPanel = ({
 
   const isActive = state === 'active';
   const heading = isActive ? 'Exploration' : 'Exploration Ended';
+  const runStatus = isActive ? 'Running' : 'Ended';
+  const timeLabel = isActive ? 'Elapsed' : 'Duration';
+  const hasCurrentMonster = isActive && Boolean(output.monster.name);
+  const hasRoundCreatures = isActive && output.current_round_creatures > 0;
   const phaseStatus = resolveExplorationPhaseStatus(
     output.phase,
     output.current_round_creatures
@@ -86,6 +90,109 @@ const ExplorationLogPanel = ({
     }
   };
 
+  const renderActiveStatus = () => {
+    if (!isActive) {
+      return null;
+    }
+
+    return (
+      <>
+        <p role="status" aria-live="polite" className="text-sm font-medium">
+          {phaseStatus}
+        </p>
+        <Alert variant={AlertVariant.INFO}>
+          You are currently busy with Exploration automation.
+        </Alert>
+      </>
+    );
+  };
+
+  const renderTime = () => {
+    if (!isActive) {
+      return formatExplorationDuration(output.duration);
+    }
+
+    return (
+      <ExplorationElapsedTime
+        started_at={output.started_at}
+        ended_at={output.ended_at}
+      />
+    );
+  };
+
+  const renderCurrentMonster = () => {
+    if (!hasCurrentMonster) {
+      return null;
+    }
+
+    return (
+      <>
+        <Dt>Current Monster</Dt>
+        <Dd>{output.monster.name}</Dd>
+      </>
+    );
+  };
+
+  const renderRoundCreatures = () => {
+    if (!hasRoundCreatures) {
+      return null;
+    }
+
+    return (
+      <>
+        <Dt>Creatures This Round</Dt>
+        <Dd>{formatNumberWithCommas(output.current_round_creatures)}</Dd>
+      </>
+    );
+  };
+
+  const renderStopReason = () => {
+    if (isActive || !output.stopped_reason) {
+      return null;
+    }
+
+    return (
+      <>
+        <Dt>Reason</Dt>
+        <Dd>{resolveExplorationStopReasonLabel(output.stopped_reason)}</Dd>
+      </>
+    );
+  };
+
+  const renderError = (message: string | null) => {
+    if (!message) {
+      return null;
+    }
+
+    return <Alert variant={AlertVariant.DANGER}>{message}</Alert>;
+  };
+
+  const renderAction = () => {
+    if (isActive) {
+      return (
+        <Button
+          label="Cancel Exploration"
+          variant={ButtonVariant.DANGER}
+          additional_css="w-full"
+          disabled={stopping}
+          aria_busy={stopping}
+          on_click={handleCancel}
+        />
+      );
+    }
+
+    return (
+      <Button
+        label="Dismiss"
+        variant={ButtonVariant.PRIMARY}
+        additional_css="w-full"
+        disabled={dismissing}
+        aria_busy={dismissing}
+        on_click={handleDismiss}
+      />
+    );
+  };
+
   return (
     <div className="space-y-3" {...livePanelGuideTarget}>
       <div className="flex items-center justify-between gap-3">
@@ -95,57 +202,21 @@ const ExplorationLogPanel = ({
           aria-live="polite"
           className="text-regent-st-blue-700 dark:text-regent-st-blue-300 shrink-0 text-sm font-semibold"
         >
-          {isActive ? 'Running' : 'Ended'}
+          {runStatus}
         </p>
       </div>
 
-      {isActive && (
-        <p role="status" aria-live="polite" className="text-sm font-medium">
-          {phaseStatus}
-        </p>
-      )}
-
-      {isActive && (
-        <Alert variant={AlertVariant.INFO}>
-          You are currently busy with Exploration automation.
-        </Alert>
-      )}
+      {renderActiveStatus()}
 
       <ExplorationDetailSection title="Status">
         <Dl>
           <Dt>Attack Type</Dt>
           <Dd>{resolveExplorationAttackTypeLabel(output.attack_type)}</Dd>
-          <Dt>{isActive ? 'Elapsed' : 'Duration'}</Dt>
-          <Dd>
-            {isActive ? (
-              <ExplorationElapsedTime
-                started_at={output.started_at}
-                ended_at={output.ended_at}
-              />
-            ) : (
-              formatExplorationDuration(output.duration)
-            )}
-          </Dd>
-          {isActive && output.monster.name && (
-            <>
-              <Dt>Current Monster</Dt>
-              <Dd>{output.monster.name}</Dd>
-            </>
-          )}
-          {isActive && output.current_round_creatures > 0 && (
-            <>
-              <Dt>Creatures This Round</Dt>
-              <Dd>{formatNumberWithCommas(output.current_round_creatures)}</Dd>
-            </>
-          )}
-          {!isActive && output.stopped_reason && (
-            <>
-              <Dt>Reason</Dt>
-              <Dd>
-                {resolveExplorationStopReasonLabel(output.stopped_reason)}
-              </Dd>
-            </>
-          )}
+          <Dt>{timeLabel}</Dt>
+          <Dd>{renderTime()}</Dd>
+          {renderCurrentMonster()}
+          {renderRoundCreatures()}
+          {renderStopReason()}
         </Dl>
       </ExplorationDetailSection>
 
@@ -170,30 +241,10 @@ const ExplorationLogPanel = ({
         blocked={output.blocked}
       />
 
-      {stopError && <Alert variant={AlertVariant.DANGER}>{stopError}</Alert>}
-      {dismissError && (
-        <Alert variant={AlertVariant.DANGER}>{dismissError}</Alert>
-      )}
+      {renderError(stopError)}
+      {renderError(dismissError)}
 
-      {isActive ? (
-        <Button
-          label="Cancel Exploration"
-          variant={ButtonVariant.DANGER}
-          additional_css="w-full"
-          disabled={stopping}
-          aria_busy={stopping}
-          on_click={handleCancel}
-        />
-      ) : (
-        <Button
-          label="Dismiss"
-          variant={ButtonVariant.PRIMARY}
-          additional_css="w-full"
-          disabled={dismissing}
-          aria_busy={dismissing}
-          on_click={handleDismiss}
-        />
-      )}
+      {renderAction()}
     </div>
   );
 };
