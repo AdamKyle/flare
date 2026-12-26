@@ -83,9 +83,13 @@ class BattleMessageHandler
             return;
         }
 
+        $message = 'You gained: '.number_format($numberOfPointsToGain).' Faction Points, which puts you at: '.number_format($currentPoints).' points.';
+
         $neededPoints = $maxPointsNeeded - $currentPoints;
 
-        $message = 'You gained: '.number_format($numberOfPointsToGain).' Faction Points, which puts you at: '.number_format($currentPoints).' points. You need: '.number_format($neededPoints).' more points to gain a new level!';
+        if ($neededPoints > 0) {
+            $message .= ' You need: '.number_format($neededPoints).' more points to gain a new level!';
+        }
 
         ServerMessageHandler::sendBasicMessage($user, $message);
     }
