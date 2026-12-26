@@ -82,7 +82,7 @@ class GuideQuestProgressionService
                 ->first();
         }
 
-        return GuideQuest::where('unlock_at_level', '>=', $character->level)
+        return GuideQuest::where('unlock_at_level', '<=', $character->level)
             ->where('only_during_event', $activeEventTypes[array_key_last($activeEventTypes)])
             ->whereNull('parent_id')
             ->orderBy('unlock_at_level', 'asc')
@@ -90,7 +90,7 @@ class GuideQuestProgressionService
     }
 
     /**
-     * Resolve the next incomplete quest from an event root.
+     * Resolve the next incomplete quest from an event root the character's level has unlocked.
      *
      * @param Character $character
      * @param int $eventType
@@ -100,6 +100,7 @@ class GuideQuestProgressionService
     {
         $eventGuideQuest = GuideQuest::where('only_during_event', $eventType)
             ->whereNull('parent_id')
+            ->where(fn ($query) => $query->whereNull('unlock_at_level')->orWhere('unlock_at_level', '<=', $character->level))
             ->first();
 
         if (is_null($eventGuideQuest)) {
