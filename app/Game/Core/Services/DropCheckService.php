@@ -55,68 +55,6 @@ class DropCheckService
     ) {}
 
     /**
-     * Process the drop check.
-     *
-     * @param Character $character
-     * @param Monster $monster
-     * @param ?float $lootingChance
-     * @param bool $questItemsOnly
-     * @return array
-     */
-    public function process(Character $character, Monster $monster, ?float $lootingChance = null, bool $questItemsOnly = false): array
-    {
-        $this->gameMapBonus = 0.0;
-
-        $this->lootingChance = $lootingChance ?? $this->skillBonusQuery->skillBonus($character->skills->where('name', '=', 'Looting')->first());
-        $this->monster = $monster;
-
-        $characterMap = $character->map;
-        $gameMap = $characterMap->gameMap;
-
-        if (! is_null($gameMap->drop_chance_bonus)) {
-            $this->gameMapBonus = $gameMap->drop_chance_bonus;
-        }
-
-        $resolvedAreaGemEffects = $this->characterAreaGemEffects->resolveForCharacterId($character->id);
-        $this->gameMapBonus += $resolvedAreaGemEffects->rewardEffect(AreaGemRewardEffect::ITEM_DROP_CHANCE_INCREASE);
-        $this->mythicItemDropBonus = $resolvedAreaGemEffects->rarityEffects()->mythic();
-        $this->questItemDropBonus = $resolvedAreaGemEffects->rewardEffect(AreaGemRewardEffect::ENEMY_QUEST_ITEM_DROP_CHANCE_INCREASE);
-
-        $this->findLocationWithEffect($characterMap);
-        $this->findManualQuestItemLocation($characterMap);
-
-        $this->battleDrop = $this->battleDrop->setMonster($this->monster)
-            ->setSpecialLocation($this->locationWithEffect)
-            ->setManualQuestItemLocation($this->manualQuestItemLocation)
-            ->setGameMapBonus($this->gameMapBonus)
-            ->setQuestItemDropBonus($this->questItemDropBonus)
-            ->setLootingChance($this->lootingChance)
-            ->resetRewardTotals();
-
-        $this->handleDropChance($character, $questItemsOnly);
-
-        if (! $questItemsOnly && $monster->celestial_type === 1) {
-            $this->handleMythicDrop($character, true);
-        }
-
-        if (is_null($this->locationWithEffect)) {
-            return $this->battleDrop->rewardTotals();
-        }
-
-        if (is_null($this->locationWithEffect->type)) {
-            return $this->battleDrop->rewardTotals();
-        }
-
-        $locationType = LocationType::from($this->locationWithEffect->type);
-
-        if (! $questItemsOnly && $locationType->isPurgatoryDungeons() && $character->currentAutomations->isEmpty()) {
-            $this->handleMythicDrop($character);
-        }
-
-        return $this->battleDrop->rewardTotals();
-    }
-
-    /**
      * Plan the drops for a batch of kills without persisting them.
      *
      * @param Character $character
@@ -309,47 +247,6 @@ class DropCheckService
             'is_mythic' => false,
             'source' => $source,
         ];
-    }
-
-    /**
-     * See if the player can have a mythic drop.
-     *
-     * @param Character $character
-     * @param bool $useLootingChance
-     * @return void
-     */
-    private function handleMythicDrop(Character $character, bool $useLootingChance = false): void
-    {
-        $canGetDrop = $this->canHaveMythic($useLootingChance);
-
-        if ($canGetDrop) {
-            $mythic = $this->buildMythicItem->fetchMythicItem($character);
-
-            $this->battleDrop->giveMythicItem($character, $mythic);
-        }
-    }
-
-    /**
-     * Handles the drops themselves based on chance.
-     *
-     * @param Character $character
-     * @param bool $questItemsOnly
-     * @return void
-     */
-    private function handleDropChance(Character $character, bool $questItemsOnly = false): void
-    {
-        if (! $questItemsOnly) {
-            $canGetDrop = $this->canHaveDrop($character);
-            $this->battleDrop->handleDrop($character, $canGetDrop);
-        }
-
-        $this->battleDrop->handleMonsterQuestDrop($character);
-
-        $this->battleDrop->handleDelveLocationQuestItems($character);
-
-        if (! is_null($this->manualQuestItemLocation)) {
-            $this->battleDrop->handleSpecialLocationQuestItem($character);
-        }
     }
 
     /**
