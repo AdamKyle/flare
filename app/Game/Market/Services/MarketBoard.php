@@ -8,6 +8,7 @@ use App\Flare\Models\Item;
 use App\Flare\Models\MarketBoard as MarketBoardModel;
 use App\Flare\Models\MarketHistory;
 use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilder;
+use App\Game\Character\CharacterInventory\Contracts\EquippedSlotQuery;
 use App\Game\Character\CharacterInventory\Exceptions\EquipItemException;
 use App\Game\Character\CharacterInventory\Services\ComparisonService;
 use App\Game\Character\CharacterInventory\Services\EquipItemService;
@@ -28,12 +29,14 @@ class MarketBoard
      * @param ComparisonService $comparisonService
      * @param MarketRealtimePublisher $marketRealtimePublisher
      * @param CharacterInventoryCountTransformer $characterInventoryCountTransformer
+     * @param EquippedSlotQuery $equippedSlotQuery
      */
     public function __construct(
         private readonly EquipItemService $equipItemService,
         private readonly ComparisonService $comparisonService,
         private readonly MarketRealtimePublisher $marketRealtimePublisher,
         private readonly CharacterInventoryCountTransformer $characterInventoryCountTransformer,
+        private readonly EquippedSlotQuery $equippedSlotQuery,
     ) {}
 
     /**
@@ -248,7 +251,7 @@ class MarketBoard
      */
     private function resolveReplacementBlocker(Character $character, Item $item, string $position, ?int $replacementSlotId): ?array
     {
-        if (! is_null($replacementSlotId) && ! $this->hasEquippedReplacement($character, $replacementSlotId)) {
+        if (! is_null($replacementSlotId) && ! $this->equippedSlotQuery->hasEquippedSlot($character, $replacementSlotId)) {
             return $this->errorResult('The equipped item you chose to replace could not be found.');
         }
 
@@ -259,21 +262,6 @@ class MarketBoard
         }
 
         return null;
-    }
-
-    /**
-     * Determine whether the replacement slot is one of the character's equipped inventory slots.
-     *
-     * @param Character $character
-     * @param int $replacementSlotId
-     * @return bool
-     */
-    private function hasEquippedReplacement(Character $character, int $replacementSlotId): bool
-    {
-        return $character->inventory->slots()
-            ->whereKey($replacementSlotId)
-            ->where('equipped', true)
-            ->exists();
     }
 
     /**
