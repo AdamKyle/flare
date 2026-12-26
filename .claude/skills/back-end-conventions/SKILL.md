@@ -215,6 +215,7 @@ Controllers, requests, services, values, events, tests, factories, imports, and 
 * A final touched-path audit must find zero `resolve()` or `app()` service lookups in application classes. Framework-owned boundary declarations are exceptions only when constructor injection is factually unavailable; document the exact boundary.
 * An external library that constructs a class itself (for example the `ExcelMapper` import classes) is such a boundary: leave its existing construction as it is (user ruling, December 2026). It is not a finding.
 * Do not hide service location inside Blade directives, generated PHP strings, traits, static helpers, callbacks, events, or value objects.
+* Real-time facades of project classes (`use Facades\App\...`) are allowed: never convert them and never raise them in reviews (user ruling, December 2026). Other facades follow the rules above.
 
 ## Config Values
 
