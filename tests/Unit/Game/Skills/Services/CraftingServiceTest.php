@@ -97,6 +97,17 @@ class CraftingServiceTest extends TestCase
         $this->assertNotEmpty($result);
     }
 
+    public function test_fetch_craftable_items_for_a_list_of_weapon_types_uses_weapon_crafting()
+    {
+        $character = $this->character->getCharacter();
+
+        $result = $this->craftingService->fetchCraftableItems($character, [
+            'crafting_type' => ['hammer', 'sword'],
+        ]);
+
+        $this->assertSame([$this->craftingItem->id], $result->pluck('id')->all());
+    }
+
     public function test_fetch_craftable_items_for_armour()
     {
         $character = $this->character->assignSkill($this->createGameSkill([
