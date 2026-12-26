@@ -12,6 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
+use Tests\Traits\CreateGameMap;
 use Tests\Traits\CreateItem;
 use Tests\Traits\CreateLocation;
 use Tests\Traits\CreateMonster;
@@ -19,7 +20,7 @@ use Tests\Traits\CreateRaid;
 
 class RaidBattleServiceTest extends TestCase
 {
-    use CreateItem, CreateLocation, CreateMonster, CreateRaid, RefreshDatabase;
+    use CreateGameMap, CreateItem, CreateLocation, CreateMonster, CreateRaid, RefreshDatabase;
 
     public function test_raid_boss_setup_shows_five_attacks_when_only_another_raid_has_participation(): void
     {
@@ -56,6 +57,45 @@ class RaidBattleServiceTest extends TestCase
         $result = resolve(RaidBattleService::class)->setUpRaidBossBattle($character, $raidBoss);
 
         $this->assertSame(5, $result['attacks_left']);
+    }
+
+    public function test_raid_boss_setup_for_a_boss_missing_from_the_raid_cache_returns_an_error(): void
+    {
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16)->getCharacter();
+        $otherMap = $this->createGameMap(['name' => 'Labyrinth', 'default' => false]);
+        $monster = $this->createMonster(['game_map_id' => $otherMap->id, 'is_raid_boss' => true, 'is_raid_monster' => false]);
+        $location = $this->createLocation(['game_map_id' => $character->map->game_map_id, 'x' => 32, 'y' => 32]);
+        $raid = $this->createRaid(['raid_boss_id' => $monster->id, 'raid_boss_location_id' => $location->id]);
+        $raidBoss = RaidBoss::create(['raid_id' => $raid->id, 'raid_boss_id' => $monster->id]);
+
+        $result = resolve(RaidBattleService::class)->setUpRaidBossBattle($character, $raidBoss);
+
+        $this->assertSame(422, $result['status']);
+        $this->assertSame('Failed to fetch raid monster from cache.', $result['message']);
+    }
+
+    public function test_raid_critter_setup_for_a_critter_missing_from_the_raid_cache_returns_an_error(): void
+    {
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16)->getCharacter();
+        $otherMap = $this->createGameMap(['name' => 'Labyrinth', 'default' => false]);
+        $monster = $this->createMonster(['game_map_id' => $otherMap->id, 'is_raid_boss' => false, 'is_raid_monster' => true]);
+
+        $result = resolve(RaidBattleService::class)->setUpRaidCritterMonster($character, $monster);
+
+        $this->assertSame(422, $result['status']);
+        $this->assertSame('Failed to fetch raid monster from cache.', $result['message']);
+    }
+
+    public function test_raid_fight_against_a_critter_missing_from_the_raid_cache_returns_an_error(): void
+    {
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16)->getCharacter();
+        $otherMap = $this->createGameMap(['name' => 'Labyrinth', 'default' => false]);
+        $monster = $this->createMonster(['game_map_id' => $otherMap->id, 'is_raid_boss' => false, 'is_raid_monster' => true]);
+
+        $result = resolve(RaidBattleService::class)->fightRaidMonster($character, $monster->id, 'attack');
+
+        $this->assertSame(422, $result['status']);
+        $this->assertSame('Failed to fetch raid monster from cache.', $result['message']);
     }
 
     public function test_first_attack_creates_current_raid_participation_without_changing_old_raid(): void

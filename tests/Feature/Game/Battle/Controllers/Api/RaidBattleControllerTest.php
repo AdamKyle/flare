@@ -161,6 +161,72 @@ class RaidBattleControllerTest extends TestCase
         $this->assertIsString($response->json('highest_element'));
     }
 
+    public function test_raid_boss_setup_away_from_an_active_raid_returns_an_empty_response(): void
+    {
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16)->getCharacter();
+        $boss = $this->createMonster([
+            'game_map_id' => $character->map->game_map_id,
+            'is_raid_boss' => true,
+            'is_raid_monster' => false,
+        ]);
+
+        $response = $this->actingAs($character->user)->getJson('/api/raid-fight-participation/'.$character->id.'/'.$boss->id);
+
+        $response->assertOk();
+        $this->assertSame([], $response->json());
+    }
+
+    public function test_attacking_a_raid_boss_away_from_an_active_raid_is_refused(): void
+    {
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16)->getCharacter();
+        $boss = $this->createMonster([
+            'game_map_id' => $character->map->game_map_id,
+            'is_raid_boss' => true,
+            'is_raid_monster' => false,
+        ]);
+
+        $response = $this->actingAs($character->user)->postJson('/api/raid-fight/'.$character->id.'/'.$boss->id, [
+            'attack_type' => 'attack',
+        ]);
+
+        $response->assertStatus(422);
+        $this->assertSame('No Raid Boss was found ...', $response->json('message'));
+    }
+
+    public function test_attacking_a_raid_boss_with_no_attacks_left_is_refused(): void
+    {
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16)->getCharacter();
+        $boss = $this->createMonster([
+            'game_map_id' => $character->map->game_map_id,
+            'is_raid_boss' => true,
+            'is_raid_monster' => false,
+        ]);
+        $location = $this->createLocation(['game_map_id' => $character->map->game_map_id, 'x' => 16, 'y' => 16]);
+        $raid = $this->createRaid(['raid_boss_id' => $boss->id, 'raid_boss_location_id' => $location->id]);
+        $location->update(['raid_id' => $raid->id]);
+        $raidBoss = RaidBoss::create([
+            'raid_id' => $raid->id,
+            'raid_boss_id' => $boss->id,
+            'boss_max_hp' => 100,
+            'boss_current_hp' => 100,
+        ]);
+        RaidBossParticipation::create([
+            'character_id' => $character->id,
+            'raid_id' => $raid->id,
+            'raid_boss_id' => $raidBoss->id,
+            'attacks_left' => 0,
+            'damage_dealt' => 100,
+            'killed_boss' => false,
+        ]);
+
+        $response = $this->actingAs($character->user)->postJson('/api/raid-fight/'.$character->id.'/'.$boss->id, [
+            'attack_type' => 'attack',
+        ]);
+
+        $response->assertStatus(422);
+        $this->assertSame('Error! You cannot attack until tomorrow. Out of attacks!', $response->json('message'));
+    }
+
     public function test_killing_a_raid_critter_through_the_route_hands_the_kill_to_battle_rewards(): void
     {
         Queue::fake([BattleAttackHandler::class, AttackTimeOutJob::class]);
