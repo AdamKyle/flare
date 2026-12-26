@@ -14,8 +14,17 @@ const BatchCraftingEntry = ({
 }: BatchCraftingEntryProps): ReactNode => {
   const { gameData } = useGameData();
   const characterId = gameData?.character?.id ?? 0;
-  const { status, loading, error } = useBatchCraftingStatusContext();
+  const {
+    status,
+    loading,
+    error,
+    refresh_status: refreshStatus,
+  } = useBatchCraftingStatusContext();
   const hasResolved = useRef(false);
+
+  useEffect(() => {
+    void refreshStatus();
+  }, [refreshStatus]);
 
   useEffect(() => {
     if (
