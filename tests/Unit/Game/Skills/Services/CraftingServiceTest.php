@@ -20,7 +20,6 @@ use App\Game\Messages\Events\ServerMessageEvent;
 use App\Game\Messages\Types\CharacterMessageTypes;
 use App\Game\Messages\Types\CraftingMessageTypes;
 use App\Game\Skills\Services\CraftingService;
-use App\Game\Skills\Services\SkillCheckService;
 use App\Game\Skills\Values\CraftingMessageMode;
 use App\Game\Skills\Values\CraftingSkillGroup;
 use App\Game\Skills\Values\SkillTypeValue;
@@ -163,7 +162,7 @@ class CraftingServiceTest extends TestCase
 
     public function test_fetch_craftable_items_as_black_smith()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = (new CharacterFactory)->createBaseCharacter([], $this->createClass([
             'name' => CharacterClass::BLACKSMITH->value,
@@ -183,7 +182,7 @@ class CraftingServiceTest extends TestCase
 
     public function test_fetch_craftable_items_as_merhant()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = (new CharacterFactory)->createBaseCharacter([], $this->createClass([
             'name' => CharacterClass::MERCHANT->value,
@@ -203,7 +202,7 @@ class CraftingServiceTest extends TestCase
 
     public function test_fetch_craftable_items_as_arcane_alchemist()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = (new CharacterFactory)->createBaseCharacter([], $this->createClass([
             'name' => CharacterClass::ARCANE_ALCHEMIST->value,
@@ -223,7 +222,7 @@ class CraftingServiceTest extends TestCase
 
     public function test_fetch_craftable_items_as_arcane_alchemist_when_crafting_spells()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $spellCraftingSkill = $this->createGameSkill([
             'name' => 'Spell Crafting',
@@ -258,7 +257,7 @@ class CraftingServiceTest extends TestCase
 
     public function test_fail_to_craft_for_item_that_does_not_exist()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -276,7 +275,7 @@ class CraftingServiceTest extends TestCase
 
     public function test_cannot_afford_to_craft_item()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -296,7 +295,7 @@ class CraftingServiceTest extends TestCase
 
     public function test_item_to_hard_to_craft()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -326,7 +325,7 @@ class CraftingServiceTest extends TestCase
 
     public function test_item_to_easy_to_craft()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -378,13 +377,13 @@ class CraftingServiceTest extends TestCase
 
     public function test_general_craft_inventory_is_full()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $this->instance(
-            SkillCheckService::class,
-            Mockery::mock(SkillCheckService::class, function (MockInterface $mock) {
-                $mock->shouldReceive('getDCCheck')->once()->andReturn(1);
-                $mock->shouldReceive('characterRoll')->once()->andReturn(100);
+            RandomNumberGenerator::class,
+            Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock) {
+                $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(400, 1);
+                $mock->shouldReceive('numberBetween')->andReturnUsing(fn (int $minimum): int => $minimum);
             })
         );
 
@@ -397,7 +396,7 @@ class CraftingServiceTest extends TestCase
 
         $character = $character->refresh();
 
-        $craftingService = $this->app->make(CraftingService::class);
+        $craftingService = resolve(CraftingService::class);
 
         $craftingService->craft($character, [
             'item_to_craft' => $this->craftingItem->id,
@@ -413,13 +412,13 @@ class CraftingServiceTest extends TestCase
 
     public function test_fail_to_craft()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $this->instance(
-            SkillCheckService::class,
-            Mockery::mock(SkillCheckService::class, function (MockInterface $mock) {
-                $mock->shouldReceive('getDCCheck')->once()->andReturn(100);
-                $mock->shouldReceive('characterRoll')->once()->andReturn(1);
+            RandomNumberGenerator::class,
+            Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock) {
+                $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(1, 400);
+                $mock->shouldReceive('numberBetween')->andReturnUsing(fn (int $minimum): int => $minimum);
             })
         );
 
@@ -431,7 +430,7 @@ class CraftingServiceTest extends TestCase
 
         $character = $character->refresh();
 
-        $craftingService = $this->app->make(CraftingService::class);
+        $craftingService = resolve(CraftingService::class);
 
         $craftingService->craft($character, [
             'item_to_craft' => $this->craftingItem->id,
@@ -448,10 +447,10 @@ class CraftingServiceTest extends TestCase
     public function test_succeed_in_crafting()
     {
         $this->instance(
-            SkillCheckService::class,
-            Mockery::mock(SkillCheckService::class, function (MockInterface $mock) {
-                $mock->shouldReceive('getDCCheck')->once()->andReturn(1);
-                $mock->shouldReceive('characterRoll')->once()->andReturn(100);
+            RandomNumberGenerator::class,
+            Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock) {
+                $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(400, 1);
+                $mock->shouldReceive('numberBetween')->andReturnUsing(fn (int $minimum): int => $minimum);
             })
         );
 
@@ -463,7 +462,7 @@ class CraftingServiceTest extends TestCase
 
         $character = $character->refresh();
 
-        $craftingService = $this->app->make(CraftingService::class);
+        $craftingService = resolve(CraftingService::class);
 
         $craftingService->craft($character, [
             'item_to_craft' => $this->craftingItem->id,
@@ -477,13 +476,13 @@ class CraftingServiceTest extends TestCase
 
     public function test_craft_as_black_smith()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $this->instance(
-            SkillCheckService::class,
-            Mockery::mock(SkillCheckService::class, function (MockInterface $mock) {
-                $mock->shouldReceive('getDCCheck')->once()->andReturn(1);
-                $mock->shouldReceive('characterRoll')->once()->andReturn(100);
+            RandomNumberGenerator::class,
+            Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock) {
+                $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(400, 1);
+                $mock->shouldReceive('numberBetween')->andReturnUsing(fn (int $minimum): int => $minimum);
             })
         );
 
@@ -495,7 +494,7 @@ class CraftingServiceTest extends TestCase
             'gold' => CurrencyLimit::MAX_GOLD,
         ]);
 
-        $craftingService = $this->app->make(CraftingService::class);
+        $craftingService = resolve(CraftingService::class);
 
         $craftingService->craft($character, [
             'item_to_craft' => $this->craftingItem->id,
@@ -511,13 +510,13 @@ class CraftingServiceTest extends TestCase
 
     public function test_craft_spell_as_black_smith()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $this->instance(
-            SkillCheckService::class,
-            Mockery::mock(SkillCheckService::class, function (MockInterface $mock) {
-                $mock->shouldReceive('getDCCheck')->once()->andReturn(1);
-                $mock->shouldReceive('characterRoll')->once()->andReturn(100);
+            RandomNumberGenerator::class,
+            Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock) {
+                $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(400, 1);
+                $mock->shouldReceive('numberBetween')->andReturnUsing(fn (int $minimum): int => $minimum);
             })
         );
 
@@ -532,7 +531,7 @@ class CraftingServiceTest extends TestCase
             'gold' => CurrencyLimit::MAX_GOLD,
         ]);
 
-        $craftingService = $this->app->make(CraftingService::class);
+        $craftingService = resolve(CraftingService::class);
 
         $craftingService->craft($character, [
             'item_to_craft' => $this->createItem([
@@ -556,13 +555,13 @@ class CraftingServiceTest extends TestCase
 
     public function test_craft_as_merchant()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $this->instance(
-            SkillCheckService::class,
-            Mockery::mock(SkillCheckService::class, function (MockInterface $mock) {
-                $mock->shouldReceive('getDCCheck')->once()->andReturn(1);
-                $mock->shouldReceive('characterRoll')->once()->andReturn(100);
+            RandomNumberGenerator::class,
+            Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock) {
+                $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(400, 1);
+                $mock->shouldReceive('numberBetween')->andReturnUsing(fn (int $minimum): int => $minimum);
             })
         );
 
@@ -574,7 +573,7 @@ class CraftingServiceTest extends TestCase
             'gold' => CurrencyLimit::MAX_GOLD,
         ]);
 
-        $craftingService = $this->app->make(CraftingService::class);
+        $craftingService = resolve(CraftingService::class);
 
         $craftingService->craft($character, [
             'item_to_craft' => $this->craftingItem->id,
@@ -590,13 +589,13 @@ class CraftingServiceTest extends TestCase
 
     public function test_craft_spell_as_arcane_alchemist()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $this->instance(
-            SkillCheckService::class,
-            Mockery::mock(SkillCheckService::class, function (MockInterface $mock) {
-                $mock->shouldReceive('getDCCheck')->once()->andReturn(1);
-                $mock->shouldReceive('characterRoll')->once()->andReturn(100);
+            RandomNumberGenerator::class,
+            Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock) {
+                $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(400, 1);
+                $mock->shouldReceive('numberBetween')->andReturnUsing(fn (int $minimum): int => $minimum);
             })
         );
 
@@ -610,7 +609,7 @@ class CraftingServiceTest extends TestCase
 
         $character = $character->refresh();
 
-        $craftingService = $this->app->make(CraftingService::class);
+        $craftingService = resolve(CraftingService::class);
 
         $craftingService->craft($character, [
             'item_to_craft' => $this->craftingItem->id,
@@ -626,13 +625,13 @@ class CraftingServiceTest extends TestCase
 
     public function test_craft_spell_as_arcane_alchemsit()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $this->instance(
-            SkillCheckService::class,
-            Mockery::mock(SkillCheckService::class, function (MockInterface $mock) {
-                $mock->shouldReceive('getDCCheck')->once()->andReturn(1);
-                $mock->shouldReceive('characterRoll')->once()->andReturn(100);
+            RandomNumberGenerator::class,
+            Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock) {
+                $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(400, 1);
+                $mock->shouldReceive('numberBetween')->andReturnUsing(fn (int $minimum): int => $minimum);
             })
         );
 
@@ -647,7 +646,7 @@ class CraftingServiceTest extends TestCase
             'gold' => CurrencyLimit::MAX_GOLD,
         ]);
 
-        $craftingService = $this->app->make(CraftingService::class);
+        $craftingService = resolve(CraftingService::class);
 
         $craftingService->craft($character, [
             'item_to_craft' => $this->createItem([
@@ -705,10 +704,10 @@ class CraftingServiceTest extends TestCase
     {
 
         $this->instance(
-            SkillCheckService::class,
-            Mockery::mock(SkillCheckService::class, function (MockInterface $mock) {
-                $mock->shouldReceive('getDCCheck')->once()->andReturn(1);
-                $mock->shouldReceive('characterRoll')->once()->andReturn(100);
+            RandomNumberGenerator::class,
+            Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock) {
+                $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(400, 1);
+                $mock->shouldReceive('numberBetween')->andReturnUsing(fn (int $minimum): int => $minimum);
             })
         );
 
@@ -723,7 +722,7 @@ class CraftingServiceTest extends TestCase
             'gold' => CurrencyLimit::MAX_GOLD,
         ]);
 
-        $craftingService = $this->app->make(CraftingService::class);
+        $craftingService = resolve(CraftingService::class);
 
         $character = $character->refresh();
 
@@ -784,10 +783,10 @@ class CraftingServiceTest extends TestCase
     {
 
         $this->instance(
-            SkillCheckService::class,
-            Mockery::mock(SkillCheckService::class, function (MockInterface $mock) {
-                $mock->shouldReceive('getDCCheck')->once()->andReturn(1);
-                $mock->shouldReceive('characterRoll')->once()->andReturn(100);
+            RandomNumberGenerator::class,
+            Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock) {
+                $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(400, 1);
+                $mock->shouldReceive('numberBetween')->andReturnUsing(fn (int $minimum): int => $minimum);
             })
         );
 
@@ -802,7 +801,7 @@ class CraftingServiceTest extends TestCase
             'gold' => CurrencyLimit::MAX_GOLD,
         ]);
 
-        $craftingService = $this->app->make(CraftingService::class);
+        $craftingService = resolve(CraftingService::class);
 
         $character = $character->refresh();
 
@@ -862,14 +861,14 @@ class CraftingServiceTest extends TestCase
     public function test_craft_while_participating_in_event_goal()
     {
         $this->instance(
-            SkillCheckService::class,
-            Mockery::mock(SkillCheckService::class, function (MockInterface $mock) {
-                $mock->shouldReceive('getDCCheck')->once()->andReturn(1);
-                $mock->shouldReceive('characterRoll')->once()->andReturn(100);
+            RandomNumberGenerator::class,
+            Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock) {
+                $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(400, 1);
+                $mock->shouldReceive('numberBetween')->andReturnUsing(fn (int $minimum): int => $minimum);
             })
         );
 
-        $craftingService = $this->app->make(CraftingService::class);
+        $craftingService = resolve(CraftingService::class);
 
         $schedule = $this->createScheduledEvent([
             'event_type' => EventType::DELUSIONAL_MEMORIES_EVENT,
@@ -934,14 +933,14 @@ class CraftingServiceTest extends TestCase
     public function test_craft_while_participating_in_event_goal_when_current_event_goal_is_not_craft()
     {
         $this->instance(
-            SkillCheckService::class,
-            Mockery::mock(SkillCheckService::class, function (MockInterface $mock) {
-                $mock->shouldReceive('getDCCheck')->once()->andReturn(1);
-                $mock->shouldReceive('characterRoll')->once()->andReturn(100);
+            RandomNumberGenerator::class,
+            Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock) {
+                $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(400, 1);
+                $mock->shouldReceive('numberBetween')->andReturnUsing(fn (int $minimum): int => $minimum);
             })
         );
 
-        $craftingService = $this->app->make(CraftingService::class);
+        $craftingService = resolve(CraftingService::class);
 
         $this->createEvent([
             'type' => EventType::DELUSIONAL_MEMORIES_EVENT,
@@ -984,7 +983,7 @@ class CraftingServiceTest extends TestCase
 
     public function test_craft_for_batch_standard_mode_sends_the_standard_success_messages()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
         $character->update(['gold' => CurrencyLimit::MAX_GOLD]);
@@ -1003,7 +1002,7 @@ class CraftingServiceTest extends TestCase
 
     public function test_craft_for_batch_batch_crafting_mode_suppresses_the_too_easy_and_crafted_messages()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
         $character->update(['gold' => CurrencyLimit::MAX_GOLD]);
@@ -1023,12 +1022,12 @@ class CraftingServiceTest extends TestCase
 
     public function test_craft_for_batch_batch_crafting_mode_still_sends_the_failed_roll_message()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
         $this->instance(
-            SkillCheckService::class,
-            Mockery::mock(SkillCheckService::class, function (MockInterface $mock) {
-                $mock->shouldReceive('getDCCheck')->once()->andReturn(100);
-                $mock->shouldReceive('characterRoll')->once()->andReturn(1);
+            RandomNumberGenerator::class,
+            Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock) {
+                $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(1, 400);
+                $mock->shouldReceive('numberBetween')->andReturnUsing(fn (int $minimum): int => $minimum);
             })
         );
 
@@ -1036,7 +1035,7 @@ class CraftingServiceTest extends TestCase
         $character->update(['gold' => CurrencyLimit::MAX_GOLD]);
         $character = $character->refresh();
 
-        $result = $this->app->make(CraftingService::class)->craftForBatch($character, $this->craftingItem->refresh(), 'hammer', CraftingMessageMode::BATCH_CRAFTING);
+        $result = resolve(CraftingService::class)->craftForBatch($character, $this->craftingItem->refresh(), 'hammer', CraftingMessageMode::BATCH_CRAFTING);
 
         $this->assertFalse($result['success']);
         $this->assertSame('failed_roll', $result['reason']);
@@ -1343,16 +1342,16 @@ class CraftingServiceTest extends TestCase
     public function test_craft_for_batch_reports_zero_xp_gained_on_a_failed_roll()
     {
         $this->instance(
-            SkillCheckService::class,
-            Mockery::mock(SkillCheckService::class, function (MockInterface $mock) {
-                $mock->shouldReceive('getDCCheck')->once()->andReturn(1000);
-                $mock->shouldReceive('characterRoll')->once()->andReturn(1);
+            RandomNumberGenerator::class,
+            Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock) {
+                $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(1, 400);
+                $mock->shouldReceive('numberBetween')->andReturnUsing(fn (int $minimum): int => $minimum);
             })
         );
         $character = $this->character->getCharacter();
         $character->update(['gold' => CurrencyLimit::MAX_GOLD]);
 
-        $result = $this->app->make(CraftingService::class)->craftForBatch($character->refresh(), $this->craftingItem->refresh(), 'hammer', CraftingMessageMode::BATCH_CRAFTING);
+        $result = resolve(CraftingService::class)->craftForBatch($character->refresh(), $this->craftingItem->refresh(), 'hammer', CraftingMessageMode::BATCH_CRAFTING);
 
         $this->assertFalse($result['success']);
         $this->assertSame(0, $result['xp_gained']);
@@ -1373,10 +1372,10 @@ class CraftingServiceTest extends TestCase
     public function test_craft_for_batch_reports_the_factual_xp_actually_awarded_on_a_successful_roll()
     {
         $this->instance(
-            SkillCheckService::class,
-            Mockery::mock(SkillCheckService::class, function (MockInterface $mock) {
-                $mock->shouldReceive('getDCCheck')->once()->andReturn(1);
-                $mock->shouldReceive('characterRoll')->once()->andReturn(100);
+            RandomNumberGenerator::class,
+            Mockery::mock(RandomNumberGenerator::class, function (MockInterface $mock) {
+                $mock->shouldReceive('numberBetween')->with(1, 400)->andReturn(400, 1);
+                $mock->shouldReceive('numberBetween')->andReturnUsing(fn (int $minimum): int => $minimum);
             })
         );
         $character = $this->character->getCharacter();
@@ -1384,7 +1383,7 @@ class CraftingServiceTest extends TestCase
         $skill = $character->refresh()->skills()->where('game_skill_id', $this->craftingSkill->id)->first();
         $xpBefore = $skill->xp;
 
-        $result = $this->app->make(CraftingService::class)->craftForBatch($character->refresh(), $this->craftingItem->refresh(), 'hammer', CraftingMessageMode::BATCH_CRAFTING);
+        $result = resolve(CraftingService::class)->craftForBatch($character->refresh(), $this->craftingItem->refresh(), 'hammer', CraftingMessageMode::BATCH_CRAFTING);
 
         $this->assertTrue($result['success']);
         $this->assertGreaterThan(0, $result['xp_gained']);
