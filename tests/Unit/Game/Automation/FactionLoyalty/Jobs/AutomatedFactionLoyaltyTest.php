@@ -375,6 +375,8 @@ class AutomatedFactionLoyaltyTest extends TestCase
 
         $this->assertNotNull(CharacterAutomation::find($automation->id));
         $this->assertFalse($character->refresh()->inventory->slots->contains('item_id', $item->id));
+        $this->assertLessThan(1_000_000, $character->gold);
+        $this->assertGreaterThanOrEqual(2, $rollCount);
     }
 
     public function test_handle_switches_to_the_failed_bounty_fight_when_there_is_not_enough_gold_to_craft(): void

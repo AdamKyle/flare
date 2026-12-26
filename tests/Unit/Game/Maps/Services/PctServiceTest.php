@@ -294,6 +294,8 @@ class PctServiceTest extends TestCase
 
         $this->assertTrue($result);
         $this->assertSame($labyrinth->id, $character->refresh()->map->game_map_id);
+        $this->assertSame(32, $character->map->character_position_x);
+        $this->assertSame(16, $character->map->character_position_y);
         Event::assertDispatched(RefreshCharacterMap::class, function (RefreshCharacterMap $event) use ($character): bool {
             return $event->userId === $character->user_id;
         });

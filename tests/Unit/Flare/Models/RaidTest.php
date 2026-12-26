@@ -51,7 +51,7 @@ class RaidTest extends TestCase
 
         $monsterIds = collect($raid->getMonstersForSelection($gameMap, [$bossLocation->id]))->pluck('id')->all();
 
-        $this->assertNotContains($otherCritter->id, $monsterIds);
+        $this->assertEqualsCanonicalizing([$boss->id, $listedCritter->id], $monsterIds);
     }
 
     public function test_monsters_for_selection_leaves_out_the_raid_boss_away_from_its_location(): void

@@ -824,6 +824,8 @@ class EnchantingServiceTest extends TestCase
 
     public function test_enchant_item_for_batch_rejects_affix_above_enchanting_skill(): void
     {
+        Event::fake([ServerMessageEvent::class]);
+
         $character = $this->character->getCharacter();
         $character->update(['gold' => 5000]);
         $affix = $this->createItemAffix([
@@ -840,6 +842,9 @@ class EnchantingServiceTest extends TestCase
         $this->assertFalse($result['success']);
         $this->assertSame('skill_too_low', $result['reason']);
         $this->assertSame($goldBefore, $character->refresh()->gold);
+        Event::assertDispatched(function (ServerMessageEvent $event) use ($affix) {
+            return $event->message === 'You are too low level to craft: '.$affix->name.'! You lost your investment and epically failed.';
+        });
     }
 
     public function test_resolve_batch_affixes_returns_both_requested_affixes(): void

@@ -747,6 +747,8 @@ class QuestHandlerServiceTest extends TestCase
 
         resolve(QuestHandlerService::class)->moveCharacter($character, $npc);
 
+        $this->assertSame(64, $character->refresh()->map->character_position_x);
+        $this->assertSame(96, $character->map->character_position_y);
         Event::assertDispatched(RefreshCharacterMap::class, function (RefreshCharacterMap $event) use ($character): bool {
             return $event->userId === $character->user_id;
         });

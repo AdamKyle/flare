@@ -267,6 +267,21 @@ class TrinketCraftingServiceTest extends TestCase
         $this->assertSame(1, $trinketrySkill->level);
     }
 
+    public function test_batch_trinket_above_the_trinketry_level_names_the_trinket_in_the_too_hard_message(): void
+    {
+        Event::fake([ServerMessageEvent::class]);
+        $character = $this->character->getCharacter();
+        $character->update(['gold_dust' => CurrencyLimit::MAX_GOLD_DUST, 'copper_coins' => CurrencyLimit::MAX_COPPER]);
+        $this->trinket->update(['skill_level_required' => 500]);
+
+        $result = $this->trinketCraftingService->craftForBatch($character->refresh(), $this->trinket->refresh(), true);
+
+        $this->assertSame('skill_too_low', $result['reason']);
+        Event::assertDispatched(function (ServerMessageEvent $event) {
+            return $event->message === 'You are too low level to craft: '.$this->trinket->name.'! You lost your investment and epically failed.';
+        });
+    }
+
     public function test_cannot_afford_to_craft_trinket()
     {
         Event::fake();
