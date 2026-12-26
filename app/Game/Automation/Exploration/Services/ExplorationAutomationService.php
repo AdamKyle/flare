@@ -124,8 +124,6 @@ class ExplorationAutomationService
             $this->explorationLogService->finalize($activeLog, 'player_stopped', true);
         }
 
-        $this->explorationWarningService->getState($character);
-
         event(new UpdateCharacterStatus($character));
         event(new AutomationLogUpdate($character->user->id, 'Exploration has been stopped at player request.'));
 
