@@ -5,6 +5,7 @@ namespace App\Flare\Models;
 use Database\Factories\RaidFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Cache;
 
 class Raid extends Model
@@ -35,88 +36,101 @@ class Raid extends Model
         'item_specialty_reward_type' => 'string',
     ];
 
+    /**
+     * Return the raid's boss and listed critters from the raid Monster cache for the Game Map, the boss only when one of the Locations is the boss Location.
+     *
+     * @param GameMap $gameMap
+     * @param array $locationIds
+     * @return array
+     */
     public function getMonstersForSelection(GameMap $gameMap, array $locationIds): array
     {
-
         $raidMonsters = Cache::get('raid-monsters');
 
-        if (empty($raidMonsters)) {
+        if (empty($raidMonsters) || ! isset($raidMonsters[$gameMap->name])) {
             return [];
         }
 
-        if (! isset($raidMonsters[$gameMap->name])) {
-            return [];
-        }
-
-        $raidMonsters = $raidMonsters[$gameMap->name]['data'];
-
-        $newRaidMonsters = [];
-
-        foreach ($raidMonsters as $monster) {
-            if (! in_array($this->raid_boss_location_id, $locationIds) && $monster['is_raid_boss']) {
-                continue;
-            }
-
-            if ($this->raid_boss_id !== $monster['id'] && $monster['is_raid_boss']) {
-                continue;
-            }
-
-            if (! in_array($monster['id'], $this->raid_monster_ids) && ! $monster['is_raid_boss']) {
-                continue;
-            }
-
-            if ($monster['is_raid_boss']) {
-                $monster['name'] = $monster['name'].' (RAID BOSS)';
-            }
-
-            $newRaidMonsters[] = $monster;
-        }
-
-        return $newRaidMonsters;
+        return collect($raidMonsters[$gameMap->name]['data'])
+            ->filter(fn (array $monster): bool => $this->isSelectableMonster($monster, $locationIds))
+            ->map(fn (array $monster): array => $this->labelRaidBoss($monster))
+            ->values()
+            ->all();
     }
 
-    public function raidBoss()
+    /**
+     * Get the raid boss Monster.
+     *
+     * @return HasOne
+     */
+    public function raidBoss(): HasOne
     {
         return $this->hasOne(Monster::class, 'id', 'raid_boss_id');
     }
 
-    public function raidBossLocation()
+    /**
+     * Get the Location the raid boss lives at.
+     *
+     * @return HasOne
+     */
+    public function raidBossLocation(): HasOne
     {
         return $this->hasOne(Location::class, 'id', 'raid_boss_location_id');
     }
 
-    public function artifactItem()
+    /**
+     * Get the artifact Item the raid rewards.
+     *
+     * @return HasOne
+     */
+    public function artifactItem(): HasOne
     {
         return $this->hasOne(Item::class, 'id', 'artifact_item_id');
     }
 
-    private function moveRaidBossToTheTopOfTheList(array $raidMonsters, array $locationIds): array
+    /**
+     * Determine whether the cached Monster belongs to this raid's selection for the given Locations.
+     *
+     * @param array $monster
+     * @param array $locationIds
+     * @return bool
+     */
+    private function isSelectableMonster(array $monster, array $locationIds): bool
     {
-        $raidBossIndex = -1;
-
-        foreach ($raidMonsters as $key => $value) {
-            if ($value['is_raid_boss']) {
-                $raidBossIndex = $key;
-
-                break;
-            }
+        if (! $monster['is_raid_boss']) {
+            return in_array($monster['id'], $this->raid_monster_ids);
         }
 
-        if ($raidBossIndex > -1) {
-            $raidBoss = array_splice($raidMonsters, $raidBossIndex, 1)[0];
-
-            if (in_array($this->raid_boss_location_id, $locationIds)) {
-
-                $raidBoss['name'] = $raidBoss['name'].' (RAID BOSS)';
-
-                array_unshift($raidMonsters, $raidBoss);
-            }
+        if (! in_array($this->raid_boss_location_id, $locationIds)) {
+            return false;
         }
 
-        return $raidMonsters;
+        return $this->raid_boss_id === $monster['id'];
     }
 
-    protected static function newFactory()
+    /**
+     * Add the raid boss suffix to the Monster's name when it is the raid boss.
+     *
+     * @param array $monster
+     * @return array
+     */
+    private function labelRaidBoss(array $monster): array
+    {
+        if (! $monster['is_raid_boss']) {
+            return $monster;
+        }
+
+        $monster['name'] = $monster['name'].' (RAID BOSS)';
+
+        return $monster;
+    }
+
+    /**
+     * Create the model factory for raids; protected because the framework's HasFactory declares it.
+     *
+     * @return RaidFactory
+     */
+    protected static function newFactory(): RaidFactory
     {
         return RaidFactory::new();
     }
