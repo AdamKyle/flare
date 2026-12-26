@@ -32,7 +32,7 @@ class IsCharacterExploringTest extends TestCase
             ->createBaseCharacter()
             ->getCharacter();
 
-        $this->middleware = new IsCharacterExploring();
+        $this->middleware = resolve(IsCharacterExploring::class);
 
         $this->actingAs($this->character->user);
     }
@@ -47,7 +47,7 @@ class IsCharacterExploringTest extends TestCase
 
     public function test_handle_continues_json_request_when_character_is_not_exploring(): void
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $response = $this->middleware->handle($this->createAutomationJsonRequest(), function () {
             return response()->json([
@@ -61,7 +61,7 @@ class IsCharacterExploringTest extends TestCase
 
     public function test_handle_returns_json_response_when_character_is_exploring(): void
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $this->createExplorationAutomation($this->character);
 
@@ -82,7 +82,7 @@ class IsCharacterExploringTest extends TestCase
 
     public function test_handle_dispatches_server_message_event_for_json_request_when_character_is_exploring(): void
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $this->createExplorationAutomation($this->character);
 
@@ -112,7 +112,7 @@ class IsCharacterExploringTest extends TestCase
 
     public function test_handle_continues_web_request_when_character_is_not_exploring(): void
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $response = $this->middleware->handle($this->createAutomationWebRequest(), function () {
             return response('continued');
@@ -124,7 +124,7 @@ class IsCharacterExploringTest extends TestCase
 
     public function test_handle_redirects_web_request_when_character_is_exploring(): void
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $this->createExplorationAutomation($this->character);
 
@@ -137,7 +137,7 @@ class IsCharacterExploringTest extends TestCase
 
     public function test_handle_dispatches_server_message_event_for_web_request_when_character_is_exploring(): void
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $this->createExplorationAutomation($this->character);
 
