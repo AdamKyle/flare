@@ -95,7 +95,7 @@ const SpellDamage = ({ break_down, type }: AttackTypesBreakDownProps) => {
               <h4>Gear affecting this stat</h4>
             </div>
             <Separator />
-            <ol className="list-inside list-decimal space-y-4 text-gray-500 dark:text-gray-400">
+            <ol className="list-inside list-decimal space-y-4 text-gray-700 dark:text-gray-400">
               <EquippedItems
                 items_equipped={break_down.regular.items_equipped}
                 stat_type={StatTypes.BASE_DAMAGE}

@@ -42,7 +42,7 @@ const AreaGemEffectSummary = ({ context }: AreaGemContextProps): ReactNode => {
         ))}
       </div>
       {remainingCount > 0 && (
-        <p className="text-xs text-gray-500 dark:text-gray-400">
+        <p className="text-xs text-gray-700 dark:text-gray-400">
           +{remainingCount} more effect{remainingCount === 1 ? '' : 's'} — see
           View Gem Effects.
         </p>

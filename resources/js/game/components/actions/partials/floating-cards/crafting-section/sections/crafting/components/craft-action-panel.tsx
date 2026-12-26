@@ -34,7 +34,7 @@ const CraftActionPanel = ({
       title="Item preview"
       status={isCraftSuccessful ? 'success' : 'default'}
     >
-      <p className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+      <p className="flex items-center gap-1 text-xs text-gray-700 dark:text-gray-400">
         <span>Cost:</span>
         <CurrencyDisplay
           currency={CurrencyType.GOLD}
@@ -42,7 +42,7 @@ const CraftActionPanel = ({
           display_mode={CurrencyDisplayMode.EXACT}
         />
       </p>
-      <p className="text-xs text-gray-500 dark:text-gray-400">
+      <p className="text-xs text-gray-700 dark:text-gray-400">
         Skill Level Required: {selectedItem.skill_level_required} &bull; Trivial
         at: {selectedItem.skill_level_trivial}
       </p>

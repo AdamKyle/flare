@@ -173,7 +173,7 @@ const CraftingItemPreview = ({
     <div className="space-y-2">
       {renderName()}
       {renderDescription()}
-      <p className="text-xs text-gray-500 dark:text-gray-400">
+      <p className="text-xs text-gray-700 dark:text-gray-400">
         Type: {item.type}
       </p>
       {renderAffixes()}

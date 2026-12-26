@@ -37,7 +37,7 @@ const RingDamage = ({ break_down, type }: AttackTypesBreakDownProps) => {
         </div>
         <Separator />
         <div className={'my-2'}>
-          <ol className="ml-2 list-inside list-decimal space-y-4 text-gray-500 dark:text-gray-400">
+          <ol className="ml-2 list-inside list-decimal space-y-4 text-gray-700 dark:text-gray-400">
             <li>
               <strong>Spell Evasion</strong>{' '}
               <span className="text-emerald-700 dark:text-emerald-500">

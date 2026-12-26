@@ -99,7 +99,7 @@ const AllActiveGemScrollsList = ({
           ))}
           {isLoadingMore && <InfiniteLoader />}
           {!canLoadMore && data.length > 0 && (
-            <p className="text-center text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-center text-xs text-gray-700 dark:text-gray-400">
               No more active Gem Scrolls.
             </p>
           )}

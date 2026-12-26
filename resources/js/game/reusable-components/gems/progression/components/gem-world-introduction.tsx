@@ -123,7 +123,7 @@ const GemWorldIntroduction = ({
 
   return (
     <div className="flex flex-col gap-3">
-      <span className="text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">
+      <span className="text-xs font-medium tracking-wide text-gray-700 uppercase dark:text-gray-400">
         Page {pageIndex + 1} of {PAGES.length}
       </span>
       <h3 className="text-base font-semibold text-gray-800 dark:text-gray-200">

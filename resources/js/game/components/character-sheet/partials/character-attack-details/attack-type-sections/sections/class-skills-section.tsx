@@ -23,7 +23,7 @@ const ClassSkillsSection = ({ class_skills }: ClassSkillsSectionProps) => {
       <h4 className={'text-marigold-700 dark:text-marigold-500 my-2 font-bold'}>
         Effecting Class Skills
       </h4>
-      <ol className="ml-2 list-inside list-decimal space-y-4 text-gray-500 dark:text-gray-400">
+      <ol className="ml-2 list-inside list-decimal space-y-4 text-gray-700 dark:text-gray-400">
         {listElements}
       </ol>
     </div>

@@ -123,7 +123,7 @@ const GemWorldActions = ({
 
     return (
       <div
-        className="my-2 p-2 text-sm text-gray-500 dark:text-gray-400"
+        className="my-2 p-2 text-sm text-gray-700 dark:text-gray-400"
         role="status"
       >
         Loading Gem effects…

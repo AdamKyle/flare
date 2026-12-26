@@ -405,7 +405,7 @@ const InventoryItem = ({
             className="inline-block h-px w-10 bg-gray-300 dark:bg-gray-600"
             aria-hidden="true"
           />
-          <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
+          <span className="text-sm font-medium text-gray-700 dark:text-gray-400">
             Or
           </span>
           <span

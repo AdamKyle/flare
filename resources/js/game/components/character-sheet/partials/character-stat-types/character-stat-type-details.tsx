@@ -114,7 +114,7 @@ export const CharacterStatTypeDetails = ({
               <h4>Gear affecting this stat</h4>
             </div>
             <Separator />
-            <ol className="list-inside list-decimal space-y-4 text-gray-500 dark:text-gray-400">
+            <ol className="list-inside list-decimal space-y-4 text-gray-700 dark:text-gray-400">
               <EquippedItems
                 items_equipped={data.items_equipped}
                 stat_type={stat_type}
@@ -126,7 +126,7 @@ export const CharacterStatTypeDetails = ({
               <h4>Other Enhancements/Afflictions</h4>
             </div>
             <Separator />
-            <ol className="list-inside list-decimal space-y-4 text-gray-500 dark:text-gray-400">
+            <ol className="list-inside list-decimal space-y-4 text-gray-700 dark:text-gray-400">
               {renderMapReduction()}
             </ol>
           </div>
