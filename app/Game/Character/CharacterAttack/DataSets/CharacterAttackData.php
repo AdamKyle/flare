@@ -11,11 +11,24 @@ class CharacterAttackData
 {
     private bool $includeReductions = false;
 
-    public function setIncludeReductions($includdeReductions = false)
+    /**
+     * Set whether the attack data is built with reductions voided.
+     *
+     * @param bool $includeReductions
+     * @return void
+     */
+    public function setIncludeReductions(bool $includeReductions): void
     {
-        $this->includeReductions = $includdeReductions;
+        $this->includeReductions = $includeReductions;
     }
 
+    /**
+     * Build the character's cached attack data from their current stats.
+     *
+     * @param Character $character
+     * @param CharacterStatBuilder $characterStatBuilder
+     * @return array
+     */
     public function attackData(Character $character, CharacterStatBuilder $characterStatBuilder): array
     {
         return [
@@ -59,6 +72,12 @@ class CharacterAttackData
         ];
     }
 
+    /**
+     * Return the character's cached attack types, or an empty array when nothing is cached.
+     *
+     * @param Character $character
+     * @return array
+     */
     public function fetchAttackTypes(Character $character): array
     {
         $cache = Cache::get('character-attack-data-'.$character->id);

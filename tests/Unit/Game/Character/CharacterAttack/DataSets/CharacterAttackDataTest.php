@@ -38,7 +38,7 @@ class CharacterAttackDataTest extends TestCase
 
         Cache::forget('character-attack-data-'.$character->id);
 
-        $attackTypes = (new CharacterAttackData)->fetchAttackTypes($character);
+        $attackTypes = resolve(CharacterAttackData::class)->fetchAttackTypes($character);
 
         $this->assertSame([], $attackTypes);
     }
@@ -51,7 +51,7 @@ class CharacterAttackDataTest extends TestCase
             'attack_types' => ['attack' => 10],
         ]);
 
-        $attackTypes = (new CharacterAttackData)->fetchAttackTypes($character);
+        $attackTypes = resolve(CharacterAttackData::class)->fetchAttackTypes($character);
 
         $this->assertSame(['attack' => 10], $attackTypes);
     }
