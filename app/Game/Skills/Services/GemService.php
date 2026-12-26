@@ -283,7 +283,7 @@ class GemService
 
         $effectiveChance = $this->effectiveCraftChance($skill, $chance);
 
-        return $this->chanceCalculator->passesPercentage(floor($effectiveChance * 100));
+        return $this->passesCraftRoll(floor($effectiveChance * 100));
     }
 
     /**
@@ -319,5 +319,17 @@ class GemService
         }
 
         return $skill;
+    }
+
+    // Protected: the random seam tests partial-mock (phpunit-mocking exception 2).
+    /**
+     * Roll the gem craft against the percentage chance of success.
+     *
+     * @param float $percentage
+     * @return bool
+     */
+    protected function passesCraftRoll(float $percentage): bool
+    {
+        return $this->chanceCalculator->passesPercentage($percentage);
     }
 }

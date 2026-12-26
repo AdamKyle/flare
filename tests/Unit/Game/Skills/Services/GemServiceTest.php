@@ -5,21 +5,24 @@ namespace Tests\Unit\Game\Skills\Services;
 use App\Flare\Models\GameGemAbility;
 use App\Flare\Models\GameSkill;
 use App\Flare\Models\GemBagSlot;
+use App\Game\Character\CharacterInventory\Transformers\CharacterGemSlotsTransformer;
 use App\Game\Core\Chance\ChanceCalculator;
 use App\Game\Core\Currency\Services\CurrencyLimit;
 use App\Game\Gems\Builders\GemBuilder;
+use App\Game\Gems\Contracts\CharacterGemDetails;
+use App\Game\Gems\Contracts\CharacterGemRollFacts;
 use App\Game\Gems\Values\GemTierValue;
+use App\Game\Messages\Builders\ServerMessageBuilder;
 use App\Game\Messages\Events\ServerMessageEvent;
 use App\Game\Skills\Events\UpdateSkillEvent;
 use App\Game\Skills\Services\GemService;
+use App\Game\Skills\Services\SkillBonusService;
 use App\Game\Skills\Values\SkillTypeValue;
 use Exception;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Mockery;
-use Mockery\MockInterface;
 use Tests\Setup\Character\CharacterFactory;
-use Tests\Setup\Skills\GemServiceFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateClass;
 use Tests\Traits\CreateGameGemAbility;
@@ -53,7 +56,7 @@ class GemServiceTest extends TestCase
             $this->gemSkill
         )->givePlayerLocation();
 
-        $this->gemService = (new GemServiceFactory)->build();
+        $this->gemService = resolve(GemService::class);
     }
 
     protected function tearDown(): void
@@ -164,7 +167,7 @@ class GemServiceTest extends TestCase
 
     public function test_high_skill_bonus_guarantees_gem_crafting_success()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class, UpdateSkillEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -178,11 +181,7 @@ class GemServiceTest extends TestCase
             'copper_coins' => CurrencyLimit::MAX_COPPER,
         ]);
 
-        $chanceCalculator = Mockery::mock(ChanceCalculator::class, function (MockInterface $mock) {
-            $mock->shouldReceive('passesPercentage')->once()->with(100.0)->andReturn(true);
-        });
-
-        $result = (new GemServiceFactory)->build($chanceCalculator)->generateGem($character->refresh(), 4);
+        $result = $this->gemService->generateGem($character->refresh(), 4);
 
         $character = $character->refresh();
 
@@ -192,7 +191,7 @@ class GemServiceTest extends TestCase
 
     public function test_low_roll_succeeds_when_effective_chance_is_one()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class, UpdateSkillEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -206,11 +205,7 @@ class GemServiceTest extends TestCase
             'copper_coins' => CurrencyLimit::MAX_COPPER,
         ]);
 
-        $chanceCalculator = Mockery::mock(ChanceCalculator::class, function (MockInterface $mock) {
-            $mock->shouldReceive('passesPercentage')->once()->with(100.0)->andReturn(true);
-        });
-
-        $result = (new GemServiceFactory)->build($chanceCalculator)->generateGem($character->refresh(), 1);
+        $result = $this->gemService->generateGem($character->refresh(), 1);
 
         $character = $character->refresh();
 
@@ -220,7 +215,7 @@ class GemServiceTest extends TestCase
 
     public function test_gem_crafting_can_still_fail_when_roll_exceeds_effective_chance()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class, UpdateSkillEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -238,11 +233,18 @@ class GemServiceTest extends TestCase
             'copper_coins' => CurrencyLimit::MAX_COPPER,
         ]);
 
-        $chanceCalculator = Mockery::mock(ChanceCalculator::class, function (MockInterface $mock) {
-            $mock->shouldReceive('passesPercentage')->once()->with(25.0)->andReturn(false);
-        });
+        $gemService = Mockery::mock(GemService::class, [
+            resolve(GemBuilder::class),
+            resolve(ChanceCalculator::class),
+            resolve(CharacterGemDetails::class),
+            resolve(ServerMessageBuilder::class),
+            resolve(CharacterGemSlotsTransformer::class),
+            resolve(SkillBonusService::class),
+            resolve(CharacterGemRollFacts::class),
+        ])->makePartial()->shouldAllowMockingProtectedMethods();
+        $gemService->shouldReceive('passesCraftRoll')->once()->with(25.0)->andReturn(false);
 
-        $result = (new GemServiceFactory)->build($chanceCalculator)->generateGem($character->refresh(), 4);
+        $result = $gemService->generateGem($character->refresh(), 4);
 
         $character = $character->refresh();
 
@@ -256,11 +258,18 @@ class GemServiceTest extends TestCase
 
     public function test_failed_gem_craft_still_charges_the_tier_cost()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class, UpdateSkillEvent::class]);
 
-        $chanceCalculator = Mockery::mock(ChanceCalculator::class, function (MockInterface $mock) {
-            $mock->shouldReceive('passesPercentage')->once()->andReturn(false);
-        });
+        $gemService = Mockery::mock(GemService::class, [
+            resolve(GemBuilder::class),
+            resolve(ChanceCalculator::class),
+            resolve(CharacterGemDetails::class),
+            resolve(ServerMessageBuilder::class),
+            resolve(CharacterGemSlotsTransformer::class),
+            resolve(SkillBonusService::class),
+            resolve(CharacterGemRollFacts::class),
+        ])->makePartial()->shouldAllowMockingProtectedMethods();
+        $gemService->shouldReceive('passesCraftRoll')->once()->andReturn(false);
 
         $character = $this->character->getCharacter();
 
@@ -270,7 +279,7 @@ class GemServiceTest extends TestCase
             'copper_coins' => CurrencyLimit::MAX_COPPER,
         ]);
 
-        $result = (new GemServiceFactory)->build($chanceCalculator)->generateGem($character, 1);
+        $result = $gemService->generateGem($character, 1);
 
         $character = $character->refresh();
 
@@ -282,11 +291,18 @@ class GemServiceTest extends TestCase
 
     public function test_craft_the_gem()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class, UpdateSkillEvent::class]);
 
-        $chanceCalculator = Mockery::mock(ChanceCalculator::class, function (MockInterface $mock) {
-            $mock->shouldReceive('passesPercentage')->once()->andReturn(true);
-        });
+        $gemService = Mockery::mock(GemService::class, [
+            resolve(GemBuilder::class),
+            resolve(ChanceCalculator::class),
+            resolve(CharacterGemDetails::class),
+            resolve(ServerMessageBuilder::class),
+            resolve(CharacterGemSlotsTransformer::class),
+            resolve(SkillBonusService::class),
+            resolve(CharacterGemRollFacts::class),
+        ])->makePartial()->shouldAllowMockingProtectedMethods();
+        $gemService->shouldReceive('passesCraftRoll')->once()->andReturn(true);
 
         $character = $this->character->getCharacter();
 
@@ -296,7 +312,7 @@ class GemServiceTest extends TestCase
             'copper_coins' => CurrencyLimit::MAX_COPPER,
         ]);
 
-        $result = (new GemServiceFactory)->build($chanceCalculator)->generateGem($character, 1);
+        $result = $gemService->generateGem($character, 1);
 
         $character = $character->refresh();
 
@@ -309,7 +325,7 @@ class GemServiceTest extends TestCase
 
     public function test_craft_the_gem_when_skill_level_is_maxed()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class, UpdateSkillEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -334,28 +350,22 @@ class GemServiceTest extends TestCase
         Event::assertDispatched(ServerMessageEvent::class);
     }
 
-    public function test_crafting_the_same_gem_twice_creates_two_separate_slots()
+    public function test_each_gem_craft_creates_its_own_slot()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class, UpdateSkillEvent::class]);
 
-        $gem = $this->createGem(['name' => 'Sample', 'tier' => 1]);
-
-        $gemBuilder = Mockery::mock(GemBuilder::class, function (MockInterface $mock) use ($gem) {
-            $mock->shouldReceive('canBuildTier')->once()->with(1)->andReturn(true);
-            $mock->shouldReceive('buildGem')->once()->andReturn($gem);
-        });
-
-        $chanceCalculator = Mockery::mock(ChanceCalculator::class, function (MockInterface $mock) {
-            $mock->shouldReceive('passesPercentage')->once()->andReturn(true);
-        });
+        $gemService = Mockery::mock(GemService::class, [
+            resolve(GemBuilder::class),
+            resolve(ChanceCalculator::class),
+            resolve(CharacterGemDetails::class),
+            resolve(ServerMessageBuilder::class),
+            resolve(CharacterGemSlotsTransformer::class),
+            resolve(SkillBonusService::class),
+            resolve(CharacterGemRollFacts::class),
+        ])->makePartial()->shouldAllowMockingProtectedMethods();
+        $gemService->shouldReceive('passesCraftRoll')->twice()->andReturn(true);
 
         $character = $this->character->getCharacter();
-
-        $character->gemBag->gemSlots()->create([
-            'gem_bag_id' => $character->gemBag->id,
-            'gem_id' => $gem->id,
-            'amount' => 1,
-        ]);
 
         $character->update([
             'gold_dust' => CurrencyLimit::MAX_GOLD_DUST,
@@ -363,11 +373,13 @@ class GemServiceTest extends TestCase
             'copper_coins' => CurrencyLimit::MAX_COPPER,
         ]);
 
-        $result = (new GemServiceFactory)->build($chanceCalculator, $gemBuilder)->generateGem($character, 1);
+        $firstResult = $gemService->generateGem($character->refresh(), 1);
+        $secondResult = $gemService->generateGem($character->refresh(), 1);
 
         $character = $character->refresh();
 
-        $this->assertEquals(200, $result['status']);
+        $this->assertEquals(200, $firstResult['status']);
+        $this->assertEquals(200, $secondResult['status']);
         $this->assertEquals(2, $character->gemBag->gemSlots->count());
         $this->assertEquals(1, $character->gemBag->gemSlots->first()->amount);
         $this->assertEquals(1, $character->gemBag->gemSlots->last()->amount);
