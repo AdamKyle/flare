@@ -42,6 +42,8 @@ const ShopComparison = ({
     on_success: on_purchase_and_replace_success,
   });
 
+  const comparisonTitle = `Shop Comparison: ${item_name}`;
+
   const handleBuyAndReplace = (selection: EquipItemSelectionDefinition) => {
     void purchaseAndReplace({
       position: selection.position,
@@ -78,7 +80,7 @@ const ShopComparison = ({
   return (
     <ContainerWithTitle
       manageSectionVisibility={close_comparison}
-      title="Shop Comparison"
+      title={comparisonTitle}
     >
       <Card>
         <Alert variant={AlertVariant.INFO}>
