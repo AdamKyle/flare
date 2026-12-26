@@ -25,7 +25,7 @@ class SkillCheckService
      */
     public function getDCCheck(Skill $skill, int $dcIncrease = 0): int
     {
-        $dcCheck = $this->randomNumberGenerator->numberBetween(1, 400) + $dcIncrease - $skill->level;
+        $dcCheck = $this->rollD400() + $dcIncrease - $skill->level;
 
         if ($dcCheck > 400) {
             return 399;
@@ -52,8 +52,19 @@ class SkillCheckService
             return 401;
         }
 
-        $roll = $this->randomNumberGenerator->numberBetween(1, 400);
+        $roll = $this->rollD400();
 
         return $roll + $roll * $skillBonus;
+    }
+
+    // Protected: the random seam tests partial-mock (phpunit-mocking exception 2).
+    /**
+     * Roll a number from 1 to 400 for a Skill or difficulty check.
+     *
+     * @return int
+     */
+    protected function rollD400(): int
+    {
+        return $this->randomNumberGenerator->numberBetween(1, 400);
     }
 }
