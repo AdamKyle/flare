@@ -440,7 +440,7 @@ class CraftingServiceTest extends TestCase
         ]);
 
         Event::assertDispatched(function (ServerMessageEvent $event) {
-            return $event->message === resolve(ServerMessageBuilder::class)->buildWithAdditionalInformation(CraftingMessageTypes::FAILED_TO_CRAFT);
+            return $event->message === 'You failed to craft: '.$this->craftingItem->name.'! You lost the investment.';
         });
     }
 
@@ -1040,7 +1040,7 @@ class CraftingServiceTest extends TestCase
         $this->assertFalse($result['success']);
         $this->assertSame('failed_roll', $result['reason']);
         Event::assertDispatched(function (ServerMessageEvent $event) {
-            return $event->message === resolve(ServerMessageBuilder::class)->buildWithAdditionalInformation(CraftingMessageTypes::FAILED_TO_CRAFT);
+            return $event->message === 'You failed to craft: '.$this->craftingItem->name.'! You lost the investment.';
         });
     }
 
