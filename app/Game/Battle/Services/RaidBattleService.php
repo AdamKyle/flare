@@ -22,7 +22,6 @@ use App\Game\Core\Chance\RandomNumberGenerator;
 use App\Game\Core\Combat\Values\ElementAttackData;
 use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Monsters\Services\BuildMonsterCacheService;
-use Exception;
 use Facades\App\Game\Messages\Handlers\ServerMessageHandler;
 use Illuminate\Support\Facades\Cache;
 
@@ -62,11 +61,10 @@ class RaidBattleService
      */
     public function setUpRaidBossBattle(Character $character, RaidBoss $raidBoss): array
     {
+        $serverMonster = $this->buildServerMonster($character, $raidBoss->raid_boss_id);
 
-        try {
-            $serverMonster = $this->buildServerMonster($character, $raidBoss->raid_boss_id);
-        } catch (Exception $e) {
-            return $this->errorResult($e->getMessage());
+        if (is_null($serverMonster)) {
+            return $this->missingRaidMonsterResult();
         }
 
         if (! $this->isRaidBossSetup($raidBoss)) {
@@ -125,10 +123,10 @@ class RaidBattleService
      */
     public function setUpRaidCritterMonster(Character $character, Monster $monster): array
     {
-        try {
-            $serverMonster = $this->buildServerMonster($character, $monster->id);
-        } catch (Exception $e) {
-            return $this->errorResult($e->getMessage());
+        $serverMonster = $this->buildServerMonster($character, $monster->id);
+
+        if (is_null($serverMonster)) {
+            return $this->missingRaidMonsterResult();
         }
 
         $characterHealth = round($character->getInformation()->buildHealth());
@@ -160,11 +158,10 @@ class RaidBattleService
      */
     public function fightRaidMonster(Character $character, int $monsterId, string $attackType, bool $isRaidBoss = false): array
     {
+        $serverMonster = $this->buildServerMonster($character, $monsterId);
 
-        try {
-            $serverMonster = $this->buildServerMonster($character, $monsterId);
-        } catch (Exception $e) {
-            return $this->errorResult($e->getMessage());
+        if (is_null($serverMonster)) {
+            return $this->missingRaidMonsterResult();
         }
 
         if (! $isRaidBoss && $this->hasCachedHealth($character->id, $monsterId)) {
@@ -505,13 +502,23 @@ class RaidBattleService
     }
 
     /**
-     * Build the server-authoritative Monster for the given raid Monster id from the cached raid Monster list.
+     * Return the error result for a raid Monster missing from the raid Monster cache.
+     *
+     * @return array
+     */
+    private function missingRaidMonsterResult(): array
+    {
+        return $this->errorResult('Failed to fetch raid monster from cache.');
+    }
+
+    /**
+     * Build the server-authoritative Monster for the given raid Monster id from the cached raid Monster list, or null when it is not cached.
      *
      * @param Character $character
      * @param int $monsterId
-     * @return ServerMonster
+     * @return ?ServerMonster
      */
-    private function buildServerMonster(Character $character, int $monsterId): ServerMonster
+    private function buildServerMonster(Character $character, int $monsterId): ?ServerMonster
     {
         $characterStatReductionAffixes = $this->characterCacheData->getCachedCharacterData($character, 'stat_affixes');
         $skillReduction = $this->characterCacheData->getCachedCharacterData($character, 'skill_reduction');
@@ -525,20 +532,12 @@ class RaidBattleService
             $cache = Cache::get('raid-monsters');
         }
 
-        $raidMonsters = $cache[$character->map->gameMap->name]['data'];
-        $monster = [];
+        $monster = collect($cache[$character->map->gameMap->name]['data'])->firstWhere('id', $monsterId);
 
-        foreach ($raidMonsters as $raidMonster) {
-            if ($raidMonster['id'] === $monsterId) {
-                $monster = $raidMonster;
-                break;
-            }
-        }
-
-        if (empty($monster)) {
+        if (is_null($monster)) {
             ServerMessageHandler::sendBasicMessage($character->user, 'Christ child! Something is horribly wrong with raid fights. Hover over your user icon and select discord (top roght) and tell The Creator!');
 
-            throw new Exception('Failed to fetch raid monster from cache.');
+            return null;
         }
 
         return $this->buildMonster->buildMonster($monster, $characterStatReductionAffixes, $skillReduction, $resistanceReduction);
@@ -552,7 +551,6 @@ class RaidBattleService
      */
     private function isRaidBossSetup(RaidBoss $raidBoss): bool
     {
-
         return ! is_null($raidBoss->boss_max_hp) && ! is_null($raidBoss->boss_current_hp);
     }
 
@@ -563,7 +561,7 @@ class RaidBattleService
      * @param int $monsterId
      * @return ?RaidBoss
      */
-    private function findCurrentRaidBoss(Character $character, int $monsterId): ?RaidBoss
+    public function findCurrentRaidBoss(Character $character, int $monsterId): ?RaidBoss
     {
         $location = Location::where('game_map_id', $character->map->game_map_id)
             ->where('x', $character->map->character_position_x)
@@ -577,5 +575,26 @@ class RaidBattleService
         return RaidBoss::where('raid_id', $location->raid_id)
             ->where('raid_boss_id', $monsterId)
             ->first();
+    }
+
+    /**
+     * Determine whether the Character still has raid boss attacks left today.
+     *
+     * @param Character $character
+     * @param RaidBoss $raidBoss
+     * @return bool
+     */
+    public function hasAttacksLeft(Character $character, RaidBoss $raidBoss): bool
+    {
+        $raidBossParticipation = RaidBossParticipation::where('character_id', $character->id)
+            ->where('raid_id', $raidBoss->raid_id)
+            ->where('raid_boss_id', $raidBoss->id)
+            ->first();
+
+        if (is_null($raidBossParticipation)) {
+            return true;
+        }
+
+        return $raidBossParticipation->attacks_left > 0;
     }
 }

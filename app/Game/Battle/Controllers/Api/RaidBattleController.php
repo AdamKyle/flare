@@ -3,10 +3,7 @@
 namespace App\Game\Battle\Controllers\Api;
 
 use App\Flare\Models\Character;
-use App\Flare\Models\Location;
 use App\Flare\Models\Monster;
-use App\Flare\Models\RaidBoss;
-use App\Flare\Models\RaidBossParticipation;
 use App\Game\Battle\Events\AttackTimeOutEvent;
 use App\Game\Battle\Request\AttackTypeRequest;
 use App\Game\Battle\Services\Concerns\HandleCachedRaidCritterHealth;
@@ -19,23 +16,24 @@ class RaidBattleController extends Controller
 {
     use HandleCachedRaidCritterHealth;
 
-    private RaidBattleService $raidBattleService;
-
-    public function __construct(RaidBattleService $raidBattleService)
-    {
-        $this->raidBattleService = $raidBattleService;
-    }
+    /**
+     * @param RaidBattleService $raidBattleService
+     */
+    public function __construct(private readonly RaidBattleService $raidBattleService) {}
 
     /**
-     * Fetches raid monster details.
+     * Set up the raid boss or raid critter fight for the Character and return its starting state.
+     *
+     * @param Character $character
+     * @param Monster $monster
+     * @return JsonResponse
      */
     public function fetchRaidMonster(Character $character, Monster $monster): JsonResponse
     {
-
         $this->deleteMonsterCacheHealth($character->id, $monster->id);
 
         if ($monster->is_raid_boss) {
-            $raidBoss = $this->findCurrentRaidBoss($character, $monster);
+            $raidBoss = $this->raidBattleService->findCurrentRaidBoss($character, $monster->id);
 
             if (is_null($raidBoss)) {
                 ServerMessageHandler::sendBasicMessage($character->user, 'There is an issue with raids right now. Please contact The Creator on Discord for more assistance. You can find discord if you hover over
@@ -62,11 +60,15 @@ class RaidBattleController extends Controller
     }
 
     /**
-     * Fight the raid monster (or boss)
+     * Fight the raid critter or raid boss once with the requested attack type.
+     *
+     * @param AttackTypeRequest $attackTypeRequest
+     * @param Character $character
+     * @param Monster $monster
+     * @return JsonResponse
      */
     public function fightMonster(AttackTypeRequest $attackTypeRequest, Character $character, Monster $monster): JsonResponse
     {
-
         if ($monster->is_raid_monster) {
             $result = $this->raidBattleService->fightRaidMonster($character, $monster->id, $attackTypeRequest->attack_type);
 
@@ -81,7 +83,7 @@ class RaidBattleController extends Controller
             return response()->json($result, $status);
         }
 
-        $raidBoss = $this->findCurrentRaidBoss($character, $monster);
+        $raidBoss = $this->raidBattleService->findCurrentRaidBoss($character, $monster->id);
 
         if (is_null($raidBoss)) {
             return response()->json([
@@ -89,17 +91,10 @@ class RaidBattleController extends Controller
             ], 422);
         }
 
-        $raidBossParticipation = RaidBossParticipation::where('character_id', $character->id)
-            ->where('raid_id', $raidBoss->raid_id)
-            ->where('raid_boss_id', $raidBoss->id)
-            ->first();
-
-        if (! is_null($raidBossParticipation)) {
-            if ($raidBossParticipation->attacks_left <= 0) {
-                return response()->json([
-                    'message' => 'Error! You cannot attack until tomorrow. Out of attacks!',
-                ], 422);
-            }
+        if (! $this->raidBattleService->hasAttacksLeft($character, $raidBoss)) {
+            return response()->json([
+                'message' => 'Error! You cannot attack until tomorrow. Out of attacks!',
+            ], 422);
         }
 
         $result = $this->raidBattleService->setRaidBossHealth($raidBoss->boss_current_hp)->fightRaidMonster($character, $monster->id, $attackTypeRequest->attack_type, true);
@@ -112,21 +107,5 @@ class RaidBattleController extends Controller
         }
 
         return response()->json($result, $status);
-    }
-
-    private function findCurrentRaidBoss(Character $character, Monster $monster): ?RaidBoss
-    {
-        $location = Location::where('game_map_id', $character->map->game_map_id)
-            ->where('x', $character->map->character_position_x)
-            ->where('y', $character->map->character_position_y)
-            ->first();
-
-        if (is_null($location) || is_null($location->raid_id)) {
-            return null;
-        }
-
-        return RaidBoss::where('raid_id', $location->raid_id)
-            ->where('raid_boss_id', $monster->id)
-            ->first();
     }
 }
