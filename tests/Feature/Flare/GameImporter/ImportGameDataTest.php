@@ -57,6 +57,32 @@ class ImportGameDataTest extends TestCase
         $this->artisan('import:game-data', ['dirName' => 'World Gems'])->assertExitCode(0);
     }
 
+    public function test_world_gems_import_reports_a_missing_map_gems_workbook_and_imports_nothing(): void
+    {
+        Storage::fake('data-imports');
+        Storage::disk('data-imports')->put('Kingdoms/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('World Gems/location-gems.xlsx', 'contents');
+
+        Excel::shouldReceive('import')->never();
+
+        $this->artisan('import:game-data', ['dirName' => 'World Gems'])
+            ->expectsOutputToContain('Missing file: resources/data-imports/World Gems/map-gems.xlsx')
+            ->assertExitCode(0);
+    }
+
+    public function test_world_gems_import_reports_a_missing_location_gems_workbook_and_imports_nothing(): void
+    {
+        Storage::fake('data-imports');
+        Storage::disk('data-imports')->put('Kingdoms/workbook.xlsx', 'contents');
+        Storage::disk('data-imports')->put('World Gems/map-gems.xlsx', 'contents');
+
+        Excel::shouldReceive('import')->never();
+
+        $this->artisan('import:game-data', ['dirName' => 'World Gems'])
+            ->expectsOutputToContain('Missing file: resources/data-imports/World Gems/location-gems.xlsx')
+            ->assertExitCode(0);
+    }
+
     public function test_invalid_dir_name_reports_no_directory_error(): void
     {
         $this->artisan('import:game-data', ['dirName' => 'Not A Real Directory'])
