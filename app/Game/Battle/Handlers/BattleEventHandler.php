@@ -200,7 +200,7 @@ class BattleEventHandler
         ]);
 
         $characterInCelestialFight = CharacterInCelestialFight::where('character_id', $character->id)->first();
-        $characterHealth = $character->getInformation()->buildHealth();
+        $characterHealth = round($character->getInformation()->buildHealth());
 
         if (! is_null($characterInCelestialFight)) {
             $characterInCelestialFight->update([
