@@ -59,6 +59,19 @@ class GuideQuestProgressionServiceTest extends TestCase
         $this->assertSame([$quest->id], collect($quests)->pluck('id')->all());
     }
 
+    public function test_regular_progression_returns_nothing_when_the_whole_chain_is_complete(): void
+    {
+        $character = (new CharacterFactory)->createBaseCharacter()->getCharacter();
+        $root = $this->createGuideQuest();
+        $child = $this->createGuideQuest(['parent_id' => $root->id]);
+        $this->createQuestsCompleted(['character_id' => $character->id, 'guide_quest_id' => $root->id]);
+        $this->createQuestsCompleted(['character_id' => $character->id, 'guide_quest_id' => $child->id]);
+
+        $quests = resolve(GuideQuestProgressionService::class)->currentQuests($character);
+
+        $this->assertSame([], collect($quests)->pluck('id')->all());
+    }
+
     public function test_running_event_quest_is_returned_when_the_character_reaches_its_unlock_level(): void
     {
         $character = (new CharacterFactory)->createBaseCharacter()->getCharacter();

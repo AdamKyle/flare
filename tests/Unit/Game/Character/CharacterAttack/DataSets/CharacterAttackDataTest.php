@@ -70,4 +70,21 @@ class CharacterAttackDataTest extends TestCase
         $this->assertNotSame(round($builtHealth), $builtHealth);
         $this->assertSame(round($builtHealth), $attackData['health']);
     }
+
+    public function test_attack_data_with_reductions_included_builds_the_voided_health(): void
+    {
+        $character = (new InventoryManagement($this->character))
+            ->giveItem($this->createItem(['type' => 'helmet', 'dur_mod' => 0.155]), true, 'helmet')
+            ->getCharacter();
+
+        $characterStatBuilder = resolve(CharacterStatBuilder::class)->setCharacter($character);
+        $characterAttackData = resolve(CharacterAttackData::class);
+
+        $characterAttackData->setIncludeReductions(true);
+
+        $attackData = $characterAttackData->attackData($character, $characterStatBuilder);
+
+        $this->assertSame(round($characterStatBuilder->buildHealth(true)), $attackData['health']);
+        $this->assertSame($characterStatBuilder->statMod($character->class->damage_stat, true), $attackData['base_stat']);
+    }
 }

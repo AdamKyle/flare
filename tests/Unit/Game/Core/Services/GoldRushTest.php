@@ -3,16 +3,19 @@
 namespace Tests\Unit\Game\Core\Services;
 
 use App\Flare\Models\Character;
+use App\Game\Core\Currency\Services\CurrencyLimit;
+use App\Game\Core\Events\UpdateCharacterCurrenciesEvent;
 use App\Game\Core\Services\GoldRush;
 use App\Game\Messages\Events\ServerMessageEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
+use Tests\Traits\CreateUserSession;
 
 class GoldRushTest extends TestCase
 {
-    use RefreshDatabase;
+    use CreateUserSession, RefreshDatabase;
 
     private ?Character $character;
 
@@ -48,5 +51,46 @@ class GoldRushTest extends TestCase
 
         $this->assertSame(100, $this->character->refresh()->gold);
         Event::assertNotDispatched(ServerMessageEvent::class);
+    }
+
+    public function test_a_character_at_max_gold_gets_no_gold_rush(): void
+    {
+        $this->character->update(['gold' => CurrencyLimit::MAX_GOLD]);
+
+        resolve(GoldRush::class)->processPotentialGoldRush($this->character->refresh(), 100, false);
+
+        $this->assertSame(CurrencyLimit::MAX_GOLD, $this->character->refresh()->gold);
+        Event::assertNotDispatched(ServerMessageEvent::class);
+    }
+
+    public function test_a_gold_rush_past_max_gold_caps_the_gold_and_announces_the_cap(): void
+    {
+        $this->character->update(['gold' => CurrencyLimit::MAX_GOLD - 1]);
+
+        resolve(GoldRush::class)->processPotentialGoldRush($this->character->refresh(), 100, false);
+
+        $this->assertSame(CurrencyLimit::MAX_GOLD, $this->character->refresh()->gold);
+        Event::assertDispatched(ServerMessageEvent::class, fn (ServerMessageEvent $event): bool => str_starts_with($event->message, 'You are gold capped!'));
+    }
+
+    public function test_a_gold_rush_sends_the_currency_update_to_a_logged_in_character(): void
+    {
+        Event::fake([ServerMessageEvent::class, UpdateCharacterCurrenciesEvent::class]);
+        $this->createUserSession($this->character->user);
+
+        resolve(GoldRush::class)->processPotentialGoldRush($this->character->refresh(), 20);
+
+        $this->assertSame(101, $this->character->refresh()->gold);
+        Event::assertDispatched(UpdateCharacterCurrenciesEvent::class);
+    }
+
+    public function test_a_gold_rush_sends_no_currency_update_to_a_logged_out_character(): void
+    {
+        Event::fake([ServerMessageEvent::class, UpdateCharacterCurrenciesEvent::class]);
+
+        resolve(GoldRush::class)->processPotentialGoldRush($this->character->refresh(), 20);
+
+        $this->assertSame(101, $this->character->refresh()->gold);
+        Event::assertNotDispatched(UpdateCharacterCurrenciesEvent::class);
     }
 }
