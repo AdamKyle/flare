@@ -5,6 +5,7 @@ namespace App\Console\DevelopmentCommands;
 use App\Flare\Models\Character;
 use App\Flare\Models\Skill;
 use App\Game\Character\Builders\AttackBuilders\Handler\UpdateCharacterAttackTypesHandler;
+use App\Game\Core\Chance\RandomNumberGenerator;
 use App\Game\Skills\Services\UpdateCharacterSkillsService;
 use Illuminate\Console\Command;
 
@@ -22,15 +23,17 @@ class SetCharacterSkill extends Command
      *
      * @var string
      */
-    protected $description = 'Set a local @test.com character\'s trainable skill to a level, a set amount of XP short of the next level';
+    protected $description = 'Set a local @test.com character\'s trainable or crafting skill to a level, a set amount of XP short of the next level';
 
     /**
      * @param UpdateCharacterAttackTypesHandler $updateCharacterAttackTypesHandler
      * @param UpdateCharacterSkillsService $updateCharacterSkillsService
+     * @param RandomNumberGenerator $randomNumberGenerator
      */
     public function __construct(
         private readonly UpdateCharacterAttackTypesHandler $updateCharacterAttackTypesHandler,
         private readonly UpdateCharacterSkillsService $updateCharacterSkillsService,
+        private readonly RandomNumberGenerator $randomNumberGenerator,
     ) {
         parent::__construct();
     }
@@ -54,7 +57,7 @@ class SetCharacterSkill extends Command
             return Command::FAILURE;
         }
 
-        $skill = $this->resolveTrainableSkill($character);
+        $skill = $this->resolveSettableSkill($character);
 
         if (is_null($skill)) {
             return Command::FAILURE;
@@ -107,12 +110,12 @@ class SetCharacterSkill extends Command
     }
 
     /**
-     * Return the character's named skill when it can be trained, is unlocked and is not hidden, printing an error otherwise.
+     * Return the character's named skill when it is trainable or a crafting skill, unlocked and not hidden, printing an error otherwise.
      *
      * @param Character $character
      * @return Skill|null
      */
-    private function resolveTrainableSkill(Character $character): ?Skill
+    private function resolveSettableSkill(Character $character): ?Skill
     {
         $skillName = $this->argument('skill');
 
@@ -126,8 +129,8 @@ class SetCharacterSkill extends Command
             return null;
         }
 
-        if (! $skill->baseSkill->can_train) {
-            $this->error('The '.$skillName.' skill cannot be trained.');
+        if (! $skill->baseSkill->can_train && ! $this->isCraftingSkill($skill)) {
+            $this->error('The '.$skillName.' skill is neither trainable nor a crafting skill.');
 
             return null;
         }
@@ -204,6 +207,17 @@ class SetCharacterSkill extends Command
     }
 
     /**
+     * Determine whether the skill is one of the crafting skills.
+     *
+     * @param Skill $skill
+     * @return bool
+     */
+    private function isCraftingSkill(Skill $skill): bool
+    {
+        return $skill->baseSkill->skillType()->isCrafting();
+    }
+
+    /**
      * Set the skill to the level with the game's XP needed for that level and the XP the given amount short.
      *
      * @param Skill $skill
@@ -213,13 +227,29 @@ class SetCharacterSkill extends Command
      */
     private function updateSkill(Skill $skill, int $level, int $xpShort): void
     {
-        $xpMax = $level * 10;
+        $xpMax = $this->xpNeededForLevel($skill, $level);
 
         $skill->update([
             'level' => $level,
             'xp_max' => $xpMax,
             'xp' => $xpMax - $xpShort,
         ]);
+    }
+
+    /**
+     * Return the game's XP needed for the skill's next level: level x 10 for a trainable skill, 100 to 350 for a crafting skill.
+     *
+     * @param Skill $skill
+     * @param int $level
+     * @return int
+     */
+    private function xpNeededForLevel(Skill $skill, int $level): int
+    {
+        if ($skill->baseSkill->can_train) {
+            return $level * 10;
+        }
+
+        return $this->randomNumberGenerator->numberBetween(100, 350);
     }
 
     /**
