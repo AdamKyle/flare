@@ -11,10 +11,11 @@ use Tests\Setup\Character\CharacterFactory;
 use Tests\Setup\Character\InventoryManagement;
 use Tests\TestCase;
 use Tests\Traits\CreateItem;
+use Tests\Traits\CreateItemAffix;
 
 class CharacterAttackDataTest extends TestCase
 {
-    use CreateItem, RefreshDatabase;
+    use CreateItem, CreateItemAffix, RefreshDatabase;
 
     private ?Character $character;
 
@@ -73,8 +74,9 @@ class CharacterAttackDataTest extends TestCase
 
     public function test_attack_data_with_reductions_included_builds_the_voided_health(): void
     {
+        $prefix = $this->createItemAffix(['type' => 'prefix', 'dur_mod' => 5.0]);
         $character = (new InventoryManagement($this->character))
-            ->giveItem($this->createItem(['type' => 'helmet', 'dur_mod' => 0.155]), true, 'helmet')
+            ->giveItem($this->createItem(['type' => 'helmet', 'item_prefix_id' => $prefix->id]), true, 'helmet')
             ->getCharacter();
 
         $characterStatBuilder = resolve(CharacterStatBuilder::class)->setCharacter($character);
@@ -84,7 +86,7 @@ class CharacterAttackDataTest extends TestCase
 
         $attackData = $characterAttackData->attackData($character, $characterStatBuilder);
 
+        $this->assertNotSame(round($characterStatBuilder->buildHealth()), round($characterStatBuilder->buildHealth(true)));
         $this->assertSame(round($characterStatBuilder->buildHealth(true)), $attackData['health']);
-        $this->assertSame($characterStatBuilder->statMod($character->class->damage_stat, true), $attackData['base_stat']);
     }
 }

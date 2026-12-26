@@ -57,6 +57,7 @@ class IsCharacterExploringTest extends TestCase
 
         $this->assertEquals(200, $response->getStatusCode());
         $this->assertEquals('continued', json_decode($response->getContent(), true)['message']);
+        Event::assertNotDispatched(ServerMessageEvent::class);
     }
 
     public function test_handle_returns_json_response_when_character_is_exploring(): void
@@ -120,6 +121,7 @@ class IsCharacterExploringTest extends TestCase
 
         $this->assertEquals(200, $response->getStatusCode());
         $this->assertEquals('continued', $response->getContent());
+        Event::assertNotDispatched(ServerMessageEvent::class);
     }
 
     public function test_handle_redirects_web_request_when_character_is_exploring(): void

@@ -27,9 +27,33 @@ class GuideQuestProgressionServiceTest extends TestCase
 
     protected function tearDown(): void
     {
-        $this->character = null;
-
         parent::tearDown();
+
+        $this->character = null;
+    }
+
+    public function test_regular_progression_moves_to_the_next_root_when_the_first_chain_is_complete(): void
+    {
+        $character = $this->character;
+        $firstRoot = $this->createGuideQuest();
+        $secondRoot = $this->createGuideQuest();
+        $this->createQuestsCompleted(['character_id' => $character->id, 'guide_quest_id' => $firstRoot->id]);
+
+        $quests = resolve(GuideQuestProgressionService::class)->currentQuests($character);
+
+        $this->assertSame([$secondRoot->id], collect($quests)->pluck('id')->all());
+    }
+
+    public function test_second_running_event_root_is_returned_when_the_first_event_has_no_quest(): void
+    {
+        $character = $this->character;
+        $this->createEvent(['type' => EventType::WINTER_EVENT]);
+        $this->createEvent(['type' => EventType::DELUSIONAL_MEMORIES_EVENT]);
+        $delusionalRoot = $this->createGuideQuest(['only_during_event' => EventType::DELUSIONAL_MEMORIES_EVENT]);
+
+        $quests = resolve(GuideQuestProgressionService::class)->currentQuests($character);
+
+        $this->assertSame([$delusionalRoot->id], collect($quests)->pluck('id')->all());
     }
 
     public function test_regular_progression_returns_the_first_incomplete_quest_in_the_chain(): void
