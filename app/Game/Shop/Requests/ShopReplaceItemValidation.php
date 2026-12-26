@@ -29,7 +29,7 @@ class ShopReplaceItemValidation extends FormRequest
     {
         return [
             'position' => ['required', 'string', Rule::enum(EquippablePositionType::class)],
-            'slot_id' => 'required',
+            'slot_id' => ['present', 'nullable', 'integer'],
             'equip_type' => [
                 'required',
                 'string',
@@ -49,7 +49,6 @@ class ShopReplaceItemValidation extends FormRequest
         return [
             'position.required' => 'You must select a position for your item',
             'position.'.Enum::class => 'Error. Invalid Input.',
-            'slot_id.required' => 'Error. Invalid Input.',
             'equip_type.required' => 'Error. Invalid Input.',
             'equip_type.'.Enum::class => 'Error. Invalid Input.',
         ];

@@ -42,6 +42,30 @@ class CharacterInventoryComparisonService
     }
 
     /**
+     * Determine whether the slot holds an Item the character has equipped, directly or through the equipped set.
+     *
+     * @param Character $character
+     * @param int $slotId
+     * @return bool
+     */
+    public function hasEquippedSlot(Character $character, int $slotId): bool
+    {
+        $isEquippedInventorySlot = $character->inventory->slots()
+            ->whereKey($slotId)
+            ->where('equipped', true)
+            ->exists();
+
+        if ($isEquippedInventorySlot) {
+            return true;
+        }
+
+        return $character->inventorySets()
+            ->where('is_equipped', true)
+            ->whereHas('slots', fn ($query) => $query->whereKey($slotId))
+            ->exists();
+    }
+
+    /**
      * Return the normalized comparison type for an Item.
      *
      * @param Item $item

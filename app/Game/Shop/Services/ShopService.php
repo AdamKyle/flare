@@ -9,6 +9,7 @@ use App\Flare\Pagination\Pagination;
 use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilder;
 use App\Game\Character\CharacterInventory\Exceptions\EquipItemException;
 use App\Game\Character\CharacterInventory\Mappings\ItemTypeMapping;
+use App\Game\Character\CharacterInventory\Services\CharacterInventoryComparisonService;
 use App\Game\Character\CharacterInventory\Services\CharacterInventoryService;
 use App\Game\Character\CharacterInventory\Services\EquipItemService;
 use App\Game\Character\CharacterInventory\Transformers\CharacterInventoryCountTransformer;
@@ -32,6 +33,7 @@ class ShopService
     /**
      * @param EquipItemService $equipItemService
      * @param CharacterInventoryService $characterInventoryService
+     * @param CharacterInventoryComparisonService $characterInventoryComparisonService
      * @param CharacterInventoryCountTransformer $characterInventoryCountTransformer
      * @param ItemTransformer $itemTransformer
      * @param Pagination $pagination
@@ -39,6 +41,7 @@ class ShopService
     public function __construct(
         private readonly EquipItemService $equipItemService,
         private readonly CharacterInventoryService $characterInventoryService,
+        private readonly CharacterInventoryComparisonService $characterInventoryComparisonService,
         private readonly CharacterInventoryCountTransformer $characterInventoryCountTransformer,
         private readonly ItemTransformer $itemTransformer,
         private readonly Pagination $pagination
@@ -334,12 +337,9 @@ class ShopService
             return $this->inventoryFullMessage();
         }
 
-        $replacementExists = $character->inventory->slots()
-            ->whereKey($requestData['slot_id'])
-            ->where('equipped', true)
-            ->exists();
+        $replacementSlotId = $requestData['slot_id'];
 
-        if (! $replacementExists) {
+        if (! is_null($replacementSlotId) && ! $this->characterInventoryComparisonService->hasEquippedSlot($character, $replacementSlotId)) {
             return 'The equipped item you chose to replace could not be found.';
         }
 
