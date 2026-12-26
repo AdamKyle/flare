@@ -88,25 +88,6 @@ class CharacterCurrencyRewardService
     }
 
     /**
-     * Give currencies.
-     *
-     * @param Monster $monster
-     * @param int $killCount
-     * @return array
-     */
-    public function giveCurrencies(Monster $monster, int $killCount = 1): array
-    {
-
-        $this->distributeGold($monster, $killCount);
-
-        $this->distributeCopperCoins($monster, $killCount);
-
-        $this->currencyEventReward($monster, $killCount);
-
-        return $this->earnedCurrencies;
-    }
-
-    /**
      * Plan the currency rewards for the Monster without applying them.
      *
      * @param Monster $monster
@@ -259,90 +240,6 @@ class CharacterCurrencyRewardService
     }
 
     /**
-     * Handles Currency Event Rewards when the event is running.
-     *
-     * @param Monster $monster
-     * @param int $killCount
-     * @return CharacterCurrencyRewardService
-     */
-    public function currencyEventReward(Monster $monster, int $killCount = 1): CharacterCurrencyRewardService
-    {
-
-        $event = ScheduledEvent::where('event_type', EventType::WEEKLY_CURRENCY_DROPS)->where('currently_running', true)->first();
-
-        if (! is_null($event) && ! $monster->is_celestial_entity) {
-
-            $canHaveCopperCoins = $this->character->inventory->slots->filter(function ($slot) {
-                return $slot->item->effect === ItemEffectType::GET_COPPER_COINS->value;
-            })->isNotEmpty();
-
-            $shards = $this->randomNumberGenerator->numberBetween(1, 375) * $killCount;
-
-            $goldDust = $this->randomNumberGenerator->numberBetween(1, 375) * $killCount;
-
-            $resolvedAreaGemEffects = $this->characterAreaGemEffects->resolveForCharacterId($this->character->id);
-
-            $shards = $this->roundToWholeCurrency($shards * (1 + $resolvedAreaGemEffects->rewardEffect(AreaGemRewardEffect::SHARDS_GAIN) + $this->characterGemEffects->shardsGain()));
-            $goldDust = $this->roundToWholeCurrency($goldDust * (1 + $resolvedAreaGemEffects->rewardEffect(AreaGemRewardEffect::GOLD_DUST_GAIN) + $this->characterGemEffects->goldDustGain()));
-
-            if (is_null($shards) || is_null($goldDust)) {
-                return $this;
-            }
-
-            $this->earnedCurrencies['shards'] += $shards;
-            $this->earnedCurrencies['gold_dust'] += $goldDust;
-
-            $characterShards = $this->character->shards + $shards;
-            $characterGoldDust = $this->character->gold_dust + $goldDust;
-
-            if ($canHaveCopperCoins) {
-                $copperCoins = $this->randomNumberGenerator->numberBetween(1, 115) * $killCount;
-                $copperCoins = $this->roundToWholeCurrency($copperCoins * (1 + $resolvedAreaGemEffects->rewardEffect(AreaGemRewardEffect::COPPER_COIN_GAIN) + $this->characterGemEffects->copperCoinGain()));
-
-                if (is_null($copperCoins)) {
-                    return $this;
-                }
-
-                $this->earnedCurrencies['copper_coins'] += $copperCoins;
-
-                $characterCopperCoins = $this->character->copper_coins + $copperCoins;
-            } else {
-                $characterCopperCoins = $this->character->copper_coins;
-            }
-
-            if ($characterShards > CurrencyLimit::MAX_SHARDS) {
-                $characterShards = CurrencyLimit::MAX_SHARDS;
-            }
-
-            if ($characterCopperCoins > CurrencyLimit::MAX_COPPER) {
-                $characterCopperCoins = CurrencyLimit::MAX_COPPER;
-            }
-
-            if ($characterGoldDust > CurrencyLimit::MAX_GOLD_DUST) {
-                $characterGoldDust = CurrencyLimit::MAX_GOLD_DUST;
-            }
-
-            $this->character->update([
-                'shards' => $characterShards,
-                'copper_coins' => $characterCopperCoins,
-                'gold_dust' => $characterGoldDust,
-            ]);
-
-            $this->character = $this->character->refresh();
-
-            $this->battleMessageHandler->handleCurrencyGainMessage($this->character->user, CurrenciesMessageTypes::GOLD_DUST, $goldDust, $characterGoldDust);
-            $this->battleMessageHandler->handleCurrencyGainMessage($this->character->user, CurrenciesMessageTypes::SHARDS, $shards, $characterShards);
-
-            if ($canHaveCopperCoins) {
-                $this->battleMessageHandler->handleCurrencyGainMessage($this->character->user, CurrenciesMessageTypes::COPPER_COINS, $copperCoins, $characterCopperCoins);
-            }
-
-        }
-
-        return $this;
-    }
-
-    /**
      * Gets the character.
      *
      * @return Character
@@ -350,19 +247,6 @@ class CharacterCurrencyRewardService
     public function getCharacter(): Character
     {
         return $this->character->refresh();
-    }
-
-    /**
-     * Gives gold to the player.
-     *
-     * @param Monster $monster
-     * @param int $killCount
-     * @return void
-     */
-    private function distributeGold(Monster $monster, int $killCount): void
-    {
-        $goldToReward = $monster->gold * $killCount;
-        $this->applyGold($goldToReward);
     }
 
     /**
@@ -407,64 +291,6 @@ class CharacterCurrencyRewardService
         $character = $this->character->refresh();
 
         $this->battleMessageHandler->handleCurrencyGainMessage($character->user, CurrenciesMessageTypes::GOLD, $goldToReward, $newGold);
-    }
-
-    /**
-     * Give copper coins only to those that have the quest item and are on purgatory.
-     *
-     * @param Monster $monster
-     * @param int $killCount
-     * @return void
-     */
-    private function distributeCopperCoins(Monster $monster, int $killCount): void
-    {
-        $copperCoinsItem = ItemModel::where('effect', ItemEffectType::GET_COPPER_COINS->value)->first();
-        $mercenarySlotBonusItem = ItemModel::where('effect', ItemEffectType::MERCENARY_SLOT_BONUS->value)->first();
-
-        if (is_null($copperCoinsItem)) {
-            return;
-        }
-
-        $gameMap = GameMap::find($monster->game_map_id);
-
-        if ($gameMap->mapType()->isPurgatory()) {
-            $inventory = Inventory::where('character_id', $this->character->id)->first();
-            $copperCoinSlot = InventorySlot::where('inventory_id', $inventory->id)->where('item_id', $copperCoinsItem->id)->first();
-            $mercenaryQuestSlot = InventorySlot::where('inventory_id', $inventory->id)->where('item_id', $mercenarySlotBonusItem->id)->first();
-
-            if (! is_null($copperCoinSlot)) {
-                $coins = $this->randomNumberGenerator->numberBetween(5, 20) * $killCount;
-                $purgatoryDungeons = $this->purgatoryDungeons($this->character->map);
-
-                if (! is_null($purgatoryDungeons)) {
-                    $coins *= 1.5;
-                }
-
-                $mercenarySlotBonus = 0;
-
-                if (! is_null($mercenaryQuestSlot)) {
-                    $mercenarySlotBonus = 0.5;
-                }
-
-                $coins = $coins + $coins * $mercenarySlotBonus;
-
-                $copperCoinGain = $this->characterAreaGemEffects->resolveForCharacterId($this->character->id)->rewardEffect(AreaGemRewardEffect::COPPER_COIN_GAIN)
-                    + $this->characterGemEffects->copperCoinGain();
-                $coins = $coins + $coins * $copperCoinGain;
-
-                $this->earnedCurrencies['copper_coins'] += $coins;
-
-                $newCoins = $this->character->copper_coins + $coins;
-
-                if ($newCoins >= CurrencyLimit::MAX_COPPER) {
-                    $newCoins = CurrencyLimit::MAX_COPPER;
-                }
-
-                $this->character->update(['copper_coins' => $newCoins]);
-
-                $this->battleMessageHandler->handleCurrencyGainMessage($this->character->user, CurrenciesMessageTypes::COPPER_COINS, $coins, $newCoins);
-            }
-        }
     }
 
     /**

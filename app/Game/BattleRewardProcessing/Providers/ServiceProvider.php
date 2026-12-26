@@ -2,156 +2,22 @@
 
 namespace App\Game\BattleRewardProcessing\Providers;
 
-use App\Game\BattleRewardProcessing\Handlers\BattleMessageHandler;
-use App\Game\BattleRewardProcessing\Handlers\FactionHandler;
-use App\Game\BattleRewardProcessing\Handlers\FactionLoyaltyBountyHandler;
-use App\Game\BattleRewardProcessing\Handlers\GoldMinesRewardHandler;
-use App\Game\BattleRewardProcessing\Handlers\LocationSpecialtyHandler;
-use App\Game\BattleRewardProcessing\Handlers\PurgatorySmithHouseRewardHandler;
-use App\Game\BattleRewardProcessing\Handlers\TheOldChurchRewardHandler;
 use App\Game\BattleRewardProcessing\Services\BattleRewardMessageContext;
-use App\Game\BattleRewardProcessing\Services\BattleRewardProcessingQueueManager;
 use App\Game\BattleRewardProcessing\Services\CharacterCurrencyRewardService;
-use App\Game\BattleRewardProcessing\Services\CharacterRewardService;
-use App\Game\BattleRewardProcessing\Services\CharacterXPService;
-use App\Game\BattleRewardProcessing\Services\FactionLoyaltyRewardRequestService;
-use App\Game\BattleRewardProcessing\Services\SecondaryRewardService;
-use App\Game\BattleRewardProcessing\Services\WeeklyBattleService;
-use App\Game\ClassRanks\Services\ClassRankService;
-use App\Game\Core\Chance\ChanceCalculator;
-use App\Game\Core\Chance\RandomNumberGenerator;
-use App\Game\Core\Items\Builders\BuildCosmicItem;
-use App\Game\Core\Items\Builders\BuildMythicItem;
-use App\Game\Core\Items\Builders\BuildUniqueItem;
-use App\Game\Core\Items\Builders\RandomAffixGenerator;
-use App\Game\Core\Services\CharacterService;
-use App\Game\Core\Values\LevelUpValue;
-use App\Game\Factions\FactionLoyalty\Services\FactionLoyaltyService;
-use App\Game\Gems\Contracts\CharacterGemEffects;
-use App\Game\Gems\Progression\Contracts\CharacterAreaGemEffects;
-use App\Game\Gems\Services\AreaGemEffectService;
-use App\Game\GuideQuests\Services\GuideQuestService;
-use App\Game\Skills\Contracts\SkillBonusQuery;
-use App\Game\Skills\Services\SkillService;
 use Illuminate\Support\ServiceProvider as ApplicationServiceProvider;
 
 class ServiceProvider extends ApplicationServiceProvider
 {
     /**
-     * Register any application services.
+     * Register the battle reward services that keep one instance per request.
      *
      * @return void
      */
-    public function register()
+    public function register(): void
     {
-        $this->app->singleton(CharacterCurrencyRewardService::class, fn ($app) => new CharacterCurrencyRewardService(
-            $app->make(BattleMessageHandler::class),
-            $app->make(RandomNumberGenerator::class),
-            $app->make(CharacterAreaGemEffects::class),
-            $app->make(CharacterGemEffects::class),
-        ));
-        $this->app->bind(CharacterXPService::class, fn ($app) => new CharacterXPService(
-            $app->make(CharacterService::class),
-            $app->make(LevelUpValue::class),
-            $app->make(SkillService::class),
-            $app->make(BattleMessageHandler::class),
-            $app->make(CharacterAreaGemEffects::class),
-            $app->make(CharacterGemEffects::class),
-        ));
-        $this->app->bind(CharacterRewardService::class, fn ($app) => new CharacterRewardService(
-            $app->make(CharacterXPService::class),
-            $app->make(CharacterCurrencyRewardService::class),
-            $app->make(SkillService::class),
-            $app->make(BuildUniqueItem::class),
-            $app->make(BuildMythicItem::class),
-            $app->make(BuildCosmicItem::class),
-        ));
+        $this->app->singleton(CharacterCurrencyRewardService::class);
 
         $this->app->singleton(BattleRewardMessageContext::class);
-
-        $this->app->bind(FactionHandler::class, function ($app) {
-            return new FactionHandler(
-                $app->make(RandomAffixGenerator::class),
-                $app->make(GuideQuestService::class),
-                $app->make(BattleMessageHandler::class),
-                $app->make(ChanceCalculator::class),
-                $app->make(AreaGemEffectService::class),
-            );
-        });
-
-        $this->app->bind(FactionLoyaltyRewardRequestService::class, function ($app) {
-            return new FactionLoyaltyRewardRequestService(
-                $app->make(BattleRewardProcessingQueueManager::class),
-            );
-        });
-
-        $this->app->bind(FactionLoyaltyBountyHandler::class, function ($app) {
-            return new FactionLoyaltyBountyHandler(
-                $app->make(FactionLoyaltyService::class),
-                $app->make(FactionLoyaltyRewardRequestService::class),
-            );
-        });
-
-        $this->app->bind(GlobalEventParticipation::class, function ($app) {
-            return new GlobalEventParticipation(
-                $app->make(RandomAffixGenerator::class),
-            );
-        });
-
-        $this->app->bind(PurgatorySmithHouseRewardHandler::class, function ($app) {
-            return new PurgatorySmithHouseRewardHandler(
-                $app->make(RandomAffixGenerator::class),
-                $app->make(BattleMessageHandler::class),
-                $app->make(RandomNumberGenerator::class),
-                $app->make(ChanceCalculator::class),
-                $app->make(SkillBonusQuery::class),
-            );
-        });
-
-        $this->app->bind(GoldMinesRewardHandler::class, function ($app) {
-            return new GoldMinesRewardHandler(
-                $app->make(RandomAffixGenerator::class),
-                $app->make(BattleMessageHandler::class),
-                $app->make(RandomNumberGenerator::class),
-                $app->make(ChanceCalculator::class),
-                $app->make(SkillBonusQuery::class),
-            );
-        });
-
-        $this->app->bind(TheOldChurchRewardHandler::class, function ($app) {
-            return new TheOldChurchRewardHandler(
-                $app->make(RandomAffixGenerator::class),
-                $app->make(BattleMessageHandler::class),
-                $app->make(RandomNumberGenerator::class),
-                $app->make(ChanceCalculator::class),
-                $app->make(SkillBonusQuery::class),
-            );
-        });
-
-        $this->app->bind(LocationSpecialtyHandler::class, function ($app) {
-            return new LocationSpecialtyHandler(
-                $app->make(RandomAffixGenerator::class),
-                $app->make(RandomNumberGenerator::class),
-                $app->make(ChanceCalculator::class),
-                $app->make(SkillBonusQuery::class),
-            );
-        });
-
-        $this->app->bind(WeeklyBattleService::class, function ($app) {
-            return new WeeklyBattleService(
-                $app->make(LocationSpecialtyHandler::class),
-            );
-        });
-
-        $this->app->bind(SecondaryRewardService::class, function ($app) {
-            return new SecondaryRewardService(
-                $app->make(ClassRankService::class),
-            );
-        });
-
-        $this->app->bind(BattleMessageHandler::class, function () {
-            return new BattleMessageHandler();
-        });
     }
 
     /**
@@ -159,5 +25,5 @@ class ServiceProvider extends ApplicationServiceProvider
      *
      * @return void
      */
-    public function boot() {}
+    public function boot(): void {}
 }

@@ -62,33 +62,6 @@ class CharacterRewardService
     }
 
     /**
-     * Distribute the XP to the character based on the monster.
-     *
-     * @param Monster $monster
-     * @return CharacterRewardService
-     */
-    public function distributeCharacterXP(Monster $monster): CharacterRewardService
-    {
-        $this->characterXpService->setCharacter($this->character)->distributeCharacterXP($monster);
-
-        return $this;
-    }
-
-    /**
-     * Distribute a specific amount of XP
-     *
-     * @param int $xp
-     * @return CharacterRewardService
-     */
-    public function distributeSpecifiedXp(int $xp): CharacterRewardService
-    {
-
-        $this->characterXpService->setCharacter($this->character)->distributeSpecifiedXp($xp);
-
-        return $this;
-    }
-
-    /**
      * Apply XP and its level ups in one checkpointed write, invoking the callback inside the same transaction with the applied XP, levels awarded, Character, and ordered progression.
      *
      * @param int $xp
@@ -123,18 +96,6 @@ class CharacterRewardService
         $this->skillService->setSkillInTraining($this->character)->assignXPToTrainingSkill($this->character, $monster->xp);
 
         return $this;
-    }
-
-    /**
-     * Give currencies.
-     *
-     * @param Monster $monster
-     * @param int $totalKills
-     * @return array
-     */
-    public function giveCurrencies(Monster $monster, $totalKills = 1): array
-    {
-        return $this->characterCurrencyRewardService->setCharacter($this->character)->giveCurrencies($monster, $totalKills);
     }
 
     /**

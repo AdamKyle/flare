@@ -8,7 +8,6 @@ use App\Flare\Models\InventorySlot;
 use App\Flare\Models\MaxLevelConfiguration;
 use App\Flare\Models\Monster;
 use App\Game\Battle\Values\MaxLevel;
-use App\Game\BattleRewardProcessing\Handlers\BattleMessageHandler;
 use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilder;
 use App\Game\Character\Concerns\Boons;
 use App\Game\Core\Items\Values\ItemEffectType;
@@ -49,7 +48,6 @@ class CharacterXPService
      * @param CharacterService $characterService
      * @param LevelUpValue $levelUpValue
      * @param SkillService $skillService
-     * @param BattleMessageHandler $battleMessageHandler
      * @param CharacterAreaGemEffects $characterAreaGemEffects
      * @param CharacterGemEffects $characterGemEffects
      */
@@ -57,7 +55,6 @@ class CharacterXPService
         private readonly CharacterService $characterService,
         private readonly LevelUpValue $levelUpValue,
         private readonly SkillService $skillService,
-        private readonly BattleMessageHandler $battleMessageHandler,
         private readonly CharacterAreaGemEffects $characterAreaGemEffects,
         private readonly CharacterGemEffects $characterGemEffects,
     ) {}
@@ -102,46 +99,6 @@ class CharacterXPService
     }
 
     /**
-     * Distribute the XP to the character based on the monster.
-     *
-     * @param Monster $monster
-     * @return CharacterXPService
-     */
-    public function distributeCharacterXP(Monster $monster): CharacterXPService
-    {
-        $this->distributeXP($monster);
-
-        $this->handleLevelUp();
-
-        return $this;
-    }
-
-    /**
-     * Distribute a specific amount of XP
-     *
-     * @param int $xp
-     * @return CharacterXPService
-     */
-    public function distributeSpecifiedXp(int $xp): CharacterXPService
-    {
-        if (! $this->canCharacterGainXP($this->character)) {
-            $this->character = $this->normalizeCharacterMaxLevel($this->character);
-
-            return $this;
-        }
-
-        $this->character->update([
-            'xp' => $this->character->xp + $xp,
-        ]);
-
-        $this->character = $this->character->refresh();
-
-        $this->handleLevelUp();
-
-        return $this;
-    }
-
-    /**
      * Return the ordered level, XP, and XP-next snapshots produced by the most recent checkpointed XP distribution, one per level up trigger.
      *
      * @return array
@@ -173,34 +130,6 @@ class CharacterXPService
         }
 
         return $this;
-    }
-
-    /**
-     * Level the character up when their XP reaches the requirement, carrying any XP over into the next levels.
-     *
-     * @return void
-     */
-    public function handleLevelUp(): void
-    {
-        if (! $this->canCharacterGainXP($this->character)) {
-            $this->character = $this->normalizeCharacterMaxLevel($this->character);
-
-            return;
-        }
-
-        if ($this->character->xp < $this->character->xp_next) {
-            return;
-        }
-
-        $leftOverXP = $this->character->xp - $this->character->xp_next;
-
-        if ($leftOverXP > 0) {
-            $this->handleMultipleLevelUps($leftOverXP);
-
-            return;
-        }
-
-        $this->handleCharacterLevelUp(0);
     }
 
     /**
@@ -498,92 +427,6 @@ class CharacterXPService
         }
 
         $checkpointCallback($appliedXp, $levelsAwarded, $this->character, $this->checkpointedProgression);
-    }
-
-    /**
-     * Handle instances where we could have multiple level ups.
-     *
-     * @param int $leftOverXP
-     * @param bool $shouldBuildCache
-     * @return void
-     */
-    private function handleMultipleLevelUps(int $leftOverXP, bool $shouldBuildCache = false): void
-    {
-        $this->handleCharacterLevelUp($leftOverXP, $shouldBuildCache);
-
-        if (! is_null($this->heartbeatCallback)) {
-            ($this->heartbeatCallback)();
-        }
-
-        $this->character = $this->character->refresh();
-
-        if (! $this->canCharacterGainXP($this->character)) {
-            $this->character = $this->normalizeCharacterMaxLevel($this->character);
-
-            return;
-        }
-
-        if ($leftOverXP >= $this->character->xp_next) {
-            $leftOverXP = $this->continueLevelUps();
-        }
-
-        if ($leftOverXP < $this->character->xp_next) {
-            $this->character->update([
-                'xp' => $leftOverXP,
-            ]);
-
-            $this->character = $this->character->refresh();
-        }
-    }
-
-    /**
-     * Apply the next level up from the character's XP over the requirement and return that left-over XP.
-     *
-     * @return int
-     */
-    private function continueLevelUps(): int
-    {
-        $leftOverXP = $this->character->xp - $this->character->xp_next;
-
-        if ($leftOverXP > 0) {
-            $this->handleMultipleLevelUps($leftOverXP);
-
-            return $leftOverXP;
-        }
-
-        $this->handleMultipleLevelUps(0, true);
-
-        return $leftOverXP;
-    }
-
-    /**
-     * Assigns XP to the character.
-     *
-     * @param Monster $monster
-     * @return void
-     */
-    private function distributeXP(Monster $monster): void
-    {
-
-        if (! $this->canCharacterGainXP($this->character)) {
-            $this->character = $this->normalizeCharacterMaxLevel($this->character);
-
-            return;
-        }
-
-        $xp = $this->fetchXpForMonster($monster);
-
-        if (! is_null($this->xpCalculationFailure)) {
-            return;
-        }
-
-        $this->character->update([
-            'xp' => $this->character->xp + $xp,
-        ]);
-
-        $this->character = $this->character->refresh();
-
-        $this->battleMessageHandler->handleXPMessage($this->character->user, $xp, $this->character->xp);
     }
 
     /**

@@ -147,48 +147,6 @@ class CharacterXPServiceTest extends TestCase
         $this->assertSame(2, $character->refresh()->level);
     }
 
-    public function test_specified_xp_that_exactly_meets_the_requirement_levels_up_once_with_no_left_over_xp(): void
-    {
-        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
-        $character->update(['level' => 1, 'xp' => 0, 'xp_next' => 100, 'xp_penalty' => 0]);
-
-        resolve(CharacterXPService::class)->setCharacter($character->refresh())->distributeSpecifiedXp(100);
-
-        $character = $character->refresh();
-
-        $this->assertSame(2, $character->level);
-        $this->assertSame(0, $character->xp);
-    }
-
-    public function test_specified_xp_over_the_requirement_carries_the_left_over_xp_into_the_next_level(): void
-    {
-        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
-        $character->update(['level' => 1, 'xp' => 0, 'xp_next' => 100, 'xp_penalty' => 0]);
-
-        resolve(CharacterXPService::class)->setCharacter($character->refresh())->distributeSpecifiedXp(130);
-
-        $character = $character->refresh();
-
-        $this->assertSame(2, $character->level);
-        $this->assertSame(30, $character->xp);
-    }
-
-    public function test_specified_xp_that_exactly_meets_two_requirements_levels_up_twice_with_no_left_over_xp(): void
-    {
-        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
-        $character->update(['level' => 1, 'xp' => 0, 'xp_next' => 100, 'xp_penalty' => 0]);
-
-        resolve(CharacterXPService::class)->setCharacter($character->refresh())->distributeSpecifiedXp(200);
-
-        $character = $character->refresh();
-
-        $this->assertSame(3, $character->level);
-        $this->assertSame(0, $character->xp);
-    }
-
     public function test_checkpointed_xp_overflow_applies_every_level_up_and_records_one_snapshot_per_level(): void
     {
         Queue::fake([CharacterAttackTypesCacheBuilder::class]);
@@ -346,7 +304,10 @@ class CharacterXPServiceTest extends TestCase
         $perLevelCharacter->update($startingState);
 
         resolve(CharacterXPService::class)->setCharacter($bulkCharacter->refresh())->distributeCheckpointedXp(350);
-        resolve(CharacterXPService::class)->setCharacter($perLevelCharacter->refresh())->distributeSpecifiedXp(350);
+        $perLevelService = resolve(CharacterXPService::class)->setCharacter($perLevelCharacter->refresh());
+        $perLevelService->handleCharacterLevelUp(250);
+        $perLevelService->handleCharacterLevelUp(150);
+        $perLevelService->handleCharacterLevelUp(50);
 
         $comparedAttributes = ['level', 'xp', 'xp_next', 'str', 'dur', 'dex', 'chr', 'int', 'agi', 'focus', 'base_stat_mod', 'base_damage_stat_mod'];
 
@@ -395,7 +356,7 @@ class CharacterXPServiceTest extends TestCase
         $perLevelCharacter->update($startingState);
 
         resolve(CharacterXPService::class)->setCharacter($bulkCharacter->refresh())->distributeCheckpointedXp(1510);
-        resolve(CharacterXPService::class)->setCharacter($perLevelCharacter->refresh())->distributeSpecifiedXp(1510);
+        resolve(CharacterXPService::class)->setCharacter($perLevelCharacter->refresh())->handleCharacterLevelUp(10);
 
         $this->assertSame(
             $perLevelCharacter->refresh()->only(['level', 'xp', 'xp_next']),

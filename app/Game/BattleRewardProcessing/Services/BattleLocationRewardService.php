@@ -42,23 +42,6 @@ class BattleLocationRewardService
     }
 
     /**
-     * Plan and apply the current Character's applicable special-location reward.
-     *
-     * @param int $killCount
-     * @return array
-     */
-    public function handleLocationSpecificRewards(int $killCount = 1): array
-    {
-        $plan = $this->planLocationReward($this->character, $this->monster, [
-            'kill_count' => $killCount,
-        ]);
-
-        $result = $this->applyPlannedLocationReward($this->character, $plan);
-
-        return $result['currencies'] ?? [];
-    }
-
-    /**
      * Plan the special-Location reward for the current fight, without applying it.
      *
      * @param Character $character
