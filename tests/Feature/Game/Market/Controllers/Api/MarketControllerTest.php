@@ -462,6 +462,33 @@ class MarketControllerTest extends TestCase
         $this->assertTrue($buyer->refresh()->inventory->slots()->where('item_id', $listing->item_id)->where('equipped', true)->exists());
     }
 
+    public function test_buy_and_replace_equips_the_item_into_an_empty_hand(): void
+    {
+        $scenario = (new MarketScenarioFactory)->createScenario(['gold' => 5000, 'inventory_max' => 75], ['type' => 'weapon']);
+
+        $leftHandWeapon = $this->createItem(['type' => 'weapon']);
+
+        $buyer = $scenario->buyer()->inventoryManagement()
+            ->giveItem($leftHandWeapon, true, 'left-hand')
+            ->getCharacter();
+
+        $listing = $scenario->listing();
+
+        $response = $this->actingAs($buyer->user)->postJson('/api/market-board/items/'.$listing->id.'/buy-and-replace/'.$buyer->id, [
+            'position' => 'right-hand',
+            'slot_id' => null,
+            'equip_type' => 'weapon',
+        ]);
+
+        $response->assertOk();
+        $this->assertFalse(MarketBoard::whereKey($listing->id)->exists());
+
+        $buyer = $buyer->refresh();
+
+        $this->assertTrue($buyer->inventory->slots()->where('item_id', $listing->item_id)->where('equipped', true)->where('position', 'right-hand')->exists());
+        $this->assertTrue($buyer->inventory->slots()->where('item_id', $leftHandWeapon->id)->where('equipped', true)->where('position', 'left-hand')->exists());
+    }
+
     public function test_buy_and_replace_rejects_a_replacement_slot_that_does_not_exist(): void
     {
         $scenario = (new MarketScenarioFactory)->createScenario(['gold' => 5000, 'inventory_max' => 75], ['type' => 'shield']);
