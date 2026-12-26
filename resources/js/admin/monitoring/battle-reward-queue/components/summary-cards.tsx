@@ -29,7 +29,7 @@ export default function SummaryCards({ summary, onFilter }: SummaryCardsProps) {
               onClick={handleFilter(label)}
               aria-label={`Filter by ${label}`}
             >
-              <div className="text-sm text-gray-600 capitalize dark:text-gray-300">
+              <div className="text-sm text-gray-700 capitalize dark:text-gray-300">
                 {label}
               </div>
               <div className="mt-1 text-3xl font-bold text-gray-900 dark:text-white">
@@ -41,7 +41,7 @@ export default function SummaryCards({ summary, onFilter }: SummaryCardsProps) {
 
         return (
           <RewardQueueCard key={label}>
-            <div className="text-sm text-gray-600 capitalize dark:text-gray-300">
+            <div className="text-sm text-gray-700 capitalize dark:text-gray-300">
               {label}
             </div>
             <div className="mt-1 text-3xl font-bold text-gray-900 dark:text-white">

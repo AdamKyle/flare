@@ -239,7 +239,7 @@ function ChartDataTable({ points }: ChartPointsProps) {
 
     return (
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="text-gray-600 dark:text-gray-300">
+        <span className="text-gray-700 dark:text-gray-300">
           Page {page} of {totalPages}
         </span>
         <div className="flex gap-2">
@@ -337,7 +337,7 @@ export default function StatusVolumeChart({
   return (
     <RewardQueueCard title={title} description={description}>
       {points.length === 0 ? (
-        <p className="text-sm text-gray-600 dark:text-gray-300">
+        <p className="text-sm text-gray-700 dark:text-gray-300">
           No requests in this period.
         </p>
       ) : (

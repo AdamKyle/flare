@@ -106,7 +106,7 @@ export default function ExplorationDashboard() {
                 isFilterCard ? 'Filter runs stopped by player' : undefined
               }
             >
-              <div className="text-sm text-gray-600 dark:text-gray-300">
+              <div className="text-sm text-gray-700 dark:text-gray-300">
                 {label}
               </div>
               <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">

@@ -12,7 +12,7 @@ export default function ActiveExplorersTable({
       description="Characters with an active exploration automation."
     >
       {explorers.length === 0 ? (
-        <p className="text-sm text-gray-600 dark:text-gray-300">
+        <p className="text-sm text-gray-700 dark:text-gray-300">
           No characters are currently exploring.
         </p>
       ) : (

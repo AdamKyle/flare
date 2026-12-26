@@ -56,7 +56,7 @@ function RunLogDetails({ logs }: RunLogDetailsProps) {
 
     return (
       <div className="flex flex-wrap items-center justify-between gap-2 border-t p-2 text-xs dark:border-gray-700">
-        <span className="text-gray-600 dark:text-gray-300">
+        <span className="text-gray-700 dark:text-gray-300">
           Page {page} of {totalPages}
         </span>
         <div className="flex gap-2">
@@ -217,7 +217,7 @@ export default function DelveDashboard() {
     }
 
     return (
-      <p className="p-4 text-center text-gray-600 dark:text-gray-300">
+      <p className="p-4 text-center text-gray-700 dark:text-gray-300">
         No runs found.
       </p>
     );
@@ -230,7 +230,7 @@ export default function DelveDashboard() {
 
       <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-6">
         <MonitorCard>
-          <div className="text-sm text-gray-600 dark:text-gray-300">
+          <div className="text-sm text-gray-700 dark:text-gray-300">
             Total Runs
           </div>
           <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
@@ -269,7 +269,7 @@ export default function DelveDashboard() {
             ariaLabel={`Filter runs by ${label}`}
             onClick={handleSummaryFilter(filter)}
           >
-            <div className="text-sm text-gray-600 dark:text-gray-300">
+            <div className="text-sm text-gray-700 dark:text-gray-300">
               {label}
             </div>
             <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
@@ -341,7 +341,7 @@ export default function DelveDashboard() {
           Currently Active
         </h2>
         {active.length === 0 ? (
-          <p className="text-sm text-gray-600 dark:text-gray-300">
+          <p className="text-sm text-gray-700 dark:text-gray-300">
             No characters are currently in a delve.
           </p>
         ) : (

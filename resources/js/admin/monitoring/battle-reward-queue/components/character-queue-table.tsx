@@ -19,7 +19,7 @@ export default function CharacterQueueTable({
     }
 
     return (
-      <p className="p-4 text-center text-gray-600 dark:text-gray-300">
+      <p className="p-4 text-center text-gray-700 dark:text-gray-300">
         No character reward requests found.
       </p>
     );

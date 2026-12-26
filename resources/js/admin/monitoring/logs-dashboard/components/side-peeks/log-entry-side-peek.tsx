@@ -22,7 +22,7 @@ export default function LogEntrySidePeek({ entry }: LogEntrySidePeekProps) {
   const codeBlock =
     'rounded-md border border-gray-200 bg-gray-50 p-3 text-xs font-mono text-gray-800 whitespace-pre-wrap break-words overflow-x-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200';
   const label =
-    'text-xs font-semibold uppercase text-gray-500 dark:text-gray-400';
+    'text-xs font-semibold uppercase text-gray-700 dark:text-gray-400';
   const value = 'text-sm break-words text-gray-900 dark:text-gray-100';
 
   return (

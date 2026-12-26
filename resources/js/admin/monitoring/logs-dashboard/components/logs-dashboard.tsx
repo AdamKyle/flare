@@ -254,7 +254,7 @@ export default function LogsDashboard() {
     }
 
     return (
-      <span className="ml-1.5 text-xs text-gray-500 dark:text-gray-400">
+      <span className="ml-1.5 text-xs text-gray-700 dark:text-gray-400">
         {(file.size_bytes / 1024).toFixed(1)}KB
       </span>
     );
@@ -292,7 +292,7 @@ export default function LogsDashboard() {
     }
 
     return (
-      <p className="p-4 text-center text-gray-600 dark:text-gray-300">
+      <p className="p-4 text-center text-gray-700 dark:text-gray-300">
         No log entries match the current filters.
       </p>
     );
@@ -304,7 +304,7 @@ export default function LogsDashboard() {
     }
 
     return (
-      <p className="p-4 text-center text-gray-600 dark:text-gray-300">
+      <p className="p-4 text-center text-gray-700 dark:text-gray-300">
         No system errors have been ingested.
       </p>
     );

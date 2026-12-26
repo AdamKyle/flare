@@ -73,7 +73,7 @@ export default function RequestHistory({
           </tbody>
         </table>
         {requests.data.length === 0 && (
-          <p className="p-4 text-center text-gray-600 dark:text-gray-300">
+          <p className="p-4 text-center text-gray-700 dark:text-gray-300">
             No requests match these filters.
           </p>
         )}

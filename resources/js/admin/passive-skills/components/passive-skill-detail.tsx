@@ -78,7 +78,7 @@ const PassiveSkillDetail = ({
           <ul className="space-y-2">{visibleChildren.map(renderChildSkill)}</ul>
         </InfiniteScroll>
         <p
-          className="mt-2 text-sm text-gray-600 dark:text-gray-400"
+          className="mt-2 text-sm text-gray-700 dark:text-gray-400"
           role="status"
         >
           Showing {visibleChildren.length} of {passiveSkill.child_skills.length}{' '}

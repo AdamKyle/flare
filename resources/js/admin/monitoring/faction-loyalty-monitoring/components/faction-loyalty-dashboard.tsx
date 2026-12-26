@@ -176,7 +176,7 @@ export default function FactionLoyaltyDashboard() {
     }
 
     return (
-      <p className="p-4 text-center text-gray-600 dark:text-gray-300">
+      <p className="p-4 text-center text-gray-700 dark:text-gray-300">
         No runs found.
       </p>
     );
@@ -189,7 +189,7 @@ export default function FactionLoyaltyDashboard() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <MonitorCard>
-          <div className="text-sm text-gray-600 dark:text-gray-300">
+          <div className="text-sm text-gray-700 dark:text-gray-300">
             Total Runs
           </div>
           <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
@@ -213,7 +213,7 @@ export default function FactionLoyaltyDashboard() {
             ariaLabel={`Filter runs by ${label}`}
             onClick={handleSummaryFilter(filter)}
           >
-            <div className="text-sm text-gray-600 dark:text-gray-300">
+            <div className="text-sm text-gray-700 dark:text-gray-300">
               {label}
             </div>
             <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
@@ -268,7 +268,7 @@ export default function FactionLoyaltyDashboard() {
           Currently Active
         </h2>
         {active.length === 0 ? (
-          <p className="text-sm text-gray-600 dark:text-gray-300">
+          <p className="text-sm text-gray-700 dark:text-gray-300">
             No characters are currently in faction loyalty automation.
           </p>
         ) : (

@@ -114,7 +114,7 @@ const GameMapEditorCanvas = ({
     return (
       <p
         role="status"
-        className="rounded-md border border-gray-200 p-4 text-sm text-gray-600 dark:border-gray-700 dark:text-gray-300"
+        className="rounded-md border border-gray-200 p-4 text-sm text-gray-700 dark:border-gray-700 dark:text-gray-300"
       >
         No tile map is available for this Game Map. The coordinate editor is
         unavailable until this Game Map has tiles.

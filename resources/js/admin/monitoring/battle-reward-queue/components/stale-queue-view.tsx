@@ -16,7 +16,7 @@ export default function StaleQueueView({
 
     return (
       <RewardQueueCard>
-        <p className="text-gray-600 dark:text-gray-300">
+        <p className="text-gray-700 dark:text-gray-300">
           No stale reward queues were detected.
         </p>
       </RewardQueueCard>

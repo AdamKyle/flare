@@ -59,7 +59,7 @@ export const renderGameMapListPlaneCell = (
 export const renderGameMapListSourceCell = (
   row: GameMapDefinition
 ): ReactNode => (
-  <span className="text-sm text-gray-500 dark:text-gray-400">
+  <span className="text-sm text-gray-700 dark:text-gray-400">
     {row.source ?? '—'}
   </span>
 );

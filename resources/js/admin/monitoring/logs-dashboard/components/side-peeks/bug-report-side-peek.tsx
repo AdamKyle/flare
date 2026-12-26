@@ -10,7 +10,7 @@ const DetailBlock = ({ label, value, pre = false }: DetailBlockProps) => {
 
   return (
     <div>
-      <dt className="text-xs font-semibold text-gray-500 uppercase dark:text-gray-400">
+      <dt className="text-xs font-semibold text-gray-700 uppercase dark:text-gray-400">
         {label}
       </dt>
       <dd
@@ -49,7 +49,7 @@ export default function BugReportSidePeek({ bug }: BugReportSidePeekProps) {
 
   return (
     <div className="space-y-5 px-4 py-3">
-      <p className="text-sm text-gray-500 dark:text-gray-400">
+      <p className="text-sm text-gray-700 dark:text-gray-400">
         {bug.occurrence_count} occurrence
         {bug.occurrence_count === 1 ? '' : 's'}
       </p>

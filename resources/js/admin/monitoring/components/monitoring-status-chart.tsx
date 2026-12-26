@@ -100,7 +100,7 @@ export default function MonitoringStatusChart<
       <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
         {title}
       </h2>
-      <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+      <p className="mt-1 text-sm text-gray-700 dark:text-gray-300">
         {description}
       </p>
       {points.length === 0 ? (
@@ -217,7 +217,7 @@ export default function MonitoringStatusChart<
               </table>
             </div>
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="text-gray-600 dark:text-gray-300">
+              <span className="text-gray-700 dark:text-gray-300">
                 Page {page} of {totalPages}
               </span>
               <div className="flex gap-2">

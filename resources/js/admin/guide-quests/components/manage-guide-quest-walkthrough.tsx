@@ -61,7 +61,7 @@ const ManageGuideQuestWalkthrough = ({
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-gray-600 dark:text-gray-300">
+      <p className="text-sm text-gray-700 dark:text-gray-300">
         Walkthroughs are optional. Targets and success events are controlled by
         the application.
       </p>

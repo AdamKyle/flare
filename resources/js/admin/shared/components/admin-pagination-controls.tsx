@@ -23,7 +23,7 @@ export default function AdminPaginationControls<T>({
       className="mt-4 flex flex-wrap items-center justify-between gap-2"
       aria-label={`${label} pagination`}
     >
-      <span className="text-sm text-gray-600 dark:text-gray-300">
+      <span className="text-sm text-gray-700 dark:text-gray-300">
         Page {currentPage} of {totalPages}
       </span>
       <div className="flex gap-2">

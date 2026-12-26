@@ -133,21 +133,21 @@ export default function BatchCraftingDashboard() {
               <div className="font-semibold">{row.character_name ?? '—'}</div>
               <dl className="mt-2 grid grid-cols-2 gap-2 text-xs">
                 <div>
-                  <dt className="text-gray-500 dark:text-gray-400">Type</dt>
+                  <dt className="text-gray-700 dark:text-gray-400">Type</dt>
                   <dd>{row.batch_type}</dd>
                 </div>
                 <div>
-                  <dt className="text-gray-500 dark:text-gray-400">
+                  <dt className="text-gray-700 dark:text-gray-400">
                     Disposition
                   </dt>
                   <dd>{row.disposition}</dd>
                 </div>
                 <div>
-                  <dt className="text-gray-500 dark:text-gray-400">Crafted</dt>
+                  <dt className="text-gray-700 dark:text-gray-400">Crafted</dt>
                   <dd>{row.crafted_count}</dd>
                 </div>
                 <div>
-                  <dt className="text-gray-500 dark:text-gray-400">Failed</dt>
+                  <dt className="text-gray-700 dark:text-gray-400">Failed</dt>
                   <dd>{row.failed_count}</dd>
                 </div>
               </dl>
@@ -202,7 +202,7 @@ export default function BatchCraftingDashboard() {
   const renderRecentRunsMobile = () => {
     if (runs.data.length === 0) {
       return (
-        <p className="py-4 text-center text-gray-500 dark:text-gray-400">
+        <p className="py-4 text-center text-gray-700 dark:text-gray-400">
           No runs found.
         </p>
       );
@@ -216,19 +216,19 @@ export default function BatchCraftingDashboard() {
         <div className="font-semibold">{row.character?.name ?? '—'}</div>
         <dl className="mt-2 grid grid-cols-2 gap-2 text-xs">
           <div>
-            <dt className="text-gray-500 dark:text-gray-400">Type</dt>
+            <dt className="text-gray-700 dark:text-gray-400">Type</dt>
             <dd>{row.batch_type}</dd>
           </div>
           <div>
-            <dt className="text-gray-500 dark:text-gray-400">Status</dt>
+            <dt className="text-gray-700 dark:text-gray-400">Status</dt>
             <dd>{humanizeBatchCraftingStatus(row)}</dd>
           </div>
           <div>
-            <dt className="text-gray-500 dark:text-gray-400">Crafted</dt>
+            <dt className="text-gray-700 dark:text-gray-400">Crafted</dt>
             <dd>{row.crafted_count}</dd>
           </div>
           <div>
-            <dt className="text-gray-500 dark:text-gray-400">Failed</dt>
+            <dt className="text-gray-700 dark:text-gray-400">Failed</dt>
             <dd>{row.failed_count}</dd>
           </div>
         </dl>
@@ -242,7 +242,7 @@ export default function BatchCraftingDashboard() {
         <tr>
           <td
             colSpan={7}
-            className="py-4 text-center text-gray-500 dark:text-gray-400"
+            className="py-4 text-center text-gray-700 dark:text-gray-400"
           >
             No runs found.
           </td>
@@ -271,7 +271,7 @@ export default function BatchCraftingDashboard() {
   const renderLogs = () => {
     if (logs.data.length === 0) {
       return (
-        <p className="text-sm text-gray-500 dark:text-gray-400">
+        <p className="text-sm text-gray-700 dark:text-gray-400">
           No log entries found.
         </p>
       );
@@ -285,7 +285,7 @@ export default function BatchCraftingDashboard() {
             className="border-b border-gray-100 pb-2 text-xs dark:border-gray-800"
           >
             <div className="flex flex-wrap items-baseline gap-x-2">
-              <span className="text-gray-400 dark:text-gray-500">
+              <span className="text-gray-700 dark:text-gray-500">
                 {entry.timestamp ?? 'Unknown time'}
               </span>
               <span
@@ -319,7 +319,7 @@ export default function BatchCraftingDashboard() {
         onClick={cardClickHandler}
         ariaLabel={cardAriaLabel}
       >
-        <div className="text-sm text-gray-600 dark:text-gray-300">{label}</div>
+        <div className="text-sm text-gray-700 dark:text-gray-300">{label}</div>
         <div className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
           {value}
         </div>
@@ -463,7 +463,7 @@ export default function BatchCraftingDashboard() {
             </table>
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm text-gray-600 dark:text-gray-300">
+            <span className="text-sm text-gray-700 dark:text-gray-300">
               Page {runs.current_page} of {runs.last_page}
             </span>
             <div className="flex gap-2">
@@ -509,7 +509,7 @@ export default function BatchCraftingDashboard() {
         </div>
         {renderLogs()}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-sm text-gray-600 dark:text-gray-300">
+          <span className="text-sm text-gray-700 dark:text-gray-300">
             Page {logs.current_page} of {logs.last_page}
           </span>
           <div className="flex gap-2">
