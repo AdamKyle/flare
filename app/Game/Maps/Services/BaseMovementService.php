@@ -26,32 +26,24 @@ class BaseMovementService
 {
     use ChecksAutomationRestrictions, UpdateRaidMonstersForLocation;
 
-    protected MapTileValue $mapTileValue;
-
-    protected CoordinatesCache $coordinatesCache;
-
-    protected ConjureService $conjureService;
-
-    protected MovementService $movementService;
-
-    protected TraverseService $traverseService;
-
+    /**
+     * @param MapTileValue $mapTileValue
+     * @param CoordinatesCache $coordinatesCache
+     * @param ConjureService $conjureService
+     * @param MovementService $movementService
+     * @param TraverseService $traverseService
+     * @param MonsterListService $monsterListService
+     * @param ChanceCalculator $chanceCalculator
+     */
     public function __construct(
-        MapTileValue $mapTileValue,
-        CoordinatesCache $coordinatesCache,
-        ConjureService $conjureService,
-        MovementService $movementService,
-        TraverseService $traverseService,
+        protected MapTileValue $mapTileValue,
+        protected readonly CoordinatesCache $coordinatesCache,
+        protected readonly ConjureService $conjureService,
+        protected readonly MovementService $movementService,
+        protected readonly TraverseService $traverseService,
         protected readonly MonsterListService $monsterListService,
         protected readonly ChanceCalculator $chanceCalculator,
-    ) {
-
-        $this->mapTileValue = $mapTileValue;
-        $this->coordinatesCache = $coordinatesCache;
-        $this->conjureService = $conjureService;
-        $this->movementService = $movementService;
-        $this->traverseService = $traverseService;
-    }
+    ) {}
 
     protected int $x;
 
@@ -63,6 +55,10 @@ class BaseMovementService
 
     /**
      * Set the coordinates to travel to.
+     *
+     * @param int $x
+     * @param int $y
+     * @return BaseMovementService
      */
     public function setCoordinatesToTravelTo(int $x, int $y): BaseMovementService
     {
@@ -74,6 +70,9 @@ class BaseMovementService
 
     /**
      * Set the cost of the teleport.
+     *
+     * @param int $cost
+     * @return BaseMovementService
      */
     public function setCost(int $cost): BaseMovementService
     {
@@ -84,6 +83,9 @@ class BaseMovementService
 
     /**
      * Set the timeout value.
+     *
+     * @param int $timeout
+     * @return BaseMovementService
      */
     public function setTimeOutValue(int $timeout): BaseMovementService
     {
@@ -93,7 +95,11 @@ class BaseMovementService
     }
 
     /**
-     * @throws Exception
+     * Traverse the Character to Twisted Memories when the location is a Twisted Gate.
+     *
+     * @param Location $location
+     * @param Character $character
+     * @return bool
      */
     protected function traversePlayer(Location $location, Character $character): bool
     {
@@ -131,7 +137,10 @@ class BaseMovementService
     }
 
     /**
-     * Update the players kingdom at specified location.
+     * Update the last walked time of the Character's kingdom at the coordinates.
+     *
+     * @param Character $character
+     * @return void
      */
     protected function updateKingdomOwnedKingdom(Character $character): void
     {
@@ -147,7 +156,9 @@ class BaseMovementService
     }
 
     /**
-     * Do we awaken a celestial when we move?
+     * Roll whether the move awakens a celestial.
+     *
+     * @return bool
      */
     protected function awakensCelestial(): bool
     {
@@ -159,7 +170,9 @@ class BaseMovementService
     }
 
     /**
-     * Validates the coordinates the player want's to move too.
+     * Determine whether the coordinates being travelled to exist on the map grid.
+     *
+     * @return bool
      */
     protected function validateCoordinates(): bool
     {
@@ -173,9 +186,10 @@ class BaseMovementService
     }
 
     /**
-     * Returns the location at the coordinates the player wants to move too.
+     * Return the location at the coordinates being travelled to, or null when there is none.
      *
-     * - Location can be null.
+     * @param Character $character
+     * @return Location|null
      */
     protected function getLocationForCoordinates(Character $character): ?Location
     {
@@ -185,9 +199,11 @@ class BaseMovementService
     }
 
     /**
-     * Can the player enter this location?
+     * Determine whether the Character can enter the location, sending the refusal message when not.
      *
-     * @throws Exception
+     * @param Character $character
+     * @param Location $location
+     * @return bool
      */
     protected function canPlayerEnterLocation(Character $character, Location $location): bool
     {
@@ -212,13 +228,10 @@ class BaseMovementService
     }
 
     /**
-     * Can the player move to this location?
+     * Determine whether the Character can walk on the tile being travelled to for the map's water type.
      *
-     * If the location is not land, we check for the quest item.
-     * The exception is purgatory who does not let you move off land.
-     *
-     * If the player is moving from land to land, then it will
-     * still check but always return true.
+     * @param Character $character
+     * @return bool
      */
     protected function canPlayerMoveToLocation(Character $character): bool
     {
@@ -258,7 +271,10 @@ class BaseMovementService
     }
 
     /**
-     * Generate cannot walk message.
+     * Send the Character the message for the tile they cannot walk on.
+     *
+     * @param Character $character
+     * @return void
      */
     protected function generateCannotWalkServerMessage(Character $character): void
     {
@@ -302,7 +318,10 @@ class BaseMovementService
     }
 
     /**
-     * Generate a server message when missing the required quest item.
+     * Send the missing quest item message for a tile the user cannot walk on.
+     *
+     * @param User $user
+     * @return void
      */
     private function createServerMessageForCannotWalk(User $user): void
     {
