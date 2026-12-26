@@ -22,6 +22,9 @@ export const fillVariantStyles = (variant: ProgressBarVariant): string => {
       ProgressBarVariant.DE_YORK,
       () => 'bg-de-york-500 dark:bg-de-york-300'
     )
-    .with(ProgressBarVariant.XP, () => 'bg-orange-600 dark:bg-orange-500')
+    .with(
+      ProgressBarVariant.XP,
+      () => 'bg-mango-tango-600 dark:bg-mango-tango-500'
+    )
     .otherwise(() => '');
 };

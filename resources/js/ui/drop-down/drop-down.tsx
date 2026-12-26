@@ -440,7 +440,7 @@ const Dropdown = ({
         'fas fa-chevron-down',
         disabled
           ? 'text-gray-400 dark:text-gray-500'
-          : 'text-gray-500 dark:text-gray-300'
+          : 'text-gray-600 dark:text-gray-300'
       )}
     />
   );
@@ -520,7 +520,9 @@ const Dropdown = ({
     return (
       <span
         className={clsx(
-          disabled ? 'text-gray-400 dark:text-gray-500' : 'text-gray-400'
+          disabled
+            ? 'text-gray-400 dark:text-gray-500'
+            : 'text-gray-700 dark:text-gray-400'
         )}
       >
         {selection_placeholder || 'Select an option'}
@@ -541,7 +543,7 @@ const Dropdown = ({
         type="button"
         aria-label="Clear selection"
         onClick={handleClearSelection}
-        className="absolute top-1/2 right-9 z-10 -translate-y-1/2 rounded p-2 text-gray-500 hover:text-gray-900 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-gray-300 dark:hover:text-white"
+        className="focus:ring-danube-500 dark:focus:ring-danube-300 absolute top-1/2 right-9 z-10 -translate-y-1/2 rounded p-2 text-gray-600 hover:text-gray-900 focus:ring-2 focus:outline-none dark:text-gray-300 dark:hover:text-white"
       >
         <i aria-hidden="true" className="fas fa-times" />
       </button>
@@ -562,7 +564,7 @@ const Dropdown = ({
           onChange={handleSearchInputChange}
           placeholder={search_placeholder ?? 'Search...'}
           aria-label={search_placeholder ?? 'Search'}
-          className="w-full rounded-md border border-gray-500 bg-transparent px-3 py-2 text-sm text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:text-gray-100 dark:placeholder-gray-400"
+          className="focus:ring-danube-500 dark:focus:ring-danube-300 w-full rounded-md border border-gray-500 bg-transparent px-3 py-2 text-sm text-gray-900 placeholder-gray-700 focus:ring-2 focus:outline-none dark:border-gray-600 dark:text-gray-100 dark:placeholder-gray-400"
         />
       </div>
     );
@@ -670,7 +672,7 @@ const Dropdown = ({
             'relative flex w-full min-w-0 items-center rounded-md border p-2 pr-16 pl-3 text-left',
             disabled
               ? 'cursor-not-allowed border-gray-300 bg-gray-100 text-gray-400 opacity-80 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-500'
-              : 'border-gray-500 bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800'
+              : 'focus:ring-danube-500 dark:focus:ring-danube-300 border-gray-500 bg-white focus:ring-2 focus:outline-none dark:border-gray-700 dark:bg-gray-800'
           )}
         >
           <span className="min-w-0 flex-1 truncate text-left">

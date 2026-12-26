@@ -57,7 +57,7 @@ const DataTableTable = <TRow,>({
     if (resolveColumnSortKey(column) !== sort_key) {
       return (
         <i
-          className="fas fa-sort text-gray-400 dark:text-gray-500"
+          className="fas fa-sort text-gray-600 dark:text-gray-500"
           aria-hidden="true"
         />
       );

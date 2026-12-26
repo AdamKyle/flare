@@ -127,7 +127,7 @@ const BaseToolTip = (props: BaseToolTipProps) => {
         aria-expanded={open}
         aria-describedby={open ? tooltipId : undefined}
         onClick={toggleTip}
-        className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded text-gray-500 dark:text-gray-400"
+        className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded text-gray-600 dark:text-gray-400"
       >
         <i className="fas fa-info-circle" aria-hidden="true" />
       </button>

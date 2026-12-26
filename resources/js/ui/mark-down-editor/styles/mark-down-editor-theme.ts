@@ -15,12 +15,12 @@ export const mark_down_editor_theme: EditorThemeClasses = {
     listitem: 'my-0.5',
     nested: { listitem: 'list-inside' },
   },
-  link: 'underline underline-offset-2 text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300',
+  link: 'underline underline-offset-2 text-danube-700 hover:text-danube-800 dark:text-danube-300 dark:hover:text-danube-200',
   text: {
     bold: 'font-semibold',
     italic: 'italic',
   },
   ltr: 'text-left',
   rtl: 'text-right',
-  error: 'text-red-600 dark:text-red-400',
+  error: 'text-rose-700 dark:text-rose-400',
 } as const;
