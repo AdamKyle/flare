@@ -6,6 +6,7 @@ use App\Flare\Models\Character;
 use App\Flare\Models\Event;
 use App\Flare\Models\GuideQuest;
 use App\Game\Events\Values\EventType;
+use Illuminate\Database\Eloquent\Collection;
 
 class GuideQuestProgressionService
 {
@@ -41,15 +42,9 @@ class GuideQuestProgressionService
             return $nextGuideQuest;
         }
 
-        foreach ($activeEventTypes as $eventType) {
-            $eventGuideQuest = $this->fetchNextEventRootQuest($character, $eventType);
-
-            if (! is_null($eventGuideQuest)) {
-                return $eventGuideQuest;
-            }
-        }
-
-        return null;
+        return collect($activeEventTypes)->lazy()
+            ->map(fn (int $eventType): ?GuideQuest => $this->fetchNextEventRootQuest($character, $eventType))
+            ->first(fn (?GuideQuest $eventGuideQuest): bool => ! is_null($eventGuideQuest));
     }
 
     /**
@@ -128,15 +123,7 @@ class GuideQuestProgressionService
             ->orderBy('id')
             ->get();
 
-        foreach ($roots as $root) {
-            $nextIncompleteQuest = $this->findNextIncompleteRegularGuideQuest($root, $completedGuideQuestIds);
-
-            if (! is_null($nextIncompleteQuest)) {
-                return $nextIncompleteQuest;
-            }
-        }
-
-        return null;
+        return $this->firstIncompleteRegularGuideQuest($roots, $completedGuideQuestIds);
     }
 
     /**
@@ -158,15 +145,21 @@ class GuideQuestProgressionService
             ->orderBy('id')
             ->get();
 
-        foreach ($children as $child) {
-            $nextIncompleteQuest = $this->findNextIncompleteRegularGuideQuest($child, $completedGuideQuestIds);
+        return $this->firstIncompleteRegularGuideQuest($children, $completedGuideQuestIds);
+    }
 
-            if (! is_null($nextIncompleteQuest)) {
-                return $nextIncompleteQuest;
-            }
-        }
-
-        return null;
+    /**
+     * Return the first incomplete regular Guide Quest found depth-first under the given quests, in order.
+     *
+     * @param Collection $quests
+     * @param array $completedGuideQuestIds
+     * @return GuideQuest|null
+     */
+    private function firstIncompleteRegularGuideQuest(Collection $quests, array $completedGuideQuestIds): ?GuideQuest
+    {
+        return $quests->lazy()
+            ->map(fn (GuideQuest $quest): ?GuideQuest => $this->findNextIncompleteRegularGuideQuest($quest, $completedGuideQuestIds))
+            ->first(fn (?GuideQuest $nextIncompleteQuest): bool => ! is_null($nextIncompleteQuest));
     }
 
     /**
