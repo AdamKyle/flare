@@ -484,7 +484,7 @@ export default function LogsDashboard() {
             className={[
               'rounded border px-2 py-1 text-xs',
               bugRange === days
-                ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200'
+                ? 'bg-indigo border-indigo-500 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200'
                 : 'border-gray-300 dark:border-gray-600',
             ].join(' ')}
             onClick={handleSelectBugRange(days)}
@@ -605,7 +605,7 @@ export default function LogsDashboard() {
               className={[
                 'rounded border px-3 py-1.5 text-sm transition-colors',
                 selectedFile === file.key
-                  ? 'border-indigo-500 bg-indigo-50 font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200'
+                  ? 'bg-indigo border-indigo-500 font-semibold text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200'
                   : 'border-gray-300 bg-white dark:border-gray-600 dark:bg-gray-800',
                 !file.exists ? 'cursor-not-allowed opacity-40' : '',
               ].join(' ')}
