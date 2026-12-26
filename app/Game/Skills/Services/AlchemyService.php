@@ -29,26 +29,29 @@ class AlchemyService
 {
     use ResponseBuilder, UpdateCharacterCurrency;
 
-    private SkillCheckService $skillCheckService;
-
-    private ItemListCostTransformerService $itemListCostTransformerService;
-
-    private Pagination $pagination;
-
+    /**
+     * @param SkillCheckService $skillCheckService
+     * @param ItemListCostTransformerService $itemListCostTransformerService
+     * @param Pagination $pagination
+     * @param AlchemyItemTransformer $alchemyItemTransformer
+     * @param UsableItemTransformer $usableItemTransformer
+     */
     public function __construct(
-        SkillCheckService $skillCheckService,
-        ItemListCostTransformerService $itemListCostTransformerService,
-        Pagination $pagination,
+        private readonly SkillCheckService $skillCheckService,
+        private readonly ItemListCostTransformerService $itemListCostTransformerService,
+        private readonly Pagination $pagination,
         private readonly AlchemyItemTransformer $alchemyItemTransformer,
         private readonly UsableItemTransformer $usableItemTransformer,
-    ) {
-        $this->skillCheckService = $skillCheckService;
-        $this->itemListCostTransformerService = $itemListCostTransformerService;
-        $this->pagination = $pagination;
-    }
+    ) {}
 
     /**
-     * Fetches a paginated, searchable list of Alchemy items eligible for crafting.
+     * Fetch a paginated, searchable list of Alchemy items the Character can transmute.
+     *
+     * @param Character $character
+     * @param int $perPage
+     * @param int $page
+     * @param string $search
+     * @return array
      */
     public function fetchPaginatedAlchemistItems(Character $character, int $perPage, int $page, string $search = ''): array
     {
@@ -74,9 +77,9 @@ class AlchemyService
     /**
      * Fetch every alchemy item currently craftable by the character.
      *
-     * @param Character $character The character requesting alchemy items.
-     * @param bool $showMerchantMessage Whether to send the Merchant cost-reduction server message.
-     * @return SupportCollection The craftable alchemy items.
+     * @param Character $character
+     * @param bool $showMerchantMessage
+     * @return SupportCollection
      */
     public function fetchAlchemistItems(Character $character, bool $showMerchantMessage = true)
     {
@@ -94,8 +97,8 @@ class AlchemyService
     /**
      * Resolve the character's Alchemy skill, assuming it exists.
      *
-     * @param Character $character The character being checked.
-     * @return Skill The character's Alchemy skill.
+     * @param Character $character
+     * @return Skill
      */
     private function fetchAlchemySkill(Character $character): Skill
     {
@@ -105,8 +108,8 @@ class AlchemyService
     /**
      * Resolve the character's Alchemy skill, tolerating its absence.
      *
-     * @param Character $character The character being checked.
-     * @return Skill|null The character's Alchemy skill, or null when it does not exist.
+     * @param Character $character
+     * @return Skill|null
      */
     public function findAlchemySkill(Character $character): ?Skill
     {
@@ -122,8 +125,8 @@ class AlchemyService
     /**
      * Find the character's highest-requirement Alchemy item that still meaningfully grants XP.
      *
-     * @param Character $character The character requesting the target.
-     * @return Item|null The resolved meaningful item, or null when none currently applies.
+     * @param Character $character
+     * @return Item|null
      */
     public function findMeaningfulBatchItem(Character $character): ?Item
     {
@@ -143,9 +146,9 @@ class AlchemyService
     /**
      * Resolve the character's class-adjusted Gold Dust/Shards cost to transmute the item.
      *
-     * @param Character $character The character transmuting the item.
-     * @param Item $item The Alchemy item being transmuted.
-     * @return array{gold_dust: int, shards: int} The class-adjusted currency cost.
+     * @param Character $character
+     * @param Item $item
+     * @return array
      */
     public function resolveCost(Character $character, Item $item): array
     {
@@ -168,8 +171,8 @@ class AlchemyService
     /**
      * Build the base eligible-alchemy-items query for the character's Alchemy skill.
      *
-     * @param Skill $skill The character's Alchemy skill.
-     * @return Builder The base eligible-alchemy-items query.
+     * @param Skill $skill
+     * @return Builder
      */
     private function buildAlchemyItemsQuery(Skill $skill): Builder
     {
@@ -183,9 +186,9 @@ class AlchemyService
     /**
      * Attach the character's currently owned Alchemy Bag amount to each candidate item.
      *
-     * @param Character $character The character requesting owned amounts.
-     * @param SupportCollection $items The candidate alchemy items.
-     * @return SupportCollection The items with owned amounts attached.
+     * @param Character $character
+     * @param SupportCollection $items
+     * @return SupportCollection
      */
     private function attachOwnedAmounts(Character $character, SupportCollection $items): SupportCollection
     {
@@ -208,8 +211,8 @@ class AlchemyService
     /**
      * Return the character's current Alchemy skill XP progress.
      *
-     * @param Character $character The character requesting Alchemy XP.
-     * @return array The Alchemy XP progress.
+     * @param Character $character
+     * @return array
      */
     public function fetchSkillXP(Character $character): array
     {
@@ -225,16 +228,15 @@ class AlchemyService
         ];
     }
 
+    // Batch calls skip the manual crafting timeout bar, and may bypass a full Alchemy Bag when the item is never retained.
     /**
-     * $isBatch suppresses the manual Crafting Timeout bar event: Batch Crafting
-     * has its own runtime/progress timers and processes many items per run, so
-     * firing the manual per-action timeout here would incorrectly show that bar
-     * during batch processing.
+     * Transmute the Alchemy item for the Character and return the transmute outcome, or null when the attempt cannot proceed.
      *
-     * $bypassBagCapacity is batch-only: it lets a batch disposition that will
-     * immediately destroy/list/use the produced item (never retain it) proceed
-     * even when the Alchemy Bag is full, since the item never actually needs to
-     * occupy a retained bag slot. Manual (non-batch) calls never pass this.
+     * @param Character $character
+     * @param int $itemId
+     * @param bool $isBatch
+     * @param bool $bypassBagCapacity
+     * @return ?array
      */
     public function transmute(Character $character, int $itemId, bool $isBatch = false, bool $bypassBagCapacity = false): ?array
     {
@@ -280,18 +282,17 @@ class AlchemyService
     /**
      * Attempt the transmute skill check and roll for the requested item.
      *
-     * @param Character $character The character transmuting the item.
-     * @param Skill $skill The character's Alchemy skill.
-     * @param Item $item The item being transmuted.
-     * @param bool $bypassBagCapacity Whether to bypass the Alchemy Bag capacity check.
-     * @return array|null The transmute outcome, or null when the attempt could not proceed.
+     * @param Character $character
+     * @param Skill $skill
+     * @param Item $item
+     * @param bool $bypassBagCapacity
+     * @return array|null
      */
     private function attemptTransmute(Character $character, Skill $skill, Item $item, bool $bypassBagCapacity = false): ?array
     {
         $this->updateAlchemyCost($character, $item);
 
         if ($skill->level < $item->skill_level_required) {
-
             ServerMessageHandler::handleMessage($character->user, CraftingMessageTypes::TO_HARD_TO_CRAFT, $item->name);
 
             $result = $this->pickUpItem($character, $item, $skill, true, $bypassBagCapacity);
@@ -345,12 +346,12 @@ class AlchemyService
     /**
      * Place the successfully transmuted item into the character's Alchemy Bag and award XP.
      *
-     * @param Character $character The character transmuting the item.
-     * @param Item $item The item being placed.
-     * @param Skill $skill The character's Alchemy skill.
-     * @param bool $tooEasy Whether the transmute was trivial and should not award XP.
-     * @param bool $bypassBagCapacity Whether to bypass the Alchemy Bag capacity check.
-     * @return array|null The resulting Alchemy Bag slot facts, or null when placement failed.
+     * @param Character $character
+     * @param Item $item
+     * @param Skill $skill
+     * @param bool $tooEasy
+     * @param bool $bypassBagCapacity
+     * @return array|null
      */
     private function pickUpItem(Character $character, Item $item, Skill $skill, bool $tooEasy = false, bool $bypassBagCapacity = false): ?array
     {
@@ -385,10 +386,10 @@ class AlchemyService
     /**
      * Add the transmuted item to an existing or new Alchemy Bag slot, respecting bag capacity.
      *
-     * @param Character $character The character transmuting the item.
-     * @param Item $item The item being added.
-     * @param bool $bypassBagCapacity Whether to bypass the Alchemy Bag capacity check.
-     * @return AlchemyBagSlot|null The resulting Alchemy Bag slot, or null when the bag is full.
+     * @param Character $character
+     * @param Item $item
+     * @param bool $bypassBagCapacity
+     * @return AlchemyBagSlot|null
      */
     private function attemptToPickUpItem(Character $character, Item $item, bool $bypassBagCapacity = false): ?AlchemyBagSlot
     {

@@ -5,18 +5,19 @@ namespace Tests\Unit\Game\Skills\Services;
 use App\Flare\Models\GameSkill;
 use App\Flare\Models\Item;
 use App\Game\Character\Values\CharacterClass;
+use App\Game\Core\Chance\RandomNumberGenerator;
 use App\Game\Core\Currency\Services\CurrencyLimit;
 use App\Game\Messages\Builders\ServerMessageBuilder;
 use App\Game\Messages\Events\ServerMessageEvent;
 use App\Game\Messages\Types\CharacterMessageTypes;
 use App\Game\Messages\Types\CraftingMessageTypes;
 use App\Game\Skills\Services\AlchemyService;
+use App\Game\Skills\Services\SkillBonusService;
 use App\Game\Skills\Services\SkillCheckService;
 use App\Game\Skills\Values\SkillTypeValue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Mockery;
-use Mockery\MockInterface;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateClass;
@@ -72,7 +73,7 @@ class AlchemyServiceTest extends TestCase
 
     public function test_get_alchemy_items_as_alchemist_for_the_cost_reduction()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = (new CharacterFactory)->createBaseCharacter([], $this->createClass([
             'name' => CharacterClass::ARCANE_ALCHEMIST->value,
@@ -91,7 +92,7 @@ class AlchemyServiceTest extends TestCase
 
     public function test_get_alchemy_items_as_merchant_for_the_cost_reduction()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = (new CharacterFactory)->createBaseCharacter([], $this->createClass([
             'name' => CharacterClass::MERCHANT->value,
@@ -110,7 +111,7 @@ class AlchemyServiceTest extends TestCase
 
     public function test_cannot_transmute_item_that_doesnt_exist()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -121,7 +122,7 @@ class AlchemyServiceTest extends TestCase
 
     public function test_cannot_transmute_item_not_enough_gold_dust()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -134,7 +135,7 @@ class AlchemyServiceTest extends TestCase
 
     public function test_cannot_transmute_item_not_enough_shards()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -153,7 +154,7 @@ class AlchemyServiceTest extends TestCase
 
     public function test_cannot_transmute_item_level_to_high()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -177,7 +178,7 @@ class AlchemyServiceTest extends TestCase
 
     public function test_transmute_when_level_trivial_too_low()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -225,15 +226,13 @@ class AlchemyServiceTest extends TestCase
 
     public function test_transmute_and_fail()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
-        $this->instance(
-            SkillCheckService::class,
-            Mockery::mock(SkillCheckService::class, function (MockInterface $mock) {
-                $mock->shouldReceive('getDCCheck')->once()->andReturn(100);
-                $mock->shouldReceive('characterRoll')->once()->andReturn(1);
-            })
-        );
+        $skillCheckService = Mockery::mock(SkillCheckService::class, [resolve(RandomNumberGenerator::class), resolve(SkillBonusService::class)])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $skillCheckService->shouldReceive('rollD400')->andReturn(1, 400);
+        $this->instance(SkillCheckService::class, $skillCheckService);
 
         $character = $this->character->getCharacter();
 
@@ -255,15 +254,13 @@ class AlchemyServiceTest extends TestCase
 
     public function test_transmute_and_succeed()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
-        $this->instance(
-            SkillCheckService::class,
-            Mockery::mock(SkillCheckService::class, function (MockInterface $mock) {
-                $mock->shouldReceive('getDCCheck')->once()->andReturn(1);
-                $mock->shouldReceive('characterRoll')->once()->andReturn(100);
-            })
-        );
+        $skillCheckService = Mockery::mock(SkillCheckService::class, [resolve(RandomNumberGenerator::class), resolve(SkillBonusService::class)])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $skillCheckService->shouldReceive('rollD400')->andReturn(400, 1);
+        $this->instance(SkillCheckService::class, $skillCheckService);
 
         $character = $this->character->getCharacter();
 
@@ -294,15 +291,13 @@ class AlchemyServiceTest extends TestCase
 
     public function test_transmute_and_succeed_but_inventory_is_full()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
-        $this->instance(
-            SkillCheckService::class,
-            Mockery::mock(SkillCheckService::class, function (MockInterface $mock) {
-                $mock->shouldReceive('getDCCheck')->once()->andReturn(1);
-                $mock->shouldReceive('characterRoll')->once()->andReturn(100);
-            })
-        );
+        $skillCheckService = Mockery::mock(SkillCheckService::class, [resolve(RandomNumberGenerator::class), resolve(SkillBonusService::class)])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $skillCheckService->shouldReceive('rollD400')->andReturn(400, 1);
+        $this->instance(SkillCheckService::class, $skillCheckService);
 
         $character = $this->character->getCharacter();
 
@@ -338,13 +333,11 @@ class AlchemyServiceTest extends TestCase
 
     public function test_transmute_as_alchemist()
     {
-        $this->instance(
-            SkillCheckService::class,
-            Mockery::mock(SkillCheckService::class, function (MockInterface $mock) {
-                $mock->shouldReceive('getDCCheck')->once()->andReturn(1);
-                $mock->shouldReceive('characterRoll')->once()->andReturn(100);
-            })
-        );
+        $skillCheckService = Mockery::mock(SkillCheckService::class, [resolve(RandomNumberGenerator::class), resolve(SkillBonusService::class)])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $skillCheckService->shouldReceive('rollD400')->andReturn(400, 1);
+        $this->instance(SkillCheckService::class, $skillCheckService);
 
         $character = (new CharacterFactory)->createBaseCharacter([], $this->createClass([
             'name' => CharacterClass::ARCANE_ALCHEMIST->value,
@@ -374,13 +367,11 @@ class AlchemyServiceTest extends TestCase
 
     public function test_transmute_as_merchant()
     {
-        $this->instance(
-            SkillCheckService::class,
-            Mockery::mock(SkillCheckService::class, function (MockInterface $mock) {
-                $mock->shouldReceive('getDCCheck')->once()->andReturn(1);
-                $mock->shouldReceive('characterRoll')->once()->andReturn(100);
-            })
-        );
+        $skillCheckService = Mockery::mock(SkillCheckService::class, [resolve(RandomNumberGenerator::class), resolve(SkillBonusService::class)])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $skillCheckService->shouldReceive('rollD400')->andReturn(400, 1);
+        $this->instance(SkillCheckService::class, $skillCheckService);
 
         $character = (new CharacterFactory)->createBaseCharacter([], $this->createClass([
             'name' => CharacterClass::MERCHANT->value,
