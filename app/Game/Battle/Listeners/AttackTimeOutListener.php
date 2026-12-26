@@ -10,15 +10,16 @@ use Exception;
 
 class AttackTimeOutListener
 {
-    private CharacterStatBuilder $characterStatBuilder;
-
-    public function __construct(CharacterStatBuilder $characterStatBuilder)
-    {
-        $this->characterStatBuilder = $characterStatBuilder;
-    }
+    /**
+     * @param CharacterStatBuilder $characterStatBuilder
+     */
+    public function __construct(private readonly CharacterStatBuilder $characterStatBuilder) {}
 
     /**
-     * Handle the event.
+     * Start the character's attack timeout, shortened by their fight timeout modifier, and queue its end.
+     *
+     * @param AttackTimeOutEvent $event
+     * @return void
      *
      * @throws Exception
      */

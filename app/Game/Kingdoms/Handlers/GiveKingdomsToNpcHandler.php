@@ -12,7 +12,10 @@ class GiveKingdomsToNpcHandler
     use KingdomCache;
 
     /**
-     * Give a single kingdom to the NPC.
+     * Give a single kingdom to the NPC and refresh the global map.
+     *
+     * @param Kingdom $kingdom
+     * @return void
      */
     public function giveKingdomToNPC(Kingdom $kingdom): void
     {
@@ -31,7 +34,10 @@ class GiveKingdomsToNpcHandler
     }
 
     /**
-     * Give all users kingdoms to the NPC.
+     * Give every kingdom of the user's character to the NPC and refresh the global map.
+     *
+     * @param User $user
+     * @return void
      */
     public function giveKingdoms(User $user): void
     {

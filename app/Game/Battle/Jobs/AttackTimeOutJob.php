@@ -14,24 +14,18 @@ class AttackTimeOutJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    protected Character $character;
+    /**
+     * @param Character $character
+     */
+    public function __construct(private readonly Character $character) {}
 
     /**
-     * Create a new job instance.
+     * Let the character attack again once the attack timeout has run out and send their new status.
      *
      * @return void
      */
-    public function __construct(Character $character)
-    {
-        $this->character = $character;
-    }
-
-    /**
-     * Execute the job.
-     */
     public function handle(): void
     {
-
         $this->character->update([
             'can_attack' => true,
             'can_attack_again_at' => null,

@@ -112,7 +112,10 @@ class BaseMovementService
     }
 
     /**
-     * Updates the map position of the character.
+     * Move the character to the coordinates being travelled to, for the movement services that extend this one.
+     *
+     * @param Character $character
+     * @return Character
      */
     protected function updateCharacterMapPosition(Character $character): Character
     {

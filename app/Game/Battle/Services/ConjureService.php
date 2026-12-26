@@ -56,7 +56,12 @@ class ConjureService
     }
 
     /**
-     * Paid to conjure the beast.
+     * Conjure the paid-for Celestial at a random position and tell the character, and everyone for a public conjure.
+     *
+     * @param Monster $monster
+     * @param Character $character
+     * @param string $type
+     * @return void
      *
      * @throws Exception
      */
@@ -65,15 +70,15 @@ class ConjureService
         $healthRange = explode('-', $monster->health_range);
         $currentMonsterHealth = $this->randomNumberGenerator->numberBetween((int) $healthRange[0], (int) $healthRange[1]);
 
-        $x = $this->getXPosition();
-        $y = $this->getYPosition();
+        $xPosition = $this->getXPosition();
+        $yPosition = $this->getYPosition();
 
         $celestialFight = CelestialFight::create([
             'monster_id' => $monster->id,
             'character_id' => $character->id,
             'conjured_at' => now(),
-            'x_position' => $x,
-            'y_position' => $y,
+            'x_position' => $xPosition,
+            'y_position' => $yPosition,
             'damaged_kingdom' => false,
             'stole_treasury' => false,
             'weakened_morale' => false,
@@ -89,7 +94,7 @@ class ConjureService
         broadcast(new ServerMessageEvent($character->user, $this->npcServerMessageBuilder->build(NpcMessageTypes::LOCATION_OF_CONJURE, $npc, $celestialFight)));
 
         if ($type->isPublic()) {
-            event(new GlobalMessageEvent($monster->name.' has been conjured to the '.$plane.' plane at (X/Y): '.$x.'/'.$y.'.'));
+            event(new GlobalMessageEvent($monster->name.' has been conjured to the '.$plane.' plane at (X/Y): '.$xPosition.'/'.$yPosition.'.'));
         }
     }
 

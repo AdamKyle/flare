@@ -7,7 +7,6 @@ use App\Flare\Models\ExplorationLog;
 use App\Flare\Models\ExplorationWarning;
 use App\Game\Automation\Exploration\Services\ExplorationWarningService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateExplorationLog;
@@ -45,7 +44,6 @@ class ExplorationWarningServiceTest extends TestCase
 
     public function test_create_warning_returns_state(): void
     {
-        Event::fake();
 
         $log = $this->createExplorationLog([
             'character_id' => $this->character->id,
@@ -63,7 +61,6 @@ class ExplorationWarningServiceTest extends TestCase
 
     public function test_get_state_returns_only_the_newest_warning(): void
     {
-        Event::fake();
 
         $olderLog = $this->createExplorationLog([
             'character_id' => $this->character->id,
@@ -103,7 +100,6 @@ class ExplorationWarningServiceTest extends TestCase
 
     public function test_dismiss_latest_soft_dismisses_warning_and_linked_log(): void
     {
-        Event::fake();
 
         $log = $this->createExplorationLog([
             'character_id' => $this->character->id,
@@ -130,7 +126,6 @@ class ExplorationWarningServiceTest extends TestCase
 
     public function test_dismiss_selected_soft_dismisses_warning_and_linked_log(): void
     {
-        Event::fake();
 
         $log = $this->createExplorationLog([
             'character_id' => $this->character->id,
@@ -157,7 +152,6 @@ class ExplorationWarningServiceTest extends TestCase
 
     public function test_dismiss_character_death_warning_also_dismisses_linked_panel(): void
     {
-        Event::fake();
 
         $log = $this->createExplorationLog([
             'character_id' => $this->character->id,
@@ -180,7 +174,6 @@ class ExplorationWarningServiceTest extends TestCase
 
     public function test_dismiss_latest_soft_dismisses_all_warnings_for_character_at_once(): void
     {
-        Event::fake();
 
         $firstLog = $this->createExplorationLog([
             'character_id' => $this->character->id,
@@ -220,7 +213,6 @@ class ExplorationWarningServiceTest extends TestCase
 
     public function test_dismiss_latest_does_nothing_when_no_warning_exists(): void
     {
-        Event::fake();
 
         $result = $this->service->dismissLatest($this->character);
 

@@ -138,7 +138,7 @@ class AttackTimeOutListenerTest extends TestCase
             'can_attack_again_at' => now()->subSecond(),
         ]);
 
-        (new TimersController)->updateTimersForCharacter($this->character->refresh());
+        resolve(TimersController::class)->updateTimersForCharacter($this->character->refresh());
 
         $this->assertTrue($this->character->refresh()->can_attack);
         $this->assertNull($this->character->refresh()->can_attack_again_at);

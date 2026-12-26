@@ -45,7 +45,7 @@ class TimersControllerTest extends TestCase
 
         $this->character->update(['can_craft_again_at' => null]);
 
-        (new TimersController)->updateTimersForCharacter($this->character->refresh());
+        resolve(TimersController::class)->updateTimersForCharacter($this->character->refresh());
 
         $this->assertSame(0, $captured);
     }
@@ -60,7 +60,7 @@ class TimersControllerTest extends TestCase
 
         $this->character->update(['can_craft_again_at' => now()->subMinutes(5)]);
 
-        (new TimersController)->updateTimersForCharacter($this->character->refresh());
+        resolve(TimersController::class)->updateTimersForCharacter($this->character->refresh());
 
         $this->assertSame(0, $captured);
     }
@@ -75,7 +75,7 @@ class TimersControllerTest extends TestCase
 
         $this->character->update(['can_craft_again_at' => now()->addSeconds(120)]);
 
-        (new TimersController)->updateTimersForCharacter($this->character->refresh());
+        resolve(TimersController::class)->updateTimersForCharacter($this->character->refresh());
 
         $this->assertSame(120, $captured);
     }

@@ -32,13 +32,11 @@ class DisenchantService
      * @param SkillCheckService $skillCheckService
      * @param RandomNumberGenerator $randomNumberGenerator
      * @param ChanceCalculator $chanceCalculator
-     * @param EnchantingAffixService $enchantingAffixService
      */
     public function __construct(
         private readonly SkillCheckService $skillCheckService,
         private readonly RandomNumberGenerator $randomNumberGenerator,
         private readonly ChanceCalculator $chanceCalculator,
-        private readonly EnchantingAffixService $enchantingAffixService,
     ) {}
 
     /**
