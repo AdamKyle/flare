@@ -10,7 +10,6 @@ use App\Flare\GameImporter\Values\ExcelMapper;
 use App\Flare\Models\GameMap;
 use App\Game\Maps\Values\MapName;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\File as FileFacade;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
@@ -282,16 +281,15 @@ class ImportGameData extends Command
      */
     private function importWorldGems(): void
     {
-        $mapGemsPath = resource_path('data-imports').'/World Gems/map-gems.xlsx';
-        $locationGemsPath = resource_path('data-imports').'/World Gems/location-gems.xlsx';
+        $dataImports = Storage::disk('data-imports');
 
-        if (! FileFacade::exists($mapGemsPath)) {
+        if (! $dataImports->exists('World Gems/map-gems.xlsx')) {
             $this->error('Missing file: resources/data-imports/World Gems/map-gems.xlsx');
 
             return;
         }
 
-        if (! FileFacade::exists($locationGemsPath)) {
+        if (! $dataImports->exists('World Gems/location-gems.xlsx')) {
             $this->error('Missing file: resources/data-imports/World Gems/location-gems.xlsx');
 
             return;
