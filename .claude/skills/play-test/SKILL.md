@@ -49,7 +49,7 @@ New `DevelopmentCommands` commands that set a character's state are allowed once
 
 | Command | Does | Notes |
 |---|---|---|
-| `create:character <email> <characterName> <password>` | a fresh level-1 character on the default map | NEVER pass `--no-interaction`: the prompts come back empty and it fails after creating the user row. Run it through `mcp__terminal__run_in_terminal` with the answers piped and `SHELL_INTERACTIVE=1`, for example `printf '0\n0\n' | SHELL_INTERACTIVE=1 php artisan create:character <email> <name> <password>`. `0` picks the first race and class; read the tab to see what was chosen. A new email each run. |
+| `create:character <email> <characterName> <password>` | a fresh level-1 character on the default map | NEVER pass `--no-interaction`: the prompts come back empty and it fails after creating the user row. Run it through `mcp__terminal__run_in_terminal` with the answers piped and `SHELL_INTERACTIVE=1`, for example `printf '0\n0\n' | SHELL_INTERACTIVE=1 php artisan create:character <email> <name> <password>`. `0` picks the first race and class; read the tab to see what was chosen. A new `@test.com` email each run: the other commands refuse any character whose email is not `@test.com`. |
 | `level:character <id> <levels>` | levels a character | |
 | `set:character-faction <name> <map> <level> <pointsShort>` | one faction's level and points | faction loyalty time only |
 | `set:character-skill <name> <skill> <level> <xpShort>` | one skill's level and XP | exploration time (combat skills) or batch-crafting-for-levels time (crafting skills) only |
