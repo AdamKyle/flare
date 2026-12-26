@@ -62,7 +62,8 @@ class RaidBattleServiceTest extends TestCase
     {
         Queue::fake([BattleAttackHandler::class, RaidBossRewardHandler::class, AttackTimeOutJob::class]);
 
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16)->getCharacter();
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16)->attackDataManagement()
+            ->setUpDeterministicAttackData()->getCharacter();
         $monster = $this->createMonster([
             'game_map_id' => $character->map->game_map_id,
             'is_raid_boss' => true,
@@ -112,13 +113,14 @@ class RaidBattleServiceTest extends TestCase
     {
         Queue::fake([BattleAttackHandler::class, RaidBossRewardHandler::class, AttackTimeOutJob::class]);
 
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16)->getCharacter();
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16)->attackDataManagement()
+            ->setUpDeterministicAttackData()->setWeaponDamage(100)->getCharacter();
         $monster = $this->createMonster([
             'game_map_id' => $character->map->game_map_id,
             'is_raid_boss' => false,
             'is_raid_monster' => true,
             'health_range' => '1-1',
-            'agi' => 1,
+            'agi' => 0,
             'dodge' => 0,
             'ambush_chance' => 0,
             'ambush_resistance' => 1,

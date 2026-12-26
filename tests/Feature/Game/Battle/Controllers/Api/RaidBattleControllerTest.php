@@ -165,13 +165,14 @@ class RaidBattleControllerTest extends TestCase
     {
         Queue::fake([BattleAttackHandler::class, AttackTimeOutJob::class]);
 
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16)->getCharacter();
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation(16, 16)->attackDataManagement()
+            ->setUpDeterministicAttackData()->setWeaponDamage(100)->getCharacter();
         $critter = $this->createMonster([
             'game_map_id' => $character->map->game_map_id,
             'is_raid_boss' => false,
             'is_raid_monster' => true,
             'health_range' => '1-1',
-            'agi' => 1,
+            'agi' => 0,
             'dodge' => 0,
             'ambush_chance' => 0,
             'ambush_resistance' => 1,
