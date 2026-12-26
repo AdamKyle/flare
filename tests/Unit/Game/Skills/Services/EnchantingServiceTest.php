@@ -76,12 +76,6 @@ class EnchantingServiceTest extends TestCase
             $this->enchantingSkill
         )->givePlayerLocation();
 
-        $skillCheckService = Mockery::mock(SkillCheckService::class, [resolve(RandomNumberGenerator::class), resolve(SkillBonusService::class)])
-            ->makePartial()
-            ->shouldAllowMockingProtectedMethods();
-        $skillCheckService->shouldReceive('rollD400')->andReturn(200);
-        $this->instance(SkillCheckService::class, $skillCheckService);
-
         $this->enchantingService = resolve(EnchantingService::class);
 
         $this->itemToEnchant = $this->createItem([
