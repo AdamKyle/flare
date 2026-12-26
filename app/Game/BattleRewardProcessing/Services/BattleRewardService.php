@@ -1101,10 +1101,6 @@ class BattleRewardService
             return;
         }
 
-        if ($this->character->is_auto_battling) {
-            return;
-        }
-
         $this->factionHandler->handleFaction($this->character, $this->monster);
 
         $this->character = $this->character->refresh();
