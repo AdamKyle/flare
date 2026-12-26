@@ -265,41 +265,59 @@ class BattleRewardService
                     break;
                 }
 
-                $this->battleRewardMessageContext->setStep($step->step_name);
-                $stepStartedAtNs = hrtime(true);
-                $stepResult = 'failed';
-                $step = $this->battleRewardLedgerService->startStep($step, $this->payloadForStep($request, $step));
+                $failedResult = $this->executeLedgerStep($request, $step);
 
-                try {
-                    $result = $this->runLedgerStep($request, $step);
-                    $stepResult = 'completed';
-
-                    if ($step->refresh()->status !== BattleRewardStepStatus::COMPLETED) {
-                        $this->battleRewardLedgerService->completeStep($step, array_merge($result, [
-                            'elapsed_ms' => intdiv(hrtime(true) - $stepStartedAtNs, 1_000_000),
-                        ]));
-                    }
-                } catch (Throwable $throwable) {
-                    $this->battleRewardLedgerService->failStep($step, $throwable);
-
-                    return BattleRewardProcessingResult::failed($throwable);
-                } finally {
-                    Log::channel('reward_processing')->info('Ledger step execution summary.', [
-                        'character_id' => $request->character_id,
-                        'request_id' => $request->id,
-                        'source_type' => $request->source_type?->value,
-                        'step_name' => $step->step_name->value,
-                        'elapsed_ms' => intdiv(hrtime(true) - $stepStartedAtNs, 1_000_000),
-                        'result' => $stepResult,
-                    ]);
-
-                    $this->battleRewardMessageContext->clearStep();
+                if (! is_null($failedResult)) {
+                    return $failedResult;
                 }
             }
 
             return BattleRewardProcessingResult::success();
         } finally {
             $this->battleRewardMessageContext->clear();
+        }
+    }
+
+    /**
+     * Run one pending ledger step, recording its completion or failure, and return the failed result when it fails.
+     *
+     * @param CharacterBattleRewardRequest $request
+     * @param CharacterBattleRewardRequestStep $step
+     * @return BattleRewardProcessingResult|null
+     */
+    private function executeLedgerStep(CharacterBattleRewardRequest $request, CharacterBattleRewardRequestStep $step): ?BattleRewardProcessingResult
+    {
+        $this->battleRewardMessageContext->setStep($step->step_name);
+        $stepStartedAtNs = hrtime(true);
+        $stepResult = 'failed';
+        $step = $this->battleRewardLedgerService->startStep($step, $this->payloadForStep($request, $step));
+
+        try {
+            $result = $this->runLedgerStep($request, $step);
+            $stepResult = 'completed';
+
+            if ($step->refresh()->status !== BattleRewardStepStatus::COMPLETED) {
+                $this->battleRewardLedgerService->completeStep($step, array_merge($result, [
+                    'elapsed_ms' => intdiv(hrtime(true) - $stepStartedAtNs, 1_000_000),
+                ]));
+            }
+
+            return null;
+        } catch (Throwable $throwable) {
+            $this->battleRewardLedgerService->failStep($step, $throwable);
+
+            return BattleRewardProcessingResult::failed($throwable);
+        } finally {
+            Log::channel('reward_processing')->info('Ledger step execution summary.', [
+                'character_id' => $request->character_id,
+                'request_id' => $request->id,
+                'source_type' => $request->source_type?->value,
+                'step_name' => $step->step_name->value,
+                'elapsed_ms' => intdiv(hrtime(true) - $stepStartedAtNs, 1_000_000),
+                'result' => $stepResult,
+            ]);
+
+            $this->battleRewardMessageContext->clearStep();
         }
     }
 
@@ -641,9 +659,7 @@ class BattleRewardService
     }
 
     /**
-     * Handle the Gem World reward step. Exits immediately for any battle
-     * that is not currently taking place inside a generated Gem World,
-     * before loading any Gem progression/Scroll state.
+     * Apply the Gem World rewards for a battle inside a generated Gem World, completing the step as not applied elsewhere.
      *
      * @param CharacterBattleRewardRequestStep $step
      * @return void
@@ -1307,32 +1323,31 @@ class BattleRewardService
 
         $lootingChance = $this->skillBonusQuery->skillBonus($this->character->skills->where('name', '=', 'Looting')->first());
 
-        if ($totalKills > 1) {
-            for ($i = 0; $i < $totalKills; $i++) {
-                $dropTotals = $this->weeklyBattleService->isWeeklyMonster($this->monster)
-                    ? $this->dropCheckService->process(
-                        $this->character,
-                        $this->monster,
-                        $lootingChance,
-                        true,
-                    )
-                    : $this->dropCheckService->process($this->character, $this->monster, $lootingChance);
-                $this->addDropRewardTotals($dropTotals);
-
-                $this->character = $this->character->refresh();
-            }
+        if ($totalKills <= 1) {
+            $this->rollDropsForKill($lootingChance);
 
             return;
         }
 
+        for ($killNumber = 0; $killNumber < $totalKills; $killNumber++) {
+            $this->rollDropsForKill($lootingChance);
+
+            $this->character = $this->character->refresh();
+        }
+    }
+
+    /**
+     * Roll the item drops for one kill and add any auto-sold drop rewards to the earned currencies.
+     *
+     * @param float $lootingChance
+     * @return void
+     */
+    private function rollDropsForKill(float $lootingChance): void
+    {
         $dropTotals = $this->weeklyBattleService->isWeeklyMonster($this->monster)
-            ? $this->dropCheckService->process(
-                $this->character,
-                $this->monster,
-                $lootingChance,
-                true,
-            )
+            ? $this->dropCheckService->process($this->character, $this->monster, $lootingChance, true)
             : $this->dropCheckService->process($this->character, $this->monster, $lootingChance);
+
         $this->addDropRewardTotals($dropTotals);
     }
 
@@ -1368,10 +1383,7 @@ class BattleRewardService
     }
 
     /**
-     * Handle secondary rewards.
-     *
-     * - Class Ranks
-     * - Item Skills
+     * Award the secondary class rank and item skill rewards for the kills.
      *
      * @return void
      */

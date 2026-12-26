@@ -79,9 +79,7 @@ class CharacterXPService
     }
 
     /**
-     * Return the invalid whole-XP calculation failure recorded during the most recent XP
-     * operation, if one occurred, so the caller can fail the owning reward operation instead of
-     * treating a corrupted calculation as a silent or extreme XP reward.
+     * Return the invalid XP calculation failure recorded by the most recent XP operation, or null when there was none.
      *
      * @return ?Throwable
      */
@@ -178,9 +176,7 @@ class CharacterXPService
     }
 
     /**
-     * Handle possible level up.
-     *
-     * Takes into account XP over flow.
+     * Level the character up when their XP reaches the requirement, carrying any XP over into the next levels.
      *
      * @return void
      */
@@ -249,12 +245,7 @@ class CharacterXPService
     }
 
     /**
-     * Fetch the xp for the monster
-     *
-     * - Can return 0 if we cannot gain xp.
-     * - Can return 0 if the xp we would gain is 0.
-     * - Takes into account skills in training
-     * - Takes into account Xp Bonuses such as items (Alchemy and quest)
+     * Return the XP the character gains for the monster after skills in training and XP bonuses, or 0 when they cannot gain XP.
      *
      * @param Monster $monster
      * @param ?ResolvedAreaGemEffects $resolvedAreaGemEffects
@@ -293,12 +284,7 @@ class CharacterXPService
     }
 
     /**
-     * Determine the XP to reward.
-     *
-     * - Calculate based on two things:
-     *   - All quest items that ignore the caps
-     *   - All quest items that do no ignore caps
-     *   - Add both together to get the XP.
+     * Return the XP to award, adding the bonuses of quest items that ignore the XP caps to those that do not.
      *
      * @param Character $character
      * @param int $xp
@@ -601,10 +587,7 @@ class CharacterXPService
     }
 
     /**
-     * Fetch XP with additional bonuses.
-     *
-     * - Applies Guide Quest XP (+10 while under level 2)
-     * - Applies Addional bonuses from items and quest items.
+     * Return the XP with the guide quest bonus and the item and quest item bonuses applied.
      *
      * @param int $xp
      * @param ?ResolvedAreaGemEffects $resolvedAreaGemEffects
@@ -689,15 +672,7 @@ class CharacterXPService
     }
 
     /**
-     * Get xp.
-     *
-     * Takes into consideration:
-     *
-     * - If we can continue leveling
-     * - If we should ignore XP caps.
-     * - Any additional bonus.
-     *
-     * All of which is added to the xp.
+     * Return the XP with the bonus applied, respecting the level cap unless the caps are ignored.
      *
      * @param Character $character
      * @param bool $ignoreCaps
@@ -826,11 +801,7 @@ class CharacterXPService
     }
 
     /**
-     * Round a Gem-adjusted floating XP calculation to its nearest whole XP amount, or null when
-     * the calculation is invalid. The game's XP domain never exceeds the platform integer range,
-     * so a failed validation means the calculation that produced this amount is corrupted; that
-     * failure is recorded on `xpCalculationFailure()` instead of silently applying a zero,
-     * `PHP_INT_MAX`, or `PHP_INT_MIN` XP reward, so the caller can fail the owning reward operation.
+     * Round a Gem-adjusted XP amount to whole XP, recording a calculation failure and returning null when it is out of range.
      *
      * @param float $xp
      * @return ?int
