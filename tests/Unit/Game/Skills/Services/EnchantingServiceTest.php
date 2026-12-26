@@ -7,50 +7,24 @@ use App\Flare\Models\GlobalEventCraftingInventorySlot;
 use App\Flare\Models\GlobalEventParticipation;
 use App\Flare\Models\Item;
 use App\Flare\Models\ItemAffix;
-use App\Flare\Pagination\Pagination;
-use App\Flare\Transformers\Serializer\PlainDataSerializer;
-use App\Game\Character\Builders\InformationBuilders\CharacterStatBuilder;
 use App\Game\Character\Values\CharacterClass;
-use App\Game\Core\Chance\ChanceCalculator;
 use App\Game\Core\Chance\RandomNumberGenerator;
 use App\Game\Core\Events\UpdateCharacterInventoryCountEvent;
-use App\Game\Core\Items\Builders\AffixAttributeBuilder;
-use App\Game\Core\Items\Builders\RandomAffixGenerator;
-use App\Game\Core\Items\Enricher\EquippableEnricher;
-use App\Game\Core\Items\Enricher\ItemEnricherFactory;
-use App\Game\Core\Items\Transformers\CraftingItemPreviewTransformer;
-use App\Game\Core\Items\Transformers\QuestItemTransformer;
-use App\Game\Core\Items\Transformers\UsableItemTransformer;
 use App\Game\Core\Items\Values\ItemSpecialtyType;
-use App\Game\Events\Services\EventGoalsService;
-use App\Game\Events\Services\GlobalEventGoalEligibilityService;
-use App\Game\Events\Services\GlobalEventGoalProgressionService;
 use App\Game\Events\Values\EventType;
 use App\Game\Events\Values\GlobalEventSteps;
 use App\Game\Events\Values\ScheduledEventStatus;
 use App\Game\Messages\Builders\ServerMessageBuilder;
 use App\Game\Messages\Events\ServerMessageEvent;
 use App\Game\Messages\Types\CraftingMessageTypes;
-use App\Game\Npcs\Actions\QueenOfHearts\Services\RandomEnchantmentService;
-use App\Game\Skills\Handlers\HandleUpdatingEnchantingGlobalEventGoal;
-use App\Game\Skills\Services\EnchantingAffixService;
 use App\Game\Skills\Services\EnchantingService;
-use App\Game\Skills\Services\EnchantItemService;
-use App\Game\Skills\Services\SkillBonusContextService;
 use App\Game\Skills\Services\SkillBonusService;
 use App\Game\Skills\Services\SkillCheckService;
-use App\Game\Skills\Transformers\EnchantingAffixTransformer;
-use App\Game\Skills\Transformers\EnchantingItemTransformer;
-use App\Game\Skills\Transformers\EventEnchantingItemTransformer;
 use App\Game\Skills\Values\SkillTypeValue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
-use League\Fractal\Manager;
 use Mockery;
-use Mockery\MockInterface;
-use Tests\Setup\Character\CharacterCacheDataFactory;
 use Tests\Setup\Character\CharacterFactory;
-use Tests\Setup\Items\ItemTransformerFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateClass;
 use Tests\Traits\CreateEvent;
@@ -81,24 +55,6 @@ class EnchantingServiceTest extends TestCase
 
     private ?EnchantingService $enchantingService;
 
-    private ?CharacterStatBuilder $characterStatBuilder;
-
-    private ?GlobalEventGoalEligibilityService $globalEventGoalEligibilityService;
-
-    private ?HandleUpdatingEnchantingGlobalEventGoal $handleUpdatingEnchantingGlobalEventGoal;
-
-    private ?RandomEnchantmentService $randomEnchantmentService;
-
-    private ?Pagination $pagination;
-
-    private ?EnchantingItemTransformer $enchantingItemTransformer;
-
-    private ?EventEnchantingItemTransformer $eventEnchantingItemTransformer;
-
-    private ?EnchantingAffixTransformer $enchantingAffixTransformer;
-
-    private ?EnchantingAffixService $enchantingAffixService;
-
     private ?Item $itemToEnchant;
 
     private ?ItemAffix $suffix;
@@ -120,67 +76,13 @@ class EnchantingServiceTest extends TestCase
             $this->enchantingSkill
         )->givePlayerLocation();
 
-        $randomNumberGenerator = Mockery::mock(RandomNumberGenerator::class);
-        $randomNumberGenerator->shouldReceive('numberBetween')->andReturnUsing(
-            fn (int $minimum, int $maximum): int => intdiv($minimum + $maximum, 2)
-        );
+        $skillCheckService = Mockery::mock(SkillCheckService::class, [resolve(RandomNumberGenerator::class), resolve(SkillBonusService::class)])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $skillCheckService->shouldReceive('rollD400')->andReturn(200);
+        $this->instance(SkillCheckService::class, $skillCheckService);
 
-        $chanceCalculator = new ChanceCalculator($randomNumberGenerator);
-
-        $this->characterStatBuilder = (new CharacterCacheDataFactory)->buildCharacterStatBuilder();
-
-        $this->globalEventGoalEligibilityService = new GlobalEventGoalEligibilityService();
-
-        $eventGoalsService = new EventGoalsService($this->globalEventGoalEligibilityService);
-        $globalEventGoalProgressionService = new GlobalEventGoalProgressionService($eventGoalsService);
-        $randomAffixGenerator = new RandomAffixGenerator(new AffixAttributeBuilder($randomNumberGenerator, $chanceCalculator));
-
-        $this->handleUpdatingEnchantingGlobalEventGoal = new HandleUpdatingEnchantingGlobalEventGoal(
-            $randomAffixGenerator,
-            $eventGoalsService,
-            $globalEventGoalProgressionService,
-            $this->globalEventGoalEligibilityService,
-        );
-
-        $this->randomEnchantmentService = new RandomEnchantmentService($randomAffixGenerator, $chanceCalculator);
-
-        $this->pagination = new Pagination(new Manager());
-
-        $itemEnricherFactory = new ItemEnricherFactory(
-            new EquippableEnricher(),
-            (new ItemTransformerFactory)->buildEquippableItemTransformer(),
-            new UsableItemTransformer(),
-            new QuestItemTransformer(),
-            new PlainDataSerializer(),
-            new Manager(),
-        );
-        $craftingItemPreviewTransformer = new CraftingItemPreviewTransformer($itemEnricherFactory);
-
-        $this->enchantingItemTransformer = new EnchantingItemTransformer($craftingItemPreviewTransformer);
-        $this->eventEnchantingItemTransformer = new EventEnchantingItemTransformer($craftingItemPreviewTransformer);
-        $this->enchantingAffixTransformer = new EnchantingAffixTransformer();
-
-        $this->enchantingAffixService = new EnchantingAffixService(
-            $this->characterStatBuilder,
-            $this->globalEventGoalEligibilityService,
-        );
-
-        $enchantItemService = new EnchantItemService(
-            new SkillCheckService($randomNumberGenerator, new SkillBonusService(new SkillBonusContextService)),
-            $this->handleUpdatingEnchantingGlobalEventGoal,
-        );
-
-        $this->enchantingService = new EnchantingService(
-            $this->characterStatBuilder,
-            $enchantItemService,
-            $this->randomEnchantmentService,
-            $this->globalEventGoalEligibilityService,
-            $this->pagination,
-            $this->enchantingItemTransformer,
-            $this->eventEnchantingItemTransformer,
-            $this->enchantingAffixTransformer,
-            $this->enchantingAffixService,
-        );
+        $this->enchantingService = resolve(EnchantingService::class);
 
         $this->itemToEnchant = $this->createItem([
             'cost' => 1000,
@@ -216,15 +118,6 @@ class EnchantingServiceTest extends TestCase
         $this->character = null;
         $this->enchantingSkill = null;
         $this->enchantingService = null;
-        $this->characterStatBuilder = null;
-        $this->globalEventGoalEligibilityService = null;
-        $this->handleUpdatingEnchantingGlobalEventGoal = null;
-        $this->randomEnchantmentService = null;
-        $this->pagination = null;
-        $this->enchantingItemTransformer = null;
-        $this->eventEnchantingItemTransformer = null;
-        $this->enchantingAffixTransformer = null;
-        $this->enchantingAffixService = null;
         $this->suffix = null;
         $this->itemToEnchant = null;
     }
@@ -274,7 +167,7 @@ class EnchantingServiceTest extends TestCase
 
     public function test_get_cost_of_affixes_to_attach_as_a_merchant()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $character = (new CharacterFactory)->createBaseCharacter([], $this->createClass([
             'name' => CharacterClass::MERCHANT->value,
@@ -345,8 +238,7 @@ class EnchantingServiceTest extends TestCase
 
     public function test_cannot_enchant_item_when_skill_level_required_is_to_high()
     {
-
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $this->prefix->update([
             'skill_level_required' => 1800,
@@ -374,8 +266,7 @@ class EnchantingServiceTest extends TestCase
 
     public function test_enchant_not_enough_int()
     {
-
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $this->prefix->update([
             'skill_level_trivial' => 1,
@@ -398,14 +289,13 @@ class EnchantingServiceTest extends TestCase
         $this->assertEquals(0, $character->gold);
 
         Event::assertDispatched(function (ServerMessageEvent $event) {
-            return $event->message === new ServerMessageBuilder()->buildWithAdditionalInformation(CraftingMessageTypes::INT_TO_LOW_ENCHANTING);
+            return $event->message === resolve(ServerMessageBuilder::class)->buildWithAdditionalInformation(CraftingMessageTypes::INT_TO_LOW_ENCHANTING);
         });
     }
 
     public function test_enchant_when_to_easy()
     {
-
-        Event::fake();
+        Event::fake([ServerMessageEvent::class]);
 
         $this->prefix->update([
             'skill_level_trivial' => -10,
@@ -427,18 +317,19 @@ class EnchantingServiceTest extends TestCase
         $this->assertEquals(0, $character->gold);
 
         Event::assertDispatched(function (ServerMessageEvent $event) {
-            return $event->message === new ServerMessageBuilder()->buildWithAdditionalInformation(CraftingMessageTypes::TO_EASY_TO_CRAFT);
+            return $event->message === resolve(ServerMessageBuilder::class)->buildWithAdditionalInformation(CraftingMessageTypes::TO_EASY_TO_CRAFT);
         });
     }
 
     public function test_enchanting_succeeds()
     {
+        Event::fake([ServerMessageEvent::class]);
 
-        Event::fake();
-
-        $enchantItemService = Mockery::mock(EnchantItemService::class, function (MockInterface $mock) {
-            $mock->makePartial()->shouldReceive('attachAffix')->once()->andReturn(true);
-        });
+        $skillCheckService = Mockery::mock(SkillCheckService::class, [resolve(RandomNumberGenerator::class), resolve(SkillBonusService::class)])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $skillCheckService->shouldReceive('rollD400')->andReturn(1, 400);
+        $this->instance(SkillCheckService::class, $skillCheckService);
 
         $character = $this->character->inventoryManagement()->giveItem($this->itemToEnchant)->getCharacter();
 
@@ -446,19 +337,11 @@ class EnchantingServiceTest extends TestCase
 
         $character = $character->refresh();
 
-        $enchantingService = new EnchantingService(
-            $this->characterStatBuilder,
-            $enchantItemService,
-            $this->randomEnchantmentService,
-            $this->globalEventGoalEligibilityService,
-            $this->pagination,
-            $this->enchantingItemTransformer,
-            $this->eventEnchantingItemTransformer,
-            $this->enchantingAffixTransformer,
-            $this->enchantingAffixService,
-        );
+        $enchantingService = resolve(EnchantingService::class);
 
         $slot = $character->inventory->slots->first();
+
+        $itemName = $slot->item->affix_name;
 
         $enchantingService->enchant($character, [
             'affix_ids' => [$this->prefix->id],
@@ -468,33 +351,24 @@ class EnchantingServiceTest extends TestCase
         $character = $character->refresh();
 
         $this->assertEquals(0, $character->gold);
+        $this->assertSame($this->prefix->id, $slot->refresh()->item->item_prefix_id);
 
-        Event::assertDispatched(function (ServerMessageEvent $event) use ($slot) {
-            return $event->message === 'Applied enchantment: '.$this->prefix->name.' to: '.$slot->item->refresh()->affix_name;
+        Event::assertDispatched(function (ServerMessageEvent $event) use ($itemName) {
+            return $event->message === 'Applied enchantment: '.$this->prefix->name.' to: '.$itemName;
         });
     }
 
     public function test_enchanting_succeeds_while_enchanting_global_event_is_running()
     {
+        Event::fake([ServerMessageEvent::class]);
 
-        Event::fake();
+        $skillCheckService = Mockery::mock(SkillCheckService::class, [resolve(RandomNumberGenerator::class), resolve(SkillBonusService::class)])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $skillCheckService->shouldReceive('rollD400')->andReturn(1, 400);
+        $this->instance(SkillCheckService::class, $skillCheckService);
 
-        $skillCheckService = Mockery::mock(SkillCheckService::class, function (MockInterface $mock) {
-            $mock->shouldReceive('getDCCheck')->once()->andReturn(1);
-            $mock->shouldReceive('characterRoll')->once()->andReturn(100);
-        });
-
-        $enchantingService = new EnchantingService(
-            $this->characterStatBuilder,
-            new EnchantItemService($skillCheckService, $this->handleUpdatingEnchantingGlobalEventGoal),
-            $this->randomEnchantmentService,
-            $this->globalEventGoalEligibilityService,
-            $this->pagination,
-            $this->enchantingItemTransformer,
-            $this->eventEnchantingItemTransformer,
-            $this->enchantingAffixTransformer,
-            $this->enchantingAffixService,
-        );
+        $enchantingService = resolve(EnchantingService::class);
 
         $schedule = $this->createScheduledEvent(['event_type' => EventType::DELUSIONAL_MEMORIES_EVENT, 'status' => ScheduledEventStatus::RUNNING, 'currently_running' => true]);
         $event = $this->createEvent([
@@ -549,12 +423,13 @@ class EnchantingServiceTest extends TestCase
 
     public function test_enchanting_fails()
     {
+        Event::fake([ServerMessageEvent::class]);
 
-        Event::fake();
-
-        $enchantItemService = Mockery::mock(EnchantItemService::class, function (MockInterface $mock) {
-            $mock->makePartial()->shouldReceive('attachAffix')->once()->andReturn(false);
-        });
+        $skillCheckService = Mockery::mock(SkillCheckService::class, [resolve(RandomNumberGenerator::class), resolve(SkillBonusService::class)])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $skillCheckService->shouldReceive('rollD400')->andReturn(400, 1);
+        $this->instance(SkillCheckService::class, $skillCheckService);
 
         $character = $this->character->inventoryManagement()->giveItem($this->itemToEnchant)->getCharacter();
 
@@ -562,17 +437,7 @@ class EnchantingServiceTest extends TestCase
 
         $character = $character->refresh();
 
-        $enchantingService = new EnchantingService(
-            $this->characterStatBuilder,
-            $enchantItemService,
-            $this->randomEnchantmentService,
-            $this->globalEventGoalEligibilityService,
-            $this->pagination,
-            $this->enchantingItemTransformer,
-            $this->eventEnchantingItemTransformer,
-            $this->enchantingAffixTransformer,
-            $this->enchantingAffixService,
-        );
+        $enchantingService = resolve(EnchantingService::class);
 
         $slot = $character->inventory->slots->first();
 
@@ -594,11 +459,13 @@ class EnchantingServiceTest extends TestCase
 
     public function test_failed_enchant_on_global_event_crafting_inventory_slot_does_not_dispatch_inventory_count_event_or_throw_type_error()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class, UpdateCharacterInventoryCountEvent::class]);
 
-        $enchantItemService = Mockery::mock(EnchantItemService::class, function (MockInterface $mock) {
-            $mock->makePartial()->shouldReceive('attachAffix')->once()->andReturn(false);
-        });
+        $skillCheckService = Mockery::mock(SkillCheckService::class, [resolve(RandomNumberGenerator::class), resolve(SkillBonusService::class)])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $skillCheckService->shouldReceive('rollD400')->andReturn(400, 1);
+        $this->instance(SkillCheckService::class, $skillCheckService);
 
         $character = $this->character->getCharacter();
 
@@ -610,17 +477,7 @@ class EnchantingServiceTest extends TestCase
         $inventory = $this->createGlobalCraftingInventory(['character_id' => $character->id, 'global_event_goal_id' => $goal->id]);
         $slot = $this->createGlobalCraftingInventorySlot(['global_event_crafting_inventory_id' => $inventory->id, 'item_id' => $this->itemToEnchant->id]);
 
-        $enchantingService = new EnchantingService(
-            $this->characterStatBuilder,
-            $enchantItemService,
-            $this->randomEnchantmentService,
-            $this->globalEventGoalEligibilityService,
-            $this->pagination,
-            $this->enchantingItemTransformer,
-            $this->eventEnchantingItemTransformer,
-            $this->enchantingAffixTransformer,
-            $this->enchantingAffixService,
-        );
+        $enchantingService = resolve(EnchantingService::class);
 
         $enchantingService->enchant($character, [
             'affix_ids' => [$this->prefix->id],
@@ -633,11 +490,13 @@ class EnchantingServiceTest extends TestCase
 
     public function test_failed_enchant_on_normal_inventory_slot_still_dispatches_inventory_count_event()
     {
-        Event::fake();
+        Event::fake([ServerMessageEvent::class, UpdateCharacterInventoryCountEvent::class]);
 
-        $enchantItemService = Mockery::mock(EnchantItemService::class, function (MockInterface $mock) {
-            $mock->makePartial()->shouldReceive('attachAffix')->once()->andReturn(false);
-        });
+        $skillCheckService = Mockery::mock(SkillCheckService::class, [resolve(RandomNumberGenerator::class), resolve(SkillBonusService::class)])
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $skillCheckService->shouldReceive('rollD400')->andReturn(400, 1);
+        $this->instance(SkillCheckService::class, $skillCheckService);
 
         $character = $this->character->inventoryManagement()->giveItem($this->itemToEnchant)->getCharacter();
 
@@ -647,17 +506,7 @@ class EnchantingServiceTest extends TestCase
 
         $slot = $character->inventory->slots->first();
 
-        $enchantingService = new EnchantingService(
-            $this->characterStatBuilder,
-            $enchantItemService,
-            $this->randomEnchantmentService,
-            $this->globalEventGoalEligibilityService,
-            $this->pagination,
-            $this->enchantingItemTransformer,
-            $this->eventEnchantingItemTransformer,
-            $this->enchantingAffixTransformer,
-            $this->enchantingAffixService,
-        );
+        $enchantingService = resolve(EnchantingService::class);
 
         $enchantingService->enchant($character, [
             'affix_ids' => [$this->prefix->id],
