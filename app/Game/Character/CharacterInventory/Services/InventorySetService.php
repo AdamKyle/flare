@@ -16,7 +16,6 @@ use App\Game\Core\Items\Values\EquippablePositionType;
 use App\Game\Core\Items\Values\ItemDefaultPosition;
 use App\Game\Core\Items\Values\ItemType;
 use App\Game\Core\Traits\ResponseBuilder;
-use App\Game\Npcs\Actions\LabyrinthOracle\Events\LabyrinthOracleUpdate;
 
 class InventorySetService
 {
@@ -134,8 +133,6 @@ class InventorySetService
 
         if ($fireEvents) {
             event(new UpdateCharacterBaseDetailsEvent($character));
-
-            event(new LabyrinthOracleUpdate($character));
 
             event(new UpdateCharacterInventoryCountEvent($character));
 
