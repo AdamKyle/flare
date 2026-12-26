@@ -167,6 +167,12 @@ class BattleRewardService
 
         try {
             foreach ($this->stepsToRun($request) as $step) {
+                if ($step->status === BattleRewardStepStatus::COMPLETED) {
+                    $this->battleRewardLedgerService->log('step.skipped_completed', $request, $step);
+
+                    continue;
+                }
+
                 $failedResult = $this->executeLedgerStep($request, $step);
 
                 if (! is_null($failedResult)) {
@@ -181,20 +187,15 @@ class BattleRewardService
     }
 
     /**
-     * Return the pending reward steps before the first pending player-update or outbox step, logging the completed steps that are skipped.
+     * Return the reward steps before the first pending player-update or outbox step.
      *
      * @param CharacterBattleRewardRequest $request
      * @return Collection
      */
     private function stepsToRun(CharacterBattleRewardRequest $request): Collection
     {
-        $steps = $this->battleRewardLedgerService->stepsForRequest($request)
+        return $this->battleRewardLedgerService->stepsForRequest($request)
             ->takeUntil(fn (CharacterBattleRewardRequestStep $step): bool => $this->isPendingPresentationStep($step));
-
-        $steps->where('status', BattleRewardStepStatus::COMPLETED)
-            ->each(fn (CharacterBattleRewardRequestStep $step) => $this->battleRewardLedgerService->log('step.skipped_completed', $request, $step));
-
-        return $steps->reject(fn (CharacterBattleRewardRequestStep $step): bool => $step->status === BattleRewardStepStatus::COMPLETED);
     }
 
     /**
