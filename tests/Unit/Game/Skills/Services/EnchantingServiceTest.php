@@ -368,7 +368,7 @@ class EnchantingServiceTest extends TestCase
         $this->assertEquals(0, $character->gold);
 
         Event::assertDispatched(function (ServerMessageEvent $event) {
-            return $event->message === new ServerMessageBuilder()->buildWithAdditionalInformation(CraftingMessageTypes::TO_HARD_TO_CRAFT);
+            return $event->message === 'You are too low level to craft: '.$this->prefix->name.'! You lost your investment and epically failed.';
         });
     }
 

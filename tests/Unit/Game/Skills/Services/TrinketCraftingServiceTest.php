@@ -232,6 +232,9 @@ class TrinketCraftingServiceTest extends TestCase
         $this->assertSame('failed_roll', $result['reason']);
         $this->assertSame(40, $trinketrySkill->xp);
         $this->assertSame(1, $trinketrySkill->level);
+        Event::assertDispatched(function (ServerMessageEvent $event) {
+            return $event->message === 'You failed to craft: '.$this->trinket->name.'. All your efforts fall apart before your eyes!';
+        });
     }
 
     public function test_too_easy_batch_trinket_does_not_award_xp(): void
@@ -314,7 +317,7 @@ class TrinketCraftingServiceTest extends TestCase
         $this->trinketCraftingService->craft($character, $this->trinket->refresh());
 
         Event::assertDispatched(function (ServerMessageEvent $event) {
-            return $event->message === resolve(ServerMessageBuilder::class)->build(CraftingMessageTypes::TO_HARD_TO_CRAFT);
+            return $event->message === 'You are too low level to craft: '.$this->trinket->name.'! You lost your investment and epically failed.';
         });
     }
 
@@ -378,7 +381,7 @@ class TrinketCraftingServiceTest extends TestCase
         $character = $character->refresh();
 
         Event::assertDispatched(function (ServerMessageEvent $event) {
-            return $event->message === 'You failed to craft the trinket. All your efforts fall apart before your eyes!';
+            return $event->message === 'You failed to craft: '.$this->trinket->name.'. All your efforts fall apart before your eyes!';
         });
 
         $this->assertLessThan(CurrencyLimit::MAX_GOLD_DUST, $character->gold_dust);

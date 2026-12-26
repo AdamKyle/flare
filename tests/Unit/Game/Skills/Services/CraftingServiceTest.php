@@ -329,7 +329,7 @@ class CraftingServiceTest extends TestCase
         ]);
 
         Event::assertDispatched(function (ServerMessageEvent $event) {
-            return $event->message === resolve(ServerMessageBuilder::class)->buildWithAdditionalInformation(CraftingMessageTypes::TO_HARD_TO_CRAFT);
+            return $event->message === 'You are too low level to craft: '.$this->craftingItem->name.'! You lost your investment and epically failed.';
         });
 
         $this->assertFalse($result);
@@ -1043,7 +1043,7 @@ class CraftingServiceTest extends TestCase
         $this->assertSame('skill_too_low', $result['reason']);
         $this->assertSame(CurrencyLimit::MAX_GOLD, $character->refresh()->gold);
         Event::assertDispatched(function (ServerMessageEvent $event) {
-            return $event->message === resolve(ServerMessageBuilder::class)->build(CraftingMessageTypes::TO_HARD_TO_CRAFT);
+            return $event->message === 'You are too low level to craft: '.$this->craftingItem->name.'! You lost your investment and epically failed.';
         });
     }
 

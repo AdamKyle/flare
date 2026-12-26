@@ -171,7 +171,7 @@ class AlchemyServiceTest extends TestCase
         $this->alchemyService->transmute($character, $this->alchemyItem->refresh()->id);
 
         Event::assertDispatched(function (ServerMessageEvent $event) {
-            return $event->message === resolve(ServerMessageBuilder::class)->buildWithAdditionalInformation(CraftingMessageTypes::TO_HARD_TO_CRAFT);
+            return $event->message === 'You are too low level to craft: '.$this->alchemyItem->name.'! You lost your investment and epically failed.';
         });
     }
 

@@ -146,7 +146,7 @@ class GemServiceTest extends TestCase
 
         $this->assertEquals(200, $result['status']);
         $this->assertFalse($result['craft_succeeded']);
-        $this->assertSame('This gem tier is too hard. You lost your investment and start to cry.', $result['message']);
+        $this->assertSame('This Tier 4 gem is too hard. You lost your investment and start to cry.', $result['message']);
     }
 
     public function test_gem_tier_chances_produce_expected_dcs()
@@ -250,7 +250,7 @@ class GemServiceTest extends TestCase
         $this->assertEmpty($character->gemBag->gemSlots);
 
         Event::assertDispatched(function (ServerMessageEvent $event) {
-            return $event->message === 'You failed to craft the gem, the item explodes before you into a pile of wasted effort and time.';
+            return $event->message === 'You failed to craft the Tier 4 gem, the item explodes before you into a pile of wasted effort and time.';
         });
     }
 
