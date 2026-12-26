@@ -30,13 +30,17 @@ class GoldRush
             return;
         }
 
-        if (GoldRushCheckCalculator::fetchGoldRushChance($this->getGameMapBonus($character), 0.0)) {
-            $this->giveGoldRush($character, $goldGained);
-
-            if ($dispatchCurrencyUpdate && ! $character->is_auto_battling && $character->isLoggedIn()) {
-                event(new UpdateCharacterCurrenciesEvent($character->refresh()));
-            }
+        if (! GoldRushCheckCalculator::fetchGoldRushChance($this->getGameMapBonus($character), 0.0)) {
+            return;
         }
+
+        $this->giveGoldRush($character, $goldGained);
+
+        if (! $dispatchCurrencyUpdate || $character->is_auto_battling || ! $character->isLoggedIn()) {
+            return;
+        }
+
+        event(new UpdateCharacterCurrenciesEvent($character->refresh()));
     }
 
     /**
@@ -48,24 +52,17 @@ class GoldRush
      */
     private function giveGoldRush(Character $character, int $goldGained): void
     {
-
         $amountGiven = intdiv($goldGained, 20);
 
         $goldRush = $character->gold + $amountGiven;
 
-        $maxCurrencies = new CurrencyLimit($goldRush, CurrencyType::GOLD);
+        $isGoldCapped = (new CurrencyLimit($goldRush, CurrencyType::GOLD))->canNotGiveCurrency();
 
-        $type = CurrenciesMessageTypes::GOLD_RUSH;
+        $character->update([
+            'gold' => $isGoldCapped ? CurrencyLimit::MAX_GOLD : $goldRush,
+        ]);
 
-        if ($maxCurrencies->canNotGiveCurrency()) {
-            $character->gold = CurrencyLimit::MAX_GOLD;
-            $character->save();
-
-            $type = CurrenciesMessageTypes::GOLD_CAPPED;
-        } else {
-            $character->gold = $goldRush;
-            $character->save();
-        }
+        $type = $isGoldCapped ? CurrenciesMessageTypes::GOLD_CAPPED : CurrenciesMessageTypes::GOLD_RUSH;
 
         $character = $character->refresh();
 
