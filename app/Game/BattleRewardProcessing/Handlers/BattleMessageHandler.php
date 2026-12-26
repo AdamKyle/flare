@@ -11,14 +11,15 @@ use Facades\App\Game\Messages\Handlers\ServerMessageHandler;
 class BattleMessageHandler
 {
     /**
-     * Handle message for exploration xp
+     * Send the exploration XP total to an online user who has that message turned on.
      *
-     * - Only show if we are online.
-     * - Only show if we have the setting enabled.
+     * @param User $user
+     * @param int $numberOfCreatures
+     * @param int $totalXp
+     * @return void
      */
     public function handleMessageForExplorationXp(User $user, int $numberOfCreatures, int $totalXp): void
     {
-
         if (! UserOnlineService::isOnline($user)) {
             return;
         }
@@ -33,7 +34,12 @@ class BattleMessageHandler
     }
 
     /**
-     * Handle when xp is given.
+     * Send the XP gained and the new XP total to an online user who has that message turned on.
+     *
+     * @param User $user
+     * @param int $xpGiven
+     * @param int $currentXp
+     * @return void
      */
     public function handleXPMessage(User $user, int $xpGiven, int $currentXp): void
     {
@@ -51,9 +57,13 @@ class BattleMessageHandler
     }
 
     /**
-     * Handle message for gaining xp for faction loyalty
+     * Send the XP rewarded for a new faction loyalty fame level to an online user who has that message turned on.
      *
-     * @param User $user .
+     * @param User $user
+     * @param int $totalXp
+     * @param int $newFameLevel
+     * @param string $npcName
+     * @return void
      */
     public function handleFactionLoyaltyXp(User $user, int $totalXp, int $newFameLevel, string $npcName): void
     {
@@ -71,7 +81,13 @@ class BattleMessageHandler
     }
 
     /**
-     * Handle sending out messages for faction point gains.
+     * Send the faction points gained, and the points still needed when any are, to an online user who has that message turned on.
+     *
+     * @param User $user
+     * @param int $numberOfPointsToGain
+     * @param int $currentPoints
+     * @param int $maxPointsNeeded
+     * @return void
      */
     public function handleFactionPointGain(User $user, int $numberOfPointsToGain, int $currentPoints, int $maxPointsNeeded): void
     {
@@ -95,14 +111,13 @@ class BattleMessageHandler
     }
 
     /**
-     * Handle the currency gain message.
+     * Send a currency gain to an online user who has that currency's per-kill message turned on.
      *
-     * - Only show if the user is online
-     * - Only show if the relevant setting is enabled:
-     *   - show_gold_per_kill (for gold, excludes: gold rushes)
-     *   - show_gold_dust_per_kill (for gold dust)
-     *   - show_shards_per_kill (for shards)
-     *   - show_copper_coins_per_kill (for copper coins)
+     * @param User $user
+     * @param CurrenciesMessageTypes $currencyType
+     * @param int $currencyGain
+     * @param int $newTotal
+     * @return void
      */
     public function handleCurrencyGainMessage(User $user, CurrenciesMessageTypes $currencyType, int $currencyGain, int $newTotal): void
     {
@@ -130,14 +145,18 @@ class BattleMessageHandler
     }
 
     /**
-     * Handles messages for class ranks when they gain XP.
+     * Send the XP a class rank, weapon mastery or class special gained to an online user who has that message turned on.
      *
-     * This includes:
-     *   - Class Masteries (weapon masteries)
-     *   - Class Ranks
-     *   - Class Specials
+     * @param User $user
+     * @param ClassRanksMessageTypes $classRanksMessageTypes
+     * @param string $className
+     * @param int $xpGiven
+     * @param int $currentXp
+     * @param string|null $weaponMastery
+     * @param string|null $classSpecial
+     * @return void
      */
-    public function handleClassRankMessage(User $user, ClassRanksMessageTypes $classRanksMessageTypes, string $className, int $xpGiven, int $currentXp, ?string $weaponMastery = null, ?string $classspecial = null): void
+    public function handleClassRankMessage(User $user, ClassRanksMessageTypes $classRanksMessageTypes, string $className, int $xpGiven, int $currentXp, ?string $weaponMastery = null, ?string $classSpecial = null): void
     {
         if (! UserOnlineService::isOnline($user)) {
             return;
@@ -156,7 +175,7 @@ class BattleMessageHandler
         $messages = [
             ClassRanksMessageTypes::XP_FOR_CLASS_MASTERIES->value => 'Your class: '.$className.' has gained experience in a weapon mastery: '.$weaponMastery.' of: '.number_format($xpGiven).' XP and now has a total of: '.number_format($currentXp).' XP.',
             ClassRanksMessageTypes::XP_FOR_CLASS_RANKS->value => 'Your class rank: '.$className.' has gained experience of: '.number_format($xpGiven).' XP and now has a total of: '.number_format($currentXp).' XP.',
-            ClassRanksMessageTypes::XP_FOR_EQUIPPED_CLASS_SPECIALS->value => 'Your class rank: '.$className.' has gained experience in a specialty you have equipped: '.$classspecial.' of: '.number_format($xpGiven).' XP and now has a total of: '.number_format($currentXp).' XP.',
+            ClassRanksMessageTypes::XP_FOR_EQUIPPED_CLASS_SPECIALS->value => 'Your class rank: '.$className.' has gained experience in a specialty you have equipped: '.$classSpecial.' of: '.number_format($xpGiven).' XP and now has a total of: '.number_format($currentXp).' XP.',
         ];
 
         $message = $messages[$classRanksMessageTypes->getValue()];
@@ -165,7 +184,14 @@ class BattleMessageHandler
     }
 
     /**
-     * Handle when an item skills kill count increases.
+     * Send an item skill's new kill count to an online user who has that message turned on.
+     *
+     * @param User $user
+     * @param string $itemName
+     * @param string $skillName
+     * @param int $currentKillCount
+     * @param int $maxKillsNeeded
+     * @return void
      */
     public function handleItemKillCountMessage(User $user, string $itemName, string $skillName, int $currentKillCount, int $maxKillsNeeded): void
     {
@@ -185,7 +211,12 @@ class BattleMessageHandler
     }
 
     /**
-     * handle when a skill gains xp.
+     * Send the XP a skill gained to an online user who has that message turned on.
+     *
+     * @param User $user
+     * @param string $skillName
+     * @param int $xpRewarded
+     * @return void
      */
     public function handleSkillXpUpdate(User $user, string $skillName, int $xpRewarded): void
     {
