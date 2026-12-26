@@ -22,14 +22,32 @@ const DraggableContainerWrapper = ({
   } = useDraggableContainer();
 
   useLayoutEffect(() => {
-    const centerOffset = calculateClamCentreOffset(
-      containerRef,
-      contentRef,
-      center_on_x,
-      center_on_y
-    );
+    const centerOnTarget = () => {
+      const centerOffset = calculateClamCentreOffset(
+        containerRef,
+        contentRef,
+        center_on_x,
+        center_on_y
+      );
 
-    setPosition({ x: centerOffset.clamped_x, y: centerOffset.clamped_y });
+      setPosition({ x: centerOffset.clamped_x, y: centerOffset.clamped_y });
+    };
+
+    centerOnTarget();
+
+    const resizeObserver = new ResizeObserver(centerOnTarget);
+
+    if (containerRef.current) {
+      resizeObserver.observe(containerRef.current);
+    }
+
+    if (contentRef.current) {
+      resizeObserver.observe(contentRef.current);
+    }
+
+    return () => {
+      resizeObserver.disconnect();
+    };
   }, [containerRef, contentRef, center_on_x, center_on_y, setPosition]);
 
   return (
