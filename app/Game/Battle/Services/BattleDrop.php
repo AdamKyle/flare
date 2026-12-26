@@ -672,14 +672,14 @@ class BattleDrop
 
         ServerMessageHandler::sendBasicMessageWithLink(
             $character->user,
-            'You found: '.$item->affix_name.' on the enemies corpse.',
+            'You found: '.$item->affix_name.' on the enemy\'s corpse.',
             $slot->id,
             ServerMessageSource::INVENTORY_ITEM->value,
             $item->affix_name,
         );
 
         if ($isMythic) {
-            event(new GlobalMessageEvent($character->name.' Has found a mythical item on the enemies corpse! Such a rare drop!'));
+            event(new GlobalMessageEvent($character->name.' Has found a mythical item on the enemy\'s corpse! Such a rare drop!'));
         }
     }
 
@@ -707,7 +707,7 @@ class BattleDrop
 
         ServerMessageHandler::sendBasicMessageWithLink(
             $character->user,
-            'You found: '.$item->affix_name.' on the enemies corpse.',
+            'You found: '.$item->affix_name.' on the enemy\'s corpse.',
             $slot->id,
             ServerMessageSource::QUEST_ITEM->value,
             $item->affix_name,
