@@ -13,7 +13,6 @@ use App\Game\Automation\Services\AutomationRestrictionService;
 use App\Game\Battle\Services\ConjureService;
 use App\Game\Core\Chance\ChanceCalculator;
 use App\Game\Maps\Cache\CoordinatesCache;
-use App\Game\Maps\Events\UpdateCharacterBasePosition;
 use App\Game\Maps\Services\Common\UpdateRaidMonstersForLocation;
 use App\Game\Maps\Values\LocationType;
 use App\Game\Maps\Values\MapName;
@@ -123,8 +122,6 @@ class BaseMovementService
             'character_position_x' => $this->x,
             'character_position_y' => $this->y,
         ]);
-
-        event(new UpdateCharacterBasePosition($character->user->id, $this->x, $this->y, $character->map->game_map_id));
 
         return $character->refresh();
     }
