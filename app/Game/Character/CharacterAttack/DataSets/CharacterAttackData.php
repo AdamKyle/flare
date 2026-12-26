@@ -21,7 +21,7 @@ class CharacterAttackData
         return [
             'level' => number_format($character->level),
             'attack' => $characterStatBuilder->buildTotalAttack(),
-            'health' => $characterStatBuilder->buildHealth($this->includeReductions),
+            'health' => round($characterStatBuilder->buildHealth($this->includeReductions)),
             'ac' => $characterStatBuilder->buildDefence($this->includeReductions),
             'heal_for' => $characterStatBuilder->buildHealing($this->includeReductions),
             'to_hit_stat' => $character->class->to_hit_stat,
