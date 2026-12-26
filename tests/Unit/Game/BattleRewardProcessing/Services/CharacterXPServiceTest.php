@@ -6,6 +6,7 @@ use App\Flare\Models\Character;
 use App\Game\BattleRewardProcessing\Services\CharacterXPService;
 use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilder;
 use App\Game\Core\Items\Values\ItemEffectType;
+use App\Game\Messages\Events\ServerMessageEvent;
 use App\Game\Reincarnate\Values\MaxReincarnationStats;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -48,6 +49,24 @@ class CharacterXPServiceTest extends TestCase
         $xpWithGem = $service->setCharacter($character->refresh())->fetchXpForMonster($monster);
 
         $this->assertSame($xpWithoutGem * 2, $xpWithGem);
+    }
+
+    public function test_monster_at_or_below_its_max_level_tells_the_player_to_pick_a_stronger_creature(): void
+    {
+        Event::fake([ServerMessageEvent::class]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $character->update(['level' => 5]);
+        $character->user->update(['show_monster_to_low_level_message' => true]);
+
+        $monster = $this->createMonster([
+            'game_map_id' => $character->map->game_map_id,
+            'xp' => 30,
+            'max_level' => 5,
+        ]);
+
+        resolve(CharacterXPService::class)->setCharacter($character->refresh())->fetchXpForMonster($monster);
+
+        Event::assertDispatched(ServerMessageEvent::class, fn (ServerMessageEvent $event): bool => $event->message === $monster->name.' has a max level of: 5. You are only getting 1/3rd of: 30 XP before all bonuses. Pick a stronger creature further down the list.');
     }
 
     public function test_character_xp_bonus_from_rolled_map_gem_applies_exactly_once(): void

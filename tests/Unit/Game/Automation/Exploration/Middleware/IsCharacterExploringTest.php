@@ -95,6 +95,21 @@ class IsCharacterExploringTest extends TestCase
         Event::assertDispatched(ServerMessageEvent::class);
     }
 
+    public function test_handle_tells_an_exploring_character_to_stop_exploring_first(): void
+    {
+        Event::fake([ServerMessageEvent::class]);
+
+        $this->createExplorationAutomation($this->character);
+
+        $this->middleware->handle($this->createAutomationJsonRequest(), function () {
+            return response()->json([
+                'message' => 'continued',
+            ]);
+        });
+
+        Event::assertDispatched(ServerMessageEvent::class, fn (ServerMessageEvent $event): bool => $event->message === 'No. You\'re too busy. (Are you exploring? If so, stop. Then engage the action you want. You can still sell items from your inventory.)');
+    }
+
     public function test_handle_continues_web_request_when_character_is_not_exploring(): void
     {
         Event::fake();
