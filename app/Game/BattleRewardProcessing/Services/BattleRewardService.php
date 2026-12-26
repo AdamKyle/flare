@@ -39,6 +39,7 @@ use App\Game\Skills\Services\SkillService;
 use App\Game\Skills\Services\UpdateCharacterSkillsService;
 use Closure;
 use Facades\App\Game\Messages\Handlers\ServerMessageHandler;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Throwable;
@@ -165,17 +166,7 @@ class BattleRewardService
         $this->battleRewardMessageContext->start($request->id, $this->character->id, $this->character->user_id);
 
         try {
-            foreach ($this->battleRewardLedgerService->stepsForRequest($request) as $step) {
-                if ($step->status === BattleRewardStepStatus::COMPLETED) {
-                    $this->battleRewardLedgerService->log('step.skipped_completed', $request, $step);
-
-                    continue;
-                }
-
-                if (in_array($step->step_name, [BattleRewardStepName::FINAL_PLAYER_UPDATES, BattleRewardStepName::MESSAGE_OUTBOX], true)) {
-                    break;
-                }
-
+            foreach ($this->stepsToRun($request) as $step) {
                 $failedResult = $this->executeLedgerStep($request, $step);
 
                 if (! is_null($failedResult)) {
@@ -187,6 +178,38 @@ class BattleRewardService
         } finally {
             $this->battleRewardMessageContext->clear();
         }
+    }
+
+    /**
+     * Return the pending reward steps before the first pending player-update or outbox step, logging the completed steps that are skipped.
+     *
+     * @param CharacterBattleRewardRequest $request
+     * @return Collection
+     */
+    private function stepsToRun(CharacterBattleRewardRequest $request): Collection
+    {
+        $steps = $this->battleRewardLedgerService->stepsForRequest($request)
+            ->takeUntil(fn (CharacterBattleRewardRequestStep $step): bool => $this->isPendingPresentationStep($step));
+
+        $steps->where('status', BattleRewardStepStatus::COMPLETED)
+            ->each(fn (CharacterBattleRewardRequestStep $step) => $this->battleRewardLedgerService->log('step.skipped_completed', $request, $step));
+
+        return $steps->reject(fn (CharacterBattleRewardRequestStep $step): bool => $step->status === BattleRewardStepStatus::COMPLETED);
+    }
+
+    /**
+     * Determine whether the step is a pending player-update or outbox step that the presentation queue owns.
+     *
+     * @param CharacterBattleRewardRequestStep $step
+     * @return bool
+     */
+    private function isPendingPresentationStep(CharacterBattleRewardRequestStep $step): bool
+    {
+        if ($step->status === BattleRewardStepStatus::COMPLETED) {
+            return false;
+        }
+
+        return in_array($step->step_name, [BattleRewardStepName::FINAL_PLAYER_UPDATES, BattleRewardStepName::MESSAGE_OUTBOX], true);
     }
 
     /**
