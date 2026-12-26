@@ -22,7 +22,7 @@ class GoldRush
      */
     public function processPotentialGoldRush(Character $character, int $goldGained, bool $dispatchCurrencyUpdate = true): void
     {
-        if ($goldGained <= 0) {
+        if ($goldGained < 20) {
             return;
         }
 
