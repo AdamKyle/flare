@@ -38,4 +38,22 @@ class BattleRewardFactionLoyaltyUpdateTest extends TestCase
 
         Event::assertDispatched(FactionLoyaltyUpdate::class, fn (FactionLoyaltyUpdate $event): bool => $event->factionLoyalty['status'] === 200);
     }
+
+    public function test_reward_for_an_unpledged_character_sends_no_faction_loyalty_update(): void
+    {
+        Event::fake([FactionLoyaltyUpdate::class]);
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id]);
+        $request = $this->createCharacterBattleRewardRequest([
+            'character_id' => $character->id,
+            'handler_payload' => ['monster_id' => $monster->id, 'context' => []],
+        ]);
+        resolve(BattleRewardLedgerService::class)->ensureSteps($request, resolve(BattleRewardStepPlanService::class)->planBattleLike($request, resolve(BattleRewardSharedContextService::class)->build($request, $character, $monster)));
+        $request->steps()->where('step_name', '!=', BattleRewardStepName::FACTION_LOYALTY_BOUNTY)->update(['status' => BattleRewardStepStatus::COMPLETED]);
+
+        resolve(BattleRewardService::class)->processLedgerAwareRewards($request, resolve(BattleRewardSharedContextService::class)->build($request, $character, $monster));
+
+        Event::assertNotDispatched(FactionLoyaltyUpdate::class);
+        $this->assertSame(BattleRewardStepStatus::COMPLETED, $request->steps()->where('step_name', BattleRewardStepName::FACTION_LOYALTY_BOUNTY)->firstOrFail()->status);
+    }
 }
