@@ -7,10 +7,12 @@ use App\Game\Messages\Types\Concerns\BaseMessageType;
 class ServerMessageBuilder
 {
     /**
-     * Build message with additional info based on type.
+     * Build the server message for the type, filling in the given amount or name and the new total where the type uses them.
      *
-     * - forMessage can be treated as a single value or as a you gained x amount
-     * - newValue is treated as a "you now have x amount of y" and should accompany a forValue
+     * @param BaseMessageType $type
+     * @param string|int|null $forMessage
+     * @param string|int|null $newValue
+     * @return string
      */
     public function buildWithAdditionalInformation(BaseMessageType $type, string|int|null $forMessage = null, string|int|null $newValue = null): string
     {
@@ -37,7 +39,10 @@ class ServerMessageBuilder
     }
 
     /**
-     * Build strickly based on type.
+     * Build the fixed server message for the type.
+     *
+     * @param BaseMessageType $type
+     * @return string
      */
     public function build(BaseMessageType $type): string
     {
