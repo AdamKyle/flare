@@ -117,7 +117,7 @@ Typical usage:
 
 - default text: `text-gray-900 dark:text-gray-100`;
 - secondary text: `text-gray-700 dark:text-gray-300`;
-- muted text: `text-gray-500 dark:text-gray-400`;
+- muted text: `text-gray-700 dark:text-gray-400` (`gray-500` and `gray-600` fail 4.5:1 on light surfaces: 2.32:1 and 3.54:1 on white);
 - default surface: `bg-white dark:bg-gray-800`;
 - subtle surface: `bg-gray-100 dark:bg-gray-900`;
 - border: `border-gray-200 dark:border-gray-700`;
