@@ -19,7 +19,6 @@ use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Messages\Events\ServerMessageEvent;
 use App\Game\Shop\Events\BuyItemEvent;
 use App\Game\Shop\Events\SellItemEvent;
-use App\Game\Shop\Events\UpdateShopEvent;
 use Facades\App\Game\Core\Items\Pricing\SellItemCalculator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -385,8 +384,6 @@ class ShopService
     private function purchaseSuccessResult(Character $character, string $message): array
     {
         $character = $character->refresh();
-
-        event(new UpdateShopEvent($character->user, $character->gold, $character->getInventoryCount()));
 
         return $this->successResult([
             'message' => $message,
