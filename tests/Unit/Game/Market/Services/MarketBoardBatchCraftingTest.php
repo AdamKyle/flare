@@ -3,32 +3,10 @@
 namespace Tests\Unit\Game\Market\Services;
 
 use App\Flare\Models\MarketBoard as MarketBoardModel;
-use App\Flare\Transformers\Serializer\PlainDataSerializer;
-use App\Game\Character\CharacterAttack\Transformers\CharacterAttackTransformer;
-use App\Game\Character\CharacterInventory\Services\CharacterInventoryComparisonService;
-use App\Game\Character\CharacterInventory\Services\ComparisonService;
-use App\Game\Character\CharacterInventory\Services\EquipItemService;
-use App\Game\Character\CharacterInventory\Services\InventorySetService;
-use App\Game\Character\CharacterInventory\Transformers\CharacterInventoryCountTransformer;
-use App\Game\Character\CharacterInventory\Validations\SetHandsValidation;
-use App\Game\Core\Chance\PhpRandomNumberGenerator;
 use App\Game\Core\Currency\Services\CurrencyLimit;
-use App\Game\Core\Items\Enricher\EquippableEnricher;
-use App\Game\Core\Items\Enricher\ItemEnricherFactory;
-use App\Game\Core\Items\Transformers\Api\UsableItemTransformer as ApiUsableItemTransformer;
-use App\Game\Core\Items\Transformers\QuestItemTransformer;
-use App\Game\Core\Items\Transformers\UsableItemTransformer;
-use App\Game\Core\Values\ValidEquipPositionsValue;
 use App\Game\Market\Services\MarketBoard;
-use App\Game\Market\Services\MarketRealtimePublisher;
-use App\Game\Market\Transformers\MarketItemsTransformer;
-use App\Game\Skills\Services\SkillBonusContextService;
-use App\Game\Skills\Services\SkillBonusService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use League\Fractal\Manager;
-use Mockery;
 use Tests\Setup\Character\CharacterFactory;
-use Tests\Setup\Items\ItemTransformerFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateItem;
 
@@ -42,47 +20,12 @@ class MarketBoardBatchCraftingTest extends TestCase
     {
         parent::setUp();
 
-        $manager = new Manager;
-        $plainDataSerializer = new PlainDataSerializer;
-        $randomNumberGenerator = new PhpRandomNumberGenerator;
-        $equippableItemTransformer = (new ItemTransformerFactory)->buildEquippableItemTransformer();
-        $questItemTransformer = new QuestItemTransformer;
-        $apiUsableItemTransformer = new ApiUsableItemTransformer;
-        $inventorySetService = new InventorySetService(new SetHandsValidation);
-        $skillBonusService = new SkillBonusService(new SkillBonusContextService);
-        $equipItemService = new EquipItemService($manager, new CharacterAttackTransformer, $inventorySetService);
-
-        $itemEnricherFactory = new ItemEnricherFactory(
-            new EquippableEnricher,
-            $equippableItemTransformer,
-            new UsableItemTransformer,
-            $questItemTransformer,
-            $plainDataSerializer,
-            $manager,
-        );
-
-        $comparisonService = new ComparisonService(
-            new ValidEquipPositionsValue,
-            new CharacterInventoryComparisonService,
-            $equipItemService,
-            $manager,
-            $equippableItemTransformer,
-            $apiUsableItemTransformer,
-        );
-
-        $this->marketBoard = new MarketBoard(
-            $equipItemService,
-            $comparisonService,
-            new MarketRealtimePublisher($manager, new MarketItemsTransformer((new ItemTransformerFactory)->buildItemTransformer($itemEnricherFactory))),
-            new CharacterInventoryCountTransformer,
-        );
+        $this->marketBoard = resolve(MarketBoard::class);
     }
 
     protected function tearDown(): void
     {
         parent::tearDown();
-
-        Mockery::close();
 
         $this->marketBoard = null;
     }
