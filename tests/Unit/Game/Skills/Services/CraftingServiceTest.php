@@ -7,6 +7,7 @@ use App\Flare\Models\GlobalEventCraftingInventory;
 use App\Flare\Models\GlobalEventCraftingInventorySlot;
 use App\Flare\Models\Item;
 use App\Game\Character\Values\CharacterClass;
+use App\Game\Core\Chance\RandomNumberGenerator;
 use App\Game\Core\Currency\Services\CurrencyLimit;
 use App\Game\Core\Items\Values\ArmourType;
 use App\Game\Core\Items\Values\ItemSpecialtyType;
@@ -1044,6 +1045,55 @@ class CraftingServiceTest extends TestCase
         });
     }
 
+    public function test_craft_for_batch_reports_skill_too_low_when_the_item_needs_a_higher_skill()
+    {
+        Event::fake([ServerMessageEvent::class]);
+
+        $character = $this->character->getCharacter();
+        $character->update(['gold' => CurrencyLimit::MAX_GOLD]);
+        $character = $character->refresh();
+        $this->craftingItem->update(['skill_level_required' => 999]);
+
+        $result = $this->craftingService->craftForBatch($character, $this->craftingItem->refresh(), 'hammer', CraftingMessageMode::BATCH_CRAFTING);
+
+        $this->assertFalse($result['success']);
+        $this->assertSame('skill_too_low', $result['reason']);
+        $this->assertSame(CurrencyLimit::MAX_GOLD, $character->refresh()->gold);
+        Event::assertDispatched(function (ServerMessageEvent $event) {
+            return $event->message === resolve(ServerMessageBuilder::class)->build(CraftingMessageTypes::TO_HARD_TO_CRAFT);
+        });
+    }
+
+    public function test_craft_for_batch_standard_mode_sends_the_crafted_message_after_a_successful_roll()
+    {
+        Event::fake([ServerMessageEvent::class]);
+
+        $this->instance(RandomNumberGenerator::class, new class implements RandomNumberGenerator
+        {
+            private array $skillRolls = [400, 1];
+
+            public function numberBetween(int $minimum, int $maximum): int
+            {
+                if ($minimum === 1 && $maximum === 400) {
+                    return array_shift($this->skillRolls);
+                }
+
+                return $minimum;
+            }
+        });
+
+        $character = $this->character->getCharacter();
+        $character->update(['gold' => CurrencyLimit::MAX_GOLD]);
+        $character = $character->refresh();
+
+        $result = resolve(CraftingService::class)->craftForBatch($character, $this->craftingItem->refresh(), 'hammer', CraftingMessageMode::STANDARD);
+
+        $this->assertTrue($result['success']);
+        Event::assertDispatched(function (ServerMessageEvent $event) {
+            return $event->message === resolve(ServerMessageBuilder::class)->buildWithAdditionalInformation(CraftingMessageTypes::CRAFTED, $this->craftingItem->name);
+        });
+    }
+
     public function test_craft_for_batch_reports_not_enough_gold_without_charging_gold()
     {
         $character = $this->character->getCharacter();
@@ -1339,6 +1389,16 @@ class CraftingServiceTest extends TestCase
         $this->assertTrue($result['success']);
         $this->assertGreaterThan(0, $result['xp_gained']);
         $this->assertSame($xpBefore + $result['xp_gained'], $skill->refresh()->xp);
+    }
+
+    public function test_fetch_paginated_craftable_items_uses_weapon_crafting_for_a_weapon_type()
+    {
+        $character = $this->character->getCharacter();
+
+        $result = $this->craftingService->fetchPaginatedCraftableItems($character, ['crafting_type' => 'hammer'], 15, 1);
+
+        $this->assertCount(1, $result['data']);
+        $this->assertSame($this->craftingItem->name, $result['data'][0]['preview']['name']);
     }
 
     public function test_fetch_paginated_craftable_items_applies_the_item_type_filter()
