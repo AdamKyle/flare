@@ -17,6 +17,7 @@ import CharacterMapPosition from './types/character-map-position';
 import MapIcon from './types/map-icon';
 import MapProps from './types/map-props';
 import { useMovementTimer } from './websockets/hooks/use-movement-timer';
+import { useRefreshMapFromServer } from './websockets/hooks/use-refresh-map-from-server';
 import { useFetchMovementTimeoutData } from '../actions/partials/floating-cards/map-section/hooks/use-fetch-movement-timeout-data';
 import { useManageConjureButtonState } from '../actions/partials/floating-cards/map-section/hooks/use-manage-conjure-button-state';
 import { useManageSetSailButtonState } from '../actions/partials/floating-cards/map-section/hooks/use-manage-set-sail-button-state';
@@ -83,6 +84,10 @@ const Map = ({ additional_css, zoom = 1 }: MapProps) => {
   });
 
   useMovementTimer({
+    characterData,
+  });
+
+  useRefreshMapFromServer({
     characterData,
   });
 
