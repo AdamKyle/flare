@@ -22,7 +22,7 @@ const CraftItemList = ({
 
   if (items.length === 0) {
     return (
-      <p className="py-6 text-center text-sm text-gray-600 dark:text-gray-300">
+      <p className="py-6 text-center text-sm text-gray-700 dark:text-gray-300">
         No craftable items were found.
       </p>
     );
@@ -53,7 +53,7 @@ const CraftItemList = ({
                 display_mode={CurrencyDisplayMode.EXACT}
               />
             </span>
-            <span className="block text-xs text-gray-600 dark:text-gray-400">
+            <span className="block text-xs text-gray-700 dark:text-gray-400">
               Type: {item.preview.type}
             </span>
           </button>

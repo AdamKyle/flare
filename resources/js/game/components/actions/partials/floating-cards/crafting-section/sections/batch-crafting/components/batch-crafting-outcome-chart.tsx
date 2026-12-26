@@ -154,7 +154,7 @@ const BatchCraftingOutcomeChart = ({
         resourceLines.map((definition) => definition.label)
       )}
       empty_state={
-        <p className="text-sm text-gray-600 italic dark:text-gray-400">
+        <p className="text-sm text-gray-700 italic dark:text-gray-400">
           Crafting activity will appear when Batch Crafting begins.
         </p>
       }

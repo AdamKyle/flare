@@ -59,7 +59,7 @@ const GemTierRollDetails = ({
       <h2 className="text-glacier-900 dark:text-glacier-100 text-xl font-semibold">
         Tier {tierNumber} possible rolls
       </h2>
-      <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+      <p className="mt-1 text-sm text-gray-700 dark:text-gray-400">
         These are the abilities and modifier ranges used by the real Gem roll.
       </p>
     </div>

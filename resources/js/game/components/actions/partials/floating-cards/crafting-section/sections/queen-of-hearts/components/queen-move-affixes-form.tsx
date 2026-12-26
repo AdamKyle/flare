@@ -72,6 +72,8 @@ const QueenMoveAffixesForm = ({
     handleSubmit,
   } = useQueenMoveAffixesFlow({ characterId, data, onDataReplaced });
 
+  const moveLabel = submitting ? 'Moving…' : 'Move Enchants';
+
   const renderStatus = (): ReactNode => {
     if (!error) {
       return null;
@@ -164,7 +166,7 @@ const QueenMoveAffixesForm = ({
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {sourceResultPreview && (
               <div>
-                <p className="mb-1 text-xs font-semibold text-gray-600 dark:text-gray-400">
+                <p className="mb-1 text-xs font-semibold text-gray-700 dark:text-gray-400">
                   Source result
                 </p>
                 <CraftingItemPreview item={sourceResultPreview} />
@@ -172,7 +174,7 @@ const QueenMoveAffixesForm = ({
             )}
             {destinationResultPreview && (
               <div>
-                <p className="mb-1 text-xs font-semibold text-gray-600 dark:text-gray-400">
+                <p className="mb-1 text-xs font-semibold text-gray-700 dark:text-gray-400">
                   Destination result
                 </p>
                 <CraftingItemPreview item={destinationResultPreview} />
@@ -193,13 +195,13 @@ const QueenMoveAffixesForm = ({
       <CraftingActionPreview title="Move preview">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
-            <p className="mb-1 text-xs font-semibold text-gray-600 dark:text-gray-400">
+            <p className="mb-1 text-xs font-semibold text-gray-700 dark:text-gray-400">
               Source
             </p>
             <CraftingItemPreview item={selectedSource.preview} />
           </div>
           <div>
-            <p className="mb-1 text-xs font-semibold text-gray-600 dark:text-gray-400">
+            <p className="mb-1 text-xs font-semibold text-gray-700 dark:text-gray-400">
               Destination
             </p>
             <CraftingItemPreview item={selectedDestination.preview} />
@@ -226,7 +228,7 @@ const QueenMoveAffixesForm = ({
     <div className="space-y-2">
       {hasSourceSlots && (
         <CraftingActionButton
-          label={submitting ? 'Moving…' : 'Move Enchants'}
+          label={moveLabel}
           on_click={() => void handleSubmit()}
           disabled={!canSubmit}
         />

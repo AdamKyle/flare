@@ -48,7 +48,7 @@ const EnchantEventScreen = (): ReactNode => {
   return (
     <div className="space-y-4">
       <h3 className="text-lg font-semibold">Enchant For Event</h3>
-      <p className="text-sm text-gray-600 dark:text-gray-400">
+      <p className="text-sm text-gray-700 dark:text-gray-400">
         Automatically enchants Event-provided items and contributes them to the
         current Enchant Event goal. When no Event items remain, real fallback
         items are crafted and enchanted to keep contributing.
@@ -70,7 +70,7 @@ const EnchantEventScreen = (): ReactNode => {
             value_label={`${goal.character_contribution} / ${goal.next_reward_at}`}
             variant={ProgressBarVariant.PRIMARY}
           />
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="text-sm text-gray-700 dark:text-gray-400">
             Remaining Enchants: {goal.remaining_enchants.toLocaleString()}
           </p>
         </div>

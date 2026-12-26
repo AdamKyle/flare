@@ -71,7 +71,7 @@ const CraftAndEnchantExperienceRunningSection = ({
         {renderCurrentItem()}
 
         {(batch.current_prefix_name || batch.current_suffix_name) && (
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="text-sm text-gray-700 dark:text-gray-400">
             {[batch.current_prefix_name, batch.current_suffix_name]
               .filter(Boolean)
               .join(' · ')}
@@ -80,14 +80,14 @@ const CraftAndEnchantExperienceRunningSection = ({
 
         {disciplineLabel && (
           <p className="text-sm">
-            <span className="text-gray-600 dark:text-gray-400">
+            <span className="text-gray-700 dark:text-gray-400">
               Current Crafting Discipline:
             </span>{' '}
             <span className="font-semibold">{disciplineLabel}</span>
           </p>
         )}
 
-        <p className="text-sm text-gray-600 dark:text-gray-400">
+        <p className="text-sm text-gray-700 dark:text-gray-400">
           23 actions per minute
           {experience &&
             ` · Cycle position ${experience.current_cycle_position + 1} of ${experience.cycle_size}`}
@@ -110,19 +110,19 @@ const CraftAndEnchantExperienceRunningSection = ({
 
       <BatchCraftingDetailSection title="Results">
         <dl className="xsm:grid-cols-2 grid grid-cols-1 gap-x-3 gap-y-1 text-sm">
-          <dt className="text-gray-600 dark:text-gray-400">Successful</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Successful</dt>
           <dd>{batch.crafted_count}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Failed</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Failed</dt>
           <dd>{batch.failed_count}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">
+          <dt className="text-gray-700 dark:text-gray-400">
             Crafting XP Gained
           </dt>
           <dd>{(experience?.crafting_xp_gained ?? 0).toLocaleString()}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">
+          <dt className="text-gray-700 dark:text-gray-400">
             Enchanting XP Gained
           </dt>
           <dd>{enchantingXpGained.toLocaleString()}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Gold Spent</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Gold Spent</dt>
           <dd>
             <CurrencyDisplay
               currency={CurrencyType.GOLD}
@@ -131,7 +131,7 @@ const CraftAndEnchantExperienceRunningSection = ({
               show_label={false}
             />
           </dd>
-          <dt className="text-gray-600 dark:text-gray-400">Gold Gained</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Gold Gained</dt>
           <dd>
             <CurrencyDisplay
               currency={CurrencyType.GOLD}
@@ -140,7 +140,7 @@ const CraftAndEnchantExperienceRunningSection = ({
               show_label={false}
             />
           </dd>
-          <dt className="text-gray-600 dark:text-gray-400">Gold Left</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Gold Left</dt>
           <dd>
             <CurrencyDisplay
               currency={CurrencyType.GOLD}

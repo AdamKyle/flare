@@ -135,7 +135,7 @@ const CraftAndEnchantAmountOutputScreen = (): ReactNode => {
   return (
     <div className="space-y-4">
       <h3 className="text-lg font-semibold">Craft and Enchant Amount</h3>
-      <p className="text-sm text-gray-600 dark:text-gray-400">
+      <p className="text-sm text-gray-700 dark:text-gray-400">
         First, choose what should happen to the completed enchanted items.
       </p>
 

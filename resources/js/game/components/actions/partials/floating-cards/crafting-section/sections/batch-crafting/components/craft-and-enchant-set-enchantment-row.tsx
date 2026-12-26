@@ -38,7 +38,7 @@ const CraftAndEnchantSetEnchantmentRow = ({
       <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
         {position_label}
       </p>
-      <p className="text-sm text-gray-600 dark:text-gray-400">{item_name}</p>
+      <p className="text-sm text-gray-700 dark:text-gray-400">{item_name}</p>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <fieldset>

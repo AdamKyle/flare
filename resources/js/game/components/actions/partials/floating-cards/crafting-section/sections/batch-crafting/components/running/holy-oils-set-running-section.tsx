@@ -82,7 +82,7 @@ const HolyOilsSetRunningSection = ({
           ))}
 
         {currentOilItemName && (
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="text-sm text-gray-700 dark:text-gray-400">
             Applying:{' '}
             <LinkButton
               label={currentOilItemName}
@@ -94,7 +94,7 @@ const HolyOilsSetRunningSection = ({
         )}
 
         {progress.max_holy_stacks !== null && (
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="text-sm text-gray-700 dark:text-gray-400">
             Holy Stacks: {progress.current_holy_stacks} /{' '}
             {progress.max_holy_stacks}
           </p>
@@ -103,29 +103,29 @@ const HolyOilsSetRunningSection = ({
 
       <BatchCraftingDetailSection title="Results">
         <dl className="xsm:grid-cols-2 grid grid-cols-1 gap-x-3 gap-y-1 text-sm">
-          <dt className="text-gray-600 dark:text-gray-400">Total Targets</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Total Targets</dt>
           <dd>{progress.total_planned_targets.toLocaleString()}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">
+          <dt className="text-gray-700 dark:text-gray-400">
             Completed Targets
           </dt>
           <dd>{progress.completed_targets.toLocaleString()}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">
+          <dt className="text-gray-700 dark:text-gray-400">
             Remaining Targets
           </dt>
           <dd>{progress.remaining_targets.toLocaleString()}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Applications</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Applications</dt>
           <dd>{batch.applied_count.toLocaleString()}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Kept</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Kept</dt>
           <dd>{batch.kept_count.toLocaleString()}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Sold</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Sold</dt>
           <dd>{batch.sold_count.toLocaleString()}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Destroyed</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Destroyed</dt>
           <dd>{batch.destroyed_count.toLocaleString()}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Listed</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Listed</dt>
           <dd>{batch.listed_count.toLocaleString()}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Disenchanted</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Disenchanted</dt>
           <dd>{batch.disenchanted_count.toLocaleString()}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Gold Dust Spent</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Gold Dust Spent</dt>
           <dd>
             <CurrencyDisplay
               currency={CurrencyType.GOLD_DUST}
@@ -134,7 +134,7 @@ const HolyOilsSetRunningSection = ({
               show_label={false}
             />
           </dd>
-          <dt className="text-gray-600 dark:text-gray-400">Gold Dust Left</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Gold Dust Left</dt>
           <dd>
             <CurrencyDisplay
               currency={CurrencyType.GOLD_DUST}

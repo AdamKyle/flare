@@ -165,7 +165,7 @@ const CraftSetOutputScreen = (): ReactNode => {
   return (
     <div className="space-y-4">
       <h3 className="text-lg font-semibold">Craft Set</h3>
-      <p className="text-sm text-gray-600 dark:text-gray-400">
+      <p className="text-sm text-gray-700 dark:text-gray-400">
         First, choose what should happen to the crafted items and where they
         should go.
       </p>

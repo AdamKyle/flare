@@ -14,7 +14,7 @@ const CraftingSkillProgressList = ({
         skill.is_maxed ? (
           <p key={skill.crafting_type} className="text-sm">
             <span className="font-semibold">{skill.skill_name}</span>{' '}
-            <span className="text-gray-600 dark:text-gray-400">
+            <span className="text-gray-700 dark:text-gray-400">
               (Level {skill.level} / {skill.max_level}) — Maxed
             </span>
           </p>

@@ -24,7 +24,7 @@ const CraftAmountMetrics = ({
 
     return (
       <div>
-        <dt className="text-xs text-gray-600 dark:text-gray-400">
+        <dt className="text-xs text-gray-700 dark:text-gray-400">
           Gold Gained
         </dt>
         <dd className="font-semibold text-gray-900 dark:text-gray-100">
@@ -42,28 +42,28 @@ const CraftAmountMetrics = ({
   return (
     <dl className="xsm:grid-cols-2 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-3">
       <div>
-        <dt className="text-xs text-gray-600 dark:text-gray-400">Successful</dt>
+        <dt className="text-xs text-gray-700 dark:text-gray-400">Successful</dt>
         <dd className="font-semibold text-emerald-600 dark:text-emerald-400">
           {formatNumberWithCommas(successful)}
         </dd>
       </div>
 
       <div>
-        <dt className="text-xs text-gray-600 dark:text-gray-400">Failed</dt>
+        <dt className="text-xs text-gray-700 dark:text-gray-400">Failed</dt>
         <dd className="font-semibold text-rose-600 dark:text-rose-400">
           {formatNumberWithCommas(failed)}
         </dd>
       </div>
 
       <div>
-        <dt className="text-xs text-gray-600 dark:text-gray-400">Remaining</dt>
+        <dt className="text-xs text-gray-700 dark:text-gray-400">Remaining</dt>
         <dd className="font-semibold text-gray-900 dark:text-gray-100">
           {formatNumberWithCommas(remaining ?? 0)}
         </dd>
       </div>
 
       <div>
-        <dt className="text-xs text-gray-600 dark:text-gray-400">Gold Spent</dt>
+        <dt className="text-xs text-gray-700 dark:text-gray-400">Gold Spent</dt>
         <dd className="font-semibold text-gray-900 dark:text-gray-100">
           <CurrencyDisplay
             currency={CurrencyType.GOLD}
@@ -77,7 +77,7 @@ const CraftAmountMetrics = ({
       {renderGoldGained()}
 
       <div>
-        <dt className="text-xs text-gray-600 dark:text-gray-400">Gold Left</dt>
+        <dt className="text-xs text-gray-700 dark:text-gray-400">Gold Left</dt>
         <dd className="font-semibold text-gray-900 dark:text-gray-100">
           <CurrencyDisplay
             currency={CurrencyType.GOLD}

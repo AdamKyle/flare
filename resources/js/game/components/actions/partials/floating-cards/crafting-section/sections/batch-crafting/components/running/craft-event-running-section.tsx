@@ -83,13 +83,13 @@ const CraftEventRunningSection = ({
             />
           )}
 
-        <p className="text-sm text-gray-600 dark:text-gray-400">
+        <p className="text-sm text-gray-700 dark:text-gray-400">
           23 actions per minute
         </p>
 
         {batch.current_item_name && (
           <p className="text-sm">
-            <span className="text-gray-600 dark:text-gray-400">
+            <span className="text-gray-700 dark:text-gray-400">
               Current Item:
             </span>{' '}
             {renderCurrentItem()}
@@ -98,7 +98,7 @@ const CraftEventRunningSection = ({
 
         {disciplineLabel && (
           <p className="text-sm">
-            <span className="text-gray-600 dark:text-gray-400">
+            <span className="text-gray-700 dark:text-gray-400">
               Current Crafting Discipline:
             </span>{' '}
             <span className="font-semibold">{disciplineLabel}</span>
@@ -108,17 +108,17 @@ const CraftEventRunningSection = ({
 
       <BatchCraftingDetailSection title="Results">
         <dl className="xsm:grid-cols-2 grid grid-cols-1 gap-x-3 gap-y-1 text-sm">
-          <dt className="text-gray-600 dark:text-gray-400">Crafted</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Crafted</dt>
           <dd>{batch.crafted_count}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Failed</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Failed</dt>
           <dd>{batch.failed_count}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Skipped</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Skipped</dt>
           <dd>{batch.skipped_count}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">
+          <dt className="text-gray-700 dark:text-gray-400">
             Crafting XP Gained
           </dt>
           <dd>{(event?.crafting_xp_gained ?? 0).toLocaleString()}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Gold Spent</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Gold Spent</dt>
           <dd>
             <CurrencyDisplay
               currency={CurrencyType.GOLD}
@@ -127,7 +127,7 @@ const CraftEventRunningSection = ({
               show_label={false}
             />
           </dd>
-          <dt className="text-gray-600 dark:text-gray-400">Gold Left</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Gold Left</dt>
           <dd>
             <CurrencyDisplay
               currency={CurrencyType.GOLD}

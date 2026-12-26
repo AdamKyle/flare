@@ -118,22 +118,22 @@ const CraftSetRunningSection = ({
 
       <BatchCraftingDetailSection title="Results">
         <dl className="xsm:grid-cols-2 grid grid-cols-1 gap-x-3 gap-y-1 text-sm">
-          <dt className="text-gray-600 dark:text-gray-400">Destination</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Destination</dt>
           <dd>{renderDestination()}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Current Position</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Current Position</dt>
           <dd>
             {craftSetPositionLabel(setProgress?.current_position ?? null) ??
               '—'}
           </dd>
-          <dt className="text-gray-600 dark:text-gray-400">Current Item</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Current Item</dt>
           <dd>{renderCurrentItem()}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Completed</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Completed</dt>
           <dd>{setProgress?.completed_entries ?? 0}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Remaining</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Remaining</dt>
           <dd>{setProgress?.remaining_entries ?? 0}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Failed</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Failed</dt>
           <dd>{batch.failed_count}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Gold Spent</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Gold Spent</dt>
           <dd>
             <CurrencyDisplay
               currency={CurrencyType.GOLD}
@@ -142,7 +142,7 @@ const CraftSetRunningSection = ({
               show_label={false}
             />
           </dd>
-          <dt className="text-gray-600 dark:text-gray-400">Gold Gained</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Gold Gained</dt>
           <dd>
             <CurrencyDisplay
               currency={CurrencyType.GOLD}
@@ -151,7 +151,7 @@ const CraftSetRunningSection = ({
               show_label={false}
             />
           </dd>
-          <dt className="text-gray-600 dark:text-gray-400">Gold Left</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Gold Left</dt>
           <dd>
             <CurrencyDisplay
               currency={CurrencyType.GOLD}

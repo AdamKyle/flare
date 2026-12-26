@@ -81,9 +81,9 @@ const AlchemyExperienceScreen = (): ReactNode => {
 
     return (
       <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-        <dt className="text-gray-600 dark:text-gray-400">Level</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Level</dt>
         <dd>{alchemySkill.level}</dd>
-        <dt className="text-gray-600 dark:text-gray-400">Experience</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Experience</dt>
         <dd>
           {alchemySkill.current_xp.toLocaleString()} /{' '}
           {alchemySkill.next_level_xp.toLocaleString()}

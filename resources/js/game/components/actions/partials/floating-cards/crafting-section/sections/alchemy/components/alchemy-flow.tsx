@@ -133,7 +133,7 @@ const AlchemyFlow = (): ReactNode => {
           class_name={planeTextItemColors(alchemyResult.item_preview)}
           on_click={handleViewResultItem}
         />
-        <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+        <p className="mt-1 text-sm text-gray-700 dark:text-gray-400">
           {alchemyResult.item_preview.description}
         </p>
         <p className="text-xs text-gray-700 dark:text-gray-400">
@@ -150,14 +150,16 @@ const AlchemyFlow = (): ReactNode => {
     }
 
     const isSuccess = alchemyResult !== null;
+    const previewDescription = isSuccess
+      ? undefined
+      : 'You will attempt to create one of this item.';
+    const previewStatus = isSuccess ? 'success' : 'default';
 
     return (
       <CraftingActionPreview
         title="Item preview"
-        description={
-          isSuccess ? undefined : 'You will attempt to create one of this item.'
-        }
-        status={isSuccess ? 'success' : 'default'}
+        description={previewDescription}
+        status={previewStatus}
       >
         {renderResultMessage()}
         {isSuccess

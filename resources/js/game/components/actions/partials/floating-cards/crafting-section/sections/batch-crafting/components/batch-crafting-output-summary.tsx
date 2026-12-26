@@ -26,18 +26,18 @@ const BatchCraftingOutputSummary = ({
         {title}
       </h4>
       <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-        <dt className="text-gray-600 dark:text-gray-400">Action</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Action</dt>
         <dd>{dispositionLabel(disposition)}</dd>
         {disposition === BatchCraftingDisposition.KEEP && (
           <>
-            <dt className="text-gray-600 dark:text-gray-400">Destination</dt>
+            <dt className="text-gray-700 dark:text-gray-400">Destination</dt>
             <dd>{destinationSummaryValue}</dd>
           </>
         )}
         {disposition === BatchCraftingDisposition.LIST &&
           listing_price != null && (
             <>
-              <dt className="text-gray-600 dark:text-gray-400">
+              <dt className="text-gray-700 dark:text-gray-400">
                 Listing Price
               </dt>
               <dd>{listing_price.toLocaleString()}</dd>

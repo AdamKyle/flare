@@ -235,7 +235,7 @@ const BatchCraftingStatusPanel = ({
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <h3 className="text-lg font-semibold">{headingLabel()}</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="text-sm text-gray-700 dark:text-gray-400">
             {dispositionLabel(batch.disposition)}
           </p>
         </div>

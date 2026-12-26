@@ -59,19 +59,19 @@ const AlchemyAmountRunningSection = ({
 
       <BatchCraftingDetailSection title="Results">
         <dl className="xsm:grid-cols-2 grid grid-cols-1 gap-x-3 gap-y-1 text-sm">
-          <dt className="text-gray-600 dark:text-gray-400">Requested</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Requested</dt>
           <dd>{progress.requested_amount.toLocaleString()}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Completed</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Completed</dt>
           <dd>{progress.completed_amount.toLocaleString()}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Remaining</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Remaining</dt>
           <dd>{progress.remaining_amount.toLocaleString()}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Failed</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Failed</dt>
           <dd>{batch.failed_count.toLocaleString()}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">
+          <dt className="text-gray-700 dark:text-gray-400">
             Alchemy XP Gained
           </dt>
           <dd>{progress.alchemy_xp_gained.toLocaleString()}</dd>
-          <dt className="text-gray-600 dark:text-gray-400">Gold Dust Spent</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Gold Dust Spent</dt>
           <dd>
             <CurrencyDisplay
               currency={CurrencyType.GOLD_DUST}
@@ -80,7 +80,7 @@ const AlchemyAmountRunningSection = ({
               show_label={false}
             />
           </dd>
-          <dt className="text-gray-600 dark:text-gray-400">Gold Dust Left</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Gold Dust Left</dt>
           <dd>
             <CurrencyDisplay
               currency={CurrencyType.GOLD_DUST}
@@ -89,7 +89,7 @@ const AlchemyAmountRunningSection = ({
               show_label={false}
             />
           </dd>
-          <dt className="text-gray-600 dark:text-gray-400">Shards Spent</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Shards Spent</dt>
           <dd>
             <CurrencyDisplay
               currency={CurrencyType.SHARDS}
@@ -98,7 +98,7 @@ const AlchemyAmountRunningSection = ({
               show_label={false}
             />
           </dd>
-          <dt className="text-gray-600 dark:text-gray-400">Shards Left</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Shards Left</dt>
           <dd>
             <CurrencyDisplay
               currency={CurrencyType.SHARDS}

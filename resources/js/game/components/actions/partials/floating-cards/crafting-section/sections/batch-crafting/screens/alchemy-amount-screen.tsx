@@ -156,7 +156,7 @@ const AlchemyAmountScreen = (): ReactNode => {
 
     return (
       <>
-        <dt className="text-gray-600 dark:text-gray-400">
+        <dt className="text-gray-700 dark:text-gray-400">
           Alchemy Bag Capacity
         </dt>
         <dd>
@@ -221,7 +221,7 @@ const AlchemyAmountScreen = (): ReactNode => {
 
     return (
       <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-        <dt className="text-gray-600 dark:text-gray-400">
+        <dt className="text-gray-700 dark:text-gray-400">
           Gold Dust Cost Each
         </dt>
         <dd>
@@ -232,7 +232,7 @@ const AlchemyAmountScreen = (): ReactNode => {
             show_label={false}
           />
         </dd>
-        <dt className="text-gray-600 dark:text-gray-400">Shards Cost Each</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Shards Cost Each</dt>
         <dd>
           <CurrencyDisplay
             currency={CurrencyType.SHARDS}
@@ -241,7 +241,7 @@ const AlchemyAmountScreen = (): ReactNode => {
             show_label={false}
           />
         </dd>
-        <dt className="text-gray-600 dark:text-gray-400">
+        <dt className="text-gray-700 dark:text-gray-400">
           Total Gold Dust Cost
         </dt>
         <dd>
@@ -252,7 +252,7 @@ const AlchemyAmountScreen = (): ReactNode => {
             show_label={false}
           />
         </dd>
-        <dt className="text-gray-600 dark:text-gray-400">Total Shards Cost</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Total Shards Cost</dt>
         <dd>
           <CurrencyDisplay
             currency={CurrencyType.SHARDS}
@@ -261,7 +261,7 @@ const AlchemyAmountScreen = (): ReactNode => {
             show_label={false}
           />
         </dd>
-        <dt className="text-gray-600 dark:text-gray-400">
+        <dt className="text-gray-700 dark:text-gray-400">
           Gold Dust Available
         </dt>
         <dd>
@@ -272,7 +272,7 @@ const AlchemyAmountScreen = (): ReactNode => {
             show_label={false}
           />
         </dd>
-        <dt className="text-gray-600 dark:text-gray-400">Shards Available</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Shards Available</dt>
         <dd>
           <CurrencyDisplay
             currency={CurrencyType.SHARDS}

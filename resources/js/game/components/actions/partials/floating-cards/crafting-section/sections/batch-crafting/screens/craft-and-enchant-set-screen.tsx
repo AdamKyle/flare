@@ -203,7 +203,7 @@ const CraftAndEnchantSetScreen = ({
   return (
     <div className="space-y-4">
       <h3 className="text-lg font-semibold">Craft and Enchant Set</h3>
-      <p className="text-sm text-gray-600 dark:text-gray-400">
+      <p className="text-sm text-gray-700 dark:text-gray-400">
         Your best available items are selected automatically. You can change any
         item before continuing to enchantments.
       </p>

@@ -71,9 +71,9 @@ const TrinketryScreen = (): ReactNode => {
 
     return (
       <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-        <dt className="text-gray-600 dark:text-gray-400">Level</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Level</dt>
         <dd>{trinketrySkill.level}</dd>
-        <dt className="text-gray-600 dark:text-gray-400">Experience</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Experience</dt>
         <dd>
           {trinketrySkill.current_xp.toLocaleString()} /{' '}
           {trinketrySkill.next_level_xp.toLocaleString()}

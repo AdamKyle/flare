@@ -176,11 +176,11 @@ const CraftSetForm = ({ output_selection }: CraftSetScreenProps): ReactNode => {
 
     return (
       <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-        <dt className="text-gray-600 dark:text-gray-400">Positions</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Positions</dt>
         <dd>
           {preview.included_position_count} / {preview.total_position_count}
         </dd>
-        <dt className="text-gray-600 dark:text-gray-400">Total Cost</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Total Cost</dt>
         <dd>
           <CurrencyDisplay
             currency={CurrencyType.GOLD}
@@ -188,7 +188,7 @@ const CraftSetForm = ({ output_selection }: CraftSetScreenProps): ReactNode => {
             display_mode={CurrencyDisplayMode.EXACT}
           />
         </dd>
-        <dt className="text-gray-600 dark:text-gray-400">Available Gold</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Available Gold</dt>
         <dd>
           <CurrencyDisplay
             currency={CurrencyType.GOLD}
@@ -269,7 +269,7 @@ const CraftSetForm = ({ output_selection }: CraftSetScreenProps): ReactNode => {
   return (
     <div className="space-y-4">
       <h3 className="text-lg font-semibold">Craft Set</h3>
-      <p className="text-sm text-gray-600 dark:text-gray-400">
+      <p className="text-sm text-gray-700 dark:text-gray-400">
         Your best available items are selected automatically. You can change any
         item before starting.
       </p>

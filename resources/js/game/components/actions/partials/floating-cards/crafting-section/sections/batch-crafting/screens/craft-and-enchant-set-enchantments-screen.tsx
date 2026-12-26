@@ -216,9 +216,9 @@ const CraftAndEnchantSetEnchantmentsScreen = ({
 
     return (
       <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-        <dt className="text-gray-600 dark:text-gray-400">Positions</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Positions</dt>
         <dd>{preview.included_position_count}</dd>
-        <dt className="text-gray-600 dark:text-gray-400">Crafting Gold</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Crafting Gold</dt>
         <dd>
           <CurrencyDisplay
             currency={CurrencyType.GOLD}
@@ -227,7 +227,7 @@ const CraftAndEnchantSetEnchantmentsScreen = ({
             show_label={false}
           />
         </dd>
-        <dt className="text-gray-600 dark:text-gray-400">Enchanting Gold</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Enchanting Gold</dt>
         <dd>
           <CurrencyDisplay
             currency={CurrencyType.GOLD}
@@ -236,7 +236,7 @@ const CraftAndEnchantSetEnchantmentsScreen = ({
             show_label={false}
           />
         </dd>
-        <dt className="text-gray-600 dark:text-gray-400">Total Cost</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Total Cost</dt>
         <dd>
           <CurrencyDisplay
             currency={CurrencyType.GOLD}
@@ -244,7 +244,7 @@ const CraftAndEnchantSetEnchantmentsScreen = ({
             display_mode={CurrencyDisplayMode.EXACT}
           />
         </dd>
-        <dt className="text-gray-600 dark:text-gray-400">Available Gold</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Available Gold</dt>
         <dd>
           <CurrencyDisplay
             currency={CurrencyType.GOLD}
@@ -265,7 +265,7 @@ const CraftAndEnchantSetEnchantmentsScreen = ({
   return (
     <div className="space-y-4">
       <h3 className="text-lg font-semibold">Enchant Set</h3>
-      <p className="text-sm text-gray-600 dark:text-gray-400">
+      <p className="text-sm text-gray-700 dark:text-gray-400">
         Choose at least one enchantment for every item in the set.
       </p>
 

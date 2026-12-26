@@ -36,7 +36,7 @@ const BatchCraftingElapsedTime = ({
 
   return (
     <p className="text-sm">
-      <span className="text-gray-600 dark:text-gray-400">Elapsed:</span>{' '}
+      <span className="text-gray-700 dark:text-gray-400">Elapsed:</span>{' '}
       <span className="font-semibold">
         {formatBatchCraftingTimer(elapsedSeconds)}
       </span>

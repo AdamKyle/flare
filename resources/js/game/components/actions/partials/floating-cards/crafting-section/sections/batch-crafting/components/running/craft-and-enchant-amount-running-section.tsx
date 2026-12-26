@@ -61,7 +61,7 @@ const CraftAndEnchantAmountRunningSection = ({
 
     return (
       <p className="flex items-center gap-1 text-sm">
-        <span className="text-gray-600 dark:text-gray-400">Listing Price:</span>
+        <span className="text-gray-700 dark:text-gray-400">Listing Price:</span>
         <CurrencyDisplay
           currency={CurrencyType.GOLD}
           amount={batch.listing_price}
@@ -77,7 +77,7 @@ const CraftAndEnchantAmountRunningSection = ({
         {renderCurrentItem()}
 
         {(batch.current_prefix_name || batch.current_suffix_name) && (
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="text-sm text-gray-700 dark:text-gray-400">
             {[batch.current_prefix_name, batch.current_suffix_name]
               .filter(Boolean)
               .join(' · ')}

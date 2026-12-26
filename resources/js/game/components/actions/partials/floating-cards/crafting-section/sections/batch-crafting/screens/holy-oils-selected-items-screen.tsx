@@ -156,7 +156,7 @@ const HolyOilsSelectedItemsScreen = (): ReactNode => {
     }
 
     return (
-      <p className="text-sm text-gray-600 dark:text-gray-400">
+      <p className="text-sm text-gray-700 dark:text-gray-400">
         No eligible target items found.
       </p>
     );
@@ -233,11 +233,11 @@ const HolyOilsSelectedItemsScreen = (): ReactNode => {
 
     return (
       <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-        <dt className="text-gray-600 dark:text-gray-400">
+        <dt className="text-gray-700 dark:text-gray-400">
           Planned Applications
         </dt>
         <dd>{preview.planned_application_count.toLocaleString()}</dd>
-        <dt className="text-gray-600 dark:text-gray-400">
+        <dt className="text-gray-700 dark:text-gray-400">
           Total Gold Dust Cost
         </dt>
         <dd>
@@ -248,7 +248,7 @@ const HolyOilsSelectedItemsScreen = (): ReactNode => {
             show_label={false}
           />
         </dd>
-        <dt className="text-gray-600 dark:text-gray-400">
+        <dt className="text-gray-700 dark:text-gray-400">
           Gold Dust Available
         </dt>
         <dd>

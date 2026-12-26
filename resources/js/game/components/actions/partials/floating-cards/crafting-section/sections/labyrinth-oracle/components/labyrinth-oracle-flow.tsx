@@ -36,6 +36,8 @@ const LabyrinthOracleFlow = (): ReactNode => {
     submitTransfer,
   } = useLabyrinthOracleFlow();
 
+  const transferLabel = submitting ? 'Transferring…' : 'Transfer Attributes';
+
   const renderLoadingState = (): ReactNode => (
     <IndeterminateProgressBar
       label="Loading Labyrinth Oracle items"
@@ -105,7 +107,7 @@ const LabyrinthOracleFlow = (): ReactNode => {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {sourceResultPreview && (
             <div>
-              <p className="mb-1 text-xs font-semibold text-gray-600 dark:text-gray-400">
+              <p className="mb-1 text-xs font-semibold text-gray-700 dark:text-gray-400">
                 Source result
               </p>
               <CraftingItemPreview item={sourceResultPreview} />
@@ -113,7 +115,7 @@ const LabyrinthOracleFlow = (): ReactNode => {
           )}
           {destinationResultPreview && (
             <div>
-              <p className="mb-1 text-xs font-semibold text-gray-600 dark:text-gray-400">
+              <p className="mb-1 text-xs font-semibold text-gray-700 dark:text-gray-400">
                 Destination result
               </p>
               <CraftingItemPreview item={destinationResultPreview} />
@@ -144,13 +146,13 @@ const LabyrinthOracleFlow = (): ReactNode => {
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
-            <p className="mb-1 text-xs font-semibold text-gray-600 dark:text-gray-400">
+            <p className="mb-1 text-xs font-semibold text-gray-700 dark:text-gray-400">
               Source
             </p>
             <CraftingItemPreview item={sourceItem.preview} />
           </div>
           <div>
-            <p className="mb-1 text-xs font-semibold text-gray-600 dark:text-gray-400">
+            <p className="mb-1 text-xs font-semibold text-gray-700 dark:text-gray-400">
               Destination
             </p>
             <CraftingItemPreview item={destinationItem.preview} />
@@ -185,7 +187,7 @@ const LabyrinthOracleFlow = (): ReactNode => {
 
   const renderAction = (): ReactNode => (
     <CraftingActionButton
-      label={submitting ? 'Transferring…' : 'Transfer Attributes'}
+      label={transferLabel}
       on_click={() => void submitTransfer()}
       disabled={!canSubmit}
     />

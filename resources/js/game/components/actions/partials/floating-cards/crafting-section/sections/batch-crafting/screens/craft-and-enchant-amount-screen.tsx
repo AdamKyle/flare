@@ -121,6 +121,9 @@ const CraftAndEnchantAmountScreen = ({
     start,
   } = useStartBatchCrafting(characterId);
 
+  const prefixPlaceholder = prefixLoading ? 'Loading…' : 'Select a Prefix';
+  const suffixPlaceholder = suffixLoading ? 'Loading…' : 'Select a Suffix';
+
   const request = useMemo(
     () =>
       buildCraftAndEnchantAmountRequest({
@@ -254,17 +257,17 @@ const CraftAndEnchantAmountScreen = ({
       <div className="space-y-2">
         <h4 className={SECTION_HEADING_CSS}>Output</h4>
         <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-          <dt className="text-gray-600 dark:text-gray-400">Action</dt>
+          <dt className="text-gray-700 dark:text-gray-400">Action</dt>
           <dd>{dispositionLabel(output_selection.disposition)}</dd>
           {output_selection.disposition === BatchCraftingDisposition.KEEP && (
             <>
-              <dt className="text-gray-600 dark:text-gray-400">Destination</dt>
+              <dt className="text-gray-700 dark:text-gray-400">Destination</dt>
               <dd>{destinationSummaryValue}</dd>
             </>
           )}
           {output_selection.disposition === BatchCraftingDisposition.LIST && (
             <>
-              <dt className="text-gray-600 dark:text-gray-400">
+              <dt className="text-gray-700 dark:text-gray-400">
                 Listing Price
               </dt>
               <dd>{output_selection.listing_price?.toLocaleString()}</dd>
@@ -300,7 +303,7 @@ const CraftAndEnchantAmountScreen = ({
 
     return (
       <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-        <dt className="text-gray-600 dark:text-gray-400">Crafting Cost</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Crafting Cost</dt>
         <dd>
           <CurrencyDisplay
             currency={CurrencyType.GOLD}
@@ -308,7 +311,7 @@ const CraftAndEnchantAmountScreen = ({
             display_mode={CurrencyDisplayMode.EXACT}
           />
         </dd>
-        <dt className="text-gray-600 dark:text-gray-400">Enchanting Cost</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Enchanting Cost</dt>
         <dd>
           <CurrencyDisplay
             currency={CurrencyType.GOLD}
@@ -316,7 +319,7 @@ const CraftAndEnchantAmountScreen = ({
             display_mode={CurrencyDisplayMode.EXACT}
           />
         </dd>
-        <dt className="text-gray-600 dark:text-gray-400">Total Cost Each</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Total Cost Each</dt>
         <dd>
           <CurrencyDisplay
             currency={CurrencyType.GOLD}
@@ -324,7 +327,7 @@ const CraftAndEnchantAmountScreen = ({
             display_mode={CurrencyDisplayMode.EXACT}
           />
         </dd>
-        <dt className="text-gray-600 dark:text-gray-400">
+        <dt className="text-gray-700 dark:text-gray-400">
           Total Requested Cost
         </dt>
         <dd>
@@ -334,7 +337,7 @@ const CraftAndEnchantAmountScreen = ({
             display_mode={CurrencyDisplayMode.EXACT}
           />
         </dd>
-        <dt className="text-gray-600 dark:text-gray-400">Available Gold</dt>
+        <dt className="text-gray-700 dark:text-gray-400">Available Gold</dt>
         <dd>
           <CurrencyDisplay
             currency={CurrencyType.GOLD}
@@ -416,7 +419,7 @@ const CraftAndEnchantAmountScreen = ({
           items={prefixAffixes}
           on_select={handlePrefixSelect}
           pre_selected_item={prefix ?? undefined}
-          selection_placeholder={prefixLoading ? 'Loading…' : 'Select a Prefix'}
+          selection_placeholder={prefixPlaceholder}
           force_clear={prefix === null}
           render_item_content={(option) => (
             <EnchantingAffixOption
@@ -447,7 +450,7 @@ const CraftAndEnchantAmountScreen = ({
           items={suffixAffixes}
           on_select={handleSuffixSelect}
           pre_selected_item={suffix ?? undefined}
-          selection_placeholder={suffixLoading ? 'Loading…' : 'Select a Suffix'}
+          selection_placeholder={suffixPlaceholder}
           force_clear={suffix === null}
           render_item_content={(option) => (
             <EnchantingAffixOption
