@@ -56,13 +56,12 @@ const BatchCraftingIntroductionScreen = (): ReactNode => {
       <Step step_title="Craft for Event">
         When an eligible crafting global event is active, Craft for Event uses
         the existing event crafting rules and works toward the active event
-        goal. This option only appears when the backend says it is available.
+        goal.
       </Step>
       <Step step_title="Enchant for Event">
         When an eligible enchanting global event is active, Enchant for Event
         uses eligible event inventory items and existing Enchanting rules to
-        work toward the active event goal. This option only appears when the
-        backend says it is available.
+        work toward the active event goal.
       </Step>
       <Step step_title="Alchemy">
         Alchemy can craft a fixed amount of an eligible alchemy item or craft

@@ -19,7 +19,7 @@ const CharacterIdentity = ({
     <div className="grid grid-cols-2 gap-4">
       <div className={clsx('min-w-0', inline && 'flex items-center gap-1')}>
         <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-          Race{inline ? ':' : ''}
+          Race:{' '}
         </span>
         <LinkButton
           label={raceName}
@@ -31,7 +31,7 @@ const CharacterIdentity = ({
       </div>
       <div className={clsx('min-w-0', inline && 'flex items-center gap-1')}>
         <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-          Class{inline ? ':' : ''}
+          Class:{' '}
         </span>
         <LinkButton
           label={className}

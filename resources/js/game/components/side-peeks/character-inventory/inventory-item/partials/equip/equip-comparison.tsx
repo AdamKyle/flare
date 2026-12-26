@@ -20,7 +20,7 @@ const EquipComparison = ({
   if (!comparison_data) {
     return (
       <div className="my-3 text-center">
-        There is nothing equipped for this position. Anything os better then
+        There is nothing equipped for this position. Anything is better than
         nothing.
       </div>
     );

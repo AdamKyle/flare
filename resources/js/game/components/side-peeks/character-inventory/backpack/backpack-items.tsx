@@ -88,6 +88,7 @@ const BackpackItems = ({
     data,
     error,
     loading,
+    searchText,
     setSearchText,
     onEndReached,
     setRefresh,
@@ -225,6 +226,11 @@ const BackpackItems = ({
     close_item_detail: () => setSlotId(null),
     set_success_message: setEquippedItemSuccessMessage,
   });
+
+  const hasSearchText = searchText !== '';
+  const emptyItemsMessage = hasSearchText
+    ? 'No items match your search.'
+    : undefined;
 
   const clearItemFeedback = (): void => {
     targetedEquip.resetFeedback();
@@ -493,6 +499,7 @@ const BackpackItems = ({
           on_click={handleOnItemClick}
           on_selection_change={handleSelectionChange}
           is_selection_disabled={isSelectionDisabled}
+          empty_message={emptyItemsMessage}
         />
       </div>
       <AnimatePresence mode="wait">{renderInventoryOverlay()}</AnimatePresence>

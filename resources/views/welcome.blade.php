@@ -85,7 +85,7 @@
             </h2>
             <p class="mb-10 text-gray-800 dark:text-gray-300">
                 Tlessa has a lot of events that keep players engaged! You can check out our event calendar and see what
-                events are coming up. All event all intended for all players regardless of level or power to participate
+                events are coming up. All events are intended for all players regardless of level or power to participate
                 in!
             </p>
 
@@ -216,7 +216,7 @@
                 <div>
                     <h2 class="mb-5 font-thin text-gray-800 md:text-4xl lg:text-5xl dark:text-gray-300">Raids</h2>
                     <p class="mb-10 text-gray-800 dark:text-gray-300">
-                        Join together with other players to take down fearsom creatures that corrupte locations on the
+                        Join together with other players to take down fearsome creatures that corrupt locations on the
                         map and win epic rewards for being the first to slay the beast!
                     </p>
 
@@ -317,11 +317,11 @@
                                 'pageName' => 'weekly-fights',
                             ])
                         }}"
-                    >Weekely Fights</a>
+                    >Weekly Fights</a>
                 </x-slot:title>
 
                 <p>
-                    Participate in Weekly Fights to unlock new content, earn epic items such as Mythics and Legandry
+                    Participate in Weekly Fights to unlock new content, earn epic items such as Mythics and Legendary
                     items as well as Cosmic Items during specific events!
                 </p>
             </x-core.cards.feature-card>
@@ -414,7 +414,7 @@
                     able to kill the monster again, but being killed by said monster, gives you a 20-second time out
                     before being able to revive.
                 </dd>
-                <dt>Are they're guilds?</dt>
+                <dt>Are there guilds?</dt>
                 <dd>No. In Tlessa, it's every person for themselves. There is no guild or clan system in Tlessa.</dd>
             </dl>
         </div>
