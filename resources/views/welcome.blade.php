@@ -85,8 +85,8 @@
             </h2>
             <p class="mb-10 text-gray-800 dark:text-gray-300">
                 Tlessa has a lot of events that keep players engaged! You can check out our event calendar and see what
-                events are coming up. All events are intended for all players regardless of level or power to participate
-                in!
+                events are coming up. All events are intended for all players regardless of level or power to
+                participate in!
             </p>
 
             <p class="mb-10 text-gray-800 dark:text-gray-300">

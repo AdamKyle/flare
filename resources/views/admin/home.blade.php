@@ -47,7 +47,9 @@
                                 Character Reward Queue
                             </a>
                         </div>
-                        <span class="text-xs text-gray-700 dark:text-gray-400"> {{ $rewardQueueSummary['processing'] }} processing </span>
+                        <span class="text-xs text-gray-700 dark:text-gray-400">
+                            {{ $rewardQueueSummary['processing'] }} processing
+                        </span>
                     </div>
                     <div
                         class="mt-3 flex h-10 items-end gap-1 overflow-hidden"
@@ -123,7 +125,9 @@
                                     Batch Crafting Monitoring
                                 </a>
                             </div>
-                            <span class="text-xs text-gray-700 dark:text-gray-400"> {{ $batchCraftingSummary['total_runs'] }} runs </span>
+                            <span class="text-xs text-gray-700 dark:text-gray-400">
+                                {{ $batchCraftingSummary['total_runs'] }} runs
+                            </span>
                         </div>
                         <div
                             class="mt-3 flex h-10 items-end gap-1 overflow-hidden"
