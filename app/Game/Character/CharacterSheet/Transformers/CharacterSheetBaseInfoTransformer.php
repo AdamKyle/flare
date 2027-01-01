@@ -269,7 +269,6 @@ class CharacterSheetBaseInfoTransformer extends BaseTransformer
     private function isDelveRunning(Character $character): bool
     {
         return $character->currentAutomations()
-            ->where('character_id', $character->id)
             ->where('type', AutomationType::DELVE->value)
             ->where('completed_at', '>', now())
             ->exists();
