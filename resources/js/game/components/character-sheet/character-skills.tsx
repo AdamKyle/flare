@@ -2,8 +2,8 @@ import React, { ReactNode } from 'react';
 
 import CharacterSkillDefinition from './skills/api/definitions/character-skill-definition';
 import { useCharacterSkills } from './skills/api/hooks/use-character-skills';
-import SkillCardList from './skills/components/skill-card-list';
-import SkillCardListProps from './skills/components/types/skill-card-list-props';
+import SkillRowList from './skills/components/skill-row-list';
+import SkillRowListProps from './skills/components/types/skill-row-list-props';
 import { useOpenCharacterSkillDetail } from './skills/hooks/use-open-character-skill-detail';
 import { GuideTargets } from '../guide-quests/walkthrough/registry/guide-targets';
 
@@ -34,6 +34,8 @@ const CharacterSkills = (): ReactNode => {
     openCharacterSkillDetail(characterId, skill, replaceTrainingSkills);
   };
 
+  const resolveNoKindLabel = (): null => null;
+
   if (loading) {
     return <InfiniteLoader />;
   }
@@ -43,25 +45,37 @@ const CharacterSkills = (): ReactNode => {
   }
 
   const tabs: Readonly<
-    TabTupleFromProps<[SkillCardListProps, SkillCardListProps]>
+    TabTupleFromProps<[SkillRowListProps, SkillRowListProps]>
   > = [
     {
       label: 'Training Skills',
       data_guide_target: GuideTargets.TRAINING_SKILLS_TAB,
-      component: SkillCardList,
+      component: SkillRowList,
       props: {
         skills: trainingSkills,
-        empty_message: 'You have no Training Skills.',
-        on_open_skill: handleOpenSkill,
+        selected_skill_id: null,
+        resolve_kind_label: resolveNoKindLabel,
+        on_select_skill: handleOpenSkill,
+        empty_state: (
+          <p className="text-sm text-gray-700 dark:text-gray-300">
+            You have no Training Skills.
+          </p>
+        ),
       },
     },
     {
       label: 'Crafting Skills',
-      component: SkillCardList,
+      component: SkillRowList,
       props: {
         skills: craftingSkills,
-        empty_message: 'You have no Crafting Skills.',
-        on_open_skill: handleOpenSkill,
+        selected_skill_id: null,
+        resolve_kind_label: resolveNoKindLabel,
+        on_select_skill: handleOpenSkill,
+        empty_state: (
+          <p className="text-sm text-gray-700 dark:text-gray-300">
+            You have no Crafting Skills.
+          </p>
+        ),
       },
     },
   ];
