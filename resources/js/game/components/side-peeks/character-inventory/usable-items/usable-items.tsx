@@ -334,6 +334,16 @@ const UsableItems = ({
       );
     }
 
+    if (usableItemFilters.activeFilter !== null) {
+      return (
+        <EmptyState
+          icon_class="fas fa-filter"
+          title="No items match your filter"
+          text="Change or clear the filter to see all your usable items."
+        />
+      );
+    }
+
     return (
       <EmptyState
         icon_class="ra ra-bottle-vapors"
