@@ -5,4 +5,6 @@ export default interface BackpackSelectionBandProps {
   can_equip: boolean;
   on_clear: () => void;
   on_select_action: (action: SelectedEquippableItemsOptions) => void;
+  focus_action: SelectedEquippableItemsOptions | null;
+  on_focus_restored: () => void;
 }

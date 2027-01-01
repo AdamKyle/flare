@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useEffect, useRef } from 'react';
 
 import BackpackSelectionBandProps from './types/backpack-selection-band-props';
 import BandActionDefinition from './types/band-action-definition';
@@ -46,12 +46,32 @@ const BackpackSelectionBand = ({
   can_equip: canEquip,
   on_clear: onClear,
   on_select_action: onSelectAction,
+  focus_action: focusAction,
+  on_focus_restored: onFocusRestored,
 }: BackpackSelectionBandProps): ReactNode => {
+  const actionsRef = useRef<HTMLDivElement>(null);
   const itemNoun = selectedCount === 1 ? 'item' : 'items';
   const visibleActions = BAND_ACTIONS.filter(
     (bandAction) =>
       canEquip || bandAction.action !== SelectedEquippableItemsOptions.EQUIP
   );
+  const focusIndex = visibleActions.findIndex(
+    (bandAction) => bandAction.action === focusAction
+  );
+
+  useEffect(() => {
+    if (focusIndex === -1) {
+      return;
+    }
+
+    const actionButton = actionsRef.current?.children.item(focusIndex);
+
+    if (actionButton instanceof HTMLElement) {
+      actionButton.focus();
+    }
+
+    onFocusRestored();
+  }, [focusIndex, onFocusRestored]);
 
   const renderAction = (bandAction: BandActionDefinition): ReactNode => (
     <Button
@@ -87,7 +107,7 @@ const BackpackSelectionBand = ({
           Clear
         </button>
       </div>
-      <div className="grid grid-cols-2 gap-2">
+      <div ref={actionsRef} className="grid grid-cols-2 gap-2">
         {visibleActions.map(renderAction)}
       </div>
     </section>

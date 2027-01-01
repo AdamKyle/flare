@@ -65,6 +65,8 @@ const BackpackItems = ({
   const [selection, setSelection] = useState<ItemSelectedType | null>(null);
   const [actionSelected, setActionSelected] =
     useState<SelectedEquippableItemsOptions | null>(null);
+  const [cancelledAction, setCancelledAction] =
+    useState<SelectedEquippableItemsOptions | null>(null);
   const [isSelectionDisabled, setIsSelectionDisabled] = useState(false);
   const [closeSuccessMessage, setCloseSuccessMessage] = useState(false);
   const [equippedItemSuccessMessage, setEquippedItemSuccessMessage] = useState<
@@ -244,6 +246,7 @@ const BackpackItems = ({
   };
 
   const onActionBarClose = () => {
+    setCancelledAction(actionSelected);
     setActionSelected(null);
     setIsSelectionDisabled(false);
     backpackEquipAndMove.setMoveTargetSet(null);
@@ -277,6 +280,10 @@ const BackpackItems = ({
 
   const handleClearSelection = () => {
     setSelection(null);
+  };
+
+  const handleFocusRestored = () => {
+    setCancelledAction(null);
   };
 
   const selectedIds = selection?.ids ?? [];
@@ -396,6 +403,8 @@ const BackpackItems = ({
         can_equip={!is_restricted}
         on_clear={handleClearSelection}
         on_select_action={handleSelectAction}
+        focus_action={cancelledAction}
+        on_focus_restored={handleFocusRestored}
       />
     );
   };
