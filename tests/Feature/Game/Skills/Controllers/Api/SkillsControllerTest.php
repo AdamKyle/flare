@@ -41,7 +41,7 @@ class SkillsControllerTest extends TestCase
         Event::fake([UpdateCharacterSkills::class]);
     }
 
-    public function test_skill_information_returns_training_management_authority(): void
+    public function test_skill_information_leaves_training_authority_to_the_character_status(): void
     {
         $this->characterFactory->assignAutomation([]);
         $character = $this->characterFactory->getCharacter();
@@ -51,11 +51,8 @@ class SkillsControllerTest extends TestCase
             ->getJson('/api/character/skill/'.$character->id.'/'.$skill->id);
 
         $response->assertOk()
-            ->assertJsonPath('can_manage_training', false)
-            ->assertJsonPath(
-                'training_restriction_message',
-                'You cannot do that while Exploration automation is running. Cancel it first.'
-            );
+            ->assertJsonMissingPath('can_manage_training')
+            ->assertJsonMissingPath('training_restriction_message');
     }
 
     public function test_train_returns_and_broadcasts_the_updated_training_skills(): void
