@@ -11,6 +11,7 @@ use App\Game\Character\CharacterInventory\Builders\EquipManyBuilder;
 use App\Game\Character\CharacterInventory\Exceptions\EquipItemException;
 use App\Game\Character\CharacterInventory\Jobs\DisenchantMany;
 use App\Game\Character\CharacterInventory\Transformers\CharacterInventoryCountTransformer;
+use App\Game\Core\Currency\Services\CurrencyLimit;
 use App\Game\Core\Events\UpdateCharacterCurrenciesEvent;
 use App\Game\Core\Events\UpdateCharacterInventoryCountEvent;
 use App\Game\Core\Items\Values\BulkItemAction;
@@ -118,7 +119,7 @@ class MultiInventoryActionService
         $slots = $slotsQuery->get();
 
         $totalSoldFor = $slots->sum(fn (InventorySlot $slot) => SellItemCalculator::fetchSalePriceWithAffixes($slot->item));
-        $character->increment('gold', $totalSoldFor);
+        $this->addSaleGold($character, $totalSoldFor);
         $character->inventory->slots()->whereIn('id', $slots->pluck('id')->all())->delete();
 
         $character = $character->refresh();
@@ -318,7 +319,7 @@ class MultiInventoryActionService
 
         $totalSoldFor = $slots->sum(fn (SetSlot $slot) => SellItemCalculator::fetchSalePriceWithAffixes($slot->item));
         $slotCount = $slots->count();
-        $character->increment('gold', $totalSoldFor);
+        $this->addSaleGold($character, $totalSoldFor);
         $set->slots()->whereIn('id', $slots->pluck('id')->all())->delete();
 
         $character = $character->refresh();
@@ -418,6 +419,20 @@ class MultiInventoryActionService
         }
 
         return $slotsQuery;
+    }
+
+    /**
+     * Add the sale gold to the character without going over the gold limit.
+     *
+     * @param Character $character
+     * @param int $totalSoldFor
+     * @return void
+     */
+    private function addSaleGold(Character $character, int $totalSoldFor): void
+    {
+        $character->update([
+            'gold' => min($character->gold + $totalSoldFor, CurrencyLimit::MAX_GOLD),
+        ]);
     }
 
     /**
