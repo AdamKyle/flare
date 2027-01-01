@@ -51,7 +51,7 @@ class ItemTransformer extends TransformerAbstract
             'id' => $item->id,
             'name' => $item->affix_name,
             'affix_count' => $item->affix_count,
-            'description' => nl2br(e($item->description)),
+            'description' => $item->description,
             'raw_damage' => $item->base_damage,
             'raw_ac' => $item->base_ac,
             'raw_healing' => $item->base_healing,

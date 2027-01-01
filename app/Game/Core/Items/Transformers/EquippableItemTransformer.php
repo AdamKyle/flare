@@ -31,7 +31,7 @@ class EquippableItemTransformer extends TransformerAbstract
             'item_id' => $slot->item->id,
             'name' => $slot->item->affix_name,
             'affix_count' => $slot->item->affix_count,
-            'description' => nl2br(e($slot->item->description)),
+            'description' => $slot->item->description,
             'raw_damage' => $slot->item->base_damage,
             'raw_ac' => $slot->item->base_ac,
             'raw_healing' => $slot->item->base_healing,
