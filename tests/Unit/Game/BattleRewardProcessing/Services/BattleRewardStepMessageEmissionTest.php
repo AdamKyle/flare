@@ -16,12 +16,14 @@ use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateCharacterBattleReward;
+use Tests\Traits\CreateGameMapGemParamter;
+use Tests\Traits\CreateGem;
 use Tests\Traits\CreateItem;
 use Tests\Traits\CreateMonster;
 
 class BattleRewardStepMessageEmissionTest extends TestCase
 {
-    use CreateCharacterBattleReward, CreateItem, CreateMonster, RefreshDatabase;
+    use CreateCharacterBattleReward, CreateGameMapGemParamter, CreateGem, CreateItem, CreateMonster, RefreshDatabase;
 
     private ?CharacterFactory $characterFactory;
 
@@ -83,6 +85,29 @@ class BattleRewardStepMessageEmissionTest extends TestCase
         $this->assertGreaterThan(0, $messages->count());
         $this->assertSame(0, $messages->whereNull('emitted_at')->count());
         $this->assertSame(BattleRewardStepStatus::PENDING, $xpStepStatusAtFirstEmit);
+    }
+
+    public function test_an_xp_calculation_beyond_the_integer_range_fails_the_xp_step(): void
+    {
+        $character = $this->characterFactory->getCharacter();
+        $character->update(['level' => 5]);
+        $character->user->update(['guide_enabled' => false]);
+        $gameMap = $character->map->gameMap;
+        $monster = $this->createMonster(['game_map_id' => $gameMap->id, 'xp' => 9_000_000_000_000_000_000, 'max_level' => 999]);
+        $profile = $this->createGameMapGemParamter(['game_map_id' => $gameMap->id]);
+        $gem = $this->createMapGeneratedGem($profile, ['monster_xp_increase' => 1.0]);
+        $profile->update(['rolled_gem_id' => $gem->id]);
+        $request = $this->createCharacterBattleRewardRequest([
+            'character_id' => $character->id,
+            'handler_payload' => ['monster_id' => $monster->id, 'context' => []],
+        ]);
+        $sharedContext = resolve(BattleRewardSharedContextService::class)->build($request, $character->refresh(), $monster);
+        resolve(BattleRewardLedgerService::class)->ensureSteps($request, resolve(BattleRewardStepPlanService::class)->planBattleLike($request, $sharedContext));
+
+        $result = resolve(BattleRewardService::class)->processLedgerAwareRewards($request, $sharedContext);
+
+        $this->assertFalse($result->successful());
+        $this->assertSame(BattleRewardStepStatus::FAILED, $request->steps()->where('step_name', BattleRewardStepName::XP)->firstOrFail()->status);
     }
 
     public function test_a_level_up_message_follows_its_progression_snapshot_during_processing(): void
