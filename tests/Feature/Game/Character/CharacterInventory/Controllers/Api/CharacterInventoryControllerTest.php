@@ -134,6 +134,18 @@ class CharacterInventoryControllerTest extends TestCase
         $this->assertArrayHasKey('data', $response->json());
     }
 
+    public function test_inventory_returns_item_descriptions_as_plain_text(): void
+    {
+        $item = $this->createItem(['type' => 'body', 'description' => "It's sharp.\nVery sharp."]);
+        $character = $this->character->inventoryManagement()->giveItem($item)->getCharacter();
+
+        $response = $this->actingAs($character->user)
+            ->getJson('/api/character/'.$character->id.'/inventory');
+
+        $response->assertOk()
+            ->assertJsonPath('data.0.description', "It's sharp.\nVery sharp.");
+    }
+
     public function test_inventory_can_filter_by_item_types(): void
     {
         $sword = $this->createItem(['name' => 'Filter Sword', 'type' => ItemType::SWORD->value]);
@@ -403,6 +415,19 @@ class CharacterInventoryControllerTest extends TestCase
             ->getJson('/api/character/'.$character->id.'/inventory/item?slot_id='.$slotId);
 
         $response->assertOk();
+    }
+
+    public function test_item_details_returns_a_usable_quest_item_description_as_plain_text(): void
+    {
+        $item = $this->createItem(['type' => 'quest', 'usable' => true, 'description' => "It's sharp.\nVery sharp."]);
+        $character = $this->character->inventoryManagement()->giveItem($item)->getCharacter();
+        $slotId = $character->inventory->slots()->where('item_id', $item->id)->first()->id;
+
+        $response = $this->actingAs($character->user)
+            ->getJson('/api/character/'.$character->id.'/inventory/item?slot_id='.$slotId);
+
+        $response->assertOk()
+            ->assertJsonPath('item.description', "It's sharp.\nVery sharp.");
     }
 
     public function test_item_details_returns_socket_capacity_and_canonical_gem_details(): void

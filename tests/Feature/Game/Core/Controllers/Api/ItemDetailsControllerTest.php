@@ -48,6 +48,17 @@ class ItemDetailsControllerTest extends TestCase
         $this->assertSame(25, $jsonData['cost']);
     }
 
+    public function test_show_returns_the_item_description_as_plain_text(): void
+    {
+        $item = $this->createItem(['type' => 'dagger', 'description' => "It's sharp.\nVery sharp."]);
+
+        $response = $this->actingAs($this->character->user)
+            ->getJson('/api/item-details/'.$item->id);
+
+        $response->assertOk()
+            ->assertJsonPath('description', "It's sharp.\nVery sharp.");
+    }
+
     public function test_show_does_not_require_a_character_scoped_inventory_slot(): void
     {
         $item = $this->createItem(['name' => 'Unowned Dagger', 'type' => 'dagger', 'crafting_type' => 'weapon', 'default_position' => 'dagger', 'cost' => 5]);
