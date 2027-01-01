@@ -18,6 +18,8 @@ class MultiInventoryActionInventoryServiceTest extends TestCase
 {
     use CreateInventorySets, CreateItem, CreateItemAffix, RefreshDatabase;
 
+    private ?CharacterFactory $characterFactory;
+
     private ?Character $character;
 
     private ?MultiInventoryActionService $multiInventoryActionService;
@@ -26,7 +28,8 @@ class MultiInventoryActionInventoryServiceTest extends TestCase
     {
         parent::setUp();
 
-        $this->character = (new CharacterFactory)->createBaseCharacter()->getCharacter();
+        $this->characterFactory = (new CharacterFactory)->createBaseCharacter();
+        $this->character = $this->characterFactory->getCharacter();
         $this->multiInventoryActionService = resolve(MultiInventoryActionService::class);
     }
 
@@ -34,6 +37,7 @@ class MultiInventoryActionInventoryServiceTest extends TestCase
     {
         parent::tearDown();
 
+        $this->characterFactory = null;
         $this->character = null;
         $this->multiInventoryActionService = null;
     }
@@ -59,8 +63,7 @@ class MultiInventoryActionInventoryServiceTest extends TestCase
     public function test_bulk_inventory_selling_caps_gold_at_the_gold_limit(): void
     {
         $item = $this->createItem(['cost' => 100]);
-        $character = (new CharacterFactory)
-            ->createBaseCharacter()
+        $character = $this->characterFactory
             ->inventoryManagement()
             ->giveItem($item)
             ->getCharacter();
@@ -74,8 +77,7 @@ class MultiInventoryActionInventoryServiceTest extends TestCase
     public function test_selling_set_slots_caps_gold_at_the_gold_limit(): void
     {
         $item = $this->createItem(['cost' => 100]);
-        $inventorySetManagement = (new CharacterFactory)
-            ->createBaseCharacter()
+        $inventorySetManagement = $this->characterFactory
             ->inventorySetManagement()
             ->createInventorySets()
             ->putItemInSet($item, 0);
