@@ -228,6 +228,7 @@ const BackpackItems = ({
   });
 
   const hasSearchText = searchText !== '';
+  const isOpenedFromDoll = target_position !== undefined;
   const emptyItemsMessage = hasSearchText
     ? 'No items match your search.'
     : undefined;
@@ -427,6 +428,25 @@ const BackpackItems = ({
     );
   };
 
+  const renderQuestItemsButton = () => {
+    if (isOpenedFromDoll) {
+      return null;
+    }
+
+    return (
+      <>
+        <div className="flex justify-center p-4">
+          <Button
+            on_click={() => on_switch_view(false)}
+            label="Quest Items"
+            variant={ButtonVariant.PRIMARY}
+          />
+        </div>
+        <Separator />
+      </>
+    );
+  };
+
   const renderInventoryOverlay = () => {
     if (isNil(slotId)) {
       return null;
@@ -472,14 +492,7 @@ const BackpackItems = ({
       className="relative flex h-full flex-col overflow-hidden"
       data-guide-target={GuideTargets.INVENTORY_BACKPACK_CONTENT}
     >
-      <div className="flex justify-center p-4">
-        <Button
-          on_click={() => on_switch_view(false)}
-          label="Quest Items"
-          variant={ButtonVariant.PRIMARY}
-        />
-      </div>
-      <Separator />
+      {renderQuestItemsButton()}
       {renderSuccessMessage()}
       <div className="px-4 pt-2">
         <Input
