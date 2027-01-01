@@ -73,9 +73,7 @@ enum BattleRewardStepName: string
     }
 
     /**
-     * The queue-wrapper-only step order for Quest, Raid Quest, and Guide Quest
-     * requests. Their reward source handler runs outside this ledger; only the
-     * final live-update/message-outbox queue wrapper steps are ledger-owned.
+     * The ledger-owned player-update and message-outbox steps that Quest, Raid Quest and Guide Quest requests run.
      *
      * @return array
      */
@@ -85,6 +83,19 @@ enum BattleRewardStepName: string
             self::FINAL_PLAYER_UPDATES,
             self::MESSAGE_OUTBOX,
         ];
+    }
+
+    /**
+     * Determine whether this step belongs to the presentation lane rather than the reward processor.
+     *
+     * @return bool
+     */
+    public function isPresentationStep(): bool
+    {
+        return match ($this) {
+            self::FINAL_PLAYER_UPDATES, self::MESSAGE_OUTBOX => true,
+            default => false,
+        };
     }
 
     /**
