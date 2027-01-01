@@ -112,11 +112,7 @@ class CharacterSheetBaseInfoTransformer extends BaseTransformer
             'can_craft_again_at' => $this->remainingSecondsUntil($character->can_craft_again_at),
             'can_spin_again_at' => $this->remainingSecondsUntil($character->can_spin_again_at),
             'is_faction_loyalty_automation_running' => $character->isFactionLoyaltyAutomationRunning(),
-            'is_delve_running' => $character->currentAutomations()
-                ->where('character_id', $character->id)
-                ->where('type', AutomationType::DELVE->value)
-                ->where('completed_at', '>', now())
-                ->exists(),
+            'is_delve_running' => $this->isDelveRunning($character),
             'is_delve_visible' => $this->isDelveVisible($character),
             'can_set_delve_pack' => $this->canSetPactOptionsForDelve($character),
             'is_at_delve_location' => $this->isAtDelveLocation($character),
@@ -240,12 +236,7 @@ class CharacterSheetBaseInfoTransformer extends BaseTransformer
             AutomationType::EXPLORING->value => 'Exploration',
             AutomationType::DELVE->value => 'Delve',
             AutomationType::FACTION_LOYALTY->value => 'Faction Loyalty',
-            default => null,
         };
-
-        if (is_null($name)) {
-            return null;
-        }
 
         return [
             'type' => $automation->type,
@@ -270,6 +261,21 @@ class CharacterSheetBaseInfoTransformer extends BaseTransformer
     }
 
     /**
+     * Determine whether the Character has a Delve automation that has not finished yet.
+     *
+     * @param Character $character
+     * @return bool
+     */
+    private function isDelveRunning(Character $character): bool
+    {
+        return $character->currentAutomations()
+            ->where('character_id', $character->id)
+            ->where('type', AutomationType::DELVE->value)
+            ->where('completed_at', '>', now())
+            ->exists();
+    }
+
+    /**
      * Determine whether the Delve panel should be visible for the Character.
      *
      * @param Character $character
@@ -277,13 +283,7 @@ class CharacterSheetBaseInfoTransformer extends BaseTransformer
      */
     private function isDelveVisible(Character $character): bool
     {
-        $isDelveActive = $character->currentAutomations()
-            ->where('character_id', $character->id)
-            ->where('type', AutomationType::DELVE->value)
-            ->where('completed_at', '>', now())
-            ->exists();
-
-        if ($isDelveActive) {
+        if ($this->isDelveRunning($character)) {
             return true;
         }
 
