@@ -7,6 +7,8 @@ export const Screens = {
   CHARACTER_STAT_DETAILS: 'character-stat-details',
   CHARACTER_ATTACK_DETAILS: 'character-attack-details',
   CHARACTER_SKILLS: 'character-skills',
+  CHARACTER_CLASS_RANKS: 'character-class-ranks',
+  CHARACTER_REINCARNATION: 'character-reincarnation',
   MONSTER_DETAILS: 'monster-details',
   ANNOUNCEMENTS: 'announcements',
   ANNOUNCEMENT_DETAILS: 'announcements-details',

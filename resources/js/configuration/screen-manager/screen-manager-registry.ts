@@ -9,6 +9,8 @@ import CharacterSheet from '../../game/components/character-sheet/character-shee
 import ManageClassSpecialtiesScreen from '../../game/components/character-sheet/class-ranks/screens/manage-class-specialties-screen';
 import CharacterAttackTypeBreakdown from '../../game/components/character-sheet/partials/character-attack-details/character-attack-type-breakdown';
 import CharacterStatTypeBreakDown from '../../game/components/character-sheet/partials/character-stat-types/character-stat-type-breakdown';
+import CharacterClassRanksScreen from '../../game/components/character-sheet/screens/character-class-ranks-screen';
+import CharacterReincarnationScreen from '../../game/components/character-sheet/screens/character-reincarnation-screen';
 import CharacterSkillsScreen from '../../game/components/character-sheet/screens/character-skills-screen';
 import Donations from '../../game/components/donations/dontations';
 import GoblinShopScreen from '../../game/components/goblin-shop/goblin-shop-screen';
@@ -35,6 +37,8 @@ export const appScreenRegistry: {
   [Screens.CHARACTER_STAT_DETAILS]: CharacterStatTypeBreakDown,
   [Screens.CHARACTER_ATTACK_DETAILS]: CharacterAttackTypeBreakdown,
   [Screens.CHARACTER_SKILLS]: CharacterSkillsScreen,
+  [Screens.CHARACTER_CLASS_RANKS]: CharacterClassRanksScreen,
+  [Screens.CHARACTER_REINCARNATION]: CharacterReincarnationScreen,
   [Screens.QUEST_LOG]: QuestLogScreen,
   [Screens.QUEST_DETAIL]: QuestDetailScreen,
   [Screens.CLASS_SPECIALTIES]: ManageClassSpecialtiesScreen,

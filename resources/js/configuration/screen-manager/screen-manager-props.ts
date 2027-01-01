@@ -5,6 +5,8 @@ import AnnouncementsProps from '../../game/components/announcements/types/announ
 import ManageClassSpecialtiesScreenProps from '../../game/components/character-sheet/class-ranks/screens/types/manage-class-specialties-screen-props';
 import CharacterAttackTypeBreakdownProps from '../../game/components/character-sheet/partials/character-attack-details/types/character-attack-type-breakdown-props';
 import CharacterStatTypeBreakdownProps from '../../game/components/character-sheet/partials/character-stat-types/types/character-stat-type-breakdown-props';
+import CharacterClassRanksScreenProps from '../../game/components/character-sheet/screens/types/character-class-ranks-screen-props';
+import CharacterReincarnationScreenProps from '../../game/components/character-sheet/screens/types/character-reincarnation-screen-props';
 import CharacterSkillsScreenProps from '../../game/components/character-sheet/screens/types/character-skills-screen-props';
 import CharacterSheetProps from '../../game/components/character-sheet/types/character-sheet-props';
 import DonationsProps from '../../game/components/donations/types/donations-props';
@@ -30,6 +32,8 @@ export interface AppScreenPropsMap {
   [Screens.CHARACTER_STAT_DETAILS]: CharacterStatTypeBreakdownProps;
   [Screens.CHARACTER_ATTACK_DETAILS]: CharacterAttackTypeBreakdownProps;
   [Screens.CHARACTER_SKILLS]: CharacterSkillsScreenProps;
+  [Screens.CHARACTER_CLASS_RANKS]: CharacterClassRanksScreenProps;
+  [Screens.CHARACTER_REINCARNATION]: CharacterReincarnationScreenProps;
   [Screens.QUEST_LOG]: QuestLogScreenProps;
   [Screens.QUEST_DETAIL]: QuestDetailScreenProps;
   [Screens.CLASS_SPECIALTIES]: ManageClassSpecialtiesScreenProps;
