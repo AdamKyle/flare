@@ -17,4 +17,5 @@ export default interface GenericItemListProps {
   is_selectable?: boolean;
   empty_message?: string;
   empty_state?: React.ReactNode;
+  selected_ids?: number[];
 }

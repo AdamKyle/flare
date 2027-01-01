@@ -7,6 +7,7 @@ import { match } from 'ts-pattern';
 
 import BackPackSelectionActions from './back-pack-selection-actions';
 import BackpackFilters from './components/backpack-filters';
+import BackpackSelectionBand from './components/backpack-selection-band';
 import { SelectedEquippableItemsOptions } from './enums/selected-equippable-items-options';
 import { useBackpackEquipAndMove } from './hooks/use-backpack-equip-and-move';
 import { useBackpackFilters } from './hooks/use-backpack-filters';
@@ -31,39 +32,11 @@ import { Alert } from 'ui/alerts/alert';
 import { AlertVariant } from 'ui/alerts/enums/alert-variant';
 import Button from 'ui/buttons/button';
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
-import Dropdown from 'ui/drop-down/drop-down';
-import { DropdownItem } from 'ui/drop-down/types/drop-down-item';
 import EmptyState from 'ui/empty-state/empty-state';
 import Input from 'ui/input/input';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 import Separator from 'ui/separator/separator';
 import SidePeekOptionDefinition from 'ui/side-peek/options/types/side-peek-option-definition';
-
-const resolveSelectedEquippableItemsOption = (
-  value: DropdownItem['value']
-): SelectedEquippableItemsOptions | null => {
-  if (value === SelectedEquippableItemsOptions.SELL) {
-    return SelectedEquippableItemsOptions.SELL;
-  }
-
-  if (value === SelectedEquippableItemsOptions.DESTROY) {
-    return SelectedEquippableItemsOptions.DESTROY;
-  }
-
-  if (value === SelectedEquippableItemsOptions.DISENCHANT) {
-    return SelectedEquippableItemsOptions.DISENCHANT;
-  }
-
-  if (value === SelectedEquippableItemsOptions.EQUIP) {
-    return SelectedEquippableItemsOptions.EQUIP;
-  }
-
-  if (value === SelectedEquippableItemsOptions.MOVE) {
-    return SelectedEquippableItemsOptions.MOVE;
-  }
-
-  return null;
-};
 
 const BackpackItems = ({
   character,
@@ -282,32 +255,22 @@ const BackpackItems = ({
     setCloseSuccessMessage(true);
   };
 
-  const onMultiActionSelected = (actionSelected: DropdownItem) => {
-    const resolvedAction = resolveSelectedEquippableItemsOption(
-      actionSelected.value
-    );
-
-    if (resolvedAction === null) {
-      return;
-    }
-
-    setActionSelected(resolvedAction);
+  const handleSelectAction = (action: SelectedEquippableItemsOptions) => {
+    setActionSelected(action);
     setIsSelectionDisabled(true);
     setCloseSuccessMessage(true);
   };
 
+  const handleClearSelection = () => {
+    setSelection(null);
+  };
+
+  const selectedIds = selection?.ids ?? [];
+  const hasSelection = selectedIds.length > 0;
+
   const { handleScroll: handleInventoryScroll } = useInfiniteScroll({
     on_end_reached: onEndReached,
   });
-
-  const equipSelectedOptions: DropdownItem[] = is_restricted
-    ? []
-    : [
-        {
-          label: 'Equip Selected',
-          value: SelectedEquippableItemsOptions.EQUIP,
-        },
-      ];
 
   if (error) {
     return (
@@ -375,41 +338,30 @@ const BackpackItems = ({
   };
 
   const renderSelectionActions = () => {
-    if (selection === null || selection.ids.length === 0) {
+    if (!hasSelection) {
       return null;
     }
 
-    const options = [
-      {
-        label: 'Sell Selected',
-        value: SelectedEquippableItemsOptions.SELL,
-      },
-      {
-        label: 'Destroy Selected',
-        value: SelectedEquippableItemsOptions.DESTROY,
-      },
-      {
-        label: 'Disenchant Selected',
-        value: SelectedEquippableItemsOptions.DISENCHANT,
-      },
-      ...equipSelectedOptions,
-      {
-        label: 'Move Selected',
-        value: SelectedEquippableItemsOptions.MOVE,
-      },
-    ];
-
     return (
       <div className="px-4 pt-2">
-        <Dropdown
-          items={options}
-          on_select={onMultiActionSelected}
-          selection_placeholder={'Select an action'}
-          disabled={isSelectionDisabled}
-        />
         {renderActionBarForSelection()}
         {renderSelectionError()}
       </div>
+    );
+  };
+
+  const renderSelectionBand = () => {
+    if (!hasSelection || actionSelected !== null) {
+      return null;
+    }
+
+    return (
+      <BackpackSelectionBand
+        selected_count={selectedIds.length}
+        can_equip={!is_restricted}
+        on_clear={handleClearSelection}
+        on_select_action={handleSelectAction}
+      />
     );
   };
 
@@ -588,9 +540,11 @@ const BackpackItems = ({
           on_click={handleOnItemClick}
           on_selection_change={handleSelectionChange}
           is_selection_disabled={isSelectionDisabled}
+          selected_ids={selectedIds}
           empty_state={renderEmptyState()}
         />
       </div>
+      {renderSelectionBand()}
       <AnimatePresence mode="wait">{renderInventoryOverlay()}</AnimatePresence>
     </div>
   );

@@ -21,8 +21,11 @@ const GenericItemList = ({
   is_selectable = true,
   empty_message,
   empty_state,
+  selected_ids: controlledSelectedIds,
 }: GenericItemListProps): ReactNode => {
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [internalSelectedIds, setInternalSelectedIds] = useState<number[]>([]);
+
+  const selectedIds = controlledSelectedIds ?? internalSelectedIds;
 
   const selectAllRef = useRef<HTMLInputElement | null>(null);
 
@@ -46,7 +49,7 @@ const GenericItemList = ({
   const updateSelection = (nextIds: number[]): void => {
     const nextSelection: ItemSelectedType = { ids: nextIds };
 
-    setSelectedIds(nextIds);
+    setInternalSelectedIds(nextIds);
     on_selection_change?.(nextSelection);
   };
 
