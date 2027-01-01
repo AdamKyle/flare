@@ -375,6 +375,7 @@ class ShopControllerTest extends TestCase
 
     public function test_buy_and_replace_returns_error_when_item_is_craft_only(): void
     {
+        $this->character->update(['gold' => 1000]);
         $item = $this->createItem(['type' => 'shield', 'craft_only' => true, 'cost' => 100]);
 
         $response = $this->actingAs($this->character->user)
@@ -386,7 +387,8 @@ class ShopControllerTest extends TestCase
             ]);
 
         $response->assertStatus(422);
-        $response->assertJson(['message' => 'You are not capable of affording such luxury, child!']);
+        $this->assertSame(1000, $this->character->refresh()->gold);
+        $this->assertSame(0, $this->character->inventory->slots()->where('item_id', $item->id)->count());
     }
 
     public function test_buy_and_replace_returns_error_when_not_enough_gold(): void
