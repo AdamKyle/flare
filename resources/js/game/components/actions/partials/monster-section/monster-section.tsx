@@ -77,6 +77,7 @@ const MonsterSection = ({
     null
   );
   const [monsterToFight, setMonsterToFight] = useState<number | null>(null);
+  const [lastAttackType, setLastAttackType] = useState<AttackType | null>(null);
   const [showExplorationConfiguration, setShowExplorationConfiguration] =
     useState(false);
   const [showDelveConfiguration, setShowDelveConfiguration] = useState(false);
@@ -203,6 +204,8 @@ const MonsterSection = ({
   const hasWonFight =
     data !== null && currentMonsterHealth <= 0 && currentCharacterHealth > 0;
   const isAttackDisabled = disableAttackButtons || isFightCooldownActive;
+  const canSwitchFightOnSelection =
+    monsterToFight !== null && !isCharacterDead && !isFightCooldownActive;
 
   const monsterSelectionGuideTarget = showExplorationConfiguration
     ? GuideTargets.EXPLORATION_MONSTER
@@ -234,19 +237,28 @@ const MonsterSection = ({
     listenForMonsterUpdates();
   }, [listenForMonsterUpdates]);
 
-  const handleInitiateFight = () => {
-    if (!selectedMonster || !gameData?.character) {
+  const initiateFightWith = (monsterId: number) => {
+    if (!gameData?.character) {
       return;
     }
 
-    setMonsterToFight(selectedMonster.id);
+    setMonsterToFight(monsterId);
+    setLastAttackType(null);
 
     setRequestData({
       character_id: gameData.character.id,
-      monster_id: selectedMonster.id,
+      monster_id: monsterId,
       attack_type: AttackType.ATTACK,
       battle_type: BattleType.INITIATE,
     });
+  };
+
+  const handleInitiateFight = () => {
+    if (!selectedMonster) {
+      return;
+    }
+
+    initiateFightWith(selectedMonster.id);
   };
 
   const handleFightAgain = () => {
@@ -262,12 +274,19 @@ const MonsterSection = ({
     }
 
     setSelectedMonsterId(monster.id);
-    setMonsterToFight(null);
     setHasSelectedExplorationMonster(true);
     completeTargetInteraction(
       GuideTargets.EXPLORATION_MONSTER,
       GuideWalkthroughInteractionSignal.SELECTED
     );
+
+    if (canSwitchFightOnSelection) {
+      initiateFightWith(monster.id);
+
+      return;
+    }
+
+    setMonsterToFight(null);
   };
 
   const handleAttackMonster = (attackType: AttackType) => {
@@ -275,6 +294,7 @@ const MonsterSection = ({
       return;
     }
 
+    setLastAttackType(attackType);
     setRequestData({
       character_id: gameData.character.id,
       monster_id: selectedMonster.id,
@@ -365,6 +385,7 @@ const MonsterSection = ({
 
   const handleClearBattleResults = () => {
     setMonsterToFight(null);
+    setLastAttackType(null);
   };
 
   const renderAttackCooldownTimer = (): ReactNode => {
@@ -383,6 +404,7 @@ const MonsterSection = ({
     return (
       <MonsterAttackButtons
         is_disabled={isAttackDisabled}
+        last_attack_type={lastAttackType}
         on_attack={handleAttackMonster}
       />
     );

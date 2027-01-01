@@ -5,6 +5,7 @@ import { useGuideTarget } from '../../../../guide-quests/walkthrough/hooks/use-g
 import { GuideTargets } from '../../../../guide-quests/walkthrough/registry/guide-targets';
 import AttackButtonsContainer from '../../../components/fight-section/attack-buttons-container';
 import { AttackType } from '../enums/attack-type';
+import { resolveAttackTypeLabel } from '../util/resolve-attack-type-label';
 
 import Button from 'ui/buttons/button';
 import { ButtonGradientVarient } from 'ui/buttons/enums/button-gradient-variant';
@@ -13,6 +14,7 @@ import GradientButton from 'ui/buttons/gradient-button';
 
 const MonsterAttackButtons = ({
   is_disabled: isDisabled,
+  last_attack_type: lastAttackType,
   on_attack: onAttack,
 }: MonsterAttackButtonsProps): ReactNode => {
   const manualFightActionsGuideTarget = useGuideTarget(
@@ -39,18 +41,41 @@ const MonsterAttackButtons = ({
     onAttack(AttackType.DEFEND);
   };
 
-  return (
-    <div {...manualFightActionsGuideTarget}>
+  const renderAttackAgainButton = (): ReactNode => {
+    if (lastAttackType === null) {
+      return null;
+    }
+
+    const handleAttackAgain = () => {
+      onAttack(lastAttackType);
+    };
+
+    return (
       <AttackButtonsContainer>
         <Button
-          label="Attack"
+          label={`Attack again: ${resolveAttackTypeLabel(lastAttackType)}`}
+          variant={ButtonVariant.SUCCESS}
+          additional_css="w-full lg:w-2/3"
+          on_click={handleAttackAgain}
+          disabled={isDisabled}
+        />
+      </AttackButtonsContainer>
+    );
+  };
+
+  return (
+    <div {...manualFightActionsGuideTarget}>
+      {renderAttackAgainButton()}
+      <AttackButtonsContainer>
+        <Button
+          label={resolveAttackTypeLabel(AttackType.ATTACK)}
           variant={ButtonVariant.PRIMARY}
           additional_css="w-full lg:w-1/3"
           on_click={handleAttack}
           disabled={isDisabled}
         />
         <Button
-          label="Cast"
+          label={resolveAttackTypeLabel(AttackType.CAST)}
           variant={ButtonVariant.PRIMARY}
           additional_css="w-full lg:w-1/3"
           on_click={handleCast}
@@ -59,14 +84,14 @@ const MonsterAttackButtons = ({
       </AttackButtonsContainer>
       <AttackButtonsContainer>
         <GradientButton
-          label="Atk & Cast"
+          label={resolveAttackTypeLabel(AttackType.ATTACK_AND_CAST)}
           gradient={ButtonGradientVarient.DANGER_TO_PRIMARY}
           additional_css="w-full lg:w-1/3"
           on_click={handleAttackAndCast}
           disabled={isDisabled}
         />
         <GradientButton
-          label="Cast & Atk"
+          label={resolveAttackTypeLabel(AttackType.CAST_AND_ATTACK)}
           gradient={ButtonGradientVarient.PRIMARY_TO_DANGER}
           additional_css="w-full lg:w-1/3"
           on_click={handleCastAndAttack}
@@ -75,7 +100,7 @@ const MonsterAttackButtons = ({
       </AttackButtonsContainer>
       <AttackButtonsContainer>
         <Button
-          label="Defend"
+          label={resolveAttackTypeLabel(AttackType.DEFEND)}
           variant={ButtonVariant.PRIMARY}
           additional_css="w-full lg:w-1/3"
           on_click={handleDefend}
