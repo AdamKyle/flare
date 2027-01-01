@@ -4,6 +4,8 @@ namespace Tests\Feature\Game\Character\CharacterInventory\Controllers\Api;
 
 use App\Flare\Models\InventorySet;
 use App\Game\Automation\Values\AutomationType;
+use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilder;
+use App\Game\Character\CharacterInventory\Jobs\CharacterBoonJob;
 use App\Game\Core\Items\Values\ItemType;
 use App\Game\Gems\Values\CharacterGemModifierType;
 use App\Game\Skills\Values\SkillTypeValue;
@@ -13,7 +15,6 @@ use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateAlchemyBagSlot;
 use Tests\Traits\CreateBatchCrafting;
-use Tests\Traits\CreateCharacterAutomation;
 use Tests\Traits\CreateCharacterGemModifier;
 use Tests\Traits\CreateGameGemAbility;
 use Tests\Traits\CreateGem;
@@ -27,7 +28,7 @@ use Tests\Traits\CreateItemSocket;
 
 class CharacterInventoryControllerTest extends TestCase
 {
-    use CreateAlchemyBagSlot, CreateBatchCrafting, CreateCharacterAutomation, CreateCharacterGemModifier, CreateGameGemAbility, CreateGem, CreateHolyStack, CreateInventorySets, CreateItem, CreateItemAffix, CreateItemSkill, CreateItemSkillProgression, CreateItemSocket, RefreshDatabase;
+    use CreateAlchemyBagSlot, CreateBatchCrafting, CreateCharacterGemModifier, CreateGameGemAbility, CreateGem, CreateHolyStack, CreateInventorySets, CreateItem, CreateItemAffix, CreateItemSkill, CreateItemSkillProgression, CreateItemSocket, RefreshDatabase;
 
     private ?CharacterFactory $character;
 
@@ -47,7 +48,7 @@ class CharacterInventoryControllerTest extends TestCase
 
     public function test_use_item_endpoint_succeeds_for_alchemy_boon_during_automation(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -58,8 +59,8 @@ class CharacterInventoryControllerTest extends TestCase
             'can_use_on_other_items' => false,
         ]);
 
-        $character = (new CharacterFactory)->createBaseCharacter()
-            ->givePlayerLocation()
+        $character = $this->character
+            ->assignAutomation(['type' => AutomationType::EXPLORING->value])
             ->getCharacter();
 
         $this->createAlchemyBagSlot([
@@ -67,13 +68,6 @@ class CharacterInventoryControllerTest extends TestCase
             'character_id' => $character->id,
             'item_id' => $item->id,
             'amount' => 1,
-        ]);
-
-        $this->createCharacterAutomation([
-            'character_id' => $character->id,
-            'type' => AutomationType::EXPLORING->value,
-            'started_at' => now(),
-            'completed_at' => now()->addHour(),
         ]);
 
         $response = $this->actingAs($character->user)
@@ -87,7 +81,7 @@ class CharacterInventoryControllerTest extends TestCase
 
     public function test_use_item_endpoint_returns_unprocessable_for_non_boon_item_during_automation(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -97,18 +91,11 @@ class CharacterInventoryControllerTest extends TestCase
             'can_use_on_other_items' => false,
         ]);
 
-        $character = (new CharacterFactory)->createBaseCharacter()
-            ->givePlayerLocation()
+        $character = $this->character
+            ->assignAutomation(['type' => AutomationType::EXPLORING->value])
             ->inventoryManagement()
             ->giveItem($item)
             ->getCharacter();
-
-        $this->createCharacterAutomation([
-            'character_id' => $character->id,
-            'type' => AutomationType::EXPLORING->value,
-            'started_at' => now(),
-            'completed_at' => now()->addHour(),
-        ]);
 
         $response = $this->actingAs($character->user)
             ->call('POST', '/api/character/'.$character->id.'/inventory/use-item/'.$item->id);
@@ -706,15 +693,12 @@ class CharacterInventoryControllerTest extends TestCase
     public function test_equip_item_is_blocked_by_delve_automation(): void
     {
         $item = $this->createItem(['type' => 'body']);
-        $character = $this->character->inventoryManagement()->giveItem($item)->getCharacter();
+        $character = $this->character
+            ->assignAutomation(['type' => AutomationType::DELVE->value])
+            ->inventoryManagement()
+            ->giveItem($item)
+            ->getCharacter();
         $slotId = $character->inventory->slots()->where('item_id', $item->id)->first()->id;
-
-        $this->createCharacterAutomation([
-            'character_id' => $character->id,
-            'type' => AutomationType::DELVE->value,
-            'started_at' => now(),
-            'completed_at' => now()->addHour(),
-        ]);
 
         $response = $this->actingAs($character->user)
             ->postJson('/api/character/'.$character->id.'/inventory/equip-item', [
@@ -816,7 +800,7 @@ class CharacterInventoryControllerTest extends TestCase
 
     public function test_use_many_items_uses_the_selected_alchemy_items(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -844,7 +828,7 @@ class CharacterInventoryControllerTest extends TestCase
 
     public function test_use_many_items_accepts_repeated_owned_alchemy_slot_ids(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -886,7 +870,7 @@ class CharacterInventoryControllerTest extends TestCase
 
     public function test_use_alchemy_item_uses_a_single_alchemy_item(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -912,7 +896,7 @@ class CharacterInventoryControllerTest extends TestCase
 
     public function test_use_alchemy_item_endpoint_rejects_a_gem_scroll_item(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createGemXpScrollItem();
         $character = $this->character->getCharacter();
@@ -932,7 +916,7 @@ class CharacterInventoryControllerTest extends TestCase
 
     public function test_use_alchemy_item_uses_all_when_use_all_flag_is_set(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
