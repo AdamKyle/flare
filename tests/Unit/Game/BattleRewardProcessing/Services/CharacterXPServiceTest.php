@@ -376,6 +376,39 @@ class CharacterXPServiceTest extends TestCase
         Queue::assertPushed(CharacterAttackTypesCacheBuilder::class, 1);
     }
 
+    public function test_the_half_way_band_starts_at_half_way_and_ends_before_three_quarters(): void
+    {
+        $this->createMaxLevelConfiguration(['max_level' => 5000, 'half_way' => 2500, 'three_quarters' => 3750, 'last_leg' => 4900]);
+        $service = resolve(CharacterXPService::class);
+
+        $this->assertSame(
+            [false, true, true, false],
+            [$service->isCharacterHalfWay(2499), $service->isCharacterHalfWay(2500), $service->isCharacterHalfWay(3749), $service->isCharacterHalfWay(3750)],
+        );
+    }
+
+    public function test_the_three_quarters_band_starts_at_three_quarters_and_ends_before_the_last_leg(): void
+    {
+        $this->createMaxLevelConfiguration(['max_level' => 5000, 'half_way' => 2500, 'three_quarters' => 3750, 'last_leg' => 4900]);
+        $service = resolve(CharacterXPService::class);
+
+        $this->assertSame(
+            [false, true, true, false],
+            [$service->isCharacterThreeQuarters(3749), $service->isCharacterThreeQuarters(3750), $service->isCharacterThreeQuarters(4899), $service->isCharacterThreeQuarters(4900)],
+        );
+    }
+
+    public function test_the_last_leg_band_starts_at_the_last_leg_and_ends_before_the_max_level(): void
+    {
+        $this->createMaxLevelConfiguration(['max_level' => 5000, 'half_way' => 2500, 'three_quarters' => 3750, 'last_leg' => 4900]);
+        $service = resolve(CharacterXPService::class);
+
+        $this->assertSame(
+            [false, true, true, false],
+            [$service->isCharacterAtLastLeg(4899), $service->isCharacterAtLastLeg(4900), $service->isCharacterAtLastLeg(4999), $service->isCharacterAtLastLeg(5000)],
+        );
+    }
+
     public function test_level_one_character_on_the_first_guide_quest_gets_ten_bonus_xp_on_top_of_monster_xp(): void
     {
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
