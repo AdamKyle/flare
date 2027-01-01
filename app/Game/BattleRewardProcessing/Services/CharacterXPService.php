@@ -179,7 +179,7 @@ class CharacterXPService
     }
 
     /**
-     * Return the XP to award, adding the bonuses of quest items that ignore the XP caps to those that do not.
+     * Return the XP to award after the quest item, boon, map and gem XP bonuses are applied.
      *
      * @param Character $character
      * @param int $xp
@@ -188,7 +188,6 @@ class CharacterXPService
      */
     public function determineXPToAward(Character $character, int $xp, ?ResolvedAreaGemEffects $resolvedAreaGemEffects = null): int
     {
-
         if ($xp === 0) {
             return 0;
         }
@@ -224,7 +223,7 @@ class CharacterXPService
     }
 
     /**
-     * Can the character gain XP?
+     * Determine whether the Character is still below its maximum level and can gain XP.
      *
      * @param Character $character
      * @return bool
@@ -235,45 +234,42 @@ class CharacterXPService
     }
 
     /**
-     * Is the character halfway to max?
+     * Determine whether the level sits between the configured half-way and three-quarters thresholds.
      *
      * @param int $characterLevel
      * @return bool
      */
     public function isCharacterHalfWay(int $characterLevel): bool
     {
-        $halfWay = MaxLevelConfiguration::first()->half_way;
-        $threeQuarters = MaxLevelConfiguration::first()->three_quarters;
+        $maxLevelConfiguration = MaxLevelConfiguration::first();
 
-        return $characterLevel >= $halfWay && $characterLevel < $threeQuarters;
+        return $characterLevel >= $maxLevelConfiguration->half_way && $characterLevel < $maxLevelConfiguration->three_quarters;
     }
 
     /**
-     * Are we 75% of the way to max?
+     * Determine whether the level sits between the configured three-quarters and last-leg thresholds.
      *
      * @param int $characterLevel
      * @return bool
      */
     public function isCharacterThreeQuarters(int $characterLevel): bool
     {
-        $threeQuarters = MaxLevelConfiguration::first()->three_quarters;
-        $lastLeg = MaxLevelConfiguration::first()->last_leg;
+        $maxLevelConfiguration = MaxLevelConfiguration::first();
 
-        return $characterLevel >= $threeQuarters && $characterLevel < $lastLeg;
+        return $characterLevel >= $maxLevelConfiguration->three_quarters && $characterLevel < $maxLevelConfiguration->last_leg;
     }
 
     /**
-     * Are we at the last 100 levels?
+     * Determine whether the level sits between the configured last-leg threshold and the maximum level.
      *
      * @param int $characterLevel
      * @return bool
      */
     public function isCharacterAtLastLeg(int $characterLevel): bool
     {
-        $lastLeg = MaxLevelConfiguration::first()->last_leg;
-        $maxLevel = MaxLevelConfiguration::first()->max_level;
+        $maxLevelConfiguration = MaxLevelConfiguration::first();
 
-        return $characterLevel >= $lastLeg && $characterLevel < $maxLevel;
+        return $characterLevel >= $maxLevelConfiguration->last_leg && $characterLevel < $maxLevelConfiguration->max_level;
     }
 
     /**
@@ -525,7 +521,7 @@ class CharacterXPService
     }
 
     /**
-     * Do we have the quest item to keep leveling?
+     * Determine whether the Character holds the quest item that lets it keep leveling past the normal cap.
      *
      * @param Character $character
      * @return bool
