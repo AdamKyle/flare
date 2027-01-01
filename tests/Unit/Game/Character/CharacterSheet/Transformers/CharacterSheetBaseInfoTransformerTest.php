@@ -241,6 +241,22 @@ class CharacterSheetBaseInfoTransformerTest extends TestCase
         $this->assertTrue($data['is_delve_visible']);
     }
 
+    public function test_is_delve_visible_while_a_delve_automation_is_running_without_a_delve_exploration(): void
+    {
+        $character = $this->character->givePlayerLocation()->getCharacter();
+
+        $this->createCharacterAutomation([
+            'character_id' => $character->id,
+            'type' => AutomationType::DELVE->value,
+            'started_at' => now(),
+            'completed_at' => now()->addHour(),
+        ]);
+
+        $data = $this->transformer->transform($character->refresh());
+
+        $this->assertTrue($data['is_delve_visible']);
+    }
+
     public function test_is_delve_visible_is_false_when_no_delve_exploration_exists(): void
     {
         $character = $this->character->givePlayerLocation()->getCharacter();
