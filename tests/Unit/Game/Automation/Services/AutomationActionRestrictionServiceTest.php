@@ -4,8 +4,6 @@ namespace Tests\Unit\Game\Automation\Services;
 
 use App\Game\Automation\Services\AutomationActionRestrictionService;
 use App\Game\Automation\Values\AutomationType;
-use App\Game\Battle\Events\UpdateCharacterStatus;
-use App\Game\Character\CharacterSheet\Transformers\CharacterSheetBaseInfoTransformer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
@@ -66,8 +64,12 @@ class AutomationActionRestrictionServiceTest extends TestCase
 
         $restrictions = resolve(AutomationActionRestrictionService::class)->messagesFor($character);
 
-        $this->assertNull($restrictions['teleport']);
-        $this->assertSame('You cannot do that while Faction Loyalty automation is running. Cancel it first.', $restrictions['class_ranks']);
+        $this->assertSame([
+            'teleport' => null,
+            'set_sail' => null,
+            'traverse' => null,
+            'class_ranks' => 'You cannot do that while Faction Loyalty automation is running. Cancel it first.',
+        ], $restrictions);
     }
 
     public function test_running_batch_crafting_blocks_class_ranks_but_not_teleport(): void
@@ -77,31 +79,11 @@ class AutomationActionRestrictionServiceTest extends TestCase
 
         $restrictions = resolve(AutomationActionRestrictionService::class)->messagesFor($character);
 
-        $this->assertNull($restrictions['teleport']);
-        $this->assertSame('You cannot do that while Batch Crafting is running. Cancel it first.', $restrictions['class_ranks']);
-    }
-
-    public function test_the_character_status_event_carries_the_automation_restrictions(): void
-    {
-        $character = $this->characterFactory->automationManagement()->assignExplorationAutomation()->getCharacter();
-
-        $event = new UpdateCharacterStatus($character);
-
-        $this->assertSame(
-            resolve(AutomationActionRestrictionService::class)->messagesFor($character),
-            $event->characterStatuses['automation_restrictions'],
-        );
-    }
-
-    public function test_the_character_sheet_carries_the_automation_restrictions(): void
-    {
-        $character = $this->characterFactory->automationManagement()->assignExplorationAutomation()->getCharacter();
-
-        $sheet = resolve(CharacterSheetBaseInfoTransformer::class)->transform($character);
-
-        $this->assertSame(
-            resolve(AutomationActionRestrictionService::class)->messagesFor($character),
-            $sheet['automation_restrictions'],
-        );
+        $this->assertSame([
+            'teleport' => null,
+            'set_sail' => null,
+            'traverse' => null,
+            'class_ranks' => 'You cannot do that while Batch Crafting is running. Cancel it first.',
+        ], $restrictions);
     }
 }

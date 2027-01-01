@@ -23,10 +23,26 @@ class BattleRewardStepMessageEmissionTest extends TestCase
 {
     use CreateCharacterBattleReward, CreateItem, CreateMonster, RefreshDatabase;
 
+    private ?CharacterFactory $characterFactory;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->createItem(['type' => 'weapon', 'skill_level_required' => 0]);
+        $this->characterFactory = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation();
+    }
+
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+
+        $this->characterFactory = null;
+    }
+
     public function test_the_first_guide_quest_bonus_message_is_stored_with_its_reward_request(): void
     {
-        $this->createItem(['type' => 'weapon', 'skill_level_required' => 0]);
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $character = $this->characterFactory->getCharacter();
         $character->update(['level' => 1]);
         $character->user->update(['guide_enabled' => true]);
         $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id, 'xp' => 2, 'max_level' => 25]);
@@ -47,8 +63,7 @@ class BattleRewardStepMessageEmissionTest extends TestCase
 
     public function test_each_step_emits_its_messages_before_later_steps_run(): void
     {
-        $this->createItem(['type' => 'weapon', 'skill_level_required' => 0]);
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->createSessionForCharacter()->getCharacter();
+        $character = $this->characterFactory->createSessionForCharacter()->getCharacter();
         $character->user->update(['guide_enabled' => false, 'show_gold_per_kill' => true]);
         $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id, 'gold' => 10, 'xp' => 2, 'max_level' => 25]);
         $request = $this->createCharacterBattleRewardRequest([
@@ -72,8 +87,7 @@ class BattleRewardStepMessageEmissionTest extends TestCase
 
     public function test_a_level_up_message_follows_its_progression_snapshot_during_processing(): void
     {
-        $this->createItem(['type' => 'weapon', 'skill_level_required' => 0]);
-        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $character = $this->characterFactory->getCharacter();
         $character->update(['level' => 1, 'xp' => 90, 'xp_next' => 100, 'xp_penalty' => 0]);
         $character->user->update(['guide_enabled' => false]);
         $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id, 'xp' => 20, 'max_level' => 999]);

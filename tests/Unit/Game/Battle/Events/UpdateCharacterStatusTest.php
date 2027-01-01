@@ -113,4 +113,24 @@ class UpdateCharacterStatusTest extends TestCase
 
         $this->assertSame('Delve', $event->characterStatuses['active_automation']['name']);
     }
+
+    public function test_the_status_carries_the_automation_restrictions_of_an_exploring_character(): void
+    {
+        $this->createCharacterAutomation([
+            'character_id' => $this->character->id,
+            'type' => AutomationType::EXPLORING->value,
+            'started_at' => now(),
+            'completed_at' => now()->addHour(),
+        ]);
+        $message = 'You cannot do that while Exploration automation is running. Cancel it first.';
+
+        $event = new UpdateCharacterStatus($this->character->refresh());
+
+        $this->assertSame([
+            'teleport' => $message,
+            'set_sail' => $message,
+            'traverse' => $message,
+            'class_ranks' => $message,
+        ], $event->characterStatuses['automation_restrictions']);
+    }
 }

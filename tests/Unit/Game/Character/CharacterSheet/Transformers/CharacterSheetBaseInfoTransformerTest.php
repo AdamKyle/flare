@@ -11,7 +11,6 @@ use App\Game\Maps\Values\MapName;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Setup\Character\CharacterFactory;
-use Tests\Setup\Character\CharacterSheetBaseInfoTransformerFactory;
 use Tests\Setup\FactionLoyalty\FactionLoyaltyFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateCharacterAutomation;
@@ -35,7 +34,7 @@ class CharacterSheetBaseInfoTransformerTest extends TestCase
         parent::setUp();
 
         $this->character = (new CharacterFactory)->createBaseCharacter();
-        $this->transformer = (new CharacterSheetBaseInfoTransformerFactory)->build();
+        $this->transformer = resolve(CharacterSheetBaseInfoTransformer::class);
     }
 
     protected function tearDown(): void
@@ -433,5 +432,26 @@ class CharacterSheetBaseInfoTransformerTest extends TestCase
         $this->assertArrayNotHasKey('data', $data['inventory_count']);
         $this->assertArrayHasKey('inventory_count', $data['inventory_count']);
         $this->assertArrayHasKey('inventory_max', $data['inventory_count']);
+    }
+
+    public function test_the_sheet_carries_the_automation_restrictions_of_an_exploring_character(): void
+    {
+        $character = $this->character->givePlayerLocation()->getCharacter();
+        $this->createCharacterAutomation([
+            'character_id' => $character->id,
+            'type' => AutomationType::EXPLORING->value,
+            'started_at' => now(),
+            'completed_at' => now()->addHour(),
+        ]);
+        $message = 'You cannot do that while Exploration automation is running. Cancel it first.';
+
+        $data = $this->transformer->transform($character->refresh());
+
+        $this->assertSame([
+            'teleport' => $message,
+            'set_sail' => $message,
+            'traverse' => $message,
+            'class_ranks' => $message,
+        ], $data['automation_restrictions']);
     }
 }
