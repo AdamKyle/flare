@@ -37,7 +37,7 @@ const ContainerWithTitle = (props: ContainerProps): ReactNode => {
   };
 
   return (
-    <div className="mx-auto mt-4 w-full sm:px-2 lg:w-3/4">
+    <div className="mx-auto mt-4 w-full sm:px-2 lg:w-[min(100%-2rem,90rem)]">
       <div className="mb-4 flex items-center justify-between px-2 lg:px-0">
         <TitleTag className="flex items-center text-xl text-gray-800 dark:text-gray-300">
           {props.title}

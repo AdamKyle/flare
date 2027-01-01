@@ -10,6 +10,8 @@ import React, {
 } from 'react';
 
 import { useAttackMonster } from './api/hooks/use-attack-monster';
+import MonsterAttackButtons from './components/monster-attack-buttons';
+import MonsterFightResultActions from './components/monster-fight-result-actions';
 import { useDelveStatus } from './delve/api/hooks/use-delve-status';
 import DelveConfiguration from './delve/components/delve-configuration';
 import DelveStatusPanel from './delve/components/delve-status-panel';
@@ -29,7 +31,6 @@ import { GuideWalkthroughInteractionSignal } from '../../../guide-quests/walkthr
 import { useGuideTarget } from '../../../guide-quests/walkthrough/hooks/use-guide-target';
 import { useGuideWalkthrough } from '../../../guide-quests/walkthrough/hooks/use-guide-walkthrough';
 import { GuideTargets } from '../../../guide-quests/walkthrough/registry/guide-targets';
-import AttackButtonsContainer from '../../components/fight-section/attack-buttons-container';
 import AttackCooldownTimer from '../../components/fight-section/attack-cooldown-timer';
 import AttackMessages from '../../components/fight-section/attack-messages';
 import CharacterCombatStatus from '../../components/fight-section/character-combat-status';
@@ -52,9 +53,7 @@ import { useGameData } from 'game-data/hooks/use-game-data';
 import { Alert } from 'ui/alerts/alert';
 import { AlertVariant } from 'ui/alerts/enums/alert-variant';
 import Button from 'ui/buttons/button';
-import { ButtonGradientVarient } from 'ui/buttons/enums/button-gradient-variant';
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
-import GradientButton from 'ui/buttons/gradient-button';
 import InfiniteLoaderRoseDanube from 'ui/infinite-scroll/infinite-loader-rose-danube';
 
 const MonsterSection = ({
@@ -78,6 +77,7 @@ const MonsterSection = ({
     null
   );
   const [monsterToFight, setMonsterToFight] = useState<number | null>(null);
+  const [lastAttackType, setLastAttackType] = useState<AttackType | null>(null);
   const [showExplorationConfiguration, setShowExplorationConfiguration] =
     useState(false);
   const [showDelveConfiguration, setShowDelveConfiguration] = useState(false);
@@ -85,9 +85,6 @@ const MonsterSection = ({
     useState(false);
   const initiateFightGuideTarget = useGuideTarget(
     GuideTargets.MANUAL_FIGHT_INITIATE
-  );
-  const manualFightActionsGuideTarget = useGuideTarget(
-    GuideTargets.MANUAL_FIGHT_ACTIONS
   );
   const battleMessagesGuideTarget = useGuideTarget(
     GuideTargets.BATTLE_MESSAGES
@@ -194,6 +191,27 @@ const MonsterSection = ({
   const currentIndex = matchedMonsterIndex === -1 ? 0 : matchedMonsterIndex;
   const selectedMonster: MonsterDefinition | undefined = monsters[currentIndex];
   const monsterName = selectedMonster ? selectedMonster.name : null;
+  const monsterDisplayName = monsterName || 'Unknown';
+  const characterDisplayName = gameData?.character?.name || 'Unknown';
+
+  const currentMonsterHealth = data?.health.current_monster_health || 0;
+  const maxMonsterHealth = data?.health.max_monster_health || 0;
+  const currentCharacterHealth = data?.health.current_character_health || 0;
+  const maxCharacterHealth = data?.health.max_character_health || 0;
+  const attackMessages = data?.attack_messages || [];
+  const isFightInProgress =
+    data !== null && currentCharacterHealth > 0 && currentMonsterHealth > 0;
+  const hasWonFight =
+    data !== null && currentMonsterHealth <= 0 && currentCharacterHealth > 0;
+  const isAttackDisabled = disableAttackButtons || isFightCooldownActive;
+  const canSwitchFightOnSelection =
+    monsterToFight !== null && !isCharacterDead && !isFightCooldownActive;
+
+  const monsterSelectionGuideTarget = showExplorationConfiguration
+    ? GuideTargets.EXPLORATION_MONSTER
+    : undefined;
+  const isMonsterSelectionGuideComplete =
+    showExplorationConfiguration && hasSelectedExplorationMonster;
 
   useEffect(() => {
     if (monsters.length === 0) {
@@ -219,23 +237,33 @@ const MonsterSection = ({
     listenForMonsterUpdates();
   }, [listenForMonsterUpdates]);
 
-  const handelMonsterSelection = (shouldFightAgain?: boolean) => {
-    if (!selectedMonster || !gameData?.character) {
+  const initiateFightWith = (monsterId: number) => {
+    if (!gameData?.character) {
       return;
     }
 
-    setMonsterToFight(selectedMonster.id);
+    setMonsterToFight(monsterId);
+    setLastAttackType(null);
 
     setRequestData({
       character_id: gameData.character.id,
-      monster_id: selectedMonster.id,
+      monster_id: monsterId,
       attack_type: AttackType.ATTACK,
       battle_type: BattleType.INITIATE,
     });
+  };
 
-    if (shouldFightAgain) {
-      setReinitializeFight((prev) => !prev);
+  const handleInitiateFight = () => {
+    if (!selectedMonster) {
+      return;
     }
+
+    initiateFightWith(selectedMonster.id);
+  };
+
+  const handleFightAgain = () => {
+    handleInitiateFight();
+    setReinitializeFight((prev) => !prev);
   };
 
   const handleMonsterSelected = (index: number) => {
@@ -246,12 +274,19 @@ const MonsterSection = ({
     }
 
     setSelectedMonsterId(monster.id);
-    setMonsterToFight(null);
     setHasSelectedExplorationMonster(true);
     completeTargetInteraction(
       GuideTargets.EXPLORATION_MONSTER,
       GuideWalkthroughInteractionSignal.SELECTED
     );
+
+    if (canSwitchFightOnSelection) {
+      initiateFightWith(monster.id);
+
+      return;
+    }
+
+    setMonsterToFight(null);
   };
 
   const handleAttackMonster = (attackType: AttackType) => {
@@ -259,6 +294,7 @@ const MonsterSection = ({
       return;
     }
 
+    setLastAttackType(attackType);
     setRequestData({
       character_id: gameData.character.id,
       monster_id: selectedMonster.id,
@@ -349,6 +385,7 @@ const MonsterSection = ({
 
   const handleClearBattleResults = () => {
     setMonsterToFight(null);
+    setLastAttackType(null);
   };
 
   const renderAttackCooldownTimer = (): ReactNode => {
@@ -359,11 +396,23 @@ const MonsterSection = ({
     return <AttackCooldownTimer cooldown_seconds={attackCooldownSeconds} />;
   };
 
+  const renderAttackButtons = (): ReactNode => {
+    if (!isFightInProgress) {
+      return null;
+    }
+
+    return (
+      <MonsterAttackButtons
+        is_disabled={isAttackDisabled}
+        last_attack_type={lastAttackType}
+        on_attack={handleAttackMonster}
+      />
+    );
+  };
+
   const renderMonsterFightSection = () => {
     if (isCharacterDead && !isExplorationDeathWarning) {
-      return (
-        <CharacterDeadAction character_id={gameData?.character?.id || 0} />
-      );
+      return <CharacterDeadAction character_id={characterId} />;
     }
 
     if (showExplorationConfiguration) {
@@ -403,7 +452,7 @@ const MonsterSection = ({
         <div className="my-4 text-center" {...initiateFightGuideTarget}>
           {renderAttackCooldownTimer()}
           <Button
-            on_click={handelMonsterSelection}
+            on_click={handleInitiateFight}
             label="Initiate Fight"
             variant={ButtonVariant.PRIMARY}
             additional_css="block mx-auto w-48"
@@ -414,125 +463,33 @@ const MonsterSection = ({
       );
     }
 
-    const renderAttackAgainButton = () => {
-      if (
-        !data ||
-        data.health.current_monster_health > 0 ||
-        data.health.current_character_health <= 0
-      ) {
-        return (
-          <div className={'w-full text-center'}>
-            <Button
-              label="Reset fight"
-              variant={ButtonVariant.DANGER}
-              additional_css="w-full lg:w-1/3 mt-2"
-              on_click={handleClearBattleResults}
-              disabled={isFightCooldownActive}
-            />
-          </div>
-        );
-      }
-
-      return (
-        <div className="flex w-full flex-col items-center gap-2 text-center lg:flex-row lg:justify-center">
-          <Button
-            label="Attack Again!"
-            variant={ButtonVariant.PRIMARY}
-            additional_css="w-full lg:w-1/3"
-            on_click={() => handelMonsterSelection(true)}
-            disabled={isFightCooldownActive}
-          />
-          <Button
-            label="Clear"
-            variant={ButtonVariant.DANGER}
-            additional_css="w-full lg:w-1/3"
-            on_click={handleClearBattleResults}
-            disabled={isFightCooldownActive}
-          />
-        </div>
-      );
-    };
-
-    const isAttackDisabled = disableAttackButtons || isFightCooldownActive;
-
-    const renderAttackButtons = () => {
-      if (
-        !data ||
-        data.health.current_character_health <= 0 ||
-        data.health.current_monster_health <= 0
-      ) {
-        return null;
-      }
-
-      return (
-        <div {...manualFightActionsGuideTarget}>
-          <AttackButtonsContainer>
-            <Button
-              label="Attack"
-              variant={ButtonVariant.PRIMARY}
-              additional_css="w-full lg:w-1/3"
-              on_click={() => handleAttackMonster(AttackType.ATTACK)}
-              disabled={isAttackDisabled}
-            />
-            <Button
-              label="Cast"
-              variant={ButtonVariant.PRIMARY}
-              additional_css="w-full lg:w-1/3"
-              on_click={() => handleAttackMonster(AttackType.CAST)}
-              disabled={isAttackDisabled}
-            />
-          </AttackButtonsContainer>
-          <AttackButtonsContainer>
-            <GradientButton
-              label="Atk & Cast"
-              gradient={ButtonGradientVarient.DANGER_TO_PRIMARY}
-              additional_css="w-full lg:w-1/3"
-              on_click={() => handleAttackMonster(AttackType.ATTACK_AND_CAST)}
-              disabled={isAttackDisabled}
-            />
-            <GradientButton
-              label="Cast & Atk"
-              gradient={ButtonGradientVarient.PRIMARY_TO_DANGER}
-              additional_css="w-full lg:w-1/3"
-              on_click={() => handleAttackMonster(AttackType.CAST_AND_ATTACK)}
-              disabled={isAttackDisabled}
-            />
-          </AttackButtonsContainer>
-          <AttackButtonsContainer>
-            <Button
-              label="Defend"
-              variant={ButtonVariant.PRIMARY}
-              additional_css="w-full lg:w-1/3"
-              on_click={() => handleAttackMonster(AttackType.DEFEND)}
-              disabled={isAttackDisabled}
-            />
-          </AttackButtonsContainer>
-        </div>
-      );
-    };
-
     return (
       <>
         <CharacterCombatStatus />
         <HealthBarContainer>
           <HealthBar
-            current_health={data?.health.current_monster_health || 0}
-            max_health={data?.health.max_monster_health || 0}
-            name={monsterName || 'Unknown'}
+            current_health={currentMonsterHealth}
+            max_health={maxMonsterHealth}
+            name={monsterDisplayName}
             health_bar_type={HealthBarType.ENEMY}
           />
           <HealthBar
-            current_health={data?.health.current_character_health || 0}
-            max_health={data?.health.max_character_health || 0}
-            name={gameData?.character?.name || 'Unknown'}
+            current_health={currentCharacterHealth}
+            max_health={maxCharacterHealth}
+            name={characterDisplayName}
             health_bar_type={HealthBarType.PLAYER}
           />
         </HealthBarContainer>
         {renderAttackCooldownTimer()}
         {renderAttackButtons()}
-        {renderAttackAgainButton()}
+        <MonsterFightResultActions
+          has_won_fight={hasWonFight}
+          is_disabled={isFightCooldownActive}
+          on_attack_again={handleFightAgain}
+          on_clear={handleClearBattleResults}
+        />
         <div {...battleMessagesGuideTarget}>
-          <AttackMessages messages={data?.attack_messages || []} />
+          <AttackMessages messages={attackMessages} />
         </div>
       </>
     );
@@ -638,14 +595,8 @@ const MonsterSection = ({
           monsters={monsters}
           select_action={handleMonsterSelected}
           monster_selection_disabled={isAtDelveLocation}
-          monster_selection_guide_target={
-            showExplorationConfiguration
-              ? GuideTargets.EXPLORATION_MONSTER
-              : undefined
-          }
-          monster_selection_guide_complete={
-            showExplorationConfiguration && hasSelectedExplorationMonster
-          }
+          monster_selection_guide_target={monsterSelectionGuideTarget}
+          monster_selection_guide_complete={isMonsterSelectionGuideComplete}
         />
       </div>
       {renderMonsterFightSection()}

@@ -1,6 +1,5 @@
 import React, { ReactNode } from 'react';
 
-import ExplorationDetailSection from './exploration-detail-section';
 import { GuideTargets } from '../../../../../guide-quests/walkthrough/registry/guide-targets';
 import ExplorationChartPointDefinition from '../types/exploration-chart-point-definition';
 import ExplorationProgressSectionProps from '../types/exploration-progress-section-props';
@@ -125,12 +124,12 @@ const ExplorationProgressSection = (
 ): ReactNode => {
   const tabs = [
     {
-      label: 'Exploration Progress Chart',
+      label: 'Chart',
       component: ExplorationProgressChart,
       props,
     },
     {
-      label: 'Exploration Progress Break Down',
+      label: 'Break Down',
       component: ExplorationProgressBreakDown,
       props,
       data_guide_target: GuideTargets.EXPLORATION_PROGRESS,
@@ -138,14 +137,12 @@ const ExplorationProgressSection = (
   ] as const;
 
   return (
-    <ExplorationDetailSection title="Exploration Progress">
-      <PillTabs
-        tabs={tabs}
-        ariaLabel="Exploration Progress views"
-        additional_tab_css="w-full"
-        initialIndex={0}
-      />
-    </ExplorationDetailSection>
+    <PillTabs
+      tabs={tabs}
+      ariaLabel="Exploration Progress views"
+      additional_tab_css="w-full"
+      initialIndex={0}
+    />
   );
 };
 

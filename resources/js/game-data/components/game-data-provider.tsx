@@ -82,7 +82,6 @@ const GameDataProvider = (props: GameDataProviderProps) => {
       is_dead: data.characterStatuses.is_dead,
       can_attack: data.characterStatuses.can_attack,
       can_attack_again_at: data.characterStatuses.can_attack_again_at,
-      is_automation_running: data.characterStatuses.is_automation_running,
       is_faction_loyalty_automation_running:
         data.characterStatuses.is_faction_loyalty_automation_running,
       is_delve_running: data.characterStatuses.is_delve_running,
@@ -90,6 +89,7 @@ const GameDataProvider = (props: GameDataProviderProps) => {
       is_at_delve_location: data.characterStatuses.is_at_delve_location,
       can_set_delve_pack: data.characterStatuses.can_set_delve_pack,
       active_automation: data.characterStatuses.active_automation,
+      automation_restrictions: data.characterStatuses.automation_restrictions,
       automation_completed_at: data.characterStatuses.automation_completed_at,
     });
   };

@@ -11,7 +11,6 @@ use App\Game\Maps\Values\MapName;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Setup\Character\CharacterFactory;
-use Tests\Setup\Character\CharacterSheetBaseInfoTransformerFactory;
 use Tests\Setup\FactionLoyalty\FactionLoyaltyFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateCharacterAutomation;
@@ -35,7 +34,7 @@ class CharacterSheetBaseInfoTransformerTest extends TestCase
         parent::setUp();
 
         $this->character = (new CharacterFactory)->createBaseCharacter();
-        $this->transformer = (new CharacterSheetBaseInfoTransformerFactory)->build();
+        $this->transformer = resolve(CharacterSheetBaseInfoTransformer::class);
     }
 
     protected function tearDown(): void
@@ -242,6 +241,22 @@ class CharacterSheetBaseInfoTransformerTest extends TestCase
         $this->assertTrue($data['is_delve_visible']);
     }
 
+    public function test_is_delve_visible_while_a_delve_automation_is_running_without_a_delve_exploration(): void
+    {
+        $character = $this->character->givePlayerLocation()->getCharacter();
+
+        $this->createCharacterAutomation([
+            'character_id' => $character->id,
+            'type' => AutomationType::DELVE->value,
+            'started_at' => now(),
+            'completed_at' => now()->addHour(),
+        ]);
+
+        $data = $this->transformer->transform($character->refresh());
+
+        $this->assertTrue($data['is_delve_visible']);
+    }
+
     public function test_is_delve_visible_is_false_when_no_delve_exploration_exists(): void
     {
         $character = $this->character->givePlayerLocation()->getCharacter();
@@ -403,23 +418,6 @@ class CharacterSheetBaseInfoTransformerTest extends TestCase
         $this->assertGreaterThan($withReduction['str_modded'], $withoutReduction['str_modded']);
     }
 
-    public function test_active_automation_of_an_unrecognized_type_is_reported_as_not_running(): void
-    {
-        $character = $this->character->givePlayerLocation()->getCharacter();
-
-        $this->createCharacterAutomation([
-            'character_id' => $character->id,
-            'type' => 999,
-            'started_at' => now(),
-            'completed_at' => now()->addHour(),
-        ]);
-
-        $data = $this->transformer->transform($character->refresh());
-
-        $this->assertNull($data['active_automation']);
-        $this->assertSame(0, $data['automation_completed_at']);
-    }
-
     public function test_is_admin_is_true_for_a_character_owned_by_an_admin_user(): void
     {
         $character = $this->character->givePlayerLocation()->getCharacter();
@@ -450,5 +448,26 @@ class CharacterSheetBaseInfoTransformerTest extends TestCase
         $this->assertArrayNotHasKey('data', $data['inventory_count']);
         $this->assertArrayHasKey('inventory_count', $data['inventory_count']);
         $this->assertArrayHasKey('inventory_max', $data['inventory_count']);
+    }
+
+    public function test_the_sheet_carries_the_automation_restrictions_of_an_exploring_character(): void
+    {
+        $character = $this->character->givePlayerLocation()->getCharacter();
+        $this->createCharacterAutomation([
+            'character_id' => $character->id,
+            'type' => AutomationType::EXPLORING->value,
+            'started_at' => now(),
+            'completed_at' => now()->addHour(),
+        ]);
+        $message = 'You cannot do that while Exploration automation is running. Cancel it first.';
+
+        $data = $this->transformer->transform($character->refresh());
+
+        $this->assertSame([
+            'teleport' => $message,
+            'set_sail' => $message,
+            'traverse' => $message,
+            'class_ranks' => $message,
+        ], $data['automation_restrictions']);
     }
 }

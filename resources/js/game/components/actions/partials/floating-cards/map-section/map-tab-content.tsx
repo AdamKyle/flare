@@ -23,10 +23,13 @@ const MapTabContent = ({
   error_message: errorMessage,
   on_close_alert: onCloseAlert,
   on_move: onMove,
+  is_teleport_disabled: isTeleportDisabled,
   on_teleport: onTeleport,
   is_set_sail_disabled: isSetSailDisabled,
   on_set_sail: onSetSail,
+  is_traverse_disabled: isTraverseDisabled,
   on_traverse: onTraverse,
+  movement_restriction_notice: movementRestrictionNotice,
   is_conjure_enabled: isConjureEnabled,
   on_conjure: onConjure,
   is_view_location_enabled: isViewLocationEnabled,
@@ -39,6 +42,9 @@ const MapTabContent = ({
   gem_world_actions_props: gemWorldActionsProps,
 }: MapTabContentProps): ReactNode => {
   const isMovementDisabled = !canMove;
+  const kingdomsAriaLabel = isKingdomsEnabled
+    ? undefined
+    : 'Revive your Character before performing Map actions.';
 
   const handleMoveNorth = (): void => onMove(-16, MapMovementTypes.NORTH);
 
@@ -70,6 +76,16 @@ const MapTabContent = ({
     return <ApiErrorAlert apiError={errorMessage} on_close={onCloseAlert} />;
   };
 
+  const renderMovementRestrictionNotice = (): ReactNode => {
+    if (movementRestrictionNotice === null) {
+      return null;
+    }
+
+    return (
+      <Alert variant={AlertVariant.WARNING}>{movementRestrictionNotice}</Alert>
+    );
+  };
+
   const renderDeadCharacterAlert = (): ReactNode => {
     if (!isCharacterDead) {
       return null;
@@ -95,6 +111,7 @@ const MapTabContent = ({
       {renderTimerBar()}
       {renderMapError()}
       {renderDeadCharacterAlert()}
+      {renderMovementRestrictionNotice()}
       <div className="my-2 p-2">
         Map Position (X/Y): {characterMapPosition.x_position}/
         {characterMapPosition.y_position}
@@ -132,7 +149,7 @@ const MapTabContent = ({
           on_click={onTeleport}
           label={'Teleport'}
           variant={ButtonVariant.PRIMARY}
-          disabled={isMovementDisabled}
+          disabled={isTeleportDisabled}
         />
         <Button
           on_click={onSetSail}
@@ -144,7 +161,7 @@ const MapTabContent = ({
           on_click={onTraverse}
           label={'Traverse'}
           variant={ButtonVariant.PRIMARY}
-          disabled={isMovementDisabled}
+          disabled={isTraverseDisabled}
         />
         <Button
           on_click={onConjure}
@@ -169,11 +186,7 @@ const MapTabContent = ({
           variant={ButtonVariant.PRIMARY}
           additional_css={'w-full'}
           disabled={!isKingdomsEnabled}
-          aria_label={
-            isKingdomsEnabled
-              ? undefined
-              : 'Revive your Character before performing Map actions.'
-          }
+          aria_label={kingdomsAriaLabel}
         />
       </div>
       <div className="my-2 w-full p-2">

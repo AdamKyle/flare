@@ -18,6 +18,7 @@ const TabsList = ({
   const tabButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const isScrollable = overflow === PillTabsOverflow.SCROLL;
+  const wrapsOntoRows = overflow === PillTabsOverflow.ROWS;
 
   const tabListOverflowClassName = clsx(
     isScrollable && [
@@ -25,11 +26,14 @@ const TabsList = ({
       'scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-100',
       'dark:scrollbar-thumb-gray-500 dark:scrollbar-track-gray-700',
       'scrollbar-thumb-rounded-md',
-    ]
+    ],
+    wrapsOntoRows && 'w-full flex-wrap gap-1 @lg:flex-nowrap @lg:gap-0'
   );
-  const tabFlexClassName = isScrollable
-    ? 'flex-auto shrink-0 whitespace-nowrap'
-    : 'flex-1';
+  const tabFlexClassName = clsx({
+    'flex-auto shrink-0 whitespace-nowrap': isScrollable,
+    'flex-auto @lg:flex-1': wrapsOntoRows,
+    'flex-1': !isScrollable && !wrapsOntoRows,
+  });
   const labelWhitespaceClassName = isScrollable
     ? 'whitespace-nowrap'
     : 'whitespace-normal';

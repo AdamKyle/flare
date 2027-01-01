@@ -16,7 +16,10 @@ export const useWebsocket = <T>({
   const { echoInitialization } = useEchoInitializer();
 
   const onEventRef = useRef(onEvent);
-  onEventRef.current = onEvent;
+
+  useEffect(() => {
+    onEventRef.current = onEvent;
+  }, [onEvent]);
 
   const listenerRef = useRef<(eventData: T) => void>((eventData) => {
     onEventRef.current(eventData);
@@ -46,11 +49,19 @@ export const useWebsocket = <T>({
     };
 
     const channel = resolveChannel();
+    const listener = listenerRef.current;
 
-    channel.listen(channelName, listenerRef.current);
+    channel.listen(channelName, listener);
 
     return () => {
-      echo.leave(resolvedUrl);
+      if (type === ChannelType.PRESENCE) {
+        echo.leave(resolvedUrl);
+
+        return;
+      }
+
+      // Other hooks may listen on the same channel, so only this listener is removed.
+      channel.stopListening(channelName, listener);
     };
   }, [enabled, resolvedUrl, channelName, type, echoInitialization]);
 };

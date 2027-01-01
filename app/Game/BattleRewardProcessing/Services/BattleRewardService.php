@@ -80,6 +80,7 @@ class BattleRewardService
      * @param BattleRewardMessageOutboxService $battleRewardMessageOutboxService
      * @param ServerMessageBuilder $serverMessageBuilder
      * @param SkillBonusQuery $skillBonusQuery
+     * @param BattleRewardMessageEmissionService $battleRewardMessageEmissionService
      */
     public function __construct(
         private readonly BattleMessageHandler $battleMessageHandler,
@@ -103,6 +104,7 @@ class BattleRewardService
         private readonly BattleRewardMessageOutboxService $battleRewardMessageOutboxService,
         private readonly ServerMessageBuilder $serverMessageBuilder,
         private readonly SkillBonusQuery $skillBonusQuery,
+        private readonly BattleRewardMessageEmissionService $battleRewardMessageEmissionService,
     ) {}
 
     /**
@@ -149,7 +151,7 @@ class BattleRewardService
     }
 
     /**
-     * Process every pending ledger step for the given reward request, resuming from checkpoints as needed.
+     * Process every pending ledger step for the given reward request, resuming from checkpoints and emitting each step's messages once it completes.
      *
      * @param CharacterBattleRewardRequest $request
      * @param ?BattleRewardSharedContext $sharedContext
@@ -167,13 +169,7 @@ class BattleRewardService
 
         try {
             foreach ($this->stepsToRun($request) as $step) {
-                if ($step->status === BattleRewardStepStatus::COMPLETED) {
-                    $this->battleRewardLedgerService->log('step.skipped_completed', $request, $step);
-
-                    continue;
-                }
-
-                $failedResult = $this->executeLedgerStep($request, $step);
+                $failedResult = $this->runPendingStep($request, $step);
 
                 if (! is_null($failedResult)) {
                     return $failedResult;
@@ -184,6 +180,32 @@ class BattleRewardService
         } finally {
             $this->battleRewardMessageContext->clear();
         }
+    }
+
+    /**
+     * Run the ledger step unless it is already completed, emitting the request's stored messages when it succeeds and returning the failure when it fails.
+     *
+     * @param CharacterBattleRewardRequest $request
+     * @param CharacterBattleRewardRequestStep $step
+     * @return ?BattleRewardProcessingResult
+     */
+    private function runPendingStep(CharacterBattleRewardRequest $request, CharacterBattleRewardRequestStep $step): ?BattleRewardProcessingResult
+    {
+        if ($step->status === BattleRewardStepStatus::COMPLETED) {
+            $this->battleRewardLedgerService->log('step.skipped_completed', $request, $step);
+
+            return null;
+        }
+
+        $failedResult = $this->executeLedgerStep($request, $step);
+
+        if (! is_null($failedResult)) {
+            return $failedResult;
+        }
+
+        $this->battleRewardMessageEmissionService->emitPendingMessages($request);
+
+        return null;
     }
 
     /**
@@ -210,7 +232,7 @@ class BattleRewardService
             return false;
         }
 
-        return in_array($step->step_name, [BattleRewardStepName::FINAL_PLAYER_UPDATES, BattleRewardStepName::MESSAGE_OUTBOX], true);
+        return $step->step_name->isPresentationStep();
     }
 
     /**
@@ -414,17 +436,7 @@ class BattleRewardService
             return $step;
         }
 
-        $totalXp = $this->context['total_xp'] ?? null;
-
-        if (is_null($totalXp)) {
-            $totalXp = $this->characterRewardService->setCharacter($this->character)->fetchXpForMonster($this->monster, $this->sharedContext?->resolvedAreaGemEffects());
-
-            $xpCalculationFailure = $this->characterRewardService->xpCalculationFailure();
-
-            if (! is_null($xpCalculationFailure)) {
-                throw $xpCalculationFailure;
-            }
-        }
+        $totalXp = $this->context['total_xp'] ?? $this->resolveMonsterXp();
 
         return $this->battleRewardLedgerService->updateStepPayload($step, array_merge($payload, [
             'total_xp' => $totalXp,
@@ -438,6 +450,24 @@ class BattleRewardService
             ],
             'planned_at' => now()->toIso8601String(),
         ]));
+    }
+
+    /**
+     * Calculate the Monster's XP for the Character, throwing the recorded calculation failure so the XP step fails.
+     *
+     * @return int
+     */
+    private function resolveMonsterXp(): int
+    {
+        $totalXp = $this->characterRewardService->setCharacter($this->character)->fetchXpForMonster($this->monster, $this->sharedContext?->resolvedAreaGemEffects());
+
+        $xpCalculationFailure = $this->characterRewardService->xpCalculationFailure();
+
+        if (! is_null($xpCalculationFailure)) {
+            throw $xpCalculationFailure;
+        }
+
+        return $totalXp;
     }
 
     /**
@@ -647,7 +677,7 @@ class BattleRewardService
      */
     private function handleLedgerCurrencyRewards(CharacterBattleRewardRequestStep $step): void
     {
-        $totalKills = isset($this->context['total_creatures']) ? $this->context['total_creatures'] : 1;
+        $totalKills = $this->context['total_creatures'] ?? 1;
         $payload = $step->payload_json ?? [];
         $characterRewardService = $this->characterRewardService->setCharacter($this->character);
 
@@ -689,7 +719,7 @@ class BattleRewardService
      */
     private function handleLedgerItemDrops(CharacterBattleRewardRequestStep $step): void
     {
-        $totalKills = isset($this->context['total_creatures']) ? $this->context['total_creatures'] : 1;
+        $totalKills = $this->context['total_creatures'] ?? 1;
         $payload = $step->payload_json ?? [];
 
         if (! isset($payload['plan'])) {
@@ -720,7 +750,7 @@ class BattleRewardService
     private function handleLedgerSpecificLocationRewards(CharacterBattleRewardRequestStep $step): void
     {
         $payload = $step->payload_json ?? [];
-        $totalKills = isset($this->context['total_creatures']) ? $this->context['total_creatures'] : 1;
+        $totalKills = $this->context['total_creatures'] ?? 1;
 
         if (! isset($payload['plan'])) {
             $payload['plan'] = $this->battleLocationRewardService
@@ -744,9 +774,11 @@ class BattleRewardService
         $this->character = $this->character->refresh();
 
         foreach (($result['currencies'] ?? []) as $currency => $amount) {
-            if ($amount > 0) {
-                $this->earnedCurrencies[$currency] = ($this->earnedCurrencies[$currency] ?? 0) + $amount;
+            if ($amount <= 0) {
+                continue;
             }
+
+            $this->earnedCurrencies[$currency] = ($this->earnedCurrencies[$currency] ?? 0) + $amount;
         }
 
         $this->battleRewardLedgerService->completeStep($step, [
@@ -1108,7 +1140,7 @@ class BattleRewardService
     }
 
     /**
-     * Handles Faction Bounties.
+     * Pass the killed Monsters to the Faction Loyalty bounty handler outside Purgatory, then send the loyalty update.
      *
      * @return void
      */
@@ -1120,19 +1152,7 @@ class BattleRewardService
             return;
         }
 
-        if (! isset($this->context['total_creatures'])) {
-            $this->factionLoyaltyBountyHandler->handleBounty($this->character, $this->monster);
-
-            $this->character = $this->character->refresh();
-
-            $this->sendFactionLoyaltyUpdateEvent();
-
-            return;
-        }
-
-        $totalCreatures = $this->context['total_creatures'];
-
-        $this->factionLoyaltyBountyHandler->handleBounty($this->character, $this->monster, $totalCreatures);
+        $this->factionLoyaltyBountyHandler->handleBounty($this->character, $this->monster, $this->context['total_creatures'] ?? 1);
 
         $this->character = $this->character->refresh();
 
@@ -1228,7 +1248,7 @@ class BattleRewardService
      */
     private function handleGlobalEventParticipation(): void
     {
-        $totalKills = isset($this->context['total_creatures']) ? $this->context['total_creatures'] : 1;
+        $totalKills = $this->context['total_creatures'] ?? 1;
 
         $this->battleGlobalEventParticipation->participate($this->character->id, $totalKills);
 

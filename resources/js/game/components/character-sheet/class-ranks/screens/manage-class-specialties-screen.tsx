@@ -3,9 +3,11 @@ import React, { ReactNode, useEffect, useMemo, useRef } from 'react';
 import ManageClassSpecialtiesScreenProps from './types/manage-class-specialties-screen-props';
 import { useClassRanksApi } from '../api/hooks/use-class-ranks-api';
 import { useClassSpecialtiesApi } from '../api/hooks/use-class-specialties-api';
+import ClassRankRestrictionNotice from '../components/class-rank-restriction-notice';
 import EquippedSpecialtiesPanel from '../components/specialty-management/equipped-specialties-panel';
 import SpecialtyLibrary from '../components/specialty-management/specialty-library';
 import { buildSpecialtyManagementRows } from '../components/specialty-management/utils/build-specialty-management-rows';
+import { useClassRankRestriction } from '../hooks/use-class-rank-restriction';
 import { useOpenCharacterClassSpecialtyDetail } from '../hooks/use-open-character-class-specialty-detail';
 
 import { Alert } from 'ui/alerts/alert';
@@ -24,6 +26,7 @@ const ManageClassSpecialtiesScreen = ({
   const classSpecialtiesApi = useClassSpecialtiesApi({ characterId });
   const { openCharacterClassSpecialtyDetail } =
     useOpenCharacterClassSpecialtyDetail();
+  const { restriction_message: restrictionMessage } = useClassRankRestriction();
 
   const hasOpenedInitialSpecialtyRef = useRef(false);
 
@@ -66,6 +69,23 @@ const ManageClassSpecialtiesScreen = ({
     openCharacterClassSpecialtyDetail,
   ]);
 
+  const loadErrorMessage =
+    classRanksApi.error ??
+    classSpecialtiesApi.error ??
+    'Unable to load Class Specialties.';
+
+  const renderRestrictionNotice = (): ReactNode => {
+    if (restrictionMessage === null) {
+      return null;
+    }
+
+    return (
+      <div className="mb-4">
+        <ClassRankRestrictionNotice restriction_message={restrictionMessage} />
+      </div>
+    );
+  };
+
   if (classRanksApi.loading || classSpecialtiesApi.loading) {
     return (
       <ContainerWithTitle
@@ -86,11 +106,7 @@ const ManageClassSpecialtiesScreen = ({
         manageSectionVisibility={onClose}
       >
         <Card>
-          <Alert variant={AlertVariant.DANGER}>
-            {classRanksApi.error ??
-              classSpecialtiesApi.error ??
-              'Unable to load Class Specialties.'}
-          </Alert>
+          <Alert variant={AlertVariant.DANGER}>{loadErrorMessage}</Alert>
         </Card>
       </ContainerWithTitle>
     );
@@ -124,6 +140,7 @@ const ManageClassSpecialtiesScreen = ({
       manageSectionVisibility={onClose}
     >
       <div className="flex flex-col">
+        {renderRestrictionNotice()}
         <p className="text-sm text-gray-700 dark:text-gray-300">
           Equip up to 3 Class Specialties. At most 1 equipped Specialty may be a
           Damage Specialty.

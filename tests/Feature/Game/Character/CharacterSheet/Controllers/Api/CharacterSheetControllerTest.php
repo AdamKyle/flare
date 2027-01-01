@@ -105,7 +105,6 @@ class CharacterSheetControllerTest extends TestCase
         $this->assertIsArray($data['elemental_atonements']);
         $this->assertIsArray($data['reincarnation_info']);
         $this->assertArrayHasKey('can_craft', $data);
-        $this->assertArrayHasKey('is_automation_running', $data);
     }
 
     public function test_character_sheet_inventory_count_is_a_flat_object_without_a_nested_data_key()

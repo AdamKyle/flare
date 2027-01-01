@@ -18,13 +18,15 @@ use Tests\TestCase;
 use Tests\Traits\CreateCharacterBoon;
 use Tests\Traits\CreateGameMapGemParamter;
 use Tests\Traits\CreateGem;
+use Tests\Traits\CreateGuideQuest;
 use Tests\Traits\CreateItem;
 use Tests\Traits\CreateMaxLevelConfiguration;
 use Tests\Traits\CreateMonster;
+use Tests\Traits\CreateQuestsCompleted;
 
 class CharacterXPServiceTest extends TestCase
 {
-    use CreateCharacterBoon, CreateGameMapGemParamter, CreateGem, CreateItem, CreateMaxLevelConfiguration, CreateMonster, RefreshDatabase;
+    use CreateCharacterBoon, CreateGameMapGemParamter, CreateGem, CreateGuideQuest, CreateItem, CreateMaxLevelConfiguration, CreateMonster, CreateQuestsCompleted, RefreshDatabase;
 
     public function test_monster_xp_increase_from_rolled_map_gem_doubles_awarded_monster_xp(): void
     {
@@ -372,5 +374,100 @@ class CharacterXPServiceTest extends TestCase
         resolve(CharacterXPService::class)->setCharacter($character->refresh())->distributeCheckpointedXp(550);
 
         Queue::assertPushed(CharacterAttackTypesCacheBuilder::class, 1);
+    }
+
+    public function test_the_half_way_band_starts_at_half_way_and_ends_before_three_quarters(): void
+    {
+        $this->createMaxLevelConfiguration(['max_level' => 5000, 'half_way' => 2500, 'three_quarters' => 3750, 'last_leg' => 4900]);
+        $service = resolve(CharacterXPService::class);
+
+        $this->assertSame(
+            [false, true, true, false],
+            [$service->isCharacterHalfWay(2499), $service->isCharacterHalfWay(2500), $service->isCharacterHalfWay(3749), $service->isCharacterHalfWay(3750)],
+        );
+    }
+
+    public function test_the_three_quarters_band_starts_at_three_quarters_and_ends_before_the_last_leg(): void
+    {
+        $this->createMaxLevelConfiguration(['max_level' => 5000, 'half_way' => 2500, 'three_quarters' => 3750, 'last_leg' => 4900]);
+        $service = resolve(CharacterXPService::class);
+
+        $this->assertSame(
+            [false, true, true, false],
+            [$service->isCharacterThreeQuarters(3749), $service->isCharacterThreeQuarters(3750), $service->isCharacterThreeQuarters(4899), $service->isCharacterThreeQuarters(4900)],
+        );
+    }
+
+    public function test_the_last_leg_band_starts_at_the_last_leg_and_ends_before_the_max_level(): void
+    {
+        $this->createMaxLevelConfiguration(['max_level' => 5000, 'half_way' => 2500, 'three_quarters' => 3750, 'last_leg' => 4900]);
+        $service = resolve(CharacterXPService::class);
+
+        $this->assertSame(
+            [false, true, true, false],
+            [$service->isCharacterAtLastLeg(4899), $service->isCharacterAtLastLeg(4900), $service->isCharacterAtLastLeg(4999), $service->isCharacterAtLastLeg(5000)],
+        );
+    }
+
+    public function test_level_one_character_on_the_first_guide_quest_gets_ten_bonus_xp_on_top_of_monster_xp(): void
+    {
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $character->update(['level' => 1]);
+        $character->user->update(['guide_enabled' => true]);
+        $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id, 'xp' => 2, 'max_level' => 25]);
+
+        $xp = resolve(CharacterXPService::class)->setCharacter($character->refresh())->fetchXpForMonster($monster);
+
+        $this->assertSame(12, $xp);
+    }
+
+    public function test_guide_bonus_xp_ends_once_the_character_reaches_level_two(): void
+    {
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $character->update(['level' => 2]);
+        $character->user->update(['guide_enabled' => true]);
+        $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id, 'xp' => 2, 'max_level' => 25]);
+
+        $xp = resolve(CharacterXPService::class)->setCharacter($character->refresh())->fetchXpForMonster($monster);
+
+        $this->assertSame(2, $xp);
+    }
+
+    public function test_level_one_character_with_the_guide_off_gets_only_the_monster_xp(): void
+    {
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $character->update(['level' => 1]);
+        $character->user->update(['guide_enabled' => false]);
+        $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id, 'xp' => 2, 'max_level' => 25]);
+
+        $xp = resolve(CharacterXPService::class)->setCharacter($character->refresh())->fetchXpForMonster($monster);
+
+        $this->assertSame(2, $xp);
+    }
+
+    public function test_guide_bonus_xp_ends_once_a_guide_quest_is_completed(): void
+    {
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $character->update(['level' => 1]);
+        $character->user->update(['guide_enabled' => true]);
+        $this->createQuestsCompleted(['character_id' => $character->id, 'guide_quest_id' => $this->createGuideQuest()->id]);
+        $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id, 'xp' => 2, 'max_level' => 25]);
+
+        $xp = resolve(CharacterXPService::class)->setCharacter($character->refresh())->fetchXpForMonster($monster);
+
+        $this->assertSame(2, $xp);
+    }
+
+    public function test_a_completed_quest_that_is_not_a_guide_quest_keeps_the_guide_bonus_xp(): void
+    {
+        $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $character->update(['level' => 1]);
+        $character->user->update(['guide_enabled' => true]);
+        $this->createQuestsCompleted(['character_id' => $character->id, 'guide_quest_id' => null]);
+        $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id, 'xp' => 2, 'max_level' => 25]);
+
+        $xp = resolve(CharacterXPService::class)->setCharacter($character->refresh())->fetchXpForMonster($monster);
+
+        $this->assertSame(12, $xp);
     }
 }

@@ -1,13 +1,12 @@
-import React, { ReactNode, useEffect, useRef } from 'react';
+import React, { ReactNode, useEffect, useRef, useState } from 'react';
 
 import ExplorationCharacterProgress from './exploration-character-progress';
-import ExplorationCombatSummarySection from './exploration-combat-summary-section';
-import ExplorationCurrenciesSection from './exploration-currencies-section';
 import ExplorationDetailSection from './exploration-detail-section';
 import ExplorationElapsedTime from './exploration-elapsed-time';
-import ExplorationProgressSection from './exploration-progress-section';
+import ExplorationResultsCard from './exploration-results-card';
 import { GuideWalkthroughEvent } from '../../../../../guide-quests/walkthrough/enums/guide-walkthrough-event';
 import { useGuideTarget } from '../../../../../guide-quests/walkthrough/hooks/use-guide-target';
+import { useGuideWalkthrough } from '../../../../../guide-quests/walkthrough/hooks/use-guide-walkthrough';
 import { useGuideWalkthroughEventEmitter } from '../../../../../guide-quests/walkthrough/hooks/use-guide-walkthrough-event-emitter';
 import { GuideTargets } from '../../../../../guide-quests/walkthrough/registry/guide-targets';
 import { useDismissExplorationEnded } from '../api/hooks/use-dismiss-exploration-ended';
@@ -16,6 +15,7 @@ import ExplorationLogPanelProps from '../types/exploration-log-panel-props';
 import { formatExplorationDuration } from '../utils/format-exploration-duration';
 import { resolveExplorationAttackTypeLabel } from '../utils/resolve-exploration-attack-type-label';
 import { resolveExplorationPhaseStatus } from '../utils/resolve-exploration-phase-status';
+import { resolveExplorationResultsTabIndex } from '../utils/resolve-exploration-results-tab-index';
 import { resolveExplorationStopReasonLabel } from '../utils/resolve-exploration-stop-reason-label';
 
 import { formatNumberWithCommas } from 'game-utils/format-number';
@@ -36,9 +36,11 @@ const ExplorationLogPanel = ({
   on_dismissed: onDismissed,
 }: ExplorationLogPanelProps): ReactNode => {
   const guideWalkthroughEventEmitter = useGuideWalkthroughEventEmitter();
+  const { active_target: activeGuideTarget } = useGuideWalkthrough();
   const livePanelGuideTarget = useGuideTarget(
     GuideTargets.EXPLORATION_LIVE_PANEL
   );
+  const [selectedResultsTab, setSelectedResultsTab] = useState(0);
   const emittedFightLogIdRef = useRef<number | null>(null);
   const {
     loading: stopping,
@@ -61,6 +63,8 @@ const ExplorationLogPanel = ({
     output.phase,
     output.current_round_creatures
   );
+  const resultsTabIndex =
+    resolveExplorationResultsTabIndex(activeGuideTarget) ?? selectedResultsTab;
 
   useEffect(() => {
     if (output.fights <= 0 || emittedFightLogIdRef.current === output.id) {
@@ -167,13 +171,13 @@ const ExplorationLogPanel = ({
     return <Alert variant={AlertVariant.DANGER}>{message}</Alert>;
   };
 
-  const renderAction = () => {
+  const renderAction = (additionalCss: string) => {
     if (isActive) {
       return (
         <Button
           label="Cancel Exploration"
           variant={ButtonVariant.DANGER}
-          additional_css="w-full"
+          additional_css={additionalCss}
           disabled={stopping}
           aria_busy={stopping}
           on_click={handleCancel}
@@ -185,7 +189,7 @@ const ExplorationLogPanel = ({
       <Button
         label="Dismiss"
         variant={ButtonVariant.PRIMARY}
-        additional_css="w-full"
+        additional_css={additionalCss}
         disabled={dismissing}
         aria_busy={dismissing}
         on_click={handleDismiss}
@@ -194,57 +198,55 @@ const ExplorationLogPanel = ({
   };
 
   return (
-    <div className="space-y-3" {...livePanelGuideTarget}>
-      <div className="flex items-center justify-between gap-3">
+    <div className="@container space-y-3" {...livePanelGuideTarget}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-lg font-semibold">{heading}</h3>
-        <p
-          role="status"
-          aria-live="polite"
-          className="text-regent-st-blue-700 dark:text-regent-st-blue-300 shrink-0 text-sm font-semibold"
-        >
-          {runStatus}
-        </p>
+        <div className="flex items-center gap-3">
+          <p
+            role="status"
+            aria-live="polite"
+            className="text-regent-st-blue-700 dark:text-regent-st-blue-300 shrink-0 text-sm font-semibold"
+          >
+            {runStatus}
+          </p>
+          {renderAction('hidden w-auto @3xl:inline-block')}
+        </div>
       </div>
 
       {renderActiveStatus()}
 
-      <ExplorationDetailSection title="Status">
-        <Dl>
-          <Dt>Attack Type</Dt>
-          <Dd>{resolveExplorationAttackTypeLabel(output.attack_type)}</Dd>
-          <Dt>{timeLabel}</Dt>
-          <Dd>{renderTime()}</Dd>
-          {renderCurrentMonster()}
-          {renderRoundCreatures()}
-          {renderStopReason()}
-        </Dl>
-      </ExplorationDetailSection>
+      <div className="grid items-start gap-3 @5xl:grid-cols-5">
+        <div className="grid min-w-0 items-start gap-3 @lg:grid-cols-2 @5xl:col-span-2 @5xl:grid-cols-1">
+          <ExplorationDetailSection title="Status">
+            <Dl>
+              <Dt>Attack Type</Dt>
+              <Dd>{resolveExplorationAttackTypeLabel(output.attack_type)}</Dd>
+              <Dt>{timeLabel}</Dt>
+              <Dd>{renderTime()}</Dd>
+              {renderCurrentMonster()}
+              {renderRoundCreatures()}
+              {renderStopReason()}
+            </Dl>
+          </ExplorationDetailSection>
 
-      <ExplorationDetailSection title="Character Progress">
-        <ExplorationCharacterProgress />
-      </ExplorationDetailSection>
+          <ExplorationDetailSection title="Character Progress">
+            <ExplorationCharacterProgress />
+          </ExplorationDetailSection>
+        </div>
 
-      <ExplorationProgressSection
-        chart_points={output.chart_points}
-        totals={output.totals}
-      />
-
-      <ExplorationCurrenciesSection
-        chart_points={output.chart_points}
-        currencies={output.currencies}
-      />
-
-      <ExplorationCombatSummarySection
-        chart_points={output.chart_points}
-        damage={output.damage}
-        healing={output.healing}
-        blocked={output.blocked}
-      />
+        <div className="min-w-0 @5xl:col-span-3">
+          <ExplorationResultsCard
+            output={output}
+            active_index={resultsTabIndex}
+            on_active_index_change={setSelectedResultsTab}
+          />
+        </div>
+      </div>
 
       {renderError(stopError)}
       {renderError(dismissError)}
 
-      {renderAction()}
+      {renderAction('w-full @3xl:hidden')}
     </div>
   );
 };

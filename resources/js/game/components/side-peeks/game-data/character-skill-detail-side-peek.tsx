@@ -16,6 +16,8 @@ import { GuideTargets } from '../../guide-quests/walkthrough/registry/guide-targ
 import InventoryItemDetailStack from '../character-inventory/inventory-item/inventory-item-detail-stack';
 import QuestItemSlotDetailStack from '../character-inventory/inventory-item/quest-item-slot-detail-stack';
 
+import { useGameData } from 'game-data/hooks/use-game-data';
+
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 import Separator from 'ui/separator/separator';
 
@@ -25,9 +27,12 @@ const CharacterSkillDetailSidePeek = ({
   on_training_skills_changed: onTrainingSkillsChanged,
 }: CharacterSkillDetailSidePeekProps): ReactNode => {
   const { completeRequiredEvent } = useGuideWalkthrough();
+  const { gameData } = useGameData();
+  const userId = gameData?.character?.user_id ?? 0;
   const { skill, loading, error, refetch } = useSkillDetail(
     characterId,
-    skillId
+    skillId,
+    userId
   );
   const {
     submitting,
@@ -80,6 +85,14 @@ const CharacterSkillDetailSidePeek = ({
     setSelectedItem(null);
   };
 
+  const handleTrainClick = (xpPercentage: number) => {
+    void handleTrain(xpPercentage);
+  };
+
+  const handleCancelClick = () => {
+    void handleCancel();
+  };
+
   const renderTraining = (): ReactNode => {
     if (skill === null || !skill.can_train || skill.is_locked) {
       return null;
@@ -93,8 +106,8 @@ const CharacterSkillDetailSidePeek = ({
           submitting={submitting}
           error={trainingError}
           success_message={trainingMessage}
-          on_train={(xpPercentage) => void handleTrain(xpPercentage)}
-          on_cancel={() => void handleCancel()}
+          on_train={handleTrainClick}
+          on_cancel={handleCancelClick}
         />
       </>
     );

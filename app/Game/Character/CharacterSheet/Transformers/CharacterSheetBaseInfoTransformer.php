@@ -10,6 +10,7 @@ use App\Flare\Models\GameClass;
 use App\Flare\Models\Item;
 use App\Flare\Models\Location;
 use App\Flare\Transformers\BaseTransformer;
+use App\Game\Automation\Contracts\AutomationActionRestrictions;
 use App\Game\Automation\Services\AutomationRestrictionService;
 use App\Game\Automation\Values\AutomationType;
 use App\Game\Battle\Services\AttackTimerService;
@@ -30,12 +31,14 @@ class CharacterSheetBaseInfoTransformer extends BaseTransformer
      * @param AttackTimerService $attackTimerService
      * @param CharacterInventoryCountTransformer $characterInventoryCountTransformer
      * @param AutomationRestrictionService $automationRestrictionService
+     * @param AutomationActionRestrictions $automationActionRestrictions
      */
     public function __construct(
         private readonly CharacterStatBuilder $characterStatBuilder,
         private readonly AttackTimerService $attackTimerService,
         private readonly CharacterInventoryCountTransformer $characterInventoryCountTransformer,
         private readonly AutomationRestrictionService $automationRestrictionService,
+        private readonly AutomationActionRestrictions $automationActionRestrictions,
     ) {}
 
     /**
@@ -108,20 +111,13 @@ class CharacterSheetBaseInfoTransformer extends BaseTransformer
             'can_attack_again_at' => $this->remainingSecondsUntil($character->can_attack_again_at),
             'can_craft_again_at' => $this->remainingSecondsUntil($character->can_craft_again_at),
             'can_spin_again_at' => $this->remainingSecondsUntil($character->can_spin_again_at),
-            'is_automation_running' => $character->currentAutomations()
-                ->where('character_id', $character->id)
-                ->where('completed_at', '>', now())
-                ->exists(),
             'is_faction_loyalty_automation_running' => $character->isFactionLoyaltyAutomationRunning(),
-            'is_delve_running' => $character->currentAutomations()
-                ->where('character_id', $character->id)
-                ->where('type', AutomationType::DELVE->value)
-                ->where('completed_at', '>', now())
-                ->exists(),
+            'is_delve_running' => $this->isDelveRunning($character),
             'is_delve_visible' => $this->isDelveVisible($character),
             'can_set_delve_pack' => $this->canSetPactOptionsForDelve($character),
             'is_at_delve_location' => $this->isAtDelveLocation($character),
             'active_automation' => $this->activeAutomation($character),
+            'automation_restrictions' => $this->automationActionRestrictions->messagesFor($character),
             'automation_completed_at' => $this->getTimeLeftOnAutomation($character),
             'is_silenced' => $character->user->is_silenced,
             'can_talk_again_at' => $character->user->can_talk_again_at,
@@ -240,12 +236,7 @@ class CharacterSheetBaseInfoTransformer extends BaseTransformer
             AutomationType::EXPLORING->value => 'Exploration',
             AutomationType::DELVE->value => 'Delve',
             AutomationType::FACTION_LOYALTY->value => 'Faction Loyalty',
-            default => null,
         };
-
-        if (is_null($name)) {
-            return null;
-        }
 
         return [
             'type' => $automation->type,
@@ -270,6 +261,20 @@ class CharacterSheetBaseInfoTransformer extends BaseTransformer
     }
 
     /**
+     * Determine whether the Character has a Delve automation that has not finished yet.
+     *
+     * @param Character $character
+     * @return bool
+     */
+    private function isDelveRunning(Character $character): bool
+    {
+        return $character->currentAutomations()
+            ->where('type', AutomationType::DELVE->value)
+            ->where('completed_at', '>', now())
+            ->exists();
+    }
+
+    /**
      * Determine whether the Delve panel should be visible for the Character.
      *
      * @param Character $character
@@ -277,13 +282,7 @@ class CharacterSheetBaseInfoTransformer extends BaseTransformer
      */
     private function isDelveVisible(Character $character): bool
     {
-        $isDelveActive = $character->currentAutomations()
-            ->where('character_id', $character->id)
-            ->where('type', AutomationType::DELVE->value)
-            ->where('completed_at', '>', now())
-            ->exists();
-
-        if ($isDelveActive) {
+        if ($this->isDelveRunning($character)) {
             return true;
         }
 

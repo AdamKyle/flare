@@ -1,6 +1,5 @@
 import React, { ReactNode, useMemo } from 'react';
 
-import ExplorationDetailSection from './exploration-detail-section';
 import CurrencyDisplay from '../../../../../../reusable-components/currency/currency-display';
 import { CurrencyDisplayMode } from '../../../../../../reusable-components/currency/enums/currency-display-mode';
 import { CurrencyType } from '../../../../../../reusable-components/currency/enums/currency-type';
@@ -202,12 +201,12 @@ const ExplorationCurrenciesSection = (
 ): ReactNode => {
   const tabs = [
     {
-      label: 'Currencies Gained Chart',
+      label: 'Chart',
       component: ExplorationCurrenciesChart,
       props,
     },
     {
-      label: 'Currencies Gained Break Down',
+      label: 'Break Down',
       component: ExplorationCurrenciesBreakDown,
       props,
       data_guide_target: GuideTargets.EXPLORATION_CURRENCIES,
@@ -215,14 +214,12 @@ const ExplorationCurrenciesSection = (
   ] as const;
 
   return (
-    <ExplorationDetailSection title="Currencies Gained">
-      <PillTabs
-        tabs={tabs}
-        ariaLabel="Currencies Gained views"
-        additional_tab_css="w-full"
-        initialIndex={0}
-      />
-    </ExplorationDetailSection>
+    <PillTabs
+      tabs={tabs}
+      ariaLabel="Currencies Gained views"
+      additional_tab_css="w-full"
+      initialIndex={0}
+    />
   );
 };
 

@@ -10,6 +10,7 @@ use App\Flare\Models\Item;
 use App\Flare\Models\Location;
 use App\Flare\Models\Skill;
 use App\Flare\Models\User;
+use App\Game\Automation\Services\AutomationActionRestrictionService;
 use App\Game\Automation\Services\AutomationRestrictionService;
 use App\Game\Automation\Values\AutomationType;
 use App\Game\Battle\Services\AttackTimerService;
@@ -55,18 +56,11 @@ class UpdateCharacterStatus implements ShouldBroadcastNow
             'can_engage_celestials' => $character->can_engage_celestials,
             'can_engage_celestials_again_at' => now()->diffInSeconds($character->can_engage_celestials_again_at),
             'is_dead' => $character->is_dead,
-            'is_automation_running' => $character->currentAutomations()
-                ->where('character_id', $character->id)
-                ->where('completed_at', '>', now())
-                ->exists(),
             'is_faction_loyalty_automation_running' => $character->isFactionLoyaltyAutomationRunning(),
-            'is_delve_running' => $character->currentAutomations()
-                ->where('character_id', $character->id)
-                ->where('type', AutomationType::DELVE->value)
-                ->where('completed_at', '>', now())
-                ->exists(),
+            'is_delve_running' => $this->isDelveRunning($character),
             'is_delve_visible' => $this->isDelveVisible($character),
             'active_automation' => $this->activeAutomation($character, $automationRestrictionService),
+            'automation_restrictions' => (new AutomationActionRestrictionService($automationRestrictionService))->messagesFor($character),
             'automation_completed_at' => $this->getTimeLeftOnAutomation($character, $automationRestrictionService),
             'is_silenced' => $character->is_silenced,
             'can_move' => $character->can_move,
@@ -139,18 +133,27 @@ class UpdateCharacterStatus implements ShouldBroadcastNow
             AutomationType::EXPLORING->value => 'Exploration',
             AutomationType::DELVE->value => 'Delve',
             AutomationType::FACTION_LOYALTY->value => 'Faction Loyalty',
-            default => null,
         };
-
-        if (is_null($name)) {
-            return null;
-        }
 
         return [
             'type' => $automation->type,
             'name' => $name,
             'timer_seconds' => now()->diffInSeconds($automation->completed_at),
         ];
+    }
+
+    /**
+     * Determine whether the Character has a Delve automation that has not finished yet.
+     *
+     * @param Character $character
+     * @return bool
+     */
+    private function isDelveRunning(Character $character): bool
+    {
+        return $character->currentAutomations()
+            ->where('type', AutomationType::DELVE->value)
+            ->where('completed_at', '>', now())
+            ->exists();
     }
 
     /**
@@ -161,13 +164,7 @@ class UpdateCharacterStatus implements ShouldBroadcastNow
      */
     private function isDelveVisible(Character $character): bool
     {
-        $isDelveActive = $character->currentAutomations()
-            ->where('character_id', $character->id)
-            ->where('type', AutomationType::DELVE->value)
-            ->where('completed_at', '>', now())
-            ->exists();
-
-        if ($isDelveActive) {
+        if ($this->isDelveRunning($character)) {
             return true;
         }
 

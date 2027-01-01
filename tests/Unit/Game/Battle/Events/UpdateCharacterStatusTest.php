@@ -10,10 +10,11 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateCharacterAutomation;
+use Tests\Traits\CreateDelveExploration;
 
 class UpdateCharacterStatusTest extends TestCase
 {
-    use CreateCharacterAutomation, RefreshDatabase;
+    use CreateCharacterAutomation, CreateDelveExploration, RefreshDatabase;
 
     private ?Character $character;
 
@@ -112,5 +113,86 @@ class UpdateCharacterStatusTest extends TestCase
         $event = new UpdateCharacterStatus($this->character->refresh());
 
         $this->assertSame('Delve', $event->characterStatuses['active_automation']['name']);
+    }
+
+    public function test_a_running_faction_loyalty_automation_is_named_in_the_status(): void
+    {
+        $this->createCharacterAutomation([
+            'character_id' => $this->character->id,
+            'type' => AutomationType::FACTION_LOYALTY->value,
+            'started_at' => now(),
+            'completed_at' => now()->addHour(),
+        ]);
+
+        $event = new UpdateCharacterStatus($this->character->refresh());
+
+        $this->assertSame('Faction Loyalty', $event->characterStatuses['active_automation']['name']);
+    }
+
+    public function test_a_running_delve_marks_delve_as_running_and_visible(): void
+    {
+        $this->createCharacterAutomation([
+            'character_id' => $this->character->id,
+            'type' => AutomationType::DELVE->value,
+            'started_at' => now(),
+            'completed_at' => now()->addHour(),
+        ]);
+
+        $event = new UpdateCharacterStatus($this->character->refresh());
+
+        $this->assertSame(
+            ['is_delve_running' => true, 'is_delve_visible' => true],
+            ['is_delve_running' => $event->characterStatuses['is_delve_running'], 'is_delve_visible' => $event->characterStatuses['is_delve_visible']],
+        );
+    }
+
+    public function test_a_finished_delve_is_not_running_and_is_hidden_without_a_delve_exploration(): void
+    {
+        $this->createCharacterAutomation([
+            'character_id' => $this->character->id,
+            'type' => AutomationType::DELVE->value,
+            'started_at' => now()->subHours(2),
+            'completed_at' => now()->subHour(),
+        ]);
+
+        $event = new UpdateCharacterStatus($this->character->refresh());
+
+        $this->assertSame(
+            ['is_delve_running' => false, 'is_delve_visible' => false],
+            ['is_delve_running' => $event->characterStatuses['is_delve_running'], 'is_delve_visible' => $event->characterStatuses['is_delve_visible']],
+        );
+    }
+
+    public function test_a_completed_undismissed_delve_exploration_keeps_the_delve_panel_visible(): void
+    {
+        $this->createDelveExploration([
+            'character_id' => $this->character->id,
+            'completed_at' => now(),
+            'panel_dismissed_at' => null,
+        ]);
+
+        $event = new UpdateCharacterStatus($this->character->refresh());
+
+        $this->assertTrue($event->characterStatuses['is_delve_visible']);
+    }
+
+    public function test_the_status_carries_the_automation_restrictions_of_an_exploring_character(): void
+    {
+        $this->createCharacterAutomation([
+            'character_id' => $this->character->id,
+            'type' => AutomationType::EXPLORING->value,
+            'started_at' => now(),
+            'completed_at' => now()->addHour(),
+        ]);
+        $message = 'You cannot do that while Exploration automation is running. Cancel it first.';
+
+        $event = new UpdateCharacterStatus($this->character->refresh());
+
+        $this->assertSame([
+            'teleport' => $message,
+            'set_sail' => $message,
+            'traverse' => $message,
+            'class_ranks' => $message,
+        ], $event->characterStatuses['automation_restrictions']);
     }
 }

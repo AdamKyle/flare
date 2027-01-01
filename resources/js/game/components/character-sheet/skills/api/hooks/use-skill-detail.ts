@@ -4,12 +4,19 @@ import axios from 'axios';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import UseSkillDetailDefinition from './definitions/use-skill-detail-definition';
+import CharacterSkillsUpdateEventDefinition from '../definitions/character-skills-update-event-definition';
 import SkillDetailDefinition from '../definitions/skill-detail-definition';
 import { SkillsApiUrls } from '../enums/skills-api-urls';
+import { SkillsWebSocketChannels } from '../enums/skills-web-socket-channels';
+import { SkillsWebSocketEventNames } from '../enums/skills-web-socket-event-names';
+
+import { ChannelType } from 'websockets/enums/channel-type';
+import { useWebsocket } from 'websockets/hooks/use-websocket';
 
 export const useSkillDetail = (
   characterId: number,
-  skillId: number
+  skillId: number,
+  userId: number
 ): UseSkillDetailDefinition => {
   const { apiHandler, getUrl } = useApiHandler();
 
@@ -73,6 +80,25 @@ export const useSkillDetail = (
   const refetch = useCallback(() => {
     void fetchSkill();
   }, [fetchSkill]);
+
+  const handleSkillsUpdated = (event: CharacterSkillsUpdateEventDefinition) => {
+    const updatedSkills = [...event.trainingSkills, ...event.craftingSkills];
+
+    if (!updatedSkills.some((updatedSkill) => updatedSkill.id === skillId)) {
+      return;
+    }
+
+    void fetchSkill();
+  };
+
+  useWebsocket<CharacterSkillsUpdateEventDefinition>({
+    url: SkillsWebSocketChannels.UPDATE_SKILLS,
+    params: { userId },
+    type: ChannelType.PRIVATE,
+    channelName: SkillsWebSocketEventNames.UPDATE_SKILLS,
+    onEvent: handleSkillsUpdated,
+    enabled: userId > 0,
+  });
 
   return { skill, loading, error, refetch };
 };

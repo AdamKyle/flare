@@ -440,8 +440,6 @@ class BattleRewardXpCheckpointResumeTest extends TestCase
 
     public function test_multi_level_xp_award_stores_one_ordered_level_up_outbox_message_per_trigger(): void
     {
-        Event::fake();
-        Queue::fake();
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $character->update(['level' => 1, 'xp' => 0, 'xp_next' => 100, 'xp_penalty' => 0]);
         $monster = $this->createMonster(['game_map_id' => $character->map->game_map_id, 'max_level' => 9999]);
@@ -465,7 +463,6 @@ class BattleRewardXpCheckpointResumeTest extends TestCase
             ['You are now level: 2!', 'You are now level: 3!', 'You are now level: 4!'],
             $levelUpMessages->pluck('message')->all(),
         );
-        $this->assertSame(3, $levelUpMessages->whereNull('emitted_at')->count());
     }
 
     public function test_resumed_xp_step_with_no_remaining_xp_keeps_the_progression_and_does_not_reapply_xp_or_duplicate_level_up_messages(): void

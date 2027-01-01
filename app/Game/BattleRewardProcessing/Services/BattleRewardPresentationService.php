@@ -4,17 +4,12 @@ namespace App\Game\BattleRewardProcessing\Services;
 
 use App\Flare\Models\Character;
 use App\Flare\Models\CharacterBattleRewardRequest;
-use App\Flare\Models\CharacterBattleRewardRequestMessage;
 use App\Game\Automation\Delve\Events\DelveStatusUpdated;
 use App\Game\Automation\Delve\Services\DelveStatusBroadcastService;
 use App\Game\Automation\Exploration\Services\ExplorationLogService;
 use App\Game\BattleRewardProcessing\Enums\BattleRewardRequestSourceType;
 use App\Game\BattleRewardProcessing\Enums\BattleRewardStepName;
 use App\Game\BattleRewardProcessing\Enums\BattleRewardStepStatus;
-use App\Game\BattleRewardProcessing\Events\BattleRewardProgressionUpdated;
-use App\Game\Messages\Builders\ServerMessageBuilder;
-use App\Game\Messages\Types\CharacterMessageTypes;
-use Closure;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Throwable;
@@ -24,17 +19,15 @@ class BattleRewardPresentationService
     /**
      * @param BattleRewardLedgerService $battleRewardLedgerService
      * @param BattleRewardLiveUpdateService $battleRewardLiveUpdateService
-     * @param BattleRewardMessageOutboxService $battleRewardMessageOutboxService
+     * @param BattleRewardMessageEmissionService $battleRewardMessageEmissionService
      * @param ExplorationLogService $explorationLogService
-     * @param ServerMessageBuilder $serverMessageBuilder
      * @param DelveStatusBroadcastService $delveStatusBroadcastService
      */
     public function __construct(
         private readonly BattleRewardLedgerService $battleRewardLedgerService,
         private readonly BattleRewardLiveUpdateService $battleRewardLiveUpdateService,
-        private readonly BattleRewardMessageOutboxService $battleRewardMessageOutboxService,
+        private readonly BattleRewardMessageEmissionService $battleRewardMessageEmissionService,
         private readonly ExplorationLogService $explorationLogService,
-        private readonly ServerMessageBuilder $serverMessageBuilder,
         private readonly DelveStatusBroadcastService $delveStatusBroadcastService,
     ) {}
 
@@ -184,10 +177,7 @@ class BattleRewardPresentationService
         $step = $this->battleRewardLedgerService->startStep($step);
 
         try {
-            $emittedCount = $this->battleRewardMessageOutboxService->emitUnemittedMessages(
-                $request,
-                $this->progressionBroadcaster($request),
-            );
+            $emittedCount = $this->battleRewardMessageEmissionService->emitPendingMessages($request);
         } catch (Throwable $throwable) {
             $this->battleRewardLedgerService->failStep($step, $throwable);
 
@@ -195,63 +185,5 @@ class BattleRewardPresentationService
         }
 
         $this->battleRewardLedgerService->completeStep($step, ['emitted_message_count' => $emittedCount]);
-    }
-
-    /**
-     * Build the callback that broadcasts the XP progression snapshot matching a level up message immediately before that message is emitted.
-     *
-     * @param CharacterBattleRewardRequest $request
-     * @return Closure
-     */
-    private function progressionBroadcaster(CharacterBattleRewardRequest $request): Closure
-    {
-        $progressionByMessage = $this->progressionByLevelUpMessage($request);
-
-        return function (CharacterBattleRewardRequestMessage $message) use ($request, $progressionByMessage): void {
-            if ($message->step_name !== BattleRewardStepName::XP) {
-                return;
-            }
-
-            $snapshot = $progressionByMessage[$message->message] ?? null;
-
-            if (is_null($snapshot)) {
-                return;
-            }
-
-            event(new BattleRewardProgressionUpdated(
-                $message->user_id,
-                $request->id,
-                $snapshot['level'],
-                $snapshot['xp'],
-                $snapshot['xp_next'],
-            ));
-        };
-    }
-
-    /**
-     * Key the request's ordered XP progression snapshots by the exact level up message generated for each snapshot.
-     *
-     * @param CharacterBattleRewardRequest $request
-     * @return array
-     */
-    private function progressionByLevelUpMessage(CharacterBattleRewardRequest $request): array
-    {
-        $xpStep = $request->steps()
-            ->where('step_name', BattleRewardStepName::XP)
-            ->first();
-
-        $progression = $xpStep?->checkpoint_json['progression'] ?? [];
-
-        if ($progression === []) {
-            return [];
-        }
-
-        return array_combine(
-            array_map(
-                fn (array $snapshot): string => $this->serverMessageBuilder->buildWithAdditionalInformation(CharacterMessageTypes::LEVEL_UP, $snapshot['level']),
-                $progression,
-            ),
-            $progression,
-        );
     }
 }

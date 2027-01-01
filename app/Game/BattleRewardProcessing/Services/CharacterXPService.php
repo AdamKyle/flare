@@ -12,14 +12,12 @@ use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBui
 use App\Game\Character\Concerns\Boons;
 use App\Game\Core\Items\Values\ItemEffectType;
 use App\Game\Core\Services\CharacterService;
-use App\Game\Core\Traits\SafelyBroadcastsEvents;
 use App\Game\Core\Values\LevelUpValue;
 use App\Game\Gems\Contracts\CharacterGemEffects;
 use App\Game\Gems\Progression\Contracts\CharacterAreaGemEffects;
 use App\Game\Gems\Values\AreaGemRewardEffect;
 use App\Game\Gems\Values\ResolvedAreaGemEffects;
 use App\Game\Gems\Values\ResolvedCharacterGemEffects;
-use App\Game\Messages\Events\ServerMessageEvent;
 use App\Game\Skills\Services\SkillService;
 use Closure;
 use Facades\App\Game\BattleRewardProcessing\Calculators\XPCalculator;
@@ -31,7 +29,7 @@ use Throwable;
 
 class CharacterXPService
 {
-    use Boons, SafelyBroadcastsEvents;
+    use Boons;
 
     private Character $character;
 
@@ -181,7 +179,7 @@ class CharacterXPService
     }
 
     /**
-     * Return the XP to award, adding the bonuses of quest items that ignore the XP caps to those that do not.
+     * Return the XP to award after the quest item, boon, map and gem XP bonuses are applied.
      *
      * @param Character $character
      * @param int $xp
@@ -190,7 +188,6 @@ class CharacterXPService
      */
     public function determineXPToAward(Character $character, int $xp, ?ResolvedAreaGemEffects $resolvedAreaGemEffects = null): int
     {
-
         if ($xp === 0) {
             return 0;
         }
@@ -226,7 +223,7 @@ class CharacterXPService
     }
 
     /**
-     * Can the character gain XP?
+     * Determine whether the Character is still below its maximum level and can gain XP.
      *
      * @param Character $character
      * @return bool
@@ -237,45 +234,42 @@ class CharacterXPService
     }
 
     /**
-     * Is the character halfway to max?
+     * Determine whether the level sits between the configured half-way and three-quarters thresholds.
      *
      * @param int $characterLevel
      * @return bool
      */
     public function isCharacterHalfWay(int $characterLevel): bool
     {
-        $halfWay = MaxLevelConfiguration::first()->half_way;
-        $threeQuarters = MaxLevelConfiguration::first()->three_quarters;
+        $maxLevelConfiguration = MaxLevelConfiguration::first();
 
-        return $characterLevel >= $halfWay && $characterLevel < $threeQuarters;
+        return $characterLevel >= $maxLevelConfiguration->half_way && $characterLevel < $maxLevelConfiguration->three_quarters;
     }
 
     /**
-     * Are we 75% of the way to max?
+     * Determine whether the level sits between the configured three-quarters and last-leg thresholds.
      *
      * @param int $characterLevel
      * @return bool
      */
     public function isCharacterThreeQuarters(int $characterLevel): bool
     {
-        $threeQuarters = MaxLevelConfiguration::first()->three_quarters;
-        $lastLeg = MaxLevelConfiguration::first()->last_leg;
+        $maxLevelConfiguration = MaxLevelConfiguration::first();
 
-        return $characterLevel >= $threeQuarters && $characterLevel < $lastLeg;
+        return $characterLevel >= $maxLevelConfiguration->three_quarters && $characterLevel < $maxLevelConfiguration->last_leg;
     }
 
     /**
-     * Are we at the last 100 levels?
+     * Determine whether the level sits between the configured last-leg threshold and the maximum level.
      *
      * @param int $characterLevel
      * @return bool
      */
     public function isCharacterAtLastLeg(int $characterLevel): bool
     {
-        $lastLeg = MaxLevelConfiguration::first()->last_leg;
-        $maxLevel = MaxLevelConfiguration::first()->max_level;
+        $maxLevelConfiguration = MaxLevelConfiguration::first();
 
-        return $characterLevel >= $lastLeg && $characterLevel < $maxLevel;
+        return $characterLevel >= $maxLevelConfiguration->last_leg && $characterLevel < $maxLevelConfiguration->max_level;
     }
 
     /**
@@ -417,10 +411,7 @@ class CharacterXPService
         if ($guideEnabled && $hasNoCompletedGuideQuests && $this->character->level < 2) {
             $xp += 10;
 
-            $this->safelyDispatchBroadcastEvent(
-                new ServerMessageEvent($this->character->user, 'Rewarded an extra 10XP while doing the first guide quest. This bonus will end after you reach level 2.'),
-                ['character_id' => $this->character->id]
-            );
+            ServerMessageHandler::sendBasicMessage($this->character->user, 'Rewarded an extra 10XP while doing the first guide quest. This bonus will end after you reach level 2.');
         }
 
         return $xp;
@@ -530,7 +521,7 @@ class CharacterXPService
     }
 
     /**
-     * Do we have the quest item to keep leveling?
+     * Determine whether the Character holds the quest item that lets it keep leveling past the normal cap.
      *
      * @param Character $character
      * @return bool

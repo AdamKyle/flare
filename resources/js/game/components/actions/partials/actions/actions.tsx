@@ -24,24 +24,17 @@ const Actions = (props: ActionsProps): ReactNode => {
   const { showMapCard } = useManageMapSectionVisibility();
   const { showShopCard } = useManageShopVisibility();
 
-  const isShowingSideSection = (): boolean => {
-    return showCharacterCard || showCraftingCard || showMapCard || showShopCard;
-  };
-
-  const isNotShowingSideSection = (): boolean => {
-    return (
-      !showCraftingCard && !showCharacterCard && !showMapCard && !showShopCard
-    );
-  };
+  const isShowingSideSection =
+    showCharacterCard || showCraftingCard || showMapCard || showShopCard;
 
   const renderActionSection = () => {
-    if (isMobile && isShowingSideSection()) {
+    if (isMobile && isShowingSideSection) {
       return null;
     }
 
     return (
       <MonsterActions
-        is_showing_side_section={isShowingSideSection()}
+        is_showing_side_section={isShowingSideSection}
         show_monster_section={showMonsterStats}
       />
     );
@@ -50,14 +43,14 @@ const Actions = (props: ActionsProps): ReactNode => {
   return (
     <BatchCraftingStatusProvider>
       <FactionLoyaltyProvider>
-        <div className="position-relative mx-auto my-4 w-full lg:w-3/4">
+        <div className="mx-auto my-4 w-full lg:w-[min(100%-2rem,90rem)]">
           <Card>
             <div
               className={clsx('grid grid-cols-1 items-start gap-4 p-4', {
                 'lg:[grid-template-columns:max-content_minmax(0,1fr)]':
-                  isNotShowingSideSection(),
-                'lg:[grid-template-columns:max-content_minmax(0,1fr)_clamp(26rem,38vw,40rem)]':
-                  isShowingSideSection(),
+                  !isShowingSideSection,
+                'lg:[grid-template-columns:max-content_minmax(0,1fr)_clamp(24rem,30vw,36rem)]':
+                  isShowingSideSection,
               })}
             >
               <aside className="mx-auto flex justify-between pb-2 lg:flex-col lg:space-y-2 lg:pb-0">

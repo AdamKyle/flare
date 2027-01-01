@@ -20,7 +20,7 @@ const ActionSection = () => {
 
   const renderCharacterSheetSection = () => {
     if (!showCharacterCard) {
-      return;
+      return null;
     }
 
     return <CharacterCard />;
@@ -28,7 +28,7 @@ const ActionSection = () => {
 
   const renderCraftingSection = () => {
     if (!showCraftingCard) {
-      return;
+      return null;
     }
 
     return <CraftingCard />;
@@ -36,7 +36,7 @@ const ActionSection = () => {
 
   const renderShowMapSection = () => {
     if (!showMapCard) {
-      return;
+      return null;
     }
 
     return <MapCard />;
@@ -44,14 +44,14 @@ const ActionSection = () => {
 
   const renderShopSection = () => {
     if (!showShopCard) {
-      return;
+      return null;
     }
 
     return <ShopCard />;
   };
 
   return (
-    <aside className="flex w-full justify-center p-4 md:w-auto">
+    <aside className="flex w-full justify-center p-4 md:w-auto lg:p-0">
       {renderCharacterSheetSection()}
       {renderCraftingSection()}
       {renderShowMapSection()}

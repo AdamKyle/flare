@@ -2,6 +2,7 @@
 
 namespace Tests\Setup\Character;
 
+use App\Game\Automation\Services\AutomationActionRestrictionService;
 use App\Game\Automation\Services\AutomationRestrictionService;
 use App\Game\Battle\Services\AttackTimerService;
 use App\Game\Character\Builders\InformationBuilders\AttributeBuilders\ClassRanksWeaponMasteriesBuilder;
@@ -24,6 +25,8 @@ class CharacterSheetBaseInfoTransformerFactory
 {
     /**
      * Build a real CharacterSheetBaseInfoTransformer instance with real collaborators for tests.
+     *
+     * @return CharacterSheetBaseInfoTransformer
      */
     public function build(): CharacterSheetBaseInfoTransformer
     {
@@ -46,6 +49,7 @@ class CharacterSheetBaseInfoTransformerFactory
             new AttackTimerService(new AutomationRestrictionService()),
             new CharacterInventoryCountTransformer(),
             new AutomationRestrictionService(),
+            new AutomationActionRestrictionService(new AutomationRestrictionService()),
         );
     }
 }
