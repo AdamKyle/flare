@@ -56,6 +56,9 @@ const SkillTrainingBanner = ({
 
   const isMaxLevel = trainingSkill.level >= trainingSkill.max_level;
   const xpShare = formatXpShare(trainingSkill.xp_towards);
+  const xpValueLabel = isMaxLevel
+    ? 'Max'
+    : `${formatNumberWithCommas(trainingSkill.xp)} / ${formatNumberWithCommas(trainingSkill.xp_max)} XP`;
 
   return (
     <section
@@ -77,11 +80,7 @@ const SkillTrainingBanner = ({
             max_xp={Math.max(trainingSkill.xp_max, 1)}
             label={`${trainingSkill.name} (Lv. ${trainingSkill.level})`}
             variant={ProgressBarVariant.TERRACOTTA}
-            value_label={
-              isMaxLevel
-                ? 'Max'
-                : `${formatNumberWithCommas(trainingSkill.xp)} / ${formatNumberWithCommas(trainingSkill.xp_max)} XP`
-            }
+            value_label={xpValueLabel}
             aria_label={`${trainingSkill.name} level ${trainingSkill.level} Skill XP progress`}
           />
         </div>

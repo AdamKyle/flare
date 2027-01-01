@@ -61,6 +61,9 @@ const TrainingSkillProgress = (): ReactNode => {
   }
 
   const isMaxLevel = trainingSkill.level >= trainingSkill.max_level;
+  const xpValueLabel = isMaxLevel
+    ? 'Max'
+    : `${formatNumberWithCommas(trainingSkill.xp)} / ${formatNumberWithCommas(trainingSkill.xp_max)} XP`;
 
   const handleOpenTrainingSkill = (): void => {
     openSkills(trainingSkill.id);
@@ -80,11 +83,7 @@ const TrainingSkillProgress = (): ReactNode => {
         max_xp={Math.max(trainingSkill.xp_max, 1)}
         label={`${trainingSkill.name} (Lv. ${trainingSkill.level})`}
         variant={ProgressBarVariant.TERRACOTTA}
-        value_label={
-          isMaxLevel
-            ? 'Max'
-            : `${formatNumberWithCommas(trainingSkill.xp)} / ${formatNumberWithCommas(trainingSkill.xp_max)} XP`
-        }
+        value_label={xpValueLabel}
         aria_label={`${trainingSkill.name} level ${trainingSkill.level} Skill XP progress`}
         on_label_click={handleOpenTrainingSkill}
       />

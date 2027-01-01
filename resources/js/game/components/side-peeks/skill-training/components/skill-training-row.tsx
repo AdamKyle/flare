@@ -42,7 +42,7 @@ const SkillTrainingRow = ({
 
     if (skill.is_locked) {
       return (
-        <span className="text-mango-tango-700 dark:text-mango-tango-300 flex items-center gap-1 text-xs font-medium">
+        <span className="text-mango-tango-900 dark:text-mango-tango-300 flex items-center gap-1 text-xs font-medium">
           <i className="fas fa-lock" aria-hidden="true" />
           Locked
         </span>

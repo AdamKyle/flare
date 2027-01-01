@@ -24,6 +24,10 @@ const SkillRow = ({
   const xpVariant = skill.is_training
     ? ProgressBarVariant.TERRACOTTA
     : ProgressBarVariant.XP;
+  const ariaCurrent = isSelected ? 'true' : undefined;
+  const guideTarget =
+    skill.name === 'Accuracy' ? GuideTargets.ACCURACY_SKILL : undefined;
+  const xpValueLabel = `${skill.xp} / ${skill.xp_max}`;
 
   const handleSelect = (): void => {
     onSelect(skill);
@@ -32,7 +36,7 @@ const SkillRow = ({
   const renderState = (): ReactNode => {
     if (skill.is_locked) {
       return (
-        <span className="text-mango-tango-700 dark:text-mango-tango-300 flex items-center gap-1 text-xs font-medium">
+        <span className="text-mango-tango-900 dark:text-mango-tango-300 flex items-center gap-1 text-xs font-medium">
           <i className="fas fa-lock" aria-hidden="true" />
           Locked
         </span>
@@ -41,7 +45,7 @@ const SkillRow = ({
 
     if (skill.is_training) {
       return (
-        <span className="text-terracotta-700 dark:text-terracotta-300 flex items-center gap-1 text-sm font-semibold">
+        <span className="text-terracotta-700 dark:text-terracotta-200 flex items-center gap-1 text-sm font-semibold">
           <i className="fas fa-crosshairs" aria-hidden="true" />
           Training · {formatXpShare(skill.xp_towards)} of XP
         </span>
@@ -67,7 +71,7 @@ const SkillRow = ({
   const renderXp = (): ReactNode => {
     if (isMaxLevel) {
       return (
-        <span className="flex items-center gap-1 text-sm text-emerald-700 dark:text-emerald-400">
+        <span className="flex items-center gap-1 text-sm text-emerald-800 dark:text-emerald-300">
           <i className="fas fa-crown" aria-hidden="true" />
           Max level reached
         </span>
@@ -80,7 +84,7 @@ const SkillRow = ({
         aria_labelledby={xpLabelId}
         value={skill.xp}
         max={skill.xp_max}
-        value_label={`${skill.xp} / ${skill.xp_max}`}
+        value_label={xpValueLabel}
         variant={xpVariant}
         size={ProgressBarSize.THIN}
       />
@@ -92,10 +96,8 @@ const SkillRow = ({
       type="button"
       className={skillRowStyles(isSelected)}
       onClick={handleSelect}
-      aria-current={isSelected ? 'true' : undefined}
-      data-guide-target={
-        skill.name === 'Accuracy' ? GuideTargets.ACCURACY_SKILL : undefined
-      }
+      aria-current={ariaCurrent}
+      data-guide-target={guideTarget}
     >
       <span className="flex w-full items-center justify-between gap-2">
         <span className="flex items-center gap-2 font-semibold">
