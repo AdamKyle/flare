@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useId } from 'react';
 
 import BackpackActionConfirmProps from './types/backpack-action-confirm-props';
 import SetChoices from '../../sets/set-choices';
@@ -51,6 +51,10 @@ const BackpackActionConfirm = ({
   const verb = ACTION_VERBS[actionType];
   const description = ACTION_DESCRIPTIONS[actionType];
 
+  const chooseSetHintId = useId();
+  const confirmDescribedBy =
+    isMove && !hasMoveTargetSet ? chooseSetHintId : undefined;
+
   const confirmVariant = isIrreversible
     ? ButtonVariant.DANGER
     : ButtonVariant.SUCCESS;
@@ -86,7 +90,7 @@ const BackpackActionConfirm = ({
     }
 
     return (
-      <p role="status" className="mt-2 text-sm">
+      <p id={chooseSetHintId} className="mt-2 text-sm">
         Choose a set first.
       </p>
     );
@@ -138,6 +142,7 @@ const BackpackActionConfirm = ({
           on_click={onConfirm}
           disabled={isLoading || !canConfirm}
           aria_busy={isLoading}
+          aria_described_by={confirmDescribedBy}
           additional_css="w-full sm:flex-1"
         />
       </div>

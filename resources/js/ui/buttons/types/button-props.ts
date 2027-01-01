@@ -7,6 +7,7 @@ interface ButtonBaseProps {
   additional_css?: string;
   aria_label?: string;
   aria_busy?: boolean;
+  aria_described_by?: string;
   data_guide_target?: string;
 }
 
