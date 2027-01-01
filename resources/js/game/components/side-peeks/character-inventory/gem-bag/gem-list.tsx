@@ -11,16 +11,11 @@ const GemList = ({
   gems,
   on_scroll_to_end,
   on_view_gem,
+  empty_state,
 }: GemListProps): ReactNode => {
   const renderGemSlots = () => {
     if (isEmpty(gems)) {
-      return (
-        <div className="py-4 text-center">
-          You don't have any gems. These can be crafted and then socketed into
-          your gear to provide elemental immunity to certain monsters as well as
-          deal elemental attacks
-        </div>
-      );
+      return empty_state;
     }
 
     return gems.map((gem: CharacterGemBagSlotDefinition) => (

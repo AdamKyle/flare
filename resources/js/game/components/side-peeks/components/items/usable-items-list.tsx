@@ -21,19 +21,13 @@ const UsableItemsList = ({
   on_gem_scroll_activated: onGemScrollActivated,
   using_cache_slot_id: usingCacheSlotId,
   on_use_cache: onUseCache,
+  empty_state: emptyState,
 }: UsableItemsListProps) => {
   const now = new Date();
 
   const renderUsableItemSlots = () => {
     if (isEmpty(items)) {
-      return (
-        <div className="px-4 py-4 text-center sm:px-5">
-          You don't have any usable items. You can craft these through Alchemy.
-          Players can craft items that buff their stats and attack, deal damage
-          to their opponents kingdoms or apply buffs to their items in the form
-          of Holy Oils.
-        </div>
-      );
+      return emptyState;
     }
 
     return items.map((item: BaseUsableItemDefinition) => (

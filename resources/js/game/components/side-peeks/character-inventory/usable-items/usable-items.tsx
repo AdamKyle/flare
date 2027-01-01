@@ -19,12 +19,15 @@ import { useInfiniteScroll } from '../../../../../utils/hooks/use-infinite-scrol
 import BaseUsableItemDefinition from '../../../../api-definitions/items/usable-item-definitions/base-usable-item-definition';
 import UsableItemsList from '../../components/items/usable-items-list';
 import { CharacterInventoryApiUrls } from '../api/enums/character-inventory-api-urls';
+import { useOpenGameCardFromInventory } from '../hooks/use-open-game-card-from-inventory';
 
 import { GameDataError } from 'game-data/components/game-data-error';
 import { useGameData } from 'game-data/hooks/use-game-data';
 
 import { Alert } from 'ui/alerts/alert';
 import { AlertVariant } from 'ui/alerts/enums/alert-variant';
+import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
+import EmptyState from 'ui/empty-state/empty-state';
 import Input from 'ui/input/input';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 import { useSidePeekOptions } from 'ui/side-peek/options/hooks/use-side-peek-options';
@@ -43,11 +46,14 @@ const UsableItems = ({
     initial_item ?? null
   );
   const [destroyMessage, setDestroyMessage] = useState<string | null>(null);
+  const [searchInput, setSearchInput] = useState(initial_search_text ?? '');
+  const { openCraftingCard } = useOpenGameCardFromInventory();
 
   const {
     data,
     error,
     loading,
+    searchText,
     setSearchText,
     setFilters,
     onEndReached,
@@ -62,6 +68,11 @@ const UsableItems = ({
     initial_filter,
     setFilters,
   });
+
+  const hasNoUsableItems =
+    data.length === 0 &&
+    searchText === '' &&
+    usableItemFilters.activeFilter === null;
 
   const detailLegalUseCount = itemToView
     ? resolveAlchemyLegalUseCount(itemToView, activeBoons, new Date())
@@ -139,7 +150,14 @@ const UsableItems = ({
   };
 
   const handleSearch = (value: string) => {
+    setSearchInput(value);
     debouncedSetSearchText(value.trim());
+  };
+
+  const handleClearSearch = () => {
+    debouncedSetSearchText.cancel();
+    setSearchInput('');
+    setSearchText('');
   };
 
   const handleViewItem = (itemId: number) => {
@@ -277,6 +295,61 @@ const UsableItems = ({
     );
   };
 
+  const renderSearchAndFilters = () => {
+    if (hasNoUsableItems) {
+      return null;
+    }
+
+    return (
+      <>
+        <div className="px-4 pt-4">
+          <Input
+            on_change={handleSearch}
+            place_holder={'Search items'}
+            aria_label="Search usable items"
+            value={searchInput}
+            clearable
+          />
+        </div>
+        <UsableItemsFilters {...usableItemFilters} />
+      </>
+    );
+  };
+
+  const renderEmptyState = () => {
+    if (searchText !== '') {
+      return (
+        <EmptyState
+          icon_class="fas fa-search"
+          title={`No items match "${searchText}"`}
+          text="Check the spelling, or clear the search to see all your usable items."
+          actions={[
+            {
+              label: 'Clear search',
+              variant: ButtonVariant.PRIMARY,
+              on_click: handleClearSearch,
+            },
+          ]}
+        />
+      );
+    }
+
+    return (
+      <EmptyState
+        icon_class="ra ra-bottle-vapors"
+        title="No usable items"
+        text="Craft potions, kingdom attack items and Holy Oils with Alchemy."
+        actions={[
+          {
+            label: 'Open Craft',
+            variant: ButtonVariant.PRIMARY,
+            on_click: openCraftingCard,
+          },
+        ]}
+      />
+    );
+  };
+
   const renderUsableItemView = () => {
     if (!itemToView) {
       return null;
@@ -307,15 +380,7 @@ const UsableItems = ({
   return (
     <>
       <div className="flex h-full flex-col overflow-hidden">
-        <div className="px-4 pt-4">
-          <Input
-            on_change={handleSearch}
-            place_holder={'Search items'}
-            default_value={initial_search_text ?? null}
-            clearable
-          />
-        </div>
-        <UsableItemsFilters {...usableItemFilters} />
+        {renderSearchAndFilters()}
         <div className="flex flex-col gap-2 px-4">
           <UsableItemActionFeedback
             error={cacheError}
@@ -346,6 +411,7 @@ const UsableItems = ({
             }
             using_cache_slot_id={usingCacheSlotId}
             on_use_cache={handleUseCurrencyCache}
+            empty_state={renderEmptyState()}
           />
         </div>
       </div>

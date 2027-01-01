@@ -16,4 +16,5 @@ export default interface UsableItemsListProps {
   on_gem_scroll_activated: () => void;
   using_cache_slot_id: number | null;
   on_use_cache: (slotId: number) => void;
+  empty_state: React.ReactNode;
 }
