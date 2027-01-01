@@ -37,14 +37,10 @@ import { UseOpenTraverseSidePeek } from '../../../../map-section/hooks/use-open-
 import { useEmitMapRefresh } from '../../../../side-peeks/map-actions/traverse/hooks/use-emit-map-refresh';
 import FloatingCard from '../../../components/icon-section/floating-card';
 
-import CharacterSheetDefinition from 'game-data/api-data-definitions/character/character-sheet-definition';
 import { GameDataError } from 'game-data/components/game-data-error';
 import { useGameData } from 'game-data/hooks/use-game-data';
 
 const MapCard = () => {
-  const [characterData, setCharacterData] =
-    useState<CharacterSheetDefinition | null>(null);
-
   const [characterMapPosition, setCharacterMapPosition] =
     useState<CharacterPosition>({
       x_position: 0,
@@ -93,7 +89,20 @@ const MapCard = () => {
     selected_npc_id: selectedNpcId,
   } = factionScreenNavigation;
 
+  const characterData = gameData?.character ?? null;
   const characterId = gameData?.character?.id ?? 0;
+  const activeAutomation = gameData?.character?.active_automation ?? null;
+  const automationRestrictions =
+    gameData?.character?.automation_restrictions ?? null;
+  const isTeleportRestricted = Boolean(automationRestrictions?.teleport);
+  const isSetSailRestricted = Boolean(automationRestrictions?.set_sail);
+  const isTraverseRestricted = Boolean(automationRestrictions?.traverse);
+  const hasMovementRestriction =
+    isTeleportRestricted || isSetSailRestricted || isTraverseRestricted;
+  const movementRestrictionNotice =
+    hasMovementRestriction && activeAutomation !== null
+      ? `You are busy with ${activeAutomation.name} automation, so Teleport, Set Sail and Traverse are off until it ends.`
+      : null;
   const selectedNpc =
     factionLoyaltyInfo?.faction_loyalty.faction_loyalty_npcs.find(
       (factionLoyaltyNpc) => factionLoyaltyNpc.id === selectedNpcId
@@ -134,18 +143,6 @@ const MapCard = () => {
       behavior: 'auto',
     });
   }, [activeScreen]);
-
-  useEffect(() => {
-    if (isNil(gameData)) {
-      return;
-    }
-
-    if (isNil(gameData.character)) {
-      return;
-    }
-
-    setCharacterData(gameData.character);
-  }, [gameData]);
 
   useEffect(() => {
     if (characterPosition.x === 0 || characterPosition.y === 0) {
@@ -215,7 +212,10 @@ const MapCard = () => {
     openAllActiveGemScrolls(characterId);
   };
 
-  const isSetSailDisabled = !isSetSailEnabled || !canMove;
+  const isSetSailDisabled =
+    !isSetSailEnabled || !canMove || isSetSailRestricted;
+  const isTeleportDisabled = !canMove || isTeleportRestricted;
+  const isTraverseDisabled = !canMove || isTraverseRestricted;
   const insideGemWorld = gemWorldStatus?.inside_gem_world ?? false;
   const mapPopulationErrorMessage =
     mapPopulation === null ? (mapPopulationError?.message ?? null) : null;
@@ -232,6 +232,30 @@ const MapCard = () => {
     openMapPlayers(characterPosition);
   };
 
+  const handleMove = (amount: number, direction: MapMovementTypes): void => {
+    moveCharacterDirectionally(amount, direction);
+  };
+
+  const handleTeleport = (): void => {
+    openTeleport(characterData, characterPosition.x, characterPosition.y);
+  };
+
+  const handleSetSail = (): void => {
+    openSetSail(characterData);
+  };
+
+  const handleTraverse = (): void => {
+    openTraverse(characterData);
+  };
+
+  const handleConjure = (): void => {
+    openConjure(characterData);
+  };
+
+  const handleExitGemWorldClick = (): void => {
+    void handleExitGemWorld();
+  };
+
   const mapTabContentProps = {
     character_map_position: characterMapPosition,
     can_move: canMove,
@@ -239,27 +263,16 @@ const MapCard = () => {
     length_of_time: lengthOfTime,
     error_message: errorMessage,
     on_close_alert: resetErrorMessage,
-    on_move: (amount: number, direction: MapMovementTypes) =>
-      moveCharacterDirectionally(amount, direction),
-    on_teleport: () =>
-      openTeleport(characterData, characterPosition.x, characterPosition.y),
+    on_move: handleMove,
+    is_teleport_disabled: isTeleportDisabled,
+    on_teleport: handleTeleport,
     is_set_sail_disabled: isSetSailDisabled,
-    on_set_sail: () => {
-      if (gameData?.character) {
-        openSetSail(gameData.character);
-      }
-    },
-    on_traverse: () => {
-      if (gameData?.character) {
-        openTraverse(gameData.character);
-      }
-    },
+    on_set_sail: handleSetSail,
+    is_traverse_disabled: isTraverseDisabled,
+    on_traverse: handleTraverse,
+    movement_restriction_notice: movementRestrictionNotice,
     is_conjure_enabled: isConjureEnabled,
-    on_conjure: () => {
-      if (gameData?.character) {
-        openConjure(gameData.character);
-      }
-    },
+    on_conjure: handleConjure,
     is_view_location_enabled: isViewLocationEnabled && !isCharacterDead,
     on_view_location: handleViewLocationDetails,
     is_kingdoms_enabled: !isCharacterDead,
@@ -282,7 +295,7 @@ const MapCard = () => {
       exit_error: exitGemWorldError,
       on_enter: handleOpenGemWorldEntrySidePeek,
       on_view_effects: handleViewCurrentGemEffects,
-      on_exit: () => void handleExitGemWorld(),
+      on_exit: handleExitGemWorldClick,
       on_open_gem_progress_history: handleOpenGemProgressHistorySidePeek,
       on_open_all_active_gem_scrolls: handleOpenAllActiveGemScrollsSidePeek,
     },

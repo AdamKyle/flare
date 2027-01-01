@@ -1,6 +1,6 @@
 import ApiErrorAlert from 'api-handler/components/api-error-alert';
 import { isNil } from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { match } from 'ts-pattern';
 
 import LocationDroppableItems from './location-droppable-items';
@@ -19,6 +19,7 @@ import { LocationInfoTypes } from './enums/location-info-types';
 import ItemMetaSection from '../../character-inventory/inventory-item/partials/item-view/item-meta-tsx';
 
 import { GameDataError } from 'game-data/components/game-data-error';
+import { useGameData } from 'game-data/hooks/use-game-data';
 
 import Button from 'ui/buttons/button';
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
@@ -50,17 +51,13 @@ const LocationDetails = ({
     character_id,
   });
 
-  const [costOfTeleport, setCostOfTeleport] = useState(0);
-  const [timeOutValue, setTimeOutvalue] = useState(0);
-  const [canAffordToTeleport, setCanAffordToTeleport] = useState(true);
+  const { gameData } = useGameData();
 
-  useEffect(
-    () => {
-      if (isNil(data)) {
-        return;
-      }
-
-      const calculatedCostOfTeleport = calculateCostOfTeleport({
+  const teleportRestrictionMessage =
+    gameData?.character?.automation_restrictions?.teleport ?? null;
+  const calculatedCostOfTeleport = isNil(data)
+    ? null
+    : calculateCostOfTeleport({
         character_position: {
           x_position: character_x,
           y_position: character_y,
@@ -71,14 +68,9 @@ const LocationDetails = ({
         },
         character_gold: character_gold,
       });
-
-      setCostOfTeleport(calculatedCostOfTeleport.cost);
-      setTimeOutvalue(calculatedCostOfTeleport.time);
-      setCanAffordToTeleport(calculatedCostOfTeleport.can_afford);
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data]
-  );
+  const costOfTeleport = calculatedCostOfTeleport?.cost ?? 0;
+  const timeOutValue = calculatedCostOfTeleport?.time ?? 0;
+  const canAffordToTeleport = calculatedCostOfTeleport?.can_afford ?? true;
 
   const handleTeleport = () => {
     if (isNil(data)) {
@@ -97,7 +89,7 @@ const LocationDetails = ({
     setLocationInfoType(type);
   };
 
-  const handelCloseInfo = () => {
+  const handleCloseInfo = () => {
     setLocationInfoType(null);
   };
 
@@ -137,7 +129,7 @@ const LocationDetails = ({
   if (!isNil(locationInfoType)) {
     return match(locationInfoType)
       .with(LocationInfoTypes.CORRUPTED, () => (
-        <CorruptedLocationInfo handel_close_info_section={handelCloseInfo} />
+        <CorruptedLocationInfo handel_close_info_section={handleCloseInfo} />
       ))
       .exhaustive();
   }
@@ -179,7 +171,7 @@ const LocationDetails = ({
 
   const renderTitle = () => {
     if (!show_title) {
-      return;
+      return null;
     }
 
     return (
@@ -209,6 +201,7 @@ const LocationDetails = ({
           on_teleport={handleTeleport}
           can_afford_to_teleport={canAffordToTeleport}
           time_out_value={timeOutValue}
+          restriction_message={teleportRestrictionMessage}
         />
       </div>
 

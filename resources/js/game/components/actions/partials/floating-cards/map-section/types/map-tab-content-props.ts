@@ -11,10 +11,13 @@ export default interface MapTabContentProps {
   error_message: string;
   on_close_alert: () => void;
   on_move: (amount: number, direction: MapMovementTypes) => void;
+  is_teleport_disabled: boolean;
   on_teleport: () => void;
   is_set_sail_disabled: boolean;
   on_set_sail: () => void;
+  is_traverse_disabled: boolean;
   on_traverse: () => void;
+  movement_restriction_notice: string | null;
   is_conjure_enabled: boolean;
   on_conjure: () => void;
   is_view_location_enabled: boolean;

@@ -6,6 +6,8 @@ import CurrencyDisplay from '../../../../reusable-components/currency/currency-d
 import { CurrencyDisplayMode } from '../../../../reusable-components/currency/enums/currency-display-mode';
 import { CurrencyType } from '../../../../reusable-components/currency/enums/currency-type';
 
+import { Alert } from 'ui/alerts/alert';
+import { AlertVariant } from 'ui/alerts/enums/alert-variant';
 import Button from 'ui/buttons/button';
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
 
@@ -15,7 +17,24 @@ const TeleportSection = ({
   on_teleport,
   can_afford_to_teleport,
   time_out_value,
+  restriction_message: restrictionMessage = null,
 }: TeleportSectionProps) => {
+  const isTeleportDisabled =
+    cost_of_teleport <= 0 ||
+    !can_afford_to_teleport ||
+    restrictionMessage !== null;
+  const costClassName = can_afford_to_teleport
+    ? 'text-emerald-600 dark:text-emerald-500'
+    : 'text-rose-600 dark:text-rose-500';
+
+  const renderRestrictionMessage = () => {
+    if (restrictionMessage === null) {
+      return null;
+    }
+
+    return <Alert variant={AlertVariant.WARNING}>{restrictionMessage}</Alert>;
+  };
+
   if (cost_of_teleport <= 0) {
     return null;
   }
@@ -40,14 +59,7 @@ const TeleportSection = ({
         <span className="font-medium text-gray-800 dark:text-gray-200">
           Cost:
         </span>
-        <span
-          className={clsx(
-            'font-mono',
-            can_afford_to_teleport
-              ? 'text-emerald-600 dark:text-emerald-500'
-              : 'text-rose-600 dark:text-rose-500'
-          )}
-        >
+        <span className={clsx('font-mono', costClassName)}>
           <CurrencyDisplay
             currency={CurrencyType.GOLD}
             amount={cost_of_teleport}
@@ -63,11 +75,12 @@ const TeleportSection = ({
           {time_out_value} (Minutes)
         </span>
       </div>
+      {renderRestrictionMessage()}
       <Button
         on_click={on_teleport}
         label={'Teleport'}
         variant={ButtonVariant.PRIMARY}
-        disabled={cost_of_teleport <= 0 || !can_afford_to_teleport}
+        disabled={isTeleportDisabled}
         additional_css={'mt-2 w-full'}
       />
     </div>
