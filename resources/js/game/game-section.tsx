@@ -16,6 +16,9 @@ const GameSection = () => {
   const { showGameLoader } = useGameLoaderVisibility();
   const { stackDepth } = useScreenNavigation();
 
+  const hasStackedScreen = stackDepth > 0;
+  const gameCardOpacity = hasStackedScreen ? 0 : 1;
+
   if (showGameLoader) {
     return <GameLoader />;
   }
@@ -25,9 +28,9 @@ const GameSection = () => {
       <>
         <div
           className={clsx(
-            'mx-auto w-full lg:w-3/4 dark:rounded-sm dark:border dark:border-gray-700 dark:p-3',
+            'mx-auto w-full lg:w-[min(100%-2rem,90rem)] dark:rounded-sm dark:border dark:border-gray-700 dark:p-3',
             {
-              'mt-4': stackDepth > 0,
+              'mt-4': hasStackedScreen,
             }
           )}
         >
@@ -47,10 +50,10 @@ const GameSection = () => {
           <div className="relative z-10 col-start-1 row-start-1">
             <motion.div
               className={clsx({
-                'pointer-events-none absolute inset-0': stackDepth > 0,
+                'pointer-events-none absolute inset-0': hasStackedScreen,
               })}
-              animate={{ opacity: stackDepth > 0 ? 0 : 1 }}
-              aria-hidden={stackDepth > 0}
+              animate={{ opacity: gameCardOpacity }}
+              aria-hidden={hasStackedScreen}
             >
               <GameCard />
             </motion.div>
