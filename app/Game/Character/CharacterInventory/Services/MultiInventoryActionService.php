@@ -142,7 +142,7 @@ class MultiInventoryActionService
      */
     public function sellManySetSlots(Character $character, int $setId, array $setSlotIds): array
     {
-        $set = $character->inventorySets()->find($setId);
+        $set = $this->findSet($character, $setId);
 
         if (is_null($set)) {
             return $this->errorResult('Cannot do that.');
@@ -160,13 +160,9 @@ class MultiInventoryActionService
      */
     public function sellAllCraftedItemsSetSlots(Character $character, int $setId): array
     {
-        $set = $character->inventorySets()->find($setId);
+        $set = $this->findBatchCraftingSet($character, $setId);
 
         if (is_null($set)) {
-            return $this->errorResult('Cannot do that.');
-        }
-
-        if (! $set->isBatchCraftingSet()) {
             return $this->errorResult('Cannot do that.');
         }
 
@@ -187,7 +183,7 @@ class MultiInventoryActionService
      */
     public function disenchantManySetSlots(Character $character, int $setId, array $setSlotIds): array
     {
-        $set = $character->inventorySets()->find($setId);
+        $set = $this->findSet($character, $setId);
 
         if (is_null($set)) {
             return $this->errorResult('Cannot do that.');
@@ -205,13 +201,9 @@ class MultiInventoryActionService
      */
     public function disenchantAllCraftedItemsSetSlots(Character $character, int $setId): array
     {
-        $set = $character->inventorySets()->find($setId);
+        $set = $this->findBatchCraftingSet($character, $setId);
 
         if (is_null($set)) {
-            return $this->errorResult('Cannot do that.');
-        }
-
-        if (! $set->isBatchCraftingSet()) {
             return $this->errorResult('Cannot do that.');
         }
 
@@ -249,7 +241,7 @@ class MultiInventoryActionService
      */
     public function destroyManySetSlots(Character $character, int $setId, array $setSlotIds): array
     {
-        $set = $character->inventorySets()->find($setId);
+        $set = $this->findSet($character, $setId);
 
         if (is_null($set)) {
             return $this->errorResult('Cannot do that.');
@@ -267,13 +259,9 @@ class MultiInventoryActionService
      */
     public function destroyAllCraftedItemsSetSlots(Character $character, int $setId): array
     {
-        $set = $character->inventorySets()->find($setId);
+        $set = $this->findBatchCraftingSet($character, $setId);
 
         if (is_null($set)) {
-            return $this->errorResult('Cannot do that.');
-        }
-
-        if (! $set->isBatchCraftingSet()) {
             return $this->errorResult('Cannot do that.');
         }
 
@@ -297,6 +285,36 @@ class MultiInventoryActionService
             'message' => 'Destroyed all selected selected items (with exception of artifacts. You must manually delete these powerful items. Click the item, click delete and confirm you want to do this, if you have the item.)',
             'inventory_count' => $this->inventoryCount($character),
         ]);
+    }
+
+    /**
+     * Find one of the character's Inventory Sets by its id.
+     *
+     * @param Character $character
+     * @param int $setId
+     * @return InventorySet|null
+     */
+    private function findSet(Character $character, int $setId): ?InventorySet
+    {
+        return $character->inventorySets()->find($setId);
+    }
+
+    /**
+     * Find one of the character's Inventory Sets only when it is the Crafted Items Set.
+     *
+     * @param Character $character
+     * @param int $setId
+     * @return InventorySet|null
+     */
+    private function findBatchCraftingSet(Character $character, int $setId): ?InventorySet
+    {
+        $set = $this->findSet($character, $setId);
+
+        if (is_null($set) || ! $set->isBatchCraftingSet()) {
+            return null;
+        }
+
+        return $set;
     }
 
     /**
