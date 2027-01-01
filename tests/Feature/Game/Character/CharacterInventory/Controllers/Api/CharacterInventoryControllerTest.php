@@ -146,6 +146,78 @@ class CharacterInventoryControllerTest extends TestCase
             ->assertJsonPath('data.0.description', "It's sharp.\nVery sharp.");
     }
 
+    public function test_inventory_marks_an_unenchanted_weapon_as_sellable_and_destroyable_but_not_disenchantable(): void
+    {
+        $item = $this->createItem(['type' => ItemType::SWORD->value]);
+        $character = $this->character->inventoryManagement()->giveItem($item)->getCharacter();
+
+        $response = $this->actingAs($character->user)
+            ->getJson('/api/character/'.$character->id.'/inventory');
+
+        $response->assertOk()
+            ->assertJsonPath('data.0.can_sell', true)
+            ->assertJsonPath('data.0.can_destroy', true)
+            ->assertJsonPath('data.0.can_disenchant', false);
+    }
+
+    public function test_inventory_marks_an_enchanted_weapon_as_disenchantable(): void
+    {
+        $prefix = $this->createItemAffix(['type' => 'prefix']);
+        $item = $this->createItem(['type' => ItemType::SWORD->value, 'item_prefix_id' => $prefix->id]);
+        $character = $this->character->inventoryManagement()->giveItem($item)->getCharacter();
+
+        $response = $this->actingAs($character->user)
+            ->getJson('/api/character/'.$character->id.'/inventory');
+
+        $response->assertOk()
+            ->assertJsonPath('data.0.can_disenchant', true);
+    }
+
+    public function test_inventory_marks_a_trinket_as_destroyable_only(): void
+    {
+        $suffix = $this->createItemAffix(['type' => 'suffix']);
+        $item = $this->createItem(['type' => ItemType::TRINKET->value, 'item_suffix_id' => $suffix->id]);
+        $character = $this->character->inventoryManagement()->giveItem($item)->getCharacter();
+
+        $response = $this->actingAs($character->user)
+            ->getJson('/api/character/'.$character->id.'/inventory');
+
+        $response->assertOk()
+            ->assertJsonPath('data.0.can_sell', false)
+            ->assertJsonPath('data.0.can_destroy', true)
+            ->assertJsonPath('data.0.can_disenchant', false);
+    }
+
+    public function test_inventory_marks_an_artifact_as_protected_from_bulk_actions(): void
+    {
+        $prefix = $this->createItemAffix(['type' => 'prefix']);
+        $item = $this->createItem(['type' => ItemType::ARTIFACT->value, 'item_prefix_id' => $prefix->id]);
+        $character = $this->character->inventoryManagement()->giveItem($item)->getCharacter();
+
+        $response = $this->actingAs($character->user)
+            ->getJson('/api/character/'.$character->id.'/inventory');
+
+        $response->assertOk()
+            ->assertJsonPath('data.0.can_sell', false)
+            ->assertJsonPath('data.0.can_destroy', false)
+            ->assertJsonPath('data.0.can_disenchant', false);
+    }
+
+    public function test_equipped_items_are_never_marked_for_bulk_actions(): void
+    {
+        $prefix = $this->createItemAffix(['type' => 'prefix']);
+        $item = $this->createItem(['type' => 'body', 'item_prefix_id' => $prefix->id]);
+        $character = $this->character->inventoryManagement()->giveItem($item, true, 'body')->getCharacter();
+
+        $response = $this->actingAs($character->user)
+            ->getJson('/api/character/'.$character->id.'/equipped_items');
+
+        $response->assertOk()
+            ->assertJsonPath('equipped.data.0.can_sell', false)
+            ->assertJsonPath('equipped.data.0.can_destroy', false)
+            ->assertJsonPath('equipped.data.0.can_disenchant', false);
+    }
+
     public function test_inventory_can_filter_by_item_types(): void
     {
         $sword = $this->createItem(['name' => 'Filter Sword', 'type' => ItemType::SWORD->value]);
