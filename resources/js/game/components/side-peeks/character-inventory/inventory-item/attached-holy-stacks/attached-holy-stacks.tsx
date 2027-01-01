@@ -8,13 +8,20 @@ import AppliedHolyStacksSectionProps from '../types/attached-holy-stacks-props';
 import { formatSignedPercent } from 'game-utils/format-number';
 
 import Dl from 'ui/dl/dl';
+import EmptyState from 'ui/empty-state/empty-state';
 import Separator from 'ui/separator/separator';
 
 const AppliedHolyStacksSection = ({
   stacks,
 }: AppliedHolyStacksSectionProps) => {
   if (!stacks.length) {
-    return null;
+    return (
+      <EmptyState
+        icon_class="ra ra-bottle-vapors"
+        title="No Holy Oils applied"
+        text="Apply Holy Oils made with Alchemy to add holy stacks to this item."
+      />
+    );
   }
 
   const renderStatIncreaseRow = (value: number) => {

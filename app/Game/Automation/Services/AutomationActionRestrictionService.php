@@ -27,6 +27,7 @@ class AutomationActionRestrictionService implements AutomationActionRestrictions
             'set_sail' => $this->messageFor($character, AutomationRestrictionService::SET_SAIL),
             'traverse' => $this->messageFor($character, AutomationRestrictionService::TRAVERSE),
             'class_ranks' => $this->messageFor($character, AutomationRestrictionService::CLASS_RANKS),
+            'player_skills' => $this->messageFor($character, AutomationRestrictionService::PLAYER_SKILLS),
         ];
     }
 

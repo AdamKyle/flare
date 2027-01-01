@@ -4,6 +4,8 @@ namespace Tests\Feature\Game\Character\CharacterInventory\Controllers\Api;
 
 use App\Flare\Models\InventorySet;
 use App\Game\Automation\Values\AutomationType;
+use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilder;
+use App\Game\Character\CharacterInventory\Jobs\CharacterBoonJob;
 use App\Game\Core\Items\Values\ItemType;
 use App\Game\Gems\Values\CharacterGemModifierType;
 use App\Game\Skills\Values\SkillTypeValue;
@@ -13,7 +15,6 @@ use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateAlchemyBagSlot;
 use Tests\Traits\CreateBatchCrafting;
-use Tests\Traits\CreateCharacterAutomation;
 use Tests\Traits\CreateCharacterGemModifier;
 use Tests\Traits\CreateGameGemAbility;
 use Tests\Traits\CreateGem;
@@ -27,7 +28,7 @@ use Tests\Traits\CreateItemSocket;
 
 class CharacterInventoryControllerTest extends TestCase
 {
-    use CreateAlchemyBagSlot, CreateBatchCrafting, CreateCharacterAutomation, CreateCharacterGemModifier, CreateGameGemAbility, CreateGem, CreateHolyStack, CreateInventorySets, CreateItem, CreateItemAffix, CreateItemSkill, CreateItemSkillProgression, CreateItemSocket, RefreshDatabase;
+    use CreateAlchemyBagSlot, CreateBatchCrafting, CreateCharacterGemModifier, CreateGameGemAbility, CreateGem, CreateHolyStack, CreateInventorySets, CreateItem, CreateItemAffix, CreateItemSkill, CreateItemSkillProgression, CreateItemSocket, RefreshDatabase;
 
     private ?CharacterFactory $character;
 
@@ -47,7 +48,7 @@ class CharacterInventoryControllerTest extends TestCase
 
     public function test_use_item_endpoint_succeeds_for_alchemy_boon_during_automation(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -58,8 +59,8 @@ class CharacterInventoryControllerTest extends TestCase
             'can_use_on_other_items' => false,
         ]);
 
-        $character = (new CharacterFactory)->createBaseCharacter()
-            ->givePlayerLocation()
+        $character = $this->character
+            ->assignAutomation(['type' => AutomationType::EXPLORING->value])
             ->getCharacter();
 
         $this->createAlchemyBagSlot([
@@ -67,13 +68,6 @@ class CharacterInventoryControllerTest extends TestCase
             'character_id' => $character->id,
             'item_id' => $item->id,
             'amount' => 1,
-        ]);
-
-        $this->createCharacterAutomation([
-            'character_id' => $character->id,
-            'type' => AutomationType::EXPLORING->value,
-            'started_at' => now(),
-            'completed_at' => now()->addHour(),
         ]);
 
         $response = $this->actingAs($character->user)
@@ -87,8 +81,6 @@ class CharacterInventoryControllerTest extends TestCase
 
     public function test_use_item_endpoint_returns_unprocessable_for_non_boon_item_during_automation(): void
     {
-        Queue::fake();
-
         $item = $this->createItem([
             'usable' => true,
             'lasts_for' => 30,
@@ -97,18 +89,11 @@ class CharacterInventoryControllerTest extends TestCase
             'can_use_on_other_items' => false,
         ]);
 
-        $character = (new CharacterFactory)->createBaseCharacter()
-            ->givePlayerLocation()
+        $character = $this->character
+            ->assignAutomation(['type' => AutomationType::EXPLORING->value])
             ->inventoryManagement()
             ->giveItem($item)
             ->getCharacter();
-
-        $this->createCharacterAutomation([
-            'character_id' => $character->id,
-            'type' => AutomationType::EXPLORING->value,
-            'started_at' => now(),
-            'completed_at' => now()->addHour(),
-        ]);
 
         $response = $this->actingAs($character->user)
             ->call('POST', '/api/character/'.$character->id.'/inventory/use-item/'.$item->id);
@@ -132,6 +117,90 @@ class CharacterInventoryControllerTest extends TestCase
 
         $response->assertOk();
         $this->assertArrayHasKey('data', $response->json());
+    }
+
+    public function test_inventory_returns_item_descriptions_as_plain_text(): void
+    {
+        $item = $this->createItem(['type' => 'body', 'description' => "It's sharp.\nVery sharp."]);
+        $character = $this->character->inventoryManagement()->giveItem($item)->getCharacter();
+
+        $response = $this->actingAs($character->user)
+            ->getJson('/api/character/'.$character->id.'/inventory');
+
+        $response->assertOk()
+            ->assertJsonPath('data.0.description', "It's sharp.\nVery sharp.");
+    }
+
+    public function test_inventory_marks_an_unenchanted_weapon_as_sellable_and_destroyable_but_not_disenchantable(): void
+    {
+        $item = $this->createItem(['type' => ItemType::SWORD->value]);
+        $character = $this->character->inventoryManagement()->giveItem($item)->getCharacter();
+
+        $response = $this->actingAs($character->user)
+            ->getJson('/api/character/'.$character->id.'/inventory');
+
+        $response->assertOk()
+            ->assertJsonPath('data.0.can_sell', true)
+            ->assertJsonPath('data.0.can_destroy', true)
+            ->assertJsonPath('data.0.can_disenchant', false);
+    }
+
+    public function test_inventory_marks_an_enchanted_weapon_as_disenchantable(): void
+    {
+        $prefix = $this->createItemAffix(['type' => 'prefix']);
+        $item = $this->createItem(['type' => ItemType::SWORD->value, 'item_prefix_id' => $prefix->id]);
+        $character = $this->character->inventoryManagement()->giveItem($item)->getCharacter();
+
+        $response = $this->actingAs($character->user)
+            ->getJson('/api/character/'.$character->id.'/inventory');
+
+        $response->assertOk()
+            ->assertJsonPath('data.0.can_disenchant', true);
+    }
+
+    public function test_inventory_marks_a_trinket_as_destroyable_only(): void
+    {
+        $suffix = $this->createItemAffix(['type' => 'suffix']);
+        $item = $this->createItem(['type' => ItemType::TRINKET->value, 'item_suffix_id' => $suffix->id]);
+        $character = $this->character->inventoryManagement()->giveItem($item)->getCharacter();
+
+        $response = $this->actingAs($character->user)
+            ->getJson('/api/character/'.$character->id.'/inventory');
+
+        $response->assertOk()
+            ->assertJsonPath('data.0.can_sell', false)
+            ->assertJsonPath('data.0.can_destroy', true)
+            ->assertJsonPath('data.0.can_disenchant', false);
+    }
+
+    public function test_inventory_marks_an_artifact_as_protected_from_bulk_actions(): void
+    {
+        $prefix = $this->createItemAffix(['type' => 'prefix']);
+        $item = $this->createItem(['type' => ItemType::ARTIFACT->value, 'item_prefix_id' => $prefix->id]);
+        $character = $this->character->inventoryManagement()->giveItem($item)->getCharacter();
+
+        $response = $this->actingAs($character->user)
+            ->getJson('/api/character/'.$character->id.'/inventory');
+
+        $response->assertOk()
+            ->assertJsonPath('data.0.can_sell', false)
+            ->assertJsonPath('data.0.can_destroy', false)
+            ->assertJsonPath('data.0.can_disenchant', false);
+    }
+
+    public function test_equipped_items_are_never_marked_for_bulk_actions(): void
+    {
+        $prefix = $this->createItemAffix(['type' => 'prefix']);
+        $item = $this->createItem(['type' => 'body', 'item_prefix_id' => $prefix->id]);
+        $character = $this->character->inventoryManagement()->giveItem($item, true, 'body')->getCharacter();
+
+        $response = $this->actingAs($character->user)
+            ->getJson('/api/character/'.$character->id.'/equipped_items');
+
+        $response->assertOk()
+            ->assertJsonPath('equipped.data.0.can_sell', false)
+            ->assertJsonPath('equipped.data.0.can_destroy', false)
+            ->assertJsonPath('equipped.data.0.can_disenchant', false);
     }
 
     public function test_inventory_can_filter_by_item_types(): void
@@ -405,6 +474,19 @@ class CharacterInventoryControllerTest extends TestCase
         $response->assertOk();
     }
 
+    public function test_item_details_returns_a_usable_quest_item_description_as_plain_text(): void
+    {
+        $item = $this->createItem(['type' => 'quest', 'usable' => true, 'description' => "It's sharp.\nVery sharp."]);
+        $character = $this->character->inventoryManagement()->giveItem($item)->getCharacter();
+        $slotId = $character->inventory->slots()->where('item_id', $item->id)->first()->id;
+
+        $response = $this->actingAs($character->user)
+            ->getJson('/api/character/'.$character->id.'/inventory/item?slot_id='.$slotId);
+
+        $response->assertOk()
+            ->assertJsonPath('item.description', "It's sharp.\nVery sharp.");
+    }
+
     public function test_item_details_returns_socket_capacity_and_canonical_gem_details(): void
     {
         $item = $this->createItem(['type' => 'body', 'socket_count' => 3]);
@@ -609,15 +691,12 @@ class CharacterInventoryControllerTest extends TestCase
     public function test_equip_item_is_blocked_by_delve_automation(): void
     {
         $item = $this->createItem(['type' => 'body']);
-        $character = $this->character->inventoryManagement()->giveItem($item)->getCharacter();
+        $character = $this->character
+            ->assignAutomation(['type' => AutomationType::DELVE->value])
+            ->inventoryManagement()
+            ->giveItem($item)
+            ->getCharacter();
         $slotId = $character->inventory->slots()->where('item_id', $item->id)->first()->id;
-
-        $this->createCharacterAutomation([
-            'character_id' => $character->id,
-            'type' => AutomationType::DELVE->value,
-            'started_at' => now(),
-            'completed_at' => now()->addHour(),
-        ]);
 
         $response = $this->actingAs($character->user)
             ->postJson('/api/character/'.$character->id.'/inventory/equip-item', [
@@ -719,7 +798,7 @@ class CharacterInventoryControllerTest extends TestCase
 
     public function test_use_many_items_uses_the_selected_alchemy_items(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -747,7 +826,7 @@ class CharacterInventoryControllerTest extends TestCase
 
     public function test_use_many_items_accepts_repeated_owned_alchemy_slot_ids(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -789,7 +868,7 @@ class CharacterInventoryControllerTest extends TestCase
 
     public function test_use_alchemy_item_uses_a_single_alchemy_item(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,
@@ -815,8 +894,6 @@ class CharacterInventoryControllerTest extends TestCase
 
     public function test_use_alchemy_item_endpoint_rejects_a_gem_scroll_item(): void
     {
-        Queue::fake();
-
         $item = $this->createGemXpScrollItem();
         $character = $this->character->getCharacter();
         $alchemySlot = $this->createAlchemyBagSlot([
@@ -835,7 +912,7 @@ class CharacterInventoryControllerTest extends TestCase
 
     public function test_use_alchemy_item_uses_all_when_use_all_flag_is_set(): void
     {
-        Queue::fake();
+        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
 
         $item = $this->createItem([
             'usable' => true,

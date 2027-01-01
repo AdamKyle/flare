@@ -85,6 +85,10 @@ class ShopService
             return $this->errorResult('Item not found.');
         }
 
+        if ($item->craft_only) {
+            return $this->errorResult($this->craftOnlyMessage());
+        }
+
         if ($this->costForCharacter($character, $item->cost) > $character->gold) {
             return $this->errorResult($this->notEnoughGoldMessage());
         }
@@ -108,6 +112,10 @@ class ShopService
      */
     public function purchaseMultiple(Character $character, Item $item, int $amount): array
     {
+        if ($item->craft_only) {
+            return $this->errorResult($this->craftOnlyMessage());
+        }
+
         if ($amount > $character->inventory_max || $character->isInventoryFull()) {
             return $this->errorResult('You cannot purchase more then you have inventory space.');
         }
@@ -325,7 +333,7 @@ class ShopService
     private function resolveReplacementPurchaseBlocker(Character $character, Item $item, array $requestData): ?string
     {
         if ($item->craft_only) {
-            return 'You are not capable of affording such luxury, child!';
+            return $this->craftOnlyMessage();
         }
 
         if ($this->costForCharacter($character, $item->cost) > $character->gold) {
@@ -434,6 +442,7 @@ class ShopService
             ->whereNull('item_suffix_id')
             ->whereNull('item_prefix_id')
             ->whereNull('specialty_type')
+            ->where('craft_only', false)
             ->when(! is_null($types), fn (Builder $query) => $query->whereIn('type', Arr::wrap($types)))
             ->when(! is_null($searchText) && $searchText !== '', fn (Builder $query) => $query->whereRaw('LOWER(name) LIKE ?', ['%'.strtolower($searchText).'%']))
             ->orderBy('type', 'desc')
@@ -469,6 +478,16 @@ class ShopService
     private function notEnoughGoldMessage(): string
     {
         return 'You do not have enough gold.';
+    }
+
+    /**
+     * Describe a purchase of an Item that can only be crafted.
+     *
+     * @return string
+     */
+    private function craftOnlyMessage(): string
+    {
+        return 'That item can only be crafted, not bought.';
     }
 
     /**

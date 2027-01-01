@@ -3,4 +3,5 @@ export default interface InventoryItemProps {
   character_id: number;
   on_action: (successMessage: string) => void;
   show_actions?: boolean;
+  show_name?: boolean;
 }

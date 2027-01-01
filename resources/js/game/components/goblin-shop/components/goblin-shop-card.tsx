@@ -34,7 +34,7 @@ const GoblinShopCard = ({
           on_click={() => view_item(item.item_id)}
         />
       </div>
-      <p className="mt-2 text-gray-700 dark:text-gray-300">
+      <p className="mt-2 whitespace-pre-line text-gray-700 dark:text-gray-300">
         {item.description}
       </p>
       <GoblinShopPurchaseForm

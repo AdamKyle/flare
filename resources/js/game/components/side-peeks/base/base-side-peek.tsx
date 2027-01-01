@@ -87,6 +87,7 @@ const BaseSidePeek = () => {
       <SidePeek
         key="side-peek"
         title={componentProps.title}
+        title_class_name={componentProps.title_class_name}
         is_open={componentProps.is_open}
         on_close={closeSidePeek}
         close_button_data_guide_target={GuideTargets.SIDE_PEEK_CLOSE}

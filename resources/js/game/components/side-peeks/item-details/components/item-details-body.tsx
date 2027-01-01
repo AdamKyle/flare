@@ -22,6 +22,7 @@ import Separator from 'ui/separator/separator';
 const ItemDetailsBody = ({
   item_id,
   duplicate_gem_abilities,
+  show_name,
 }: ItemDetailsBodyProps): ReactNode => {
   const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
   const { data, loading, error } = useItemDetails(item_id);
@@ -63,6 +64,7 @@ const ItemDetailsBody = ({
           description={data.description}
           type={data.type}
           titleClassName={planeTextItemColors(data)}
+          show_name={show_name}
         />
 
         <Separator />

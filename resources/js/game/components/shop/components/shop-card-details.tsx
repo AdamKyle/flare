@@ -23,7 +23,7 @@ const ShopCardDetails = ({ item }: ShopCardDetailsProps) => {
           <h2 className="text-xl font-semibold break-words text-gray-700 dark:text-gray-300">
             {item.name}
           </h2>
-          <p className="my-4 break-words text-gray-700 dark:text-gray-300">
+          <p className="my-4 break-words whitespace-pre-line text-gray-700 dark:text-gray-300">
             {item.description}
           </p>
         </div>

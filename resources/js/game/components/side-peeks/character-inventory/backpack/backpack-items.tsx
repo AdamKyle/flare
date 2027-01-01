@@ -5,20 +5,26 @@ import { debounce, isNil } from 'lodash';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { match } from 'ts-pattern';
 
-import BackPackSelectionActions from './back-pack-selection-actions';
+import BackpackActionConfirm from './components/backpack-action-confirm';
 import BackpackFilters from './components/backpack-filters';
+import BackpackSelectionBand from './components/backpack-selection-band';
 import { SelectedEquippableItemsOptions } from './enums/selected-equippable-items-options';
 import { useBackpackEquipAndMove } from './hooks/use-backpack-equip-and-move';
 import { useBackpackFilters } from './hooks/use-backpack-filters';
 import { useTargetedBackpackEquip } from './hooks/use-targeted-backpack-equip';
 import BackpackFilterDefinition from './types/backpack-filter-definition';
+import { resolveBulkActionAllowed } from './utils/resolve-bulk-action-allowed';
 import { useInfiniteScroll } from '../../../../../utils/hooks/use-infinite-scroll';
 import { EquippableItemWithBase } from '../../../../api-definitions/items/equippable-item-definitions/base-equippable-item-definition';
+import BaseQuestItemDefinition from '../../../../api-definitions/items/quest-item-definitions/base-quest-item-definition';
 import { GuideTargets } from '../../../guide-quests/walkthrough/registry/guide-targets';
+import { ItemSelectionStatus } from '../../components/items/enums/item-selection-status';
 import GenericItemList from '../../components/items/generic-item-list';
+import { isQuestItem } from '../../components/items/utils/is-quest-item';
 import { CharacterInventoryApiUrls } from '../api/enums/character-inventory-api-urls';
 import { useManageMultipleSelectedItemsApi } from '../api/hooks/use-manage-multiple-selected-items-api';
 import { useEquipmentManagementRestriction } from '../hooks/use-equipment-management-restriction';
+import { useOpenGameCardFromInventory } from '../hooks/use-open-game-card-from-inventory';
 import InventoryItemDetailStack from '../inventory-item/inventory-item-detail-stack';
 import BackpackItemsProps from './types/backpack-items-props';
 import { ItemSelectedType } from '../types/item-selected-type';
@@ -30,37 +36,20 @@ import { Alert } from 'ui/alerts/alert';
 import { AlertVariant } from 'ui/alerts/enums/alert-variant';
 import Button from 'ui/buttons/button';
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
-import Dropdown from 'ui/drop-down/drop-down';
-import { DropdownItem } from 'ui/drop-down/types/drop-down-item';
+import EmptyState from 'ui/empty-state/empty-state';
 import Input from 'ui/input/input';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 import Separator from 'ui/separator/separator';
 import SidePeekOptionDefinition from 'ui/side-peek/options/types/side-peek-option-definition';
 
-const resolveSelectedEquippableItemsOption = (
-  value: DropdownItem['value']
-): SelectedEquippableItemsOptions | null => {
-  if (value === SelectedEquippableItemsOptions.SELL) {
-    return SelectedEquippableItemsOptions.SELL;
-  }
-
-  if (value === SelectedEquippableItemsOptions.DESTROY) {
-    return SelectedEquippableItemsOptions.DESTROY;
-  }
-
-  if (value === SelectedEquippableItemsOptions.DISENCHANT) {
-    return SelectedEquippableItemsOptions.DISENCHANT;
-  }
-
-  if (value === SelectedEquippableItemsOptions.EQUIP) {
-    return SelectedEquippableItemsOptions.EQUIP;
-  }
-
-  if (value === SelectedEquippableItemsOptions.MOVE) {
-    return SelectedEquippableItemsOptions.MOVE;
-  }
-
-  return null;
+const SELECTION_STATUS_BY_ACTION: Partial<
+  Record<SelectedEquippableItemsOptions, ItemSelectionStatus>
+> = {
+  [SelectedEquippableItemsOptions.SELL]: ItemSelectionStatus.WILL_BE_SOLD,
+  [SelectedEquippableItemsOptions.DESTROY]:
+    ItemSelectionStatus.WILL_BE_DESTROYED,
+  [SelectedEquippableItemsOptions.DISENCHANT]:
+    ItemSelectionStatus.WILL_BE_DISENCHANTED,
 };
 
 const BackpackItems = ({
@@ -76,13 +65,17 @@ const BackpackItems = ({
   const [selection, setSelection] = useState<ItemSelectedType | null>(null);
   const [actionSelected, setActionSelected] =
     useState<SelectedEquippableItemsOptions | null>(null);
+  const [cancelledAction, setCancelledAction] =
+    useState<SelectedEquippableItemsOptions | null>(null);
   const [isSelectionDisabled, setIsSelectionDisabled] = useState(false);
   const [closeSuccessMessage, setCloseSuccessMessage] = useState(false);
   const [equippedItemSuccessMessage, setEquippedItemSuccessMessage] = useState<
     string | null
   >(null);
+  const [searchInput, setSearchInput] = useState(initial_search_text ?? '');
 
   const { is_restricted } = useEquipmentManagementRestriction();
+  const { openShopCard, openCraftingCard } = useOpenGameCardFromInventory();
 
   const {
     data,
@@ -92,6 +85,7 @@ const BackpackItems = ({
     setSearchText,
     onEndReached,
     setRefresh,
+    setPage,
     setFilters,
   } = UsePaginatedApiHandler<EquippableItemWithBase, BackpackFilterDefinition>({
     url: CharacterInventoryApiUrls.CHARACTER_INVENTORY,
@@ -136,6 +130,7 @@ const BackpackItems = ({
   };
 
   const refreshBackpack = (): void => {
+    setPage(1);
     setRefresh((previous) => !previous);
   };
 
@@ -222,24 +217,26 @@ const BackpackItems = ({
     character_id: character.id,
     target_position,
     on_equipment_changed,
-    refresh_backpack: () => setRefresh((previous) => !previous),
-    close_item_detail: () => setSlotId(null),
-    set_success_message: setEquippedItemSuccessMessage,
   });
 
   const hasSearchText = searchText !== '';
-  const emptyItemsMessage = hasSearchText
-    ? 'No items match your search.'
-    : undefined;
+  const isOpenedFromDoll = target_position !== undefined;
+  const hasActiveFilters =
+    backpackFilters.equipmentFilter !== null ||
+    backpackFilters.equipmentSubtype !== null ||
+    backpackFilters.rarityFilter !== null;
+  const isBackpackEmpty =
+    data.length === 0 && !hasSearchText && !hasActiveFilters;
 
   const clearItemFeedback = (): void => {
     targetedEquip.resetFeedback();
+    setEquippedItemSuccessMessage(null);
   };
 
   const handleItemActionSuccess = (successMessage: string): void => {
     setEquippedItemSuccessMessage(successMessage);
     setSlotId(null);
-    setRefresh((previous) => !previous);
+    refreshBackpack();
     on_equipment_changed?.();
   };
 
@@ -249,16 +246,24 @@ const BackpackItems = ({
   };
 
   const onActionBarClose = () => {
+    setCancelledAction(actionSelected);
     setActionSelected(null);
     setIsSelectionDisabled(false);
     backpackEquipAndMove.setMoveTargetSet(null);
     setCloseSuccessMessage(true);
   };
 
-  const onSearch = (value: string) => {
+  const handleSearch = (value: string) => {
     setSelection(null);
+    setSearchInput(value);
     debouncedSetSearchText(value.trim());
     setCloseSuccessMessage(true);
+  };
+
+  const handleClearSearch = () => {
+    debouncedSetSearchText.cancel();
+    setSearchInput('');
+    setSearchText('');
   };
 
   const handleCloseItemView = () => {
@@ -267,32 +272,53 @@ const BackpackItems = ({
     setCloseSuccessMessage(true);
   };
 
-  const onMultiActionSelected = (actionSelected: DropdownItem) => {
-    const resolvedAction = resolveSelectedEquippableItemsOption(
-      actionSelected.value
-    );
-
-    if (resolvedAction === null) {
-      return;
-    }
-
-    setActionSelected(resolvedAction);
+  const handleSelectAction = (action: SelectedEquippableItemsOptions) => {
+    setActionSelected(action);
     setIsSelectionDisabled(true);
     setCloseSuccessMessage(true);
+  };
+
+  const handleClearSelection = () => {
+    setSelection(null);
+  };
+
+  const handleFocusRestored = () => {
+    setCancelledAction(null);
+  };
+
+  const selectedIds = selection?.ids ?? [];
+  const hasSelection = selectedIds.length > 0;
+  const selectedItems = data.filter((item) =>
+    selectedIds.includes(item.slot_id)
+  );
+
+  const resolveSelectionStatus = (
+    item: EquippableItemWithBase | BaseQuestItemDefinition
+  ): ItemSelectionStatus | null => {
+    if (
+      actionSelected === null ||
+      isQuestItem(item) ||
+      !selectedIds.includes(item.slot_id)
+    ) {
+      return null;
+    }
+
+    const isAllowed = resolveBulkActionAllowed(item, actionSelected);
+
+    if (isAllowed === null) {
+      return null;
+    }
+
+    if (!isAllowed) {
+      return ItemSelectionStatus.STAYS_IN_BACKPACK;
+    }
+
+    return SELECTION_STATUS_BY_ACTION[actionSelected] ?? null;
   };
 
   const { handleScroll: handleInventoryScroll } = useInfiniteScroll({
     on_end_reached: onEndReached,
   });
-
-  const equipSelectedOptions: DropdownItem[] = is_restricted
-    ? []
-    : [
-        {
-          label: 'Equip Selected',
-          value: SelectedEquippableItemsOptions.EQUIP,
-        },
-      ];
 
   if (error) {
     return (
@@ -330,24 +356,6 @@ const BackpackItems = ({
     );
   };
 
-  const renderActionBarForSelection = () => {
-    if (isNil(actionSelected)) {
-      return null;
-    }
-
-    return (
-      <BackPackSelectionActions
-        character_id={character.id}
-        action_type={actionSelected}
-        on_action_bar_close={onActionBarClose}
-        on_submit_action={handleActionSectionSubmission}
-        on_move_set_change={backpackEquipAndMove.setMoveTargetSet}
-        has_move_target_set={backpackEquipAndMove.has_move_target_set}
-        is_loading={multipleSelectionLoading || backpackEquipAndMove.is_moving}
-      />
-    );
-  };
-
   const renderSelectionError = () => {
     const selectionError =
       multipleSelectionError ?? backpackEquipAndMove.move_error;
@@ -360,41 +368,44 @@ const BackpackItems = ({
   };
 
   const renderSelectionActions = () => {
-    if (selection === null || selection.ids.length === 0) {
+    if (!hasSelection) {
       return null;
     }
 
-    const options = [
-      {
-        label: 'Sell Selected',
-        value: SelectedEquippableItemsOptions.SELL,
-      },
-      {
-        label: 'Destroy Selected',
-        value: SelectedEquippableItemsOptions.DESTROY,
-      },
-      {
-        label: 'Disenchant Selected',
-        value: SelectedEquippableItemsOptions.DISENCHANT,
-      },
-      ...equipSelectedOptions,
-      {
-        label: 'Move Selected',
-        value: SelectedEquippableItemsOptions.MOVE,
-      },
-    ];
+    return <div className="px-4 pt-2">{renderSelectionError()}</div>;
+  };
+
+  const renderSelectionBand = () => {
+    if (!hasSelection) {
+      return null;
+    }
+
+    if (actionSelected !== null) {
+      return (
+        <BackpackActionConfirm
+          character_id={character.id}
+          action_type={actionSelected}
+          selected_items={selectedItems}
+          has_move_target_set={backpackEquipAndMove.has_move_target_set}
+          is_loading={
+            multipleSelectionLoading || backpackEquipAndMove.is_moving
+          }
+          on_move_set_change={backpackEquipAndMove.setMoveTargetSet}
+          on_cancel={onActionBarClose}
+          on_confirm={handleActionSectionSubmission}
+        />
+      );
+    }
 
     return (
-      <div className="px-4 pt-2">
-        <Dropdown
-          items={options}
-          on_select={onMultiActionSelected}
-          selection_placeholder={'Select an action'}
-          disabled={isSelectionDisabled}
-        />
-        {renderActionBarForSelection()}
-        {renderSelectionError()}
-      </div>
+      <BackpackSelectionBand
+        selected_count={selectedIds.length}
+        can_equip={!is_restricted}
+        on_clear={handleClearSelection}
+        on_select_action={handleSelectAction}
+        focus_action={cancelledAction}
+        on_focus_restored={handleFocusRestored}
+      />
     );
   };
 
@@ -423,6 +434,95 @@ const BackpackItems = ({
       <>
         {renderTargetedEquipRestriction()}
         {renderTargetedEquipError()}
+      </>
+    );
+  };
+
+  const renderSearchAndFilters = () => {
+    if (isBackpackEmpty) {
+      return null;
+    }
+
+    return (
+      <>
+        <div className="px-4 pt-2">
+          <Input
+            on_change={handleSearch}
+            place_holder={'Search items'}
+            aria_label="Search items"
+            clearable
+            value={searchInput}
+          />
+        </div>
+        <BackpackFilters {...backpackFilters} />
+      </>
+    );
+  };
+
+  const renderEmptyState = () => {
+    if (hasSearchText) {
+      return (
+        <EmptyState
+          icon_class="fas fa-search"
+          title={`No items match "${searchText}"`}
+          text="Check the spelling, or clear the search to see everything in your backpack."
+          actions={[
+            {
+              label: 'Clear search',
+              variant: ButtonVariant.PRIMARY,
+              on_click: handleClearSearch,
+            },
+          ]}
+        />
+      );
+    }
+
+    if (hasActiveFilters) {
+      return (
+        <EmptyState
+          icon_class="fas fa-filter"
+          title="No items match your filters"
+          text="Change or clear the filters to see more of your backpack."
+        />
+      );
+    }
+
+    return (
+      <EmptyState
+        icon_class="ra ra-player"
+        title="Your backpack is empty"
+        text="Gear you get from fighting monsters, the shop, crafting or the market board goes here."
+        actions={[
+          {
+            label: 'Open Shop',
+            variant: ButtonVariant.PRIMARY,
+            on_click: openShopCard,
+          },
+          {
+            label: 'Open Craft',
+            variant: ButtonVariant.PRIMARY,
+            on_click: openCraftingCard,
+          },
+        ]}
+      />
+    );
+  };
+
+  const renderQuestItemsButton = () => {
+    if (isOpenedFromDoll) {
+      return null;
+    }
+
+    return (
+      <>
+        <div className="flex justify-center p-4">
+          <Button
+            on_click={() => on_switch_view(false)}
+            label="Quest Items"
+            variant={ButtonVariant.PRIMARY}
+          />
+        </div>
+        <Separator />
       </>
     );
   };
@@ -472,24 +572,9 @@ const BackpackItems = ({
       className="relative flex h-full flex-col overflow-hidden"
       data-guide-target={GuideTargets.INVENTORY_BACKPACK_CONTENT}
     >
-      <div className="flex justify-center p-4">
-        <Button
-          on_click={() => on_switch_view(false)}
-          label="Quest Items"
-          variant={ButtonVariant.PRIMARY}
-        />
-      </div>
-      <Separator />
+      {renderQuestItemsButton()}
       {renderSuccessMessage()}
-      <div className="px-4 pt-2">
-        <Input
-          on_change={onSearch}
-          place_holder={'Search items'}
-          clearable
-          default_value={initial_search_text ?? null}
-        />
-      </div>
-      <BackpackFilters {...backpackFilters} />
+      {renderSearchAndFilters()}
       {renderSelectionActions()}
       <div className="min-h-0 flex-1">
         <GenericItemList
@@ -499,9 +584,12 @@ const BackpackItems = ({
           on_click={handleOnItemClick}
           on_selection_change={handleSelectionChange}
           is_selection_disabled={isSelectionDisabled}
-          empty_message={emptyItemsMessage}
+          selected_ids={selectedIds}
+          resolve_selection_status={resolveSelectionStatus}
+          empty_state={renderEmptyState()}
         />
       </div>
+      {renderSelectionBand()}
       <AnimatePresence mode="wait">{renderInventoryOverlay()}</AnimatePresence>
     </div>
   );

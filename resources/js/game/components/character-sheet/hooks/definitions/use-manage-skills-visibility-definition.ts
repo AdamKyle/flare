@@ -1,5 +1,6 @@
 export default interface UseManageSkillsVisibilityDefinition {
   showSkills: boolean;
-  openSkills: () => void;
+  selectedSkillId: number | null;
+  openSkills: (skillId?: number) => void;
   closeSkills: () => void;
 }

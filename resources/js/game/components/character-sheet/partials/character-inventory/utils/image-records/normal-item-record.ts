@@ -2,12 +2,6 @@ import { PartialPositionRecordDefinition } from './definitions/partial-position-
 import { EquipmentImagePaths, Position } from '../../enums/equipment-positions';
 import { InventoryItemTypes } from '../../enums/inventory-item-types';
 
-/**
- * Normal item paths
- *
- * TODO: we are missing the rest of inventory types, but we dont have art for those yet. Implement when ready.
- *
- */
 export const normalItemRecord: Partial<
   Record<InventoryItemTypes, string | PartialPositionRecordDefinition>
 > = {
@@ -25,11 +19,11 @@ export const normalItemRecord: Partial<
   },
   [InventoryItemTypes.DAGGER]: `${EquipmentImagePaths.NORMAL_ITEMS}/dagger-normal.png`,
   [InventoryItemTypes.BOW]: `${EquipmentImagePaths.NORMAL_ITEMS}/bow-normal.png`,
-  [InventoryItemTypes.MACE]: `${EquipmentImagePaths.NORMAL_ITEMS}/mac-normal.png`,
+  [InventoryItemTypes.MACE]: `${EquipmentImagePaths.NORMAL_ITEMS}/mace-normal.png`,
   [InventoryItemTypes.SWORD]: `${EquipmentImagePaths.NORMAL_ITEMS}/sword-normal.png`,
   [InventoryItemTypes.STAVE]: `${EquipmentImagePaths.NORMAL_ITEMS}/stave-normal.png`,
   [InventoryItemTypes.HAMMER]: `${EquipmentImagePaths.NORMAL_ITEMS}/hammer-normal.png`,
-  [InventoryItemTypes.SCRATCH_AWL]: `${EquipmentImagePaths.NORMAL_ITEMS}/scratch-awl-normal.png`,
+  [InventoryItemTypes.SCRATCH_AWL]: `${EquipmentImagePaths.NORMAL_ITEMS}/scatch-awl-normal.png`,
   [InventoryItemTypes.WAND]: `${EquipmentImagePaths.NORMAL_ITEMS}/wand-normal.png`,
   [InventoryItemTypes.CENSOR]: `${EquipmentImagePaths.NORMAL_ITEMS}/censor-normal.png`,
   [InventoryItemTypes.CENSER]: `${EquipmentImagePaths.NORMAL_ITEMS}/censor-normal.png`,

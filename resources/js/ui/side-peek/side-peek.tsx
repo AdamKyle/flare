@@ -128,7 +128,10 @@ const SidePeek = (props: SidePeekProps) => {
                 </button>
                 <h2
                   id="sidepeek-title"
-                  className="text-lg font-semibold text-gray-900 dark:text-white"
+                  className={clsx(
+                    props.title_class_name ?? 'text-gray-900 dark:text-white',
+                    'text-lg font-semibold'
+                  )}
                 >
                   {props.title}
                 </h2>

@@ -3,4 +3,5 @@ export default interface AutomationRestrictionsDefinition {
   set_sail: string | null;
   traverse: string | null;
   class_ranks: string | null;
+  player_skills: string | null;
 }

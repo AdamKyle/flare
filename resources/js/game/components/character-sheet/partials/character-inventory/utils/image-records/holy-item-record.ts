@@ -2,12 +2,6 @@ import { PartialPositionRecordDefinition } from './definitions/partial-position-
 import { EquipmentImagePaths, Position } from '../../enums/equipment-positions';
 import { InventoryItemTypes } from '../../enums/inventory-item-types';
 
-/**
- * Normal item paths
- *
- * TODO: we are missing the rest of inventory types, but we dont have art for those yet. Implement when ready.
- *
- */
 export const holyItemRecord: Partial<
   Record<InventoryItemTypes, string | PartialPositionRecordDefinition>
 > = {
@@ -29,7 +23,7 @@ export const holyItemRecord: Partial<
   [InventoryItemTypes.SWORD]: `${EquipmentImagePaths.HOLY_ITEMS}/sword-holy.png`,
   [InventoryItemTypes.STAVE]: `${EquipmentImagePaths.HOLY_ITEMS}/stave-holy.png`,
   [InventoryItemTypes.HAMMER]: `${EquipmentImagePaths.HOLY_ITEMS}/hammer-holy.png`,
-  [InventoryItemTypes.SCRATCH_AWL]: `${EquipmentImagePaths.HOLY_ITEMS}/scratch-awl-holy.png`,
+  [InventoryItemTypes.SCRATCH_AWL]: `${EquipmentImagePaths.HOLY_ITEMS}/scatch-awl-holy.png`,
   [InventoryItemTypes.WAND]: `${EquipmentImagePaths.HOLY_ITEMS}/wand-holy.png`,
   [InventoryItemTypes.CENSOR]: `${EquipmentImagePaths.HOLY_ITEMS}/censor-holy.png`,
   [InventoryItemTypes.CENSER]: `${EquipmentImagePaths.HOLY_ITEMS}/censor-holy.png`,

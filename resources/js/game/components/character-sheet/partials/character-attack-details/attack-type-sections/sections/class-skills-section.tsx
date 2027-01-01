@@ -12,7 +12,7 @@ const ClassSkillsSection = ({ class_skills }: ClassSkillsSectionProps) => {
       <li key={classSkill.name}>
         <strong>{classSkill.name}</strong>{' '}
         <span className="text-emerald-700 dark:text-emerald-500">
-          +{(classSkill.increase_amount * 100).toFixed(2)}%
+          +{(classSkill.amount * 100).toFixed(2)}%
         </span>
       </li>
     );

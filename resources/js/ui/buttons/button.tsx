@@ -17,6 +17,7 @@ const Button = (props: ButtonProps): ReactNode => {
       aria-label={props.aria_label || props.label}
       disabled={props.disabled}
       aria-busy={props.aria_busy}
+      aria-describedby={props.aria_described_by}
       role="button"
       type={props.type ?? 'button'}
       data-guide-target={props.data_guide_target}

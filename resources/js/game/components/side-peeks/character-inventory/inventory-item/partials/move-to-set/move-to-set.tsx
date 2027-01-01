@@ -16,6 +16,7 @@ import IconButton from 'ui/buttons/icon-button';
 import Dd from 'ui/dl/dd';
 import Dl from 'ui/dl/dl';
 import Dt from 'ui/dl/dt';
+import EmptyState from 'ui/empty-state/empty-state';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 import Separator from 'ui/separator/separator';
 
@@ -69,7 +70,13 @@ const MoveToSet = ({
 
   const renderSetItems = (setItems: UseGetSetEquippabilityResponse[]) => {
     if (!setItems.length) {
-      return null;
+      return (
+        <EmptyState
+          icon_class="ra ra-vest"
+          title="This set is empty"
+          text="Move this item in to start filling the set."
+        />
+      );
     }
 
     return (

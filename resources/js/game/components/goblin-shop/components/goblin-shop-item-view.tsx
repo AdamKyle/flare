@@ -136,7 +136,7 @@ const GoblinShopItemView = ({ item, on_close }: GoblinShopItemViewProps) => {
             >
               {item.name}
             </h2>
-            <p className="mt-2 break-words text-gray-700 dark:text-gray-300">
+            <p className="mt-2 break-words whitespace-pre-line text-gray-700 dark:text-gray-300">
               {item.description}
             </p>
           </div>

@@ -6,6 +6,7 @@ import AllActiveGemScrollsListProps from './types/all-active-gem-scrolls-list-pr
 import { useAllActiveGemScrolls } from '../api/hooks/use-all-active-gem-scrolls';
 import { useGemScrollActions } from '../api/hooks/use-gem-scroll-actions';
 
+import EmptyState from 'ui/empty-state/empty-state';
 import InfiniteScroll from 'ui/infinite-scroll/infinite-scroll';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 
@@ -66,9 +67,11 @@ const AllActiveGemScrollsList = ({
   if (data.length === 0) {
     return (
       <div className="flex h-full min-h-0 flex-col px-4 py-4 sm:px-5">
-        <p className="text-sm text-gray-700 dark:text-gray-400">
-          No active Gem Scrolls across any Gem World.
-        </p>
+        <EmptyState
+          icon_class="ra ra-scroll-unfurled"
+          title="No active Gem Scrolls"
+          text="Use a Gem Scroll from your usable items to have it show here."
+        />
       </div>
     );
   }

@@ -29,6 +29,7 @@ import { useInfiniteScroll } from '../../../../../utils/hooks/use-infinite-scrol
 import { EquippableItemWithBase } from '../../../../api-definitions/items/equippable-item-definitions/base-equippable-item-definition';
 import DuplicateGemAbilityWarning from '../../../../reusable-components/character-gem/duplicate-gem-ability-warning';
 import { DuplicateGemAbilityWarningContext } from '../../../../reusable-components/character-gem/enums/duplicate-gem-ability-warning-context';
+import { useOpenCharacterBackpack } from '../../../character-sheet/partials/character-inventory/hooks/use-open-character-backpack';
 import GenericItemList from '../../components/items/generic-item-list';
 import ItemDetailsStack from '../../item-details/components/item-details-stack';
 import { CharacterInventoryApiUrls } from '../api/enums/character-inventory-api-urls';
@@ -41,6 +42,7 @@ import { GameDataError } from 'game-data/components/game-data-error';
 import { Alert } from 'ui/alerts/alert';
 import { AlertVariant } from 'ui/alerts/enums/alert-variant';
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
+import EmptyState from 'ui/empty-state/empty-state';
 import Input from 'ui/input/input';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 import { useSidePeekOptions } from 'ui/side-peek/options/hooks/use-side-peek-options';
@@ -57,6 +59,11 @@ const Sets = ({
 }: SetsProps): ReactNode => {
   const { is_restricted, restriction_message } =
     useEquipmentManagementRestriction();
+  const { openBackpack } = useOpenCharacterBackpack();
+
+  const handleOpenBackpack = (): void => {
+    openBackpack();
+  };
 
   const [slotId, setSlotId] = useState<number | null>(null);
   const [selectedSet, setSelectedSet] = useState<SetOptionDefinition | null>(
@@ -411,7 +418,20 @@ const Sets = ({
         on_selection_change={handleSelectionChange}
         on_scroll_to_end={handleSetScrolling}
         on_click={handleOnItemClick}
-        empty_message="This set has no items."
+        empty_state={
+          <EmptyState
+            icon_class="ra ra-vest"
+            title={`${selectedSet?.name ?? 'This set'} has no items`}
+            text="Move items from your backpack into this set, then equip the whole set at once."
+            actions={[
+              {
+                label: 'Open Backpack',
+                variant: ButtonVariant.PRIMARY,
+                on_click: handleOpenBackpack,
+              },
+            ]}
+          />
+        }
       />
     );
   };

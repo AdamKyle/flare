@@ -4,4 +4,5 @@ export default interface ItemMetaProps {
   type: string;
   effect?: string;
   titleClassName?: string;
+  show_name?: boolean;
 }

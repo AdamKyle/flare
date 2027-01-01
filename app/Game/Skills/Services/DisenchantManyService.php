@@ -10,6 +10,7 @@ use App\Game\Core\Chance\ChanceCalculator;
 use App\Game\Core\Chance\RandomNumberGenerator;
 use App\Game\Core\Currency\Services\CurrencyLimit;
 use App\Game\Core\Events\UpdateCharacterCurrenciesEvent;
+use App\Game\Core\Items\Values\BulkItemAction;
 use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Skills\Events\UpdateSkillEvent;
 use Illuminate\Database\Eloquent\Builder;
@@ -151,7 +152,7 @@ class DisenchantManyService
             ->where('inventory_id', $character->inventory->id)
             ->where('equipped', false)
             ->whereHas('item', static function (Builder $itemQuery): void {
-                $itemQuery->whereNotIn('type', ['alchemy', 'quest', 'artifact', 'trinket'])
+                $itemQuery->whereNotIn('type', BulkItemAction::DISENCHANT->protectedTypes())
                     ->where(static function (Builder $affixQuery): void {
                         $affixQuery->whereNotNull('item_prefix_id')
                             ->orWhereNotNull('item_suffix_id');

@@ -11,8 +11,10 @@ use App\Game\Character\CharacterInventory\Builders\EquipManyBuilder;
 use App\Game\Character\CharacterInventory\Exceptions\EquipItemException;
 use App\Game\Character\CharacterInventory\Jobs\DisenchantMany;
 use App\Game\Character\CharacterInventory\Transformers\CharacterInventoryCountTransformer;
+use App\Game\Core\Currency\Services\CurrencyLimit;
 use App\Game\Core\Events\UpdateCharacterCurrenciesEvent;
 use App\Game\Core\Events\UpdateCharacterInventoryCountEvent;
+use App\Game\Core\Items\Values\BulkItemAction;
 use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Skills\Services\DisenchantManyService;
 use Facades\App\Game\Core\Items\Pricing\SellItemCalculator;
@@ -112,12 +114,12 @@ class MultiInventoryActionService
      */
     public function sellManyItems(Character $character, array $params): array
     {
-        $slotsQuery = $this->selectedInventorySlotsQuery($character, $params, ['alchemy', 'gem', 'quest', 'artifact', 'trinket']);
+        $slotsQuery = $this->selectedInventorySlotsQuery($character, $params, BulkItemAction::SELL->protectedTypes());
 
         $slots = $slotsQuery->get();
 
         $totalSoldFor = $slots->sum(fn (InventorySlot $slot) => SellItemCalculator::fetchSalePriceWithAffixes($slot->item));
-        $character->increment('gold', $totalSoldFor);
+        $this->addSaleGold($character, $totalSoldFor);
         $character->inventory->slots()->whereIn('id', $slots->pluck('id')->all())->delete();
 
         $character = $character->refresh();
@@ -140,7 +142,7 @@ class MultiInventoryActionService
      */
     public function sellManySetSlots(Character $character, int $setId, array $setSlotIds): array
     {
-        $set = $character->inventorySets()->find($setId);
+        $set = $this->findSet($character, $setId);
 
         if (is_null($set)) {
             return $this->errorResult('Cannot do that.');
@@ -158,13 +160,9 @@ class MultiInventoryActionService
      */
     public function sellAllCraftedItemsSetSlots(Character $character, int $setId): array
     {
-        $set = $character->inventorySets()->find($setId);
+        $set = $this->findBatchCraftingSet($character, $setId);
 
         if (is_null($set)) {
-            return $this->errorResult('Cannot do that.');
-        }
-
-        if (! $set->isBatchCraftingSet()) {
             return $this->errorResult('Cannot do that.');
         }
 
@@ -185,7 +183,7 @@ class MultiInventoryActionService
      */
     public function disenchantManySetSlots(Character $character, int $setId, array $setSlotIds): array
     {
-        $set = $character->inventorySets()->find($setId);
+        $set = $this->findSet($character, $setId);
 
         if (is_null($set)) {
             return $this->errorResult('Cannot do that.');
@@ -203,13 +201,9 @@ class MultiInventoryActionService
      */
     public function disenchantAllCraftedItemsSetSlots(Character $character, int $setId): array
     {
-        $set = $character->inventorySets()->find($setId);
+        $set = $this->findBatchCraftingSet($character, $setId);
 
         if (is_null($set)) {
-            return $this->errorResult('Cannot do that.');
-        }
-
-        if (! $set->isBatchCraftingSet()) {
             return $this->errorResult('Cannot do that.');
         }
 
@@ -247,7 +241,7 @@ class MultiInventoryActionService
      */
     public function destroyManySetSlots(Character $character, int $setId, array $setSlotIds): array
     {
-        $set = $character->inventorySets()->find($setId);
+        $set = $this->findSet($character, $setId);
 
         if (is_null($set)) {
             return $this->errorResult('Cannot do that.');
@@ -265,13 +259,9 @@ class MultiInventoryActionService
      */
     public function destroyAllCraftedItemsSetSlots(Character $character, int $setId): array
     {
-        $set = $character->inventorySets()->find($setId);
+        $set = $this->findBatchCraftingSet($character, $setId);
 
         if (is_null($set)) {
-            return $this->errorResult('Cannot do that.');
-        }
-
-        if (! $set->isBatchCraftingSet()) {
             return $this->errorResult('Cannot do that.');
         }
 
@@ -287,7 +277,7 @@ class MultiInventoryActionService
      */
     public function destroyManyItems(Character $character, array $params): array
     {
-        $this->selectedInventorySlotsQuery($character, $params, ['alchemy', 'gem', 'quest', 'artifact'])->delete();
+        $this->selectedInventorySlotsQuery($character, $params, BulkItemAction::DESTROY->protectedTypes())->delete();
 
         $character = $character->refresh();
 
@@ -295,6 +285,36 @@ class MultiInventoryActionService
             'message' => 'Destroyed all selected selected items (with exception of artifacts. You must manually delete these powerful items. Click the item, click delete and confirm you want to do this, if you have the item.)',
             'inventory_count' => $this->inventoryCount($character),
         ]);
+    }
+
+    /**
+     * Find one of the character's Inventory Sets by its id.
+     *
+     * @param Character $character
+     * @param int $setId
+     * @return InventorySet|null
+     */
+    private function findSet(Character $character, int $setId): ?InventorySet
+    {
+        return $character->inventorySets()->find($setId);
+    }
+
+    /**
+     * Find one of the character's Inventory Sets only when it is the Crafted Items Set.
+     *
+     * @param Character $character
+     * @param int $setId
+     * @return InventorySet|null
+     */
+    private function findBatchCraftingSet(Character $character, int $setId): ?InventorySet
+    {
+        $set = $this->findSet($character, $setId);
+
+        if (is_null($set) || ! $set->isBatchCraftingSet()) {
+            return null;
+        }
+
+        return $set;
     }
 
     /**
@@ -310,14 +330,14 @@ class MultiInventoryActionService
         $slots = $set->slots()
             ->whereIn('id', $setSlotIds)
             ->whereHas('item', function ($query) {
-                return $query->whereNotIn('type', ['alchemy', 'gem', 'quest', 'artifact', 'trinket']);
+                return $query->whereNotIn('type', BulkItemAction::SELL->protectedSetTypes());
             })
             ->with('item')
             ->get();
 
         $totalSoldFor = $slots->sum(fn (SetSlot $slot) => SellItemCalculator::fetchSalePriceWithAffixes($slot->item));
         $slotCount = $slots->count();
-        $character->increment('gold', $totalSoldFor);
+        $this->addSaleGold($character, $totalSoldFor);
         $set->slots()->whereIn('id', $slots->pluck('id')->all())->delete();
 
         $character = $character->refresh();
@@ -345,7 +365,7 @@ class MultiInventoryActionService
         $filteredSlots = $set->slots()
             ->whereIn('id', $setSlotIds)
             ->whereHas('item', function ($query) {
-                return $query->whereNotIn('type', ['alchemy', 'gem', 'quest', 'trinket', 'artifact']);
+                return $query->whereNotIn('type', BulkItemAction::DISENCHANT->protectedSetTypes());
             })
             ->with('item')
             ->get()
@@ -382,7 +402,7 @@ class MultiInventoryActionService
         $set->slots()
             ->whereIn('id', $setSlotIds)
             ->whereHas('item', function ($query) {
-                return $query->whereNotIn('type', ['alchemy', 'gem', 'quest', 'artifact']);
+                return $query->whereNotIn('type', BulkItemAction::DESTROY->protectedSetTypes());
             })
             ->delete();
 
@@ -417,6 +437,20 @@ class MultiInventoryActionService
         }
 
         return $slotsQuery;
+    }
+
+    /**
+     * Add the sale gold to the character without going over the gold limit.
+     *
+     * @param Character $character
+     * @param int $totalSoldFor
+     * @return void
+     */
+    private function addSaleGold(Character $character, int $totalSoldFor): void
+    {
+        $character->update([
+            'gold' => min($character->gold + $totalSoldFor, CurrencyLimit::MAX_GOLD),
+        ]);
     }
 
     /**

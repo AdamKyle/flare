@@ -11,6 +11,7 @@ import SetSailProps from './types/set-sail-props';
 
 import { GameDataError } from 'game-data/components/game-data-error';
 
+import EmptyState from 'ui/empty-state/empty-state';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 import Separator from 'ui/separator/separator';
 
@@ -88,9 +89,11 @@ const SetSail = ({ character_data }: SetSailProps) => {
     }
 
     return (
-      <p className="text-sm text-gray-700 dark:text-gray-300">
-        There are no other ports available on this map.
-      </p>
+      <EmptyState
+        icon_class="ra ra-anchor"
+        title="No other ports on this map"
+        text="You are at the only port on this map. Traverse to another plane to sail somewhere else."
+      />
     );
   };
 

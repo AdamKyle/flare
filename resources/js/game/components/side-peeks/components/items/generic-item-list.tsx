@@ -20,8 +20,13 @@ const GenericItemList = ({
   quest_item_ownership_state: questItemOwnershipState,
   is_selectable = true,
   empty_message,
+  empty_state,
+  selected_ids: controlledSelectedIds,
+  resolve_selection_status: resolveSelectionStatus,
 }: GenericItemListProps): ReactNode => {
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [internalSelectedIds, setInternalSelectedIds] = useState<number[]>([]);
+
+  const selectedIds = controlledSelectedIds ?? internalSelectedIds;
 
   const selectAllRef = useRef<HTMLInputElement | null>(null);
 
@@ -45,7 +50,7 @@ const GenericItemList = ({
   const updateSelection = (nextIds: number[]): void => {
     const nextSelection: ItemSelectedType = { ids: nextIds };
 
-    setSelectedIds(nextIds);
+    setInternalSelectedIds(nextIds);
     on_selection_change?.(nextSelection);
   };
 
@@ -118,6 +123,10 @@ const GenericItemList = ({
   };
 
   const renderBackPackItems = () => {
+    if (isEmpty(items) && empty_state) {
+      return empty_state;
+    }
+
     if (isEmpty(items) && is_quest_items) {
       return (
         <div className="py-4 text-center">
@@ -155,6 +164,7 @@ const GenericItemList = ({
           is_selection_disabled={is_selection_disabled}
           is_selectable={is_selectable}
           quest_item_ownership_state={questItemOwnershipState}
+          selection_status={resolveSelectionStatus?.(item) ?? null}
         />
       )
     );

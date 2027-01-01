@@ -11,13 +11,16 @@ import { useInfiniteScroll } from '../../../../../utils/hooks/use-infinite-scrol
 import CharacterGemBagSlotDefinition from '../../../../api-definitions/gems/character-gem-bag-slot-definition';
 import { CharacterInventoryApiUrls } from '../api/enums/character-inventory-api-urls';
 import InventoryStackBody from '../components/inventory-stack-body';
+import { useOpenGameCardFromInventory } from '../hooks/use-open-game-card-from-inventory';
 
 import { GameDataError } from 'game-data/components/game-data-error';
 
 import { Alert } from 'ui/alerts/alert';
 import { AlertVariant } from 'ui/alerts/enums/alert-variant';
+import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
 import { StackedCardContentMode } from 'ui/cards/enums/stacked-card-content-mode';
 import StackedCard from 'ui/cards/stacked-card';
+import EmptyState from 'ui/empty-state/empty-state';
 import Input from 'ui/input/input';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 
@@ -25,12 +28,25 @@ const GemBag = ({ character_id, initial_gem }: GemBagProps) => {
   const [gemToView, setGemToView] =
     useState<CharacterGemBagSlotDefinition | null>(initial_gem ?? null);
   const [soldMessage, setSoldMessage] = useState<string | null>(null);
+  const [searchInput, setSearchInput] = useState('');
 
-  const { data, error, loading, setSearchText, onEndReached, setRefresh } =
-    UsePaginatedApiHandler<CharacterGemBagSlotDefinition>({
-      url: CharacterInventoryApiUrls.CHARACTER_GEM_BAG,
-      urlParams: { character: character_id },
-    });
+  const {
+    data,
+    error,
+    loading,
+    searchText,
+    setSearchText,
+    onEndReached,
+    setRefresh,
+  } = UsePaginatedApiHandler<CharacterGemBagSlotDefinition>({
+    url: CharacterInventoryApiUrls.CHARACTER_GEM_BAG,
+    urlParams: { character: character_id },
+  });
+
+  const { openCraftingCard } = useOpenGameCardFromInventory();
+
+  const hasSearchText = searchText !== '';
+  const hasNoGems = data.length === 0 && !hasSearchText;
 
   useEffect(() => {
     if (!initial_gem) {
@@ -51,8 +67,15 @@ const GemBag = ({ character_id, initial_gem }: GemBagProps) => {
     };
   }, [debouncedSetSearchText]);
 
-  const onSearch = (value: string) => {
+  const handleSearch = (value: string) => {
+    setSearchInput(value);
     debouncedSetSearchText(value.trim());
+  };
+
+  const handleClearSearch = () => {
+    debouncedSetSearchText.cancel();
+    setSearchInput('');
+    setSearchText('');
   };
 
   const { handleScroll: handleGemBagScroll } = useInfiniteScroll({
@@ -130,6 +153,58 @@ const GemBag = ({ character_id, initial_gem }: GemBagProps) => {
     );
   };
 
+  const renderSearch = (): ReactNode => {
+    if (hasNoGems) {
+      return null;
+    }
+
+    return (
+      <div className="px-4 pt-2">
+        <Input
+          on_change={handleSearch}
+          place_holder={'Search gems'}
+          aria_label="Search gems"
+          value={searchInput}
+          clearable
+        />
+      </div>
+    );
+  };
+
+  const renderEmptyState = (): ReactNode => {
+    if (hasSearchText) {
+      return (
+        <EmptyState
+          icon_class="fas fa-search"
+          title={`No gems match "${searchText}"`}
+          text="Check the spelling, or clear the search to see all your gems."
+          actions={[
+            {
+              label: 'Clear search',
+              variant: ButtonVariant.PRIMARY,
+              on_click: handleClearSearch,
+            },
+          ]}
+        />
+      );
+    }
+
+    return (
+      <EmptyState
+        icon_class="ra ra-gem"
+        title="No gems yet"
+        text="Craft gems, then socket them into your gear for elemental immunity and elemental attacks."
+        actions={[
+          {
+            label: 'Open Craft',
+            variant: ButtonVariant.PRIMARY,
+            on_click: openCraftingCard,
+          },
+        ]}
+      />
+    );
+  };
+
   const renderGemView = () => {
     if (!gemToView) {
       return null;
@@ -158,9 +233,7 @@ const GemBag = ({ character_id, initial_gem }: GemBagProps) => {
 
   return (
     <div className="relative flex h-full flex-col overflow-hidden">
-      <div className="px-4 pt-2">
-        <Input on_change={onSearch} place_holder={'Search gems'} clearable />
-      </div>
+      {renderSearch()}
       <div className="flex flex-col gap-2 px-4 pt-2">
         {renderSoldMessage()}
         {renderSellAll()}
@@ -170,6 +243,7 @@ const GemBag = ({ character_id, initial_gem }: GemBagProps) => {
           gems={data}
           on_scroll_to_end={handleGemBagScroll}
           on_view_gem={handleViewGem}
+          empty_state={renderEmptyState()}
         />
       </div>
       <AnimatePresence mode="wait">{renderGemView()}</AnimatePresence>

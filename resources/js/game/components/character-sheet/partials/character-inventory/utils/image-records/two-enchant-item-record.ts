@@ -2,12 +2,6 @@ import { PartialPositionRecordDefinition } from './definitions/partial-position-
 import { EquipmentImagePaths, Position } from '../../enums/equipment-positions';
 import { InventoryItemTypes } from '../../enums/inventory-item-types';
 
-/**
- * Normal item paths
- *
- * TODO: we are missing the rest of inventory types, but we dont have art for those yet. Implement when ready.
- *
- */
 export const twoEnchantItemRecord: Partial<
   Record<InventoryItemTypes, string | PartialPositionRecordDefinition>
 > = {
@@ -25,19 +19,19 @@ export const twoEnchantItemRecord: Partial<
   },
   [InventoryItemTypes.DAGGER]: `${EquipmentImagePaths.TWO_ENCHANT_ITEMS}/dagger-two-enchants.png`,
   [InventoryItemTypes.BOW]: `${EquipmentImagePaths.TWO_ENCHANT_ITEMS}/bow-two-enchants.png`,
-  [InventoryItemTypes.MACE]: `${EquipmentImagePaths.TWO_ENCHANT_ITEMS}/mac-two-enchants.png`,
+  [InventoryItemTypes.MACE]: `${EquipmentImagePaths.TWO_ENCHANT_ITEMS}/mace-two-enchants.png`,
   [InventoryItemTypes.SWORD]: `${EquipmentImagePaths.TWO_ENCHANT_ITEMS}/sword-two-enchants.png`,
   [InventoryItemTypes.STAVE]: `${EquipmentImagePaths.TWO_ENCHANT_ITEMS}/stave-two-enchants.png`,
   [InventoryItemTypes.HAMMER]: `${EquipmentImagePaths.TWO_ENCHANT_ITEMS}/hammer-two-enchants.png`,
-  [InventoryItemTypes.SCRATCH_AWL]: `${EquipmentImagePaths.TWO_ENCHANT_ITEMS}/scratch-awl-two-enchants.png`,
-  [InventoryItemTypes.WAND]: `${EquipmentImagePaths.TWO_ENCHANT_ITEMS}/wand-two-enchants.png`,
+  [InventoryItemTypes.SCRATCH_AWL]: `${EquipmentImagePaths.TWO_ENCHANT_ITEMS}/scatch-awl-two-enchants.png`,
+  [InventoryItemTypes.WAND]: `${EquipmentImagePaths.TWO_ENCHANT_ITEMS}/wand-two-enchant.png`,
   [InventoryItemTypes.CENSOR]: `${EquipmentImagePaths.TWO_ENCHANT_ITEMS}/censor-two-enchants.png`,
   [InventoryItemTypes.CENSER]: `${EquipmentImagePaths.TWO_ENCHANT_ITEMS}/censor-two-enchants.png`,
   [InventoryItemTypes.SPELL_HEALING]: `${EquipmentImagePaths.TWO_ENCHANT_ITEMS}/spell-healing-two-enchants.png`,
   [InventoryItemTypes.SPELL_DAMAGE]: `${EquipmentImagePaths.TWO_ENCHANT_ITEMS}/spell-damage-two-enchants.png`,
   [InventoryItemTypes.RING]: `${EquipmentImagePaths.TWO_ENCHANT_ITEMS}/ring-two-enchants.png`,
   [InventoryItemTypes.GUN]: `${EquipmentImagePaths.TWO_ENCHANT_ITEMS}/gun-two-enchants.png`,
-  [InventoryItemTypes.FAN]: `${EquipmentImagePaths.TWO_ENCHANT_ITEMS}/fan-two-enchants.png`,
+  [InventoryItemTypes.FAN]: `${EquipmentImagePaths.TWO_ENCHANT_ITEMS}/fan-two-enchant.png`,
   [InventoryItemTypes.CLAW]: `${EquipmentImagePaths.TWO_ENCHANT_ITEMS}/claw-two-enchants.png`,
   [InventoryItemTypes.SHIELD]: `${EquipmentImagePaths.TWO_ENCHANT_ITEMS}/shield-two-enchants.png`,
 };

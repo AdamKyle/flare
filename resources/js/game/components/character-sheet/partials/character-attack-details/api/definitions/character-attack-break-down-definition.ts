@@ -19,7 +19,7 @@ export interface ClassBonusDetails {
 
 export interface EffectingSkills {
   name: string;
-  increase_amount: number;
+  amount: number;
 }
 
 export interface MasteryBreakdown {

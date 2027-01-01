@@ -7,6 +7,8 @@ import DelveProgressSection from './delve-progress-section';
 import DelveQuestItemsSection from './delve-quest-items-section';
 import DelveRewardCheckpointsSection from './delve-reward-checkpoints-section';
 import DelveStatusPanelProps from './types/delve-status-panel-props';
+import { ItemKind } from '../../../../../../reusable-components/item/enums/item-kind';
+import { itemKindTextColor } from '../../../../../character-sheet/partials/character-inventory/styles/backpack-item-styles';
 import { useOpenItemDetailsSidePeek } from '../../../../../side-peeks/item-details/hooks/use-open-item-details-side-peek';
 import ExplorationDetailSection from '../../exploration/components/exploration-detail-section';
 import { formatExplorationDuration } from '../../exploration/utils/format-exploration-duration';
@@ -60,7 +62,13 @@ const DelveStatusPanel = ({
       (candidate) => candidate.id === itemId
     );
 
-    openItemDetails(itemId, questItem?.name ?? 'Quest Item Details');
+    if (!questItem) {
+      openItemDetails(itemId, 'Quest Item Details');
+
+      return;
+    }
+
+    openItemDetails(itemId, questItem.name, itemKindTextColor(ItemKind.QUEST));
   };
 
   const renderCompletedAt = (): ReactNode => {

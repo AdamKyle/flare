@@ -5,6 +5,7 @@ import React, { ReactNode, useMemo, useState } from 'react';
 import { useUnequipItemApi } from './api/hooks/use-unequip-item-api';
 import ReplacementPicker from './replacement-picker';
 import EquippedItemDetailsProps from './types/equipped-item-details-props';
+import { useCloseSidePeekEmitter } from '../../base/hooks/use-close-side-peek-emitter';
 import { useEquipmentManagementRestriction } from '../hooks/use-equipment-management-restriction';
 import InventoryItem from '../inventory-item/inventory-item';
 
@@ -28,10 +29,17 @@ const EquippedItemDetails = ({
   const [isChoosingReplacement, setIsChoosingReplacement] = useState(false);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
 
+  const { closeSidePeek } = useCloseSidePeekEmitter();
+
   const handleEquipmentChanged = (successMessage: string): void => {
     setIsChoosingReplacement(false);
     setActionMessage(successMessage);
     on_equipment_changed();
+  };
+
+  const handleReplacementEquipped = (): void => {
+    on_equipment_changed();
+    closeSidePeek();
   };
 
   const {
@@ -134,6 +142,7 @@ const EquippedItemDetails = ({
         character_id={character_id}
         on_action={on_equipment_changed}
         show_actions={false}
+        show_name={false}
       />
     );
   };
@@ -150,7 +159,7 @@ const EquippedItemDetails = ({
         target_item_name={item_name}
         is_equipment_restricted={is_restricted}
         on_close={handleCloseReplacement}
-        on_equipped={handleEquipmentChanged}
+        on_equipped={handleReplacementEquipped}
       />
     );
   };

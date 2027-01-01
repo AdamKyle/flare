@@ -77,6 +77,9 @@ export default interface EquippableItemDefinition {
   resurrection_chance: number;
 
   min_list_price: number;
+  can_sell: boolean;
+  can_destroy: boolean;
+  can_disenchant: boolean;
 }
 
 export type EquippableItemWithBase = EquippableItemDefinition & BaseItemDetails;

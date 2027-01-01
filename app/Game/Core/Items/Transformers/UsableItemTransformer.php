@@ -7,12 +7,18 @@ use League\Fractal\TransformerAbstract;
 
 class UsableItemTransformer extends TransformerAbstract
 {
+    /**
+     * Transform a usable Item into its API detail payload.
+     *
+     * @param Item $item
+     * @return array
+     */
     public function transform(Item $item): array
     {
         return [
             'id' => $item->id,
             'name' => $item->name,
-            'description' => nl2br(e($item->description)),
+            'description' => $item->description,
             'damages_kingdoms' => $item->damages_kingdoms,
             'kingdom_damage' => $item->kingdom_damage,
             'lasts_for' => $item->lasts_for,

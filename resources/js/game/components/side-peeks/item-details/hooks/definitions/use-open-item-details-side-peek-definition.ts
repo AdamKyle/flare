@@ -1,3 +1,7 @@
 export default interface UseOpenItemDetailsSidePeekDefinition {
-  openItemDetails: (itemId: number, title: string) => void;
+  openItemDetails: (
+    itemId: number,
+    title: string,
+    titleClassName?: string
+  ) => void;
 }

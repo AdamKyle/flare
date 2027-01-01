@@ -73,6 +73,7 @@ import SetSailProps from '../../map-actions/set-sail/types/set-sail-props';
 import TeleportProps from '../../map-actions/teleport/types/teleport-props';
 import TraversePropsDefinition from '../../map-actions/traverse/definitions/traverse-props-definition';
 import ServerChatItemProps from '../../server-chat-item/types/server-chat-item-props';
+import SkillTrainingSidePeekProps from '../../skill-training/types/skill-training-side-peek-props';
 
 export type SidePeekComponentPropsMap = {
   [SidePeekComponentRegistrationEnum.BACKPACK]: BackpackProps;
@@ -104,6 +105,7 @@ export type SidePeekComponentPropsMap = {
   [Registration.CHARACTER_CLASS_RANK_DETAIL]: CharacterClassRankDetailSidePeekProps;
   [Registration.CHARACTER_CLASS_SPECIALTY_DETAIL]: CharacterClassSpecialtyDetailSidePeekProps;
   [Registration.CHARACTER_SKILL_DETAIL]: CharacterSkillDetailSidePeekProps;
+  [Registration.SKILL_TRAINING]: SkillTrainingSidePeekProps;
   [SidePeekComponentRegistrationEnum.ADMIN_LOG_ENTRY]: LogEntrySidePeekProps;
   [SidePeekComponentRegistrationEnum.ADMIN_BUG_REPORT]: BugReportSidePeekProps;
   [SidePeekComponentRegistrationEnum.ADMIN_GAME_MAP_COORDINATE]: GameMapCoordinateSidePeekProps;

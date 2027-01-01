@@ -74,7 +74,6 @@ const AdminChatSection = (): ReactNode => {
         push_error_message={pushErrorMessage}
         on_send={onSend}
         can_start_private_message
-        full_width
       />
     </section>
   );

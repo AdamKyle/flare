@@ -15,7 +15,21 @@ const ItemMetaSection = ({
   type,
   titleClassName,
   effect,
+  show_name = true,
 }: ItemMetaProps) => {
+  const renderName = () => {
+    if (!show_name) {
+      return null;
+    }
+
+    return (
+      <>
+        <h2 className={clsx(titleClassName, 'my-2 text-lg')}>{name}</h2>
+        <Separator />
+      </>
+    );
+  };
+
   const renderEffect = () => {
     if (!effect || effect === 'N/A') {
       return null;
@@ -31,11 +45,11 @@ const ItemMetaSection = ({
   return (
     <>
       <div>
-        <h2 className={clsx(titleClassName, 'my-2 text-lg')}>{name}</h2>
+        {renderName()}
 
-        <Separator />
-
-        <p className="my-4 text-gray-800 dark:text-gray-300">{description}</p>
+        <p className="my-4 whitespace-pre-line text-gray-800 dark:text-gray-300">
+          {description}
+        </p>
         {renderEffect()}
         <Separator />
       </div>
