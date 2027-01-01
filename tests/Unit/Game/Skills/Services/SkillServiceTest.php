@@ -3,28 +3,18 @@
 namespace Tests\Unit\Game\Skills\Services;
 
 use App\Flare\Models\GameSkill;
-use App\Flare\Transformers\Serializer\PlainDataSerializer;
-use App\Game\BattleRewardProcessing\Handlers\BattleMessageHandler;
-use App\Game\Character\Builders\AttackBuilders\AttackDetails\CharacterAttackBuilder;
-use App\Game\Character\Builders\AttackBuilders\Handler\UpdateCharacterAttackTypesHandler;
+use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilder;
 use App\Game\Character\Builders\AttackBuilders\Services\BuildCharacterAttackTypes;
-use App\Game\Core\Chance\PhpRandomNumberGenerator;
-use App\Game\Gems\Progression\Services\CharacterAreaGemEffectService;
-use App\Game\Gems\Progression\Services\GemProgressionEffectService;
-use App\Game\Gems\Services\AreaGemEffectService;
 use App\Game\Skills\Events\SkillLeveledUpServerMessageEvent;
 use App\Game\Skills\Services\SkillBonusContextService;
 use App\Game\Skills\Services\SkillBonusService;
 use App\Game\Skills\Services\SkillService;
-use App\Game\Skills\Transformers\BasicSkillsTransformer;
-use App\Game\Skills\Transformers\SkillsTransformer;
 use App\Game\Skills\Values\SkillTypeValue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
-use League\Fractal\Manager;
-use Tests\Setup\Character\CharacterCacheDataFactory;
+use Illuminate\Support\Facades\Queue;
 use Tests\Setup\Character\CharacterFactory;
-use Tests\Setup\Gems\EmptyCharacterGemEffects;
 use Tests\TestCase;
 use Tests\Traits\CreateClass;
 use Tests\Traits\CreateEvent;
@@ -55,30 +45,7 @@ class SkillServiceTest extends TestCase
             $this->skill
         )->givePlayerLocation();
 
-        $characterCacheDataFactory = new CharacterCacheDataFactory;
-        $skillBonusService = new SkillBonusService(new SkillBonusContextService);
-        $characterAreaGemEffectService = new CharacterAreaGemEffectService(new AreaGemEffectService, new GemProgressionEffectService);
-
-        $this->skillService = new SkillService(
-            new Manager,
-            new BasicSkillsTransformer,
-            new SkillsTransformer($skillBonusService),
-            new UpdateCharacterAttackTypesHandler(new BuildCharacterAttackTypes(
-                new CharacterAttackBuilder(
-                    $characterCacheDataFactory->buildCharacterStatBuilder(),
-                    $characterAreaGemEffectService,
-                    new EmptyCharacterGemEffects,
-                ),
-                $characterCacheDataFactory->build(),
-                new EmptyCharacterGemEffects,
-            )),
-            new BattleMessageHandler,
-            new PlainDataSerializer,
-            new PhpRandomNumberGenerator,
-            $characterAreaGemEffectService,
-            $skillBonusService,
-            new EmptyCharacterGemEffects,
-        );
+        $this->skillService = resolve(SkillService::class);
     }
 
     protected function tearDown(): void
@@ -247,6 +214,59 @@ class SkillServiceTest extends TestCase
         $this->assertGreaterThan(2, $skill->level);
 
         Event::assertDispatched(SkillLeveledUpServerMessageEvent::class);
+    }
+
+    public function test_training_xp_without_a_level_up_queues_no_attack_data_rebuild()
+    {
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
+
+        $character = $this->character->getCharacter();
+
+        $skill = $character->skills->first();
+
+        $skill->update([
+            'currently_training' => true,
+            'level' => 1,
+            'xp' => 0,
+            'xp_max' => 10,
+        ]);
+
+        $character = $character->refresh();
+
+        $this->skillService->setSkillInTraining($character)->giveXpToTrainingSkill($character, 5);
+
+        $skill = $skill->refresh();
+
+        $this->assertSame(1, $skill->level);
+        $this->assertSame(5, $skill->xp);
+        Queue::assertNotPushed(CharacterAttackTypesCacheBuilder::class);
+    }
+
+    public function test_training_xp_that_levels_leaves_attack_data_equal_to_a_fresh_build()
+    {
+        $this->skill->update(['base_damage_mod_bonus_per_level' => 0.10]);
+
+        $character = $this->character->getCharacter();
+
+        $skill = $character->skills->first();
+
+        $skill->update([
+            'currently_training' => true,
+            'level' => 1,
+            'xp' => 0,
+            'xp_max' => 10,
+        ]);
+
+        $character = $character->refresh();
+
+        $this->skillService->setSkillInTraining($character)->giveXpToTrainingSkill($character, 35);
+
+        $skill = $skill->refresh();
+        $attackData = Cache::get('character-attack-data-'.$character->id);
+
+        $this->assertSame(3, $skill->level);
+        $this->assertSame(5, $skill->xp);
+        $this->assertEquals(resolve(BuildCharacterAttackTypes::class)->buildCache($character->refresh()), $attackData);
     }
 
     public function test_level_skill_where_skill_bonus_will_not_go_above_one()
