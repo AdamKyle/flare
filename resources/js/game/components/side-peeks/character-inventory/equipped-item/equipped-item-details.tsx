@@ -134,6 +134,7 @@ const EquippedItemDetails = ({
         character_id={character_id}
         on_action={on_equipment_changed}
         show_actions={false}
+        show_name={false}
       />
     );
   };

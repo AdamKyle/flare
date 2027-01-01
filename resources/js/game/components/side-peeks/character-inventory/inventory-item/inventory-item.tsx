@@ -54,6 +54,7 @@ const InventoryItem = ({
   character_id,
   on_action,
   show_actions = true,
+  show_name = true,
 }: InventoryItemProps) => {
   const [itemAffixToView, setItemAffixToView] = useState<number | null>(null);
   const [shouldViewHolyStacks, setShouldViewHolyStacks] = useState(false);
@@ -552,6 +553,7 @@ const InventoryItem = ({
           description={item.description}
           type={item.type}
           titleClassName={planeTextItemColors(item)}
+          show_name={show_name}
         />
         <Separator />
         {renderActions()}

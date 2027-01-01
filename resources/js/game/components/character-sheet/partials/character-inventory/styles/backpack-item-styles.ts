@@ -17,5 +17,8 @@ const ITEM_KIND_TEXT_COLOR_CLASSES: Record<ItemKind, string> = {
   [ItemKind.DEFAULT]: 'regular-item',
 };
 
+export const itemKindTextColor = (itemKind: ItemKind): string =>
+  ITEM_KIND_TEXT_COLOR_CLASSES[itemKind];
+
 export const planeTextItemColors = (item: ItemColorFieldsDefinition): string =>
-  ITEM_KIND_TEXT_COLOR_CLASSES[resolveItemKind(item)];
+  itemKindTextColor(resolveItemKind(item));
