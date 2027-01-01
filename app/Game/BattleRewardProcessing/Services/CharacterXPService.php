@@ -12,14 +12,12 @@ use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBui
 use App\Game\Character\Concerns\Boons;
 use App\Game\Core\Items\Values\ItemEffectType;
 use App\Game\Core\Services\CharacterService;
-use App\Game\Core\Traits\SafelyBroadcastsEvents;
 use App\Game\Core\Values\LevelUpValue;
 use App\Game\Gems\Contracts\CharacterGemEffects;
 use App\Game\Gems\Progression\Contracts\CharacterAreaGemEffects;
 use App\Game\Gems\Values\AreaGemRewardEffect;
 use App\Game\Gems\Values\ResolvedAreaGemEffects;
 use App\Game\Gems\Values\ResolvedCharacterGemEffects;
-use App\Game\Messages\Events\ServerMessageEvent;
 use App\Game\Skills\Services\SkillService;
 use Closure;
 use Facades\App\Game\BattleRewardProcessing\Calculators\XPCalculator;
@@ -31,7 +29,7 @@ use Throwable;
 
 class CharacterXPService
 {
-    use Boons, SafelyBroadcastsEvents;
+    use Boons;
 
     private Character $character;
 
@@ -417,10 +415,7 @@ class CharacterXPService
         if ($guideEnabled && $hasNoCompletedGuideQuests && $this->character->level < 2) {
             $xp += 10;
 
-            $this->safelyDispatchBroadcastEvent(
-                new ServerMessageEvent($this->character->user, 'Rewarded an extra 10XP while doing the first guide quest. This bonus will end after you reach level 2.'),
-                ['character_id' => $this->character->id]
-            );
+            ServerMessageHandler::sendBasicMessage($this->character->user, 'Rewarded an extra 10XP while doing the first guide quest. This bonus will end after you reach level 2.');
         }
 
         return $xp;
