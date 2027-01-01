@@ -10,7 +10,7 @@ const ExplorationMessages = ({
   exploration_messages,
 }: ExplorationMessageProps) => {
   return (
-    <div className="mx-auto my-4 w-full lg:w-3/4">
+    <div className="mx-auto my-4 w-full">
       <Card>
         <div className="h-96 w-full overflow-y-auto rounded-md bg-gray-700 p-2 dark:bg-gray-800">
           <ul className="space-y-2">
