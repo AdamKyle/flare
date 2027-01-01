@@ -12,14 +12,16 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateCharacterBattleReward;
+use Tests\Traits\CreateItem;
 use Tests\Traits\CreateMonster;
 
 class BattleRewardStepMessageEmissionTest extends TestCase
 {
-    use CreateCharacterBattleReward, CreateMonster, RefreshDatabase;
+    use CreateCharacterBattleReward, CreateItem, CreateMonster, RefreshDatabase;
 
     public function test_the_first_guide_quest_bonus_message_is_stored_with_its_reward_request(): void
     {
+        $this->createItem(['type' => 'weapon', 'skill_level_required' => 0]);
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
         $character->update(['level' => 1]);
         $character->user->update(['guide_enabled' => true]);
