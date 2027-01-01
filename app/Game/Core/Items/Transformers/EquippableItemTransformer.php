@@ -4,6 +4,7 @@ namespace App\Game\Core\Items\Transformers;
 
 use App\Flare\Models\InventorySlot;
 use App\Flare\Models\SetSlot;
+use App\Game\Core\Items\Values\BulkItemAction;
 use App\Game\Core\Items\Values\ItemType;
 use App\Game\Core\Items\Values\ItemUniqueness;
 use Facades\App\Game\Core\Items\Pricing\SellItemCalculator;
@@ -88,6 +89,9 @@ class EquippableItemTransformer extends TransformerAbstract
             'resurrection_chance' => $slot->item->resurrection_chance,
             'position' => $slot->position,
             'min_list_price' => SellItemCalculator::fetchMinPrice($slot->item),
+            'can_sell' => BulkItemAction::SELL->allowsItem($slot->item, $slot->equipped === true),
+            'can_destroy' => BulkItemAction::DESTROY->allowsItem($slot->item, $slot->equipped === true),
+            'can_disenchant' => BulkItemAction::DISENCHANT->allowsItem($slot->item, $slot->equipped === true),
         ];
     }
 

@@ -13,6 +13,7 @@ use App\Game\Character\CharacterInventory\Jobs\DisenchantMany;
 use App\Game\Character\CharacterInventory\Transformers\CharacterInventoryCountTransformer;
 use App\Game\Core\Events\UpdateCharacterCurrenciesEvent;
 use App\Game\Core\Events\UpdateCharacterInventoryCountEvent;
+use App\Game\Core\Items\Values\BulkItemAction;
 use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Skills\Services\DisenchantManyService;
 use Facades\App\Game\Core\Items\Pricing\SellItemCalculator;
@@ -112,7 +113,7 @@ class MultiInventoryActionService
      */
     public function sellManyItems(Character $character, array $params): array
     {
-        $slotsQuery = $this->selectedInventorySlotsQuery($character, $params, ['alchemy', 'gem', 'quest', 'artifact', 'trinket']);
+        $slotsQuery = $this->selectedInventorySlotsQuery($character, $params, BulkItemAction::SELL->protectedTypes());
 
         $slots = $slotsQuery->get();
 
@@ -287,7 +288,7 @@ class MultiInventoryActionService
      */
     public function destroyManyItems(Character $character, array $params): array
     {
-        $this->selectedInventorySlotsQuery($character, $params, ['alchemy', 'gem', 'quest', 'artifact'])->delete();
+        $this->selectedInventorySlotsQuery($character, $params, BulkItemAction::DESTROY->protectedTypes())->delete();
 
         $character = $character->refresh();
 
@@ -310,7 +311,7 @@ class MultiInventoryActionService
         $slots = $set->slots()
             ->whereIn('id', $setSlotIds)
             ->whereHas('item', function ($query) {
-                return $query->whereNotIn('type', ['alchemy', 'gem', 'quest', 'artifact', 'trinket']);
+                return $query->whereNotIn('type', BulkItemAction::SELL->protectedSetTypes());
             })
             ->with('item')
             ->get();
@@ -345,7 +346,7 @@ class MultiInventoryActionService
         $filteredSlots = $set->slots()
             ->whereIn('id', $setSlotIds)
             ->whereHas('item', function ($query) {
-                return $query->whereNotIn('type', ['alchemy', 'gem', 'quest', 'trinket', 'artifact']);
+                return $query->whereNotIn('type', BulkItemAction::DISENCHANT->protectedSetTypes());
             })
             ->with('item')
             ->get()
@@ -382,7 +383,7 @@ class MultiInventoryActionService
         $set->slots()
             ->whereIn('id', $setSlotIds)
             ->whereHas('item', function ($query) {
-                return $query->whereNotIn('type', ['alchemy', 'gem', 'quest', 'artifact']);
+                return $query->whereNotIn('type', BulkItemAction::DESTROY->protectedSetTypes());
             })
             ->delete();
 
