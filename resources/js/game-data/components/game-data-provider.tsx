@@ -90,6 +90,7 @@ const GameDataProvider = (props: GameDataProviderProps) => {
       is_at_delve_location: data.characterStatuses.is_at_delve_location,
       can_set_delve_pack: data.characterStatuses.can_set_delve_pack,
       active_automation: data.characterStatuses.active_automation,
+      automation_restrictions: data.characterStatuses.automation_restrictions,
       automation_completed_at: data.characterStatuses.automation_completed_at,
     });
   };

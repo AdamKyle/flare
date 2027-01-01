@@ -1,4 +1,5 @@
 import ActiveAutomationDefinition from 'game-data/api-data-definitions/character/active-automation-definition';
+import AutomationRestrictionsDefinition from 'game-data/api-data-definitions/character/automation-restrictions-definition';
 
 interface CharacterStatusesDefinition {
   is_dead: boolean;
@@ -11,6 +12,7 @@ interface CharacterStatusesDefinition {
   is_at_delve_location: boolean;
   can_set_delve_pack: boolean;
   active_automation: ActiveAutomationDefinition | null;
+  automation_restrictions: AutomationRestrictionsDefinition;
   automation_completed_at: number;
 }
 

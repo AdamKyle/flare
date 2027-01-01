@@ -2,6 +2,7 @@ import ActiveBoonDefinition from '../../../game/components/actions/partials/floa
 import FactionLoyaltyWarningNoticeDefinition from '../../../game/components/factions/api/definitions/faction-loyalty-warning-notice-definition';
 
 import ActiveAutomationDefinition from 'game-data/api-data-definitions/character/active-automation-definition';
+import AutomationRestrictionsDefinition from 'game-data/api-data-definitions/character/automation-restrictions-definition';
 import CurrencyLimitsDefinition from 'game-data/api-data-definitions/character/currency-limits-definition';
 import ElementalAtonementDefinition from 'game-data/api-data-definitions/character/elemental-atonement-definition';
 import ElementalPenetrationDefinition from 'game-data/api-data-definitions/character/elemental-penetration-definition';
@@ -84,6 +85,7 @@ export default interface CharacterSheetDefinition {
   is_at_delve_location?: boolean;
   can_set_delve_pack?: boolean;
   active_automation?: ActiveAutomationDefinition | null;
+  automation_restrictions?: AutomationRestrictionsDefinition;
   automation_completed_at?: number;
   is_alchemy_locked?: boolean;
   can_use_work_bench?: boolean;
