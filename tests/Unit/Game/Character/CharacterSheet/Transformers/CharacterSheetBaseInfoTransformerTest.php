@@ -468,6 +468,7 @@ class CharacterSheetBaseInfoTransformerTest extends TestCase
             'set_sail' => $message,
             'traverse' => $message,
             'class_ranks' => $message,
+            'player_skills' => $message,
         ], $data['automation_restrictions']);
     }
 }

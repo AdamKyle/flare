@@ -193,6 +193,7 @@ class UpdateCharacterStatusTest extends TestCase
             'set_sail' => $message,
             'traverse' => $message,
             'class_ranks' => $message,
+            'player_skills' => $message,
         ], $event->characterStatuses['automation_restrictions']);
     }
 }

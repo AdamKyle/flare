@@ -38,6 +38,7 @@ class AutomationActionRestrictionServiceTest extends TestCase
             'set_sail' => null,
             'traverse' => null,
             'class_ranks' => null,
+            'player_skills' => null,
         ], $restrictions);
     }
 
@@ -53,6 +54,7 @@ class AutomationActionRestrictionServiceTest extends TestCase
             'set_sail' => $message,
             'traverse' => $message,
             'class_ranks' => $message,
+            'player_skills' => $message,
         ], $restrictions);
     }
 
@@ -69,6 +71,7 @@ class AutomationActionRestrictionServiceTest extends TestCase
             'set_sail' => null,
             'traverse' => null,
             'class_ranks' => 'You cannot do that while Faction Loyalty automation is running. Cancel it first.',
+            'player_skills' => 'You cannot do that while Faction Loyalty automation is running. Cancel it first.',
         ], $restrictions);
     }
 
@@ -84,6 +87,7 @@ class AutomationActionRestrictionServiceTest extends TestCase
             'set_sail' => null,
             'traverse' => null,
             'class_ranks' => 'You cannot do that while Batch Crafting is running. Cancel it first.',
+            'player_skills' => 'You cannot do that while Batch Crafting is running. Cancel it first.',
         ], $restrictions);
     }
 }
