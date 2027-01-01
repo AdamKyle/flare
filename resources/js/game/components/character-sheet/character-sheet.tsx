@@ -22,6 +22,10 @@ const CharacterSheet = (props: CharacterSheetProps): ReactNode => {
 
   const characterData = gameData?.character;
 
+  const handleOpenSkills = (): void => {
+    openSkills();
+  };
+
   if (!characterData) {
     return (
       <ContainerWithTitle
@@ -45,7 +49,7 @@ const CharacterSheet = (props: CharacterSheetProps): ReactNode => {
           openReincarnationSystem={openReincarnation}
           openClassRanksSystem={openClassRanks}
           openCharacterInventory={openInventory}
-          openSkillsSystem={openSkills}
+          openSkillsSystem={handleOpenSkills}
           characterData={characterData}
         />
       </Card>

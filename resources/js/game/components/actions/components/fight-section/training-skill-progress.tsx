@@ -1,8 +1,8 @@
 import React, { ReactNode } from 'react';
 
 import XpBar from '../../../../reusable-components/progress/xp-bar';
+import { useManageSkillsVisibility } from '../../../character-sheet/hooks/use-manage-skills-visibility';
 import { useCharacterSkills } from '../../../character-sheet/skills/api/hooks/use-character-skills';
-import { useOpenCharacterSkillDetail } from '../../../character-sheet/skills/hooks/use-open-character-skill-detail';
 import { useOpenSkillTraining } from '../../../character-sheet/skills/hooks/use-open-skill-training';
 import { useSkillTrainingRestriction } from '../../../character-sheet/skills/hooks/use-skill-training-restriction';
 import { formatXpShare } from '../../../character-sheet/skills/utils/format-xp-share';
@@ -19,14 +19,11 @@ const changeSkillButtonStyles =
 const TrainingSkillProgress = (): ReactNode => {
   const { gameData } = useGameData();
   const character = gameData?.character ?? null;
-  const {
-    training_skills: trainingSkills,
-    replace_training_skills: replaceTrainingSkills,
-  } = useCharacterSkills({
+  const { training_skills: trainingSkills } = useCharacterSkills({
     character_id: character?.id ?? 0,
     user_id: character?.user_id ?? 0,
   });
-  const { openCharacterSkillDetail } = useOpenCharacterSkillDetail();
+  const { openSkills } = useManageSkillsVisibility();
   const { openSkillTraining } = useOpenSkillTraining();
   const { is_restricted: isRestricted } = useSkillTrainingRestriction();
 
@@ -65,6 +62,10 @@ const TrainingSkillProgress = (): ReactNode => {
 
   const isMaxLevel = trainingSkill.level >= trainingSkill.max_level;
 
+  const handleOpenTrainingSkill = (): void => {
+    openSkills(trainingSkill.id);
+  };
+
   return (
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -85,14 +86,7 @@ const TrainingSkillProgress = (): ReactNode => {
             : `${formatNumberWithCommas(trainingSkill.xp)} / ${formatNumberWithCommas(trainingSkill.xp_max)} XP`
         }
         aria_label={`${trainingSkill.name} level ${trainingSkill.level} Skill XP progress`}
-        on_label_click={() =>
-          openCharacterSkillDetail(
-            character.id,
-            trainingSkill,
-            replaceTrainingSkills,
-            trainingSkill
-          )
-        }
+        on_label_click={handleOpenTrainingSkill}
       />
     </div>
   );

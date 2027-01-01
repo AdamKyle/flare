@@ -1,4 +1,4 @@
-import React, { ReactNode, useState } from 'react';
+import React, { ReactNode, useEffect, useRef, useState } from 'react';
 
 import CharacterSkillDefinition from './skills/api/definitions/character-skill-definition';
 import { useCharacterSkills } from './skills/api/hooks/use-character-skills';
@@ -12,6 +12,7 @@ import { useOpenCharacterSkillDetail } from './skills/hooks/use-open-character-s
 import { useOpenSkillTraining } from './skills/hooks/use-open-skill-training';
 import { useSkillTrainingRestriction } from './skills/hooks/use-skill-training-restriction';
 import { filterSkillsByName } from './skills/utils/filter-skills-by-name';
+import CharacterSkillsProps from './types/character-skills-props';
 import { useMinWidthMediaQuery } from '../../../utils/hooks/use-min-width-media-query';
 import { GuideTargets } from '../guide-quests/walkthrough/registry/guide-targets';
 
@@ -25,7 +26,9 @@ import { TabTupleFromProps } from 'ui/tabs/types/tab-item';
 
 const LARGE_SCREEN_MIN_WIDTH = 1024;
 
-const CharacterSkills = (): ReactNode => {
+const CharacterSkills = ({
+  initial_skill_id: initialSkillId,
+}: CharacterSkillsProps): ReactNode => {
   const { gameData } = useGameData();
 
   const characterId = gameData?.character?.id ?? 0;
@@ -50,7 +53,10 @@ const CharacterSkills = (): ReactNode => {
     SkillListTab.TRAINING
   );
   const [searchText, setSearchText] = useState('');
-  const [selectedSkillId, setSelectedSkillId] = useState<number | null>(null);
+  const [selectedSkillId, setSelectedSkillId] = useState<number | null>(
+    initialSkillId
+  );
+  const hasOpenedInitialSkillRef = useRef(false);
 
   const allSkills = [...trainingSkills, ...craftingSkills];
   const trainingSkillIds = new Set(trainingSkills.map((skill) => skill.id));
@@ -105,6 +111,37 @@ const CharacterSkills = (): ReactNode => {
       currentTrainingSkill
     );
   };
+
+  useEffect(() => {
+    if (hasOpenedInitialSkillRef.current || loading || isLargeScreen) {
+      return;
+    }
+
+    const initialSkill = trainingSkills.find(
+      (skill) => skill.id === initialSkillId
+    );
+
+    if (!initialSkill) {
+      return;
+    }
+
+    hasOpenedInitialSkillRef.current = true;
+    openCharacterSkillDetail(
+      characterId,
+      initialSkill,
+      replaceTrainingSkills,
+      currentTrainingSkill
+    );
+  }, [
+    loading,
+    isLargeScreen,
+    trainingSkills,
+    initialSkillId,
+    characterId,
+    currentTrainingSkill,
+    openCharacterSkillDetail,
+    replaceTrainingSkills,
+  ]);
 
   const handleClearSearch = (): void => {
     setSearchText('');

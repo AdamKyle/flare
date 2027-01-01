@@ -11,6 +11,7 @@ import ContainerWithTitle from 'ui/container/container-with-title';
 
 const CharacterSkillsScreen = ({
   close_skills,
+  initial_skill_id,
 }: CharacterSkillsScreenProps): ReactNode => {
   const { gameData } = useGameData();
 
@@ -26,7 +27,7 @@ const CharacterSkillsScreen = ({
       title={`${characterData.name} Skills`}
     >
       <Card>
-        <CharacterSkills />
+        <CharacterSkills initial_skill_id={initial_skill_id} />
       </Card>
     </ContainerWithTitle>
   );

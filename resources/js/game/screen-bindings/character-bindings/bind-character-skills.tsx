@@ -5,13 +5,15 @@ import { ScreenPropsOf } from 'configuration/screen-manager/screen-manager-props
 import { useManageSkillsVisibility } from '../../components/character-sheet/hooks/use-manage-skills-visibility';
 
 const BindCharacterSkills = () => {
-  const { showSkills, closeSkills } = useManageSkillsVisibility();
+  const { showSkills, selectedSkillId, closeSkills } =
+    useManageSkillsVisibility();
 
   useBindScreen({
     when: showSkills,
     to: Screens.CHARACTER_SKILLS,
     props: (): ScreenPropsOf<typeof Screens.CHARACTER_SKILLS> => ({
       close_skills: closeSkills,
+      initial_skill_id: selectedSkillId,
     }),
     mode: 'push',
     dedupeKey: 'character-skills',
