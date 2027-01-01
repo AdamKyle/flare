@@ -10,6 +10,7 @@ use App\Flare\Models\Item;
 use App\Flare\Models\Location;
 use App\Flare\Models\Skill;
 use App\Flare\Models\User;
+use App\Game\Automation\Services\AutomationActionRestrictionService;
 use App\Game\Automation\Services\AutomationRestrictionService;
 use App\Game\Automation\Values\AutomationType;
 use App\Game\Battle\Services\AttackTimerService;
@@ -67,6 +68,7 @@ class UpdateCharacterStatus implements ShouldBroadcastNow
                 ->exists(),
             'is_delve_visible' => $this->isDelveVisible($character),
             'active_automation' => $this->activeAutomation($character, $automationRestrictionService),
+            'automation_restrictions' => (new AutomationActionRestrictionService($automationRestrictionService))->messagesFor($character),
             'automation_completed_at' => $this->getTimeLeftOnAutomation($character, $automationRestrictionService),
             'is_silenced' => $character->is_silenced,
             'can_move' => $character->can_move,
