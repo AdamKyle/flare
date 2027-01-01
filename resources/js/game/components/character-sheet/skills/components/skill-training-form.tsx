@@ -5,6 +5,7 @@ import { GuideWalkthroughInteractionSignal } from '../../../guide-quests/walkthr
 import { useGuideWalkthrough } from '../../../guide-quests/walkthrough/hooks/use-guide-walkthrough';
 import { GuideTargets } from '../../../guide-quests/walkthrough/registry/guide-targets';
 import { skillXpSacrificeOptions } from '../constants/skill-xp-sacrifice-options';
+import { useSkillTrainingRestriction } from '../hooks/use-skill-training-restriction';
 import { formatSkillPercentage } from '../utils/format-skill-percentage';
 import { formatXpShare } from '../utils/format-xp-share';
 
@@ -30,7 +31,10 @@ const SkillTrainingForm = ({
   const labelId = useId();
   const helpId = useId();
 
-  const isRestricted = !skill.can_manage_training;
+  const {
+    is_restricted: isRestricted,
+    restriction_message: restrictionMessage,
+  } = useSkillTrainingRestriction();
   const otherTrainingSkill =
     currentTrainingSkill !== null && currentTrainingSkill.id !== skill.id
       ? currentTrainingSkill
@@ -71,15 +75,11 @@ const SkillTrainingForm = ({
   };
 
   const renderRestriction = (): ReactNode => {
-    if (!isRestricted || skill.training_restriction_message === null) {
+    if (restrictionMessage === null) {
       return null;
     }
 
-    return (
-      <Alert variant={AlertVariant.WARNING}>
-        {skill.training_restriction_message}
-      </Alert>
-    );
+    return <Alert variant={AlertVariant.WARNING}>{restrictionMessage}</Alert>;
   };
 
   const renderSwitchWarning = (): ReactNode => {
