@@ -81,8 +81,6 @@ class CharacterInventoryControllerTest extends TestCase
 
     public function test_use_item_endpoint_returns_unprocessable_for_non_boon_item_during_automation(): void
     {
-        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
-
         $item = $this->createItem([
             'usable' => true,
             'lasts_for' => 30,
@@ -896,8 +894,6 @@ class CharacterInventoryControllerTest extends TestCase
 
     public function test_use_alchemy_item_endpoint_rejects_a_gem_scroll_item(): void
     {
-        Queue::fake([CharacterBoonJob::class, CharacterAttackTypesCacheBuilder::class]);
-
         $item = $this->createGemXpScrollItem();
         $character = $this->character->getCharacter();
         $alchemySlot = $this->createAlchemyBagSlot([
