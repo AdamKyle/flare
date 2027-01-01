@@ -80,6 +80,7 @@ class BattleRewardService
      * @param BattleRewardMessageOutboxService $battleRewardMessageOutboxService
      * @param ServerMessageBuilder $serverMessageBuilder
      * @param SkillBonusQuery $skillBonusQuery
+     * @param BattleRewardMessageEmissionService $battleRewardMessageEmissionService
      */
     public function __construct(
         private readonly BattleMessageHandler $battleMessageHandler,
@@ -103,6 +104,7 @@ class BattleRewardService
         private readonly BattleRewardMessageOutboxService $battleRewardMessageOutboxService,
         private readonly ServerMessageBuilder $serverMessageBuilder,
         private readonly SkillBonusQuery $skillBonusQuery,
+        private readonly BattleRewardMessageEmissionService $battleRewardMessageEmissionService,
     ) {}
 
     /**
@@ -149,7 +151,7 @@ class BattleRewardService
     }
 
     /**
-     * Process every pending ledger step for the given reward request, resuming from checkpoints as needed.
+     * Process every pending ledger step for the given reward request, resuming from checkpoints and emitting each step's messages once it completes.
      *
      * @param CharacterBattleRewardRequest $request
      * @param ?BattleRewardSharedContext $sharedContext
@@ -167,13 +169,7 @@ class BattleRewardService
 
         try {
             foreach ($this->stepsToRun($request) as $step) {
-                if ($step->status === BattleRewardStepStatus::COMPLETED) {
-                    $this->battleRewardLedgerService->log('step.skipped_completed', $request, $step);
-
-                    continue;
-                }
-
-                $failedResult = $this->executeLedgerStep($request, $step);
+                $failedResult = $this->runPendingStep($request, $step);
 
                 if (! is_null($failedResult)) {
                     return $failedResult;
@@ -184,6 +180,32 @@ class BattleRewardService
         } finally {
             $this->battleRewardMessageContext->clear();
         }
+    }
+
+    /**
+     * Run one not yet completed ledger step and emit the request's stored messages once it succeeds, returning the failure when it fails.
+     *
+     * @param CharacterBattleRewardRequest $request
+     * @param CharacterBattleRewardRequestStep $step
+     * @return ?BattleRewardProcessingResult
+     */
+    private function runPendingStep(CharacterBattleRewardRequest $request, CharacterBattleRewardRequestStep $step): ?BattleRewardProcessingResult
+    {
+        if ($step->status === BattleRewardStepStatus::COMPLETED) {
+            $this->battleRewardLedgerService->log('step.skipped_completed', $request, $step);
+
+            return null;
+        }
+
+        $failedResult = $this->executeLedgerStep($request, $step);
+
+        if (! is_null($failedResult)) {
+            return $failedResult;
+        }
+
+        $this->battleRewardMessageEmissionService->emitPendingMessages($request);
+
+        return null;
     }
 
     /**
