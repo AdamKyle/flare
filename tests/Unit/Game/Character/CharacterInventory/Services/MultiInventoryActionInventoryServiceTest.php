@@ -135,6 +135,17 @@ class MultiInventoryActionInventoryServiceTest extends TestCase
         $this->assertSame(1, $character->inventory->slots()->where('id', $keepSlotId)->count());
     }
 
+    public function test_destroy_many_items_reports_the_destroyed_items_once(): void
+    {
+        $item = $this->createItem();
+        $character = $this->characterFactory->inventoryManagement()->giveItem($item)->getCharacter();
+        $slotId = $character->inventory->slots()->where('item_id', $item->id)->first()->id;
+
+        $result = $this->multiInventoryActionService->destroyManyItems($character, ['ids' => [$slotId]]);
+
+        $this->assertStringStartsWith('Destroyed all selected items (with exception of artifacts.', $result['message']);
+    }
+
     public function test_move_many_items_to_selected_set_moves_all_selected_items_and_reports_the_destination_set(): void
     {
         $firstItem = $this->createItem();

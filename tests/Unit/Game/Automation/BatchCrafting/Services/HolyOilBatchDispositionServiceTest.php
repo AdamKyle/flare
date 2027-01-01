@@ -7,6 +7,7 @@ use App\Game\Automation\BatchCrafting\Enums\BatchCraftingActionStatus;
 use App\Game\Automation\BatchCrafting\Enums\BatchCraftingDisposition;
 use App\Game\Automation\BatchCrafting\Services\HolyOilBatchDispositionService;
 use App\Game\Core\Chance\RandomNumberGenerator;
+use App\Game\Core\Currency\Services\CurrencyLimit;
 use App\Game\Skills\Values\SkillTypeValue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
@@ -82,6 +83,18 @@ class HolyOilBatchDispositionServiceTest extends TestCase
         $this->assertGreaterThan(0, $result->goldGained());
         $this->assertEquals(0, $set->slots()->where('id', $slot->id)->count());
         $this->assertSame($result->goldGained(), $this->character->refresh()->gold);
+    }
+
+    public function test_apply_selling_a_set_slot_target_caps_gold_at_the_gold_limit(): void
+    {
+        $item = $this->createItem(['type' => 'weapon', 'cost' => 100]);
+        $set = $this->createInventorySet(['character_id' => $this->character->id]);
+        $slot = $this->createInventorySetSlot(['inventory_set_id' => $set->id, 'item_id' => $item->id]);
+        $this->character->update(['gold' => CurrencyLimit::MAX_GOLD - 50]);
+
+        $this->service->apply($this->character->refresh(), BatchCraftingDisposition::SELL, $slot, null);
+
+        $this->assertSame(CurrencyLimit::MAX_GOLD, $this->character->refresh()->gold);
     }
 
     public function test_apply_destroys_an_inventory_slot_target(): void

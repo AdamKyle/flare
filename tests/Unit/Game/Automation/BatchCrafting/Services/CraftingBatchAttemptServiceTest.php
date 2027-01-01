@@ -10,6 +10,7 @@ use App\Game\Automation\BatchCrafting\Enums\BatchCraftingEndReason;
 use App\Game\Automation\BatchCrafting\Enums\BatchCraftingOutputDestination;
 use App\Game\Automation\BatchCrafting\Services\CraftingBatchAttemptService;
 use App\Game\Character\CharacterInventory\Services\BatchCraftingSetService;
+use App\Game\Core\Currency\Services\CurrencyLimit;
 use App\Game\Skills\Services\SkillCheckService;
 use App\Game\Skills\Values\SkillTypeValue;
 use Closure;
@@ -216,6 +217,16 @@ class CraftingBatchAttemptServiceTest extends TestCase
         $goldGained = $this->service->sellForDisplacement($this->character, $this->item);
 
         $this->assertSame($goldBefore + $goldGained, $this->character->refresh()->gold);
+    }
+
+    public function test_sell_for_displacement_caps_gold_at_the_gold_limit(): void
+    {
+        $item = $this->createItem(['type' => 'dagger', 'cost' => 100]);
+        $this->character->update(['gold' => CurrencyLimit::MAX_GOLD - 50]);
+
+        $this->service->sellForDisplacement($this->character->refresh(), $item);
+
+        $this->assertSame(CurrencyLimit::MAX_GOLD, $this->character->refresh()->gold);
     }
 
     public function test_destroy_for_displacement_does_not_change_gold(): void
