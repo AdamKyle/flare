@@ -14,6 +14,8 @@ import { removeDuplicateMapPlayers } from '../utils/remove-duplicate-map-players
 
 import { formatNumberWithCommas } from 'game-utils/format-number';
 
+import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
+import EmptyState from 'ui/empty-state/empty-state';
 import InfiniteScroll from 'ui/infinite-scroll/infinite-scroll';
 import Input from 'ui/input/input';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
@@ -79,6 +81,10 @@ const MapPlayersList = ({
     setRefresh((previous) => !previous);
   };
 
+  const handleClearSearch = (): void => {
+    setSearchInput('');
+  };
+
   useEffect(() => {
     setSearchText(debouncedSearchInput.trim());
   }, [debouncedSearchInput, setSearchText]);
@@ -119,9 +125,32 @@ const MapPlayersList = ({
     return <ApiErrorAlert apiError={UNABLE_TO_LOAD_MORE_PLAYERS_MESSAGE} />;
   };
 
-  const renderEmptyState = (): ReactNode => (
-    <p className="text-gray-700 dark:text-gray-300">{emptyStateMessage}</p>
-  );
+  const renderEmptyState = (): ReactNode => {
+    if (hasAppliedSearch) {
+      return (
+        <EmptyState
+          icon_class="fas fa-search"
+          title={NO_MATCHING_PLAYERS_MESSAGE}
+          text="Check the spelling, or clear the search to see everyone on this map."
+          actions={[
+            {
+              label: 'Clear search',
+              variant: ButtonVariant.PRIMARY,
+              on_click: handleClearSearch,
+            },
+          ]}
+        />
+      );
+    }
+
+    return (
+      <EmptyState
+        icon_class="ra ra-double-team"
+        title={NOBODY_ELSE_MESSAGE}
+        text="Other players on this map show here with their level and position."
+      />
+    );
+  };
 
   const renderBody = (): ReactNode => {
     if (error && hasNoPlayers) {

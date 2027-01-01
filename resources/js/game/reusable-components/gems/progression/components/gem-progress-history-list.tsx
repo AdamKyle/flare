@@ -5,6 +5,7 @@ import GemProgressHistoryRowCard from './gem-progress-history-row-card';
 import GemProgressHistoryListProps from './types/gem-progress-history-list-props';
 import { useAllGemProfileParticipation } from '../api/hooks/use-all-gem-profile-participation';
 
+import EmptyState from 'ui/empty-state/empty-state';
 import InfiniteScroll from 'ui/infinite-scroll/infinite-scroll';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 
@@ -34,9 +35,11 @@ const GemProgressHistoryList = ({
 
   if (data.length === 0) {
     return (
-      <p className="text-sm text-gray-700 dark:text-gray-400">
-        No Gem World progression yet.
-      </p>
+      <EmptyState
+        icon_class="ra ra-gem"
+        title="No Gem World progression yet"
+        text="Enter a Gem World and clear its floors to see your progress here."
+      />
     );
   }
 

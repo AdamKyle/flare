@@ -17,6 +17,7 @@ import ConjureProps from './types/conjure-props';
 
 import { GameDataError } from 'game-data/components/game-data-error';
 
+import EmptyState from 'ui/empty-state/empty-state';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 import Separator from 'ui/separator/separator';
 
@@ -124,9 +125,11 @@ const Conjure = ({ character_data }: ConjureProps) => {
     }
 
     return (
-      <p className="text-sm text-gray-700 dark:text-gray-300">
-        There are no conjurable celestials on this map.
-      </p>
+      <EmptyState
+        icon_class="ra ra-dragon"
+        title="No celestials to conjure here"
+        text="There are no conjurable celestials on this map."
+      />
     );
   };
 
