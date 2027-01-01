@@ -20,6 +20,7 @@ const GenericItemList = ({
   quest_item_ownership_state: questItemOwnershipState,
   is_selectable = true,
   empty_message,
+  empty_state,
 }: GenericItemListProps): ReactNode => {
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
@@ -118,6 +119,10 @@ const GenericItemList = ({
   };
 
   const renderBackPackItems = () => {
+    if (isEmpty(items) && empty_state) {
+      return empty_state;
+    }
+
     if (isEmpty(items) && is_quest_items) {
       return (
         <div className="py-4 text-center">

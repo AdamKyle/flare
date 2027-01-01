@@ -16,4 +16,5 @@ export default interface GenericItemListProps {
   quest_item_ownership_state?: QuestItemOwnershipState;
   is_selectable?: boolean;
   empty_message?: string;
+  empty_state?: React.ReactNode;
 }

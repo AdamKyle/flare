@@ -19,6 +19,7 @@ import GenericItemList from '../../components/items/generic-item-list';
 import { CharacterInventoryApiUrls } from '../api/enums/character-inventory-api-urls';
 import { useManageMultipleSelectedItemsApi } from '../api/hooks/use-manage-multiple-selected-items-api';
 import { useEquipmentManagementRestriction } from '../hooks/use-equipment-management-restriction';
+import { useOpenGameCardFromInventory } from '../hooks/use-open-game-card-from-inventory';
 import InventoryItemDetailStack from '../inventory-item/inventory-item-detail-stack';
 import BackpackItemsProps from './types/backpack-items-props';
 import { ItemSelectedType } from '../types/item-selected-type';
@@ -32,6 +33,7 @@ import Button from 'ui/buttons/button';
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
 import Dropdown from 'ui/drop-down/drop-down';
 import { DropdownItem } from 'ui/drop-down/types/drop-down-item';
+import EmptyState from 'ui/empty-state/empty-state';
 import Input from 'ui/input/input';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 import Separator from 'ui/separator/separator';
@@ -81,8 +83,10 @@ const BackpackItems = ({
   const [equippedItemSuccessMessage, setEquippedItemSuccessMessage] = useState<
     string | null
   >(null);
+  const [searchInput, setSearchInput] = useState(initial_search_text ?? '');
 
   const { is_restricted } = useEquipmentManagementRestriction();
+  const { openShopCard, openCraftingCard } = useOpenGameCardFromInventory();
 
   const {
     data,
@@ -228,9 +232,12 @@ const BackpackItems = ({
 
   const hasSearchText = searchText !== '';
   const isOpenedFromDoll = target_position !== undefined;
-  const emptyItemsMessage = hasSearchText
-    ? 'No items match your search.'
-    : undefined;
+  const hasActiveFilters =
+    backpackFilters.equipmentFilter !== null ||
+    backpackFilters.equipmentSubtype !== null ||
+    backpackFilters.rarityFilter !== null;
+  const isBackpackEmpty =
+    data.length === 0 && !hasSearchText && !hasActiveFilters;
 
   const clearItemFeedback = (): void => {
     targetedEquip.resetFeedback();
@@ -256,10 +263,17 @@ const BackpackItems = ({
     setCloseSuccessMessage(true);
   };
 
-  const onSearch = (value: string) => {
+  const handleSearch = (value: string) => {
     setSelection(null);
+    setSearchInput(value);
     debouncedSetSearchText(value.trim());
     setCloseSuccessMessage(true);
+  };
+
+  const handleClearSearch = () => {
+    debouncedSetSearchText.cancel();
+    setSearchInput('');
+    setSearchText('');
   };
 
   const handleCloseItemView = () => {
@@ -428,6 +442,76 @@ const BackpackItems = ({
     );
   };
 
+  const renderSearchAndFilters = () => {
+    if (isBackpackEmpty) {
+      return null;
+    }
+
+    return (
+      <>
+        <div className="px-4 pt-2">
+          <Input
+            on_change={handleSearch}
+            place_holder={'Search items'}
+            aria_label="Search items"
+            clearable
+            value={searchInput}
+          />
+        </div>
+        <BackpackFilters {...backpackFilters} />
+      </>
+    );
+  };
+
+  const renderEmptyState = () => {
+    if (hasSearchText) {
+      return (
+        <EmptyState
+          icon_class="fas fa-search"
+          title={`No items match "${searchText}"`}
+          text="Check the spelling, or clear the search to see everything in your backpack."
+          actions={[
+            {
+              label: 'Clear search',
+              variant: ButtonVariant.PRIMARY,
+              on_click: handleClearSearch,
+            },
+          ]}
+        />
+      );
+    }
+
+    if (hasActiveFilters) {
+      return (
+        <EmptyState
+          icon_class="fas fa-filter"
+          title="No items match your filters"
+          text="Change or clear the filters to see more of your backpack."
+        />
+      );
+    }
+
+    return (
+      <EmptyState
+        icon_class="ra ra-player"
+        title="Your backpack is empty"
+        text="Gear you get from fighting monsters, the shop, crafting or the market board goes here."
+        actions={[
+          {
+            label: 'Open Shop',
+            variant: ButtonVariant.PRIMARY,
+            on_click: openShopCard,
+          },
+          {
+            label: 'Open Craft',
+            variant: ButtonVariant.PRIMARY,
+            on_click: openCraftingCard,
+          },
+        ]}
+      />
+    );
+  };
+
   const renderQuestItemsButton = () => {
     if (isOpenedFromDoll) {
       return null;
@@ -494,15 +578,7 @@ const BackpackItems = ({
     >
       {renderQuestItemsButton()}
       {renderSuccessMessage()}
-      <div className="px-4 pt-2">
-        <Input
-          on_change={onSearch}
-          place_holder={'Search items'}
-          clearable
-          default_value={initial_search_text ?? null}
-        />
-      </div>
-      <BackpackFilters {...backpackFilters} />
+      {renderSearchAndFilters()}
       {renderSelectionActions()}
       <div className="min-h-0 flex-1">
         <GenericItemList
@@ -512,7 +588,7 @@ const BackpackItems = ({
           on_click={handleOnItemClick}
           on_selection_change={handleSelectionChange}
           is_selection_disabled={isSelectionDisabled}
-          empty_message={emptyItemsMessage}
+          empty_state={renderEmptyState()}
         />
       </div>
       <AnimatePresence mode="wait">{renderInventoryOverlay()}</AnimatePresence>
