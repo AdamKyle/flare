@@ -14,7 +14,8 @@ export const useOpenCharacterSkillDetail =
       onTrainingSkillsChanged: (
         trainingSkills: CharacterSkillDefinition[]
       ) => void,
-      currentTrainingSkill: CharacterSkillDefinition | null
+      currentTrainingSkill: CharacterSkillDefinition | null,
+      onTrainingResult: (message: string) => void
     ): void => {
       sidePeekEmitter.emit(
         SidePeek.SIDE_PEEK,
@@ -27,6 +28,7 @@ export const useOpenCharacterSkillDetail =
           skill_id: skill.id,
           current_training_skill: currentTrainingSkill,
           on_training_skills_changed: onTrainingSkillsChanged,
+          on_training_result: onTrainingResult,
         }
       );
     };

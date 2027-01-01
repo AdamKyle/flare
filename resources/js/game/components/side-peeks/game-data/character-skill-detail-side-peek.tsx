@@ -8,6 +8,7 @@ const CharacterSkillDetailSidePeek = ({
   skill_id,
   current_training_skill,
   on_training_skills_changed,
+  on_training_result,
 }: CharacterSkillDetailSidePeekProps): ReactNode => {
   return (
     <CharacterSkillDetailBody
@@ -15,6 +16,7 @@ const CharacterSkillDetailSidePeek = ({
       skill_id={skill_id}
       current_training_skill={current_training_skill}
       on_training_skills_changed={on_training_skills_changed}
+      on_training_result={on_training_result}
     />
   );
 };

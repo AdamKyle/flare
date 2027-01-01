@@ -69,6 +69,7 @@ const CharacterSkills = ({
   const selectedSkill =
     visibleSkills.find((skill) => skill.id === selectedSkillId) ??
     visibleSkills[0] ??
+    allSkills.find((skill) => skill.id === selectedSkillId) ??
     null;
   const paneSkillId = isLargeScreen ? (selectedSkill?.id ?? null) : null;
   const currentTrainingSkill =
@@ -108,7 +109,8 @@ const CharacterSkills = ({
       characterId,
       skill,
       replaceTrainingSkills,
-      currentTrainingSkill
+      currentTrainingSkill,
+      setTrainingMessage
     );
   };
 
@@ -130,7 +132,8 @@ const CharacterSkills = ({
       characterId,
       initialSkill,
       replaceTrainingSkills,
-      currentTrainingSkill
+      currentTrainingSkill,
+      setTrainingMessage
     );
   }, [
     loading,
@@ -143,11 +146,21 @@ const CharacterSkills = ({
     replaceTrainingSkills,
   ]);
 
+  const keepPaneSkill = (): void => {
+    setSelectedSkillId(selectedSkill?.id ?? null);
+  };
+
+  const handleSearchChange = (value: string): void => {
+    keepPaneSkill();
+    setSearchText(value);
+  };
+
   const handleClearSearch = (): void => {
     setSearchText('');
   };
 
   const handleTabChange = (index: number): void => {
+    keepPaneSkill();
     setActiveTab(index);
   };
 
@@ -173,7 +186,7 @@ const CharacterSkills = ({
     search_text: searchText,
     selected_skill_id: paneSkillId,
     resolve_kind_label: resolveKindLabel,
-    on_search_change: setSearchText,
+    on_search_change: handleSearchChange,
     on_clear_search: handleClearSearch,
     on_select_skill: handleSelectSkill,
   });
@@ -215,7 +228,7 @@ const CharacterSkills = ({
     }
 
     return (
-      <div className="lg:col-span-7">
+      <div className="relative lg:col-span-7">
         <CharacterSkillDetailBody
           key={paneSkillId}
           character_id={characterId}
@@ -249,7 +262,7 @@ const CharacterSkills = ({
       className="grid grid-cols-1 gap-4 lg:grid-cols-12"
       data-guide-target={GuideTargets.SKILLS_OVERVIEW}
     >
-      <div className="flex flex-col gap-4 lg:col-span-12" aria-live="polite">
+      <div className="flex flex-col gap-4 lg:col-span-12">
         {renderTrainingMessage()}
         <SkillTrainingBanner
           training_skill={currentTrainingSkill}
@@ -265,7 +278,7 @@ const CharacterSkills = ({
           ariaLabel="Skill categories"
           initialIndex={SkillListTab.TRAINING}
           onActiveIndexChange={handleTabChange}
-          additional_tab_css="w-full"
+          additional_tab_css="w-full md:w-2/3 lg:w-full"
         />
       </div>
       {renderDetailPane()}

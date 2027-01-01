@@ -9,4 +9,5 @@ export default interface CharacterSkillDetailSidePeekProps extends SidePeekProps
   on_training_skills_changed: (
     trainingSkills: CharacterSkillDefinition[]
   ) => void;
+  on_training_result: (message: string) => void;
 }
