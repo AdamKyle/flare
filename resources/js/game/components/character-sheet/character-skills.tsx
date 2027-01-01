@@ -2,11 +2,15 @@ import React, { ReactNode, useState } from 'react';
 
 import CharacterSkillDefinition from './skills/api/definitions/character-skill-definition';
 import { useCharacterSkills } from './skills/api/hooks/use-character-skills';
+import { useSkillTraining } from './skills/api/hooks/use-skill-training';
 import CharacterSkillDetailBody from './skills/components/character-skill-detail-body';
 import SkillListPanel from './skills/components/skill-list-panel';
+import SkillTrainingBanner from './skills/components/skill-training-banner';
 import SkillListPanelProps from './skills/components/types/skill-list-panel-props';
 import { SkillListTab } from './skills/enums/skill-list-tab';
 import { useOpenCharacterSkillDetail } from './skills/hooks/use-open-character-skill-detail';
+import { useOpenSkillTraining } from './skills/hooks/use-open-skill-training';
+import { useSkillTrainingRestriction } from './skills/hooks/use-skill-training-restriction';
 import { filterSkillsByName } from './skills/utils/filter-skills-by-name';
 import { useMinWidthMediaQuery } from '../../../utils/hooks/use-min-width-media-query';
 import { GuideTargets } from '../guide-quests/walkthrough/registry/guide-targets';
@@ -35,7 +39,12 @@ const CharacterSkills = (): ReactNode => {
     replace_training_skills: replaceTrainingSkills,
   } = useCharacterSkills({ character_id: characterId, user_id: userId });
   const { openCharacterSkillDetail } = useOpenCharacterSkillDetail();
+  const { openSkillTraining } = useOpenSkillTraining();
+  const { restriction_message: restrictionMessage } =
+    useSkillTrainingRestriction();
+  const { submitting: isStopping, cancel } = useSkillTraining(characterId);
   const isLargeScreen = useMinWidthMediaQuery(LARGE_SCREEN_MIN_WIDTH);
+  const [trainingMessage, setTrainingMessage] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<SkillListTab>(
     SkillListTab.TRAINING
@@ -56,6 +65,31 @@ const CharacterSkills = (): ReactNode => {
     visibleSkills[0] ??
     null;
   const paneSkillId = isLargeScreen ? (selectedSkill?.id ?? null) : null;
+  const currentTrainingSkill =
+    trainingSkills.find((skill) => skill.is_training) ?? null;
+
+  const handleChangeSkill = (): void => {
+    openSkillTraining(characterId);
+  };
+
+  const handleStopTraining = async (skill: CharacterSkillDefinition) => {
+    const response = await cancel(skill.id);
+
+    if (response === null) {
+      return;
+    }
+
+    replaceTrainingSkills(response.skills.training_skills);
+    setTrainingMessage(response.message);
+  };
+
+  const handleStopTrainingClick = (skill: CharacterSkillDefinition): void => {
+    void handleStopTraining(skill);
+  };
+
+  const handleCloseTrainingMessage = (): void => {
+    setTrainingMessage(null);
+  };
 
   const handleSelectSkill = (skill: CharacterSkillDefinition): void => {
     if (isLargeScreen) {
@@ -145,8 +179,25 @@ const CharacterSkills = (): ReactNode => {
           character_id={characterId}
           skill_id={paneSkillId}
           on_training_skills_changed={replaceTrainingSkills}
+          on_training_result={setTrainingMessage}
         />
       </div>
+    );
+  };
+
+  const renderTrainingMessage = (): ReactNode => {
+    if (trainingMessage === null) {
+      return null;
+    }
+
+    return (
+      <Alert
+        variant={AlertVariant.SUCCESS}
+        closable
+        on_close={handleCloseTrainingMessage}
+      >
+        {trainingMessage}
+      </Alert>
     );
   };
 
@@ -155,6 +206,16 @@ const CharacterSkills = (): ReactNode => {
       className="grid grid-cols-1 gap-4 lg:grid-cols-12"
       data-guide-target={GuideTargets.SKILLS_OVERVIEW}
     >
+      <div className="flex flex-col gap-4 lg:col-span-12" aria-live="polite">
+        {renderTrainingMessage()}
+        <SkillTrainingBanner
+          training_skill={currentTrainingSkill}
+          restriction_message={restrictionMessage}
+          is_stopping={isStopping}
+          on_change_skill={handleChangeSkill}
+          on_stop_training={handleStopTrainingClick}
+        />
+      </div>
       <div className="min-w-0 lg:col-span-5">
         <PillTabs
           tabs={tabs}
