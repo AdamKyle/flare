@@ -79,6 +79,65 @@ class ShopControllerTest extends TestCase
         $this->assertSame(100, $data['data'][1]['cost']);
     }
 
+    public function test_visit_shop_does_not_list_craft_only_items(): void
+    {
+        $this->createItem(['type' => 'shield', 'craft_only' => true, 'cost' => 100]);
+        $listedItem = $this->createItem(['type' => 'shield', 'cost' => 100]);
+
+        $response = $this->actingAs($this->character->user)
+            ->getJson('/api/character/'.$this->character->id.'/visit-shop?per_page=10&page=1&search_text=&filters[type]=shield');
+
+        $response->assertOk();
+        $this->assertSame([$listedItem->id], array_column($response->json('data'), 'id'));
+    }
+
+    public function test_buy_refuses_a_craft_only_item(): void
+    {
+        $this->character->update(['gold' => 1000]);
+        $item = $this->createItem(['type' => 'shield', 'craft_only' => true, 'cost' => 100]);
+
+        $response = $this->actingAs($this->character->user)
+            ->call('POST', '/api/shop/buy/item/'.$this->character->id, ['item_id' => $item->id]);
+
+        $response->assertStatus(422);
+        $response->assertJson(['message' => 'That item can only be crafted, not bought.']);
+        $this->assertSame(1000, $this->character->refresh()->gold);
+        $this->assertSame(0, $this->character->inventory->slots()->where('item_id', $item->id)->count());
+    }
+
+    public function test_purchase_multiple_refuses_a_craft_only_item(): void
+    {
+        $this->character->update(['gold' => 1000]);
+        $item = $this->createItem(['type' => 'shield', 'craft_only' => true, 'cost' => 100]);
+
+        $response = $this->actingAs($this->character->user)->call('POST', '/api/shop/purchase/multiple/'.$this->character->id, [
+            'item_id' => $item->id,
+            'amount' => 2,
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJson(['message' => 'That item can only be crafted, not bought.']);
+        $this->assertSame(1000, $this->character->refresh()->gold);
+        $this->assertSame(0, $this->character->inventory->slots()->where('item_id', $item->id)->count());
+    }
+
+    public function test_buy_and_replace_refuses_a_craft_only_item_with_the_craft_message(): void
+    {
+        $this->character->update(['gold' => 1000]);
+        $item = $this->createItem(['type' => 'shield', 'craft_only' => true, 'cost' => 100]);
+
+        $response = $this->actingAs($this->character->user)
+            ->call('POST', '/api/shop/buy-and-replace/'.$this->character->id, [
+                'item_id_to_buy' => $item->id,
+                'position' => 'left-hand',
+                'slot_id' => 1,
+                'equip_type' => 'shield',
+            ]);
+
+        $response->assertStatus(422);
+        $response->assertJson(['message' => 'That item can only be crafted, not bought.']);
+    }
+
     public function test_buy_returns_error_when_character_has_no_gold(): void
     {
         $this->character->update(['gold' => 0]);
