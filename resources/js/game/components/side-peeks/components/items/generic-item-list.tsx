@@ -22,6 +22,7 @@ const GenericItemList = ({
   empty_message,
   empty_state,
   selected_ids: controlledSelectedIds,
+  resolve_selection_status: resolveSelectionStatus,
 }: GenericItemListProps): ReactNode => {
   const [internalSelectedIds, setInternalSelectedIds] = useState<number[]>([]);
 
@@ -163,6 +164,7 @@ const GenericItemList = ({
           is_selection_disabled={is_selection_disabled}
           is_selectable={is_selectable}
           quest_item_ownership_state={questItemOwnershipState}
+          selection_status={resolveSelectionStatus?.(item) ?? null}
         />
       )
     );

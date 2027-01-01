@@ -5,7 +5,7 @@ import { debounce, isNil } from 'lodash';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { match } from 'ts-pattern';
 
-import BackPackSelectionActions from './back-pack-selection-actions';
+import BackpackActionConfirm from './components/backpack-action-confirm';
 import BackpackFilters from './components/backpack-filters';
 import BackpackSelectionBand from './components/backpack-selection-band';
 import { SelectedEquippableItemsOptions } from './enums/selected-equippable-items-options';
@@ -13,10 +13,14 @@ import { useBackpackEquipAndMove } from './hooks/use-backpack-equip-and-move';
 import { useBackpackFilters } from './hooks/use-backpack-filters';
 import { useTargetedBackpackEquip } from './hooks/use-targeted-backpack-equip';
 import BackpackFilterDefinition from './types/backpack-filter-definition';
+import { resolveBulkActionAllowed } from './utils/resolve-bulk-action-allowed';
 import { useInfiniteScroll } from '../../../../../utils/hooks/use-infinite-scroll';
 import { EquippableItemWithBase } from '../../../../api-definitions/items/equippable-item-definitions/base-equippable-item-definition';
+import BaseQuestItemDefinition from '../../../../api-definitions/items/quest-item-definitions/base-quest-item-definition';
 import { GuideTargets } from '../../../guide-quests/walkthrough/registry/guide-targets';
+import { ItemSelectionStatus } from '../../components/items/enums/item-selection-status';
 import GenericItemList from '../../components/items/generic-item-list';
+import { isQuestItem } from '../../components/items/utils/is-quest-item';
 import { CharacterInventoryApiUrls } from '../api/enums/character-inventory-api-urls';
 import { useManageMultipleSelectedItemsApi } from '../api/hooks/use-manage-multiple-selected-items-api';
 import { useEquipmentManagementRestriction } from '../hooks/use-equipment-management-restriction';
@@ -37,6 +41,16 @@ import Input from 'ui/input/input';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 import Separator from 'ui/separator/separator';
 import SidePeekOptionDefinition from 'ui/side-peek/options/types/side-peek-option-definition';
+
+const SELECTION_STATUS_BY_ACTION: Partial<
+  Record<SelectedEquippableItemsOptions, ItemSelectionStatus>
+> = {
+  [SelectedEquippableItemsOptions.SELL]: ItemSelectionStatus.WILL_BE_SOLD,
+  [SelectedEquippableItemsOptions.DESTROY]:
+    ItemSelectionStatus.WILL_BE_DESTROYED,
+  [SelectedEquippableItemsOptions.DISENCHANT]:
+    ItemSelectionStatus.WILL_BE_DISENCHANTED,
+};
 
 const BackpackItems = ({
   character,
@@ -267,6 +281,33 @@ const BackpackItems = ({
 
   const selectedIds = selection?.ids ?? [];
   const hasSelection = selectedIds.length > 0;
+  const selectedItems = data.filter((item) =>
+    selectedIds.includes(item.slot_id)
+  );
+
+  const resolveSelectionStatus = (
+    item: EquippableItemWithBase | BaseQuestItemDefinition
+  ): ItemSelectionStatus | null => {
+    if (
+      actionSelected === null ||
+      isQuestItem(item) ||
+      !selectedIds.includes(item.slot_id)
+    ) {
+      return null;
+    }
+
+    const isAllowed = resolveBulkActionAllowed(item, actionSelected);
+
+    if (isAllowed === null) {
+      return null;
+    }
+
+    if (!isAllowed) {
+      return ItemSelectionStatus.STAYS_IN_BACKPACK;
+    }
+
+    return SELECTION_STATUS_BY_ACTION[actionSelected] ?? null;
+  };
 
   const { handleScroll: handleInventoryScroll } = useInfiniteScroll({
     on_end_reached: onEndReached,
@@ -308,24 +349,6 @@ const BackpackItems = ({
     );
   };
 
-  const renderActionBarForSelection = () => {
-    if (isNil(actionSelected)) {
-      return null;
-    }
-
-    return (
-      <BackPackSelectionActions
-        character_id={character.id}
-        action_type={actionSelected}
-        on_action_bar_close={onActionBarClose}
-        on_submit_action={handleActionSectionSubmission}
-        on_move_set_change={backpackEquipAndMove.setMoveTargetSet}
-        has_move_target_set={backpackEquipAndMove.has_move_target_set}
-        is_loading={multipleSelectionLoading || backpackEquipAndMove.is_moving}
-      />
-    );
-  };
-
   const renderSelectionError = () => {
     const selectionError =
       multipleSelectionError ?? backpackEquipAndMove.move_error;
@@ -342,17 +365,29 @@ const BackpackItems = ({
       return null;
     }
 
-    return (
-      <div className="px-4 pt-2">
-        {renderActionBarForSelection()}
-        {renderSelectionError()}
-      </div>
-    );
+    return <div className="px-4 pt-2">{renderSelectionError()}</div>;
   };
 
   const renderSelectionBand = () => {
-    if (!hasSelection || actionSelected !== null) {
+    if (!hasSelection) {
       return null;
+    }
+
+    if (actionSelected !== null) {
+      return (
+        <BackpackActionConfirm
+          character_id={character.id}
+          action_type={actionSelected}
+          selected_items={selectedItems}
+          has_move_target_set={backpackEquipAndMove.has_move_target_set}
+          is_loading={
+            multipleSelectionLoading || backpackEquipAndMove.is_moving
+          }
+          on_move_set_change={backpackEquipAndMove.setMoveTargetSet}
+          on_cancel={onActionBarClose}
+          on_confirm={handleActionSectionSubmission}
+        />
+      );
     }
 
     return (
@@ -541,6 +576,7 @@ const BackpackItems = ({
           on_selection_change={handleSelectionChange}
           is_selection_disabled={isSelectionDisabled}
           selected_ids={selectedIds}
+          resolve_selection_status={resolveSelectionStatus}
           empty_state={renderEmptyState()}
         />
       </div>

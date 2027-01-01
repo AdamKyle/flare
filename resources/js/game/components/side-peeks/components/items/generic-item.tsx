@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import React, { ChangeEvent, ReactNode } from 'react';
 
+import ItemStatusChip from './item-status-chip';
 import ReadOnlyItemCard from './read-only-item-card';
 import GenericItemComponentProps from './types/generic-item-component-props';
 import { isQuestItem } from './utils/is-quest-item';
@@ -18,6 +19,7 @@ const GenericItem = ({
   is_selection_disabled,
   is_selectable = true,
   quest_item_ownership_state: questItemOwnershipState,
+  selection_status: selectionStatus = null,
 }: GenericItemComponentProps): ReactNode => {
   const checkboxId = 'select-' + item.slot_id;
   const detailsId = 'item-details-' + item.slot_id;
@@ -102,6 +104,14 @@ const GenericItem = ({
     );
   };
 
+  const renderSelectionStatus = (): ReactNode => {
+    if (selectionStatus === null) {
+      return null;
+    }
+
+    return <ItemStatusChip status={selectionStatus} />;
+  };
+
   const renderQuestItemCard = (
     questItem: BaseQuestItemDefinition
   ): ReactNode => (
@@ -145,6 +155,7 @@ const GenericItem = ({
         />
         <div>
           <div className="text-lg font-semibold">{item.name}</div>
+          {renderSelectionStatus()}
           <p className="my-2 whitespace-pre-line">{item.description}</p>
           <div id={detailsId} className="text-sm">
             {renderEquippableDetails(item)}
