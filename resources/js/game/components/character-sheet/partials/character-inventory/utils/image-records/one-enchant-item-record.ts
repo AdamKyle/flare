@@ -2,12 +2,6 @@ import { PartialPositionRecordDefinition } from './definitions/partial-position-
 import { EquipmentImagePaths, Position } from '../../enums/equipment-positions';
 import { InventoryItemTypes } from '../../enums/inventory-item-types';
 
-/**
- * Normal item paths
- *
- * TODO: we are missing the rest of inventory types, but we dont have art for those yet. Implement when ready.
- *
- */
 export const oneEnchantItemRecord: Partial<
   Record<InventoryItemTypes, string | PartialPositionRecordDefinition>
 > = {
@@ -25,11 +19,11 @@ export const oneEnchantItemRecord: Partial<
   },
   [InventoryItemTypes.DAGGER]: `${EquipmentImagePaths.ONE_ENCHANT_ITEMS}/dagger-one-enchant.png`,
   [InventoryItemTypes.BOW]: `${EquipmentImagePaths.ONE_ENCHANT_ITEMS}/bow-one-enchant.png`,
-  [InventoryItemTypes.MACE]: `${EquipmentImagePaths.ONE_ENCHANT_ITEMS}/mac-one-enchant.png`,
+  [InventoryItemTypes.MACE]: `${EquipmentImagePaths.ONE_ENCHANT_ITEMS}/mace-one-enchant.png`,
   [InventoryItemTypes.SWORD]: `${EquipmentImagePaths.ONE_ENCHANT_ITEMS}/sword-one-enchant.png`,
   [InventoryItemTypes.STAVE]: `${EquipmentImagePaths.ONE_ENCHANT_ITEMS}/stave-one-enchant.png`,
   [InventoryItemTypes.HAMMER]: `${EquipmentImagePaths.ONE_ENCHANT_ITEMS}/hammer-one-enchant.png`,
-  [InventoryItemTypes.SCRATCH_AWL]: `${EquipmentImagePaths.ONE_ENCHANT_ITEMS}/scratch-awl-one-enchant.png`,
+  [InventoryItemTypes.SCRATCH_AWL]: `${EquipmentImagePaths.ONE_ENCHANT_ITEMS}/scatch-awl-one-enchant.png`,
   [InventoryItemTypes.WAND]: `${EquipmentImagePaths.ONE_ENCHANT_ITEMS}/wand-one-enchant.png`,
   [InventoryItemTypes.CENSOR]: `${EquipmentImagePaths.ONE_ENCHANT_ITEMS}/censor-one-enchant.png`,
   [InventoryItemTypes.CENSER]: `${EquipmentImagePaths.ONE_ENCHANT_ITEMS}/censor-one-enchant.png`,
