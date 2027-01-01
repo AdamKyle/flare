@@ -74,7 +74,6 @@ export default interface CharacterSheetDefinition {
   can_talk_again_at?: string | null;
   view_port?: number;
   show_intro_page?: boolean;
-  is_automation_running?: boolean;
   can_attack?: boolean;
   can_attack_again_at?: number;
   can_craft?: boolean;

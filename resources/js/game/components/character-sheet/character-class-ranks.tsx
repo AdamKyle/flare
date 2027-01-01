@@ -2,8 +2,10 @@ import React, { ReactNode } from 'react';
 
 import { useClassRanksApi } from './class-ranks/api/hooks/use-class-ranks-api';
 import { useClassSpecialtiesApi } from './class-ranks/api/hooks/use-class-specialties-api';
+import ClassRankRestrictionNotice from './class-ranks/components/class-rank-restriction-notice';
 import CurrentClassOverview from './class-ranks/components/current-class-overview';
 import OtherClassesPanel from './class-ranks/components/other-classes-panel';
+import { useClassRankRestriction } from './class-ranks/hooks/use-class-rank-restriction';
 import { useOpenCharacterClassRankDetail } from './class-ranks/hooks/use-open-character-class-rank-detail';
 import { useOpenCharacterClassSpecialtyDetail } from './class-ranks/hooks/use-open-character-class-specialty-detail';
 import { useOpenManageSpecialties } from './class-ranks/hooks/use-open-manage-specialties';
@@ -26,6 +28,9 @@ const CharacterClassRanks = (): ReactNode => {
   const { openCharacterClassSpecialtyDetail } =
     useOpenCharacterClassSpecialtyDetail();
   const { openManageSpecialties } = useOpenManageSpecialties();
+  const { restriction_message: restrictionMessage } = useClassRankRestriction();
+
+  const specialtiesEquipped = classSpecialtiesApi.data?.specials_equipped ?? [];
 
   if (classRanksApi.loading && classRanksApi.data.length === 0) {
     return <InfiniteLoader />;
@@ -82,27 +87,44 @@ const CharacterClassRanks = (): ReactNode => {
     );
   };
 
+  const handleOpenActiveClass = (): void => {
+    handleOpenClass(activeRank.game_class_id);
+  };
+
+  const renderRestrictionNotice = (): ReactNode => {
+    if (restrictionMessage === null) {
+      return null;
+    }
+
+    return (
+      <div className="px-4 pt-4">
+        <ClassRankRestrictionNotice restriction_message={restrictionMessage} />
+      </div>
+    );
+  };
+
   return (
-    <div className="grid min-h-0 grid-cols-1 gap-4 p-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-      <div className="min-h-0">
-        <CurrentClassOverview
-          active_rank={activeRank}
-          specialties_equipped={
-            classSpecialtiesApi.data?.specials_equipped ?? []
-          }
-          specialties_loading={classSpecialtiesApi.loading}
-          on_open_class={() => handleOpenClass(activeRank.game_class_id)}
-          on_open_specialty={handleOpenSpecialty}
-          on_manage_specialties={handleManageSpecialties}
-        />
+    <>
+      {renderRestrictionNotice()}
+      <div className="grid min-h-0 grid-cols-1 gap-4 p-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <div className="min-h-0">
+          <CurrentClassOverview
+            active_rank={activeRank}
+            specialties_equipped={specialtiesEquipped}
+            specialties_loading={classSpecialtiesApi.loading}
+            on_open_class={handleOpenActiveClass}
+            on_open_specialty={handleOpenSpecialty}
+            on_manage_specialties={handleManageSpecialties}
+          />
+        </div>
+        <div className="flex min-h-0 flex-col overflow-hidden lg:h-0 lg:min-h-full">
+          <OtherClassesPanel
+            other_classes={otherClasses}
+            on_open_class={handleOpenClass}
+          />
+        </div>
       </div>
-      <div className="flex min-h-0 flex-col overflow-hidden lg:h-0 lg:min-h-full">
-        <OtherClassesPanel
-          other_classes={otherClasses}
-          on_open_class={handleOpenClass}
-        />
-      </div>
-    </div>
+    </>
   );
 };
 

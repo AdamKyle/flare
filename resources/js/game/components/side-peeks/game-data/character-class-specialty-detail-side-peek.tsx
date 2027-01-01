@@ -4,8 +4,10 @@ import CharacterClassSpecialtyDetailSidePeekProps from './types/character-class-
 import ClassMasteryDetail from '../../../reusable-components/class-mastery/components/class-mastery-detail';
 import { useClassRanksApi } from '../../character-sheet/class-ranks/api/hooks/use-class-ranks-api';
 import { useClassSpecialtiesApi } from '../../character-sheet/class-ranks/api/hooks/use-class-specialties-api';
+import ClassRankRestrictionNotice from '../../character-sheet/class-ranks/components/class-rank-restriction-notice';
 import { buildSpecialtyManagementRows } from '../../character-sheet/class-ranks/components/specialty-management/utils/build-specialty-management-rows';
 import SpecialtyReplacementPicker from '../../character-sheet/class-ranks/components/specialty-replacement-picker';
+import { useClassRankRestriction } from '../../character-sheet/class-ranks/hooks/use-class-rank-restriction';
 
 import { Alert } from 'ui/alerts/alert';
 import { AlertVariant } from 'ui/alerts/enums/alert-variant';
@@ -27,6 +29,10 @@ const CharacterClassSpecialtyDetailSidePeek = ({
 }: CharacterClassSpecialtyDetailSidePeekProps): ReactNode => {
   const classRanksApi = useClassRanksApi({ characterId });
   const classSpecialtiesApi = useClassSpecialtiesApi({ characterId });
+  const {
+    is_restricted: isRestricted,
+    restriction_message: restrictionMessage,
+  } = useClassRankRestriction();
 
   const [selectedReplacementId, setSelectedReplacementId] = useState<
     number | null
@@ -67,6 +73,11 @@ const CharacterClassSpecialtyDetailSidePeek = ({
     (!!equippedRow &&
       classSpecialtiesApi.unequippingSpecialtyId === equippedRow.id);
 
+  const loadErrorMessage =
+    classRanksApi.error ??
+    classSpecialtiesApi.error ??
+    'Unable to load Class Specialty details.';
+
   const resolveFooterOptions = (): SidePeekOptionDefinition[] => {
     if (!targetRow) {
       return [];
@@ -79,6 +90,7 @@ const CharacterClassSpecialtyDetailSidePeek = ({
           label: 'Unequip',
           loading_label: 'Unequipping...',
           variant: ButtonVariant.DANGER,
+          disabled: isRestricted,
           loading: isBusy,
           on_click: () =>
             void classSpecialtiesApi.unequipSpecialty(equippedRow.id),
@@ -100,6 +112,7 @@ const CharacterClassSpecialtyDetailSidePeek = ({
           label: 'Equip',
           loading_label: 'Equipping...',
           variant: ButtonVariant.PRIMARY,
+          disabled: isRestricted,
           loading: isBusy,
           on_click: () =>
             void classSpecialtiesApi.equipSpecialty(gameClassSpecialId),
@@ -114,6 +127,7 @@ const CharacterClassSpecialtyDetailSidePeek = ({
           label: `Replace ${equippedDamageSpecialty.class_mastery.name}`,
           loading_label: 'Replacing...',
           variant: ButtonVariant.PRIMARY,
+          disabled: isRestricted,
           loading: isBusy,
           on_click: () =>
             void classSpecialtiesApi.swapSpecialty(
@@ -130,7 +144,7 @@ const CharacterClassSpecialtyDetailSidePeek = ({
         label: 'Replace Specialty',
         loading_label: 'Replacing...',
         variant: ButtonVariant.PRIMARY,
-        disabled: selectedReplacementId === null,
+        disabled: selectedReplacementId === null || isRestricted,
         loading: isBusy,
         on_click: () =>
           selectedReplacementId !== null &&
@@ -155,11 +169,7 @@ const CharacterClassSpecialtyDetailSidePeek = ({
   if (classRanksApi.error || !classSpecialtiesApi.data) {
     return (
       <div className="p-4">
-        <Alert variant={AlertVariant.DANGER}>
-          {classRanksApi.error ??
-            classSpecialtiesApi.error ??
-            'Unable to load Class Specialty details.'}
-        </Alert>
+        <Alert variant={AlertVariant.DANGER}>{loadErrorMessage}</Alert>
       </div>
     );
   }
@@ -185,19 +195,59 @@ const CharacterClassSpecialtyDetailSidePeek = ({
       return null;
     }
 
+    const isMastered = learnedProgress.is_mastered;
+    const progressValue = isMastered ? 1 : learnedProgress.current_xp;
+    const progressMax = isMastered ? 1 : learnedProgress.required_xp;
+    const progressValueLabel = isMastered
+      ? 'Mastered'
+      : `${learnedProgress.current_xp} / ${learnedProgress.required_xp} XP`;
+
     return (
       <ProgressBar
-        value={learnedProgress.is_mastered ? 1 : learnedProgress.current_xp}
-        max={learnedProgress.is_mastered ? 1 : learnedProgress.required_xp}
+        value={progressValue}
+        max={progressMax}
         size={ProgressBarSize.THIN}
         label={`Specialty Level ${learnedProgress.level}`}
-        value_label={
-          learnedProgress.is_mastered
-            ? 'Mastered'
-            : `${learnedProgress.current_xp} / ${learnedProgress.required_xp} XP`
-        }
+        value_label={progressValueLabel}
         variant={ProgressBarVariant.ARTIC}
       />
+    );
+  };
+
+  const renderOwnerClassLevel = (): ReactNode => {
+    if (!ownerRank) {
+      return null;
+    }
+
+    return (
+      <Fragment>
+        <Dt>Current Class Level</Dt>
+        <Dd>{ownerRank.level}</Dd>
+      </Fragment>
+    );
+  };
+
+  const renderMutationError = (): ReactNode => {
+    if (!classSpecialtiesApi.mutationError) {
+      return null;
+    }
+
+    return (
+      <Alert variant={AlertVariant.DANGER}>
+        {classSpecialtiesApi.mutationError}
+      </Alert>
+    );
+  };
+
+  const renderRestrictionNotice = (): ReactNode => {
+    if (restrictionMessage === null) {
+      return null;
+    }
+
+    return (
+      <div className="mb-4">
+        <ClassRankRestrictionNotice restriction_message={restrictionMessage} />
+      </div>
     );
   };
 
@@ -280,6 +330,7 @@ const CharacterClassSpecialtyDetailSidePeek = ({
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-y-auto px-4 py-4 sm:px-5">
+      {renderRestrictionNotice()}
       <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
         {targetSpecialty.name}
       </h2>
@@ -291,22 +342,13 @@ const CharacterClassSpecialtyDetailSidePeek = ({
         <Dd>{targetSpecialty.class_name}</Dd>
         <Dt>Requires Class Level</Dt>
         <Dd>{targetSpecialty.requires_class_rank_level}</Dd>
-        {ownerRank && (
-          <Fragment>
-            <Dt>Current Class Level</Dt>
-            <Dd>{ownerRank.level}</Dd>
-          </Fragment>
-        )}
+        {renderOwnerClassLevel()}
       </Dl>
       {renderLearnedProgress()}
       {topContext}
       <Separator additional_css="my-3" />
       <ClassMasteryDetail class_mastery={targetSpecialty.class_mastery} />
-      {classSpecialtiesApi.mutationError && (
-        <Alert variant={AlertVariant.DANGER}>
-          {classSpecialtiesApi.mutationError}
-        </Alert>
-      )}
+      {renderMutationError()}
     </div>
   );
 };

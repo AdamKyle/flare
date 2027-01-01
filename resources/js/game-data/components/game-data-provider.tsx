@@ -82,7 +82,6 @@ const GameDataProvider = (props: GameDataProviderProps) => {
       is_dead: data.characterStatuses.is_dead,
       can_attack: data.characterStatuses.can_attack,
       can_attack_again_at: data.characterStatuses.can_attack_again_at,
-      is_automation_running: data.characterStatuses.is_automation_running,
       is_faction_loyalty_automation_running:
         data.characterStatuses.is_faction_loyalty_automation_running,
       is_delve_running: data.characterStatuses.is_delve_running,
