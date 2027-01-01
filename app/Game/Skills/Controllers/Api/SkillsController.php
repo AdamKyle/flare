@@ -43,7 +43,7 @@ class SkillsController extends Controller
     }
 
     /**
-     * Fetch detailed Skill information with the current training-management authority.
+     * Fetch detailed Skill information.
      *
      * @param Character $character
      * @param Skill $skill
@@ -57,18 +57,7 @@ class SkillsController extends Controller
             ], 422);
         }
 
-        $skillData = $this->skillService->getSkill($skill);
-
-        $restriction = $this->automationRestrictionService->blockedContext(
-            $character,
-            AutomationRestrictionService::PLAYER_SKILLS
-        );
-
-        return response()->json([
-            ...$skillData,
-            'can_manage_training' => is_null($restriction),
-            'training_restriction_message' => $restriction['message'] ?? null,
-        ]);
+        return response()->json($this->skillService->getSkill($skill));
     }
 
     /**
