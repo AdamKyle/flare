@@ -222,9 +222,6 @@ const BackpackItems = ({
     character_id: character.id,
     target_position,
     on_equipment_changed,
-    refresh_backpack: () => setRefresh((previous) => !previous),
-    close_item_detail: () => setSlotId(null),
-    set_success_message: setEquippedItemSuccessMessage,
   });
 
   const hasSearchText = searchText !== '';
@@ -235,6 +232,7 @@ const BackpackItems = ({
 
   const clearItemFeedback = (): void => {
     targetedEquip.resetFeedback();
+    setEquippedItemSuccessMessage(null);
   };
 
   const handleItemActionSuccess = (successMessage: string): void => {
