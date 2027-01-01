@@ -2,8 +2,9 @@ import React from 'react';
 
 import Section from '../../../../../../reusable-components/viewable-sections/section';
 import StatRowPercent from '../../../../../../reusable-components/viewable-sections/stat-row-percent';
-import { formatPercent } from '../../../../../../util/format-number';
 import AffixMiscModifiersSectionProps from '../../types/partials/affix-view/affix-misc-modifiers-section';
+
+import { formatPercent } from 'game-utils/format-number';
 
 const AffixMiscModifiersSection = ({
   affix,
@@ -33,7 +34,7 @@ const AffixMiscModifiersSection = ({
     "This stacks additively and reduces the enemy's chance to void you, which would render you weak and vulnerable. (If an enemy voids you, all enchantments on your gear fail.)";
 
   const entrancingTooltip =
-    'This stacks additively and increases the chance to entrance an enemy, preventing them from attacking you, ambushing, or countering you. This does not prevent their ability to void or devoid you.';
+    "This stacks additively and increases the chance to entrance an enemy. An entranced enemy cannot block or dodge your attacks, cannot counter you, and cannot resist your life stealing or affix damage. It does not stop the enemy's ambush, its attacks on you, or its ability to void or devoid you.";
 
   const renderPositiveRow = (label: string, tooltip: string, value: number) => {
     if (value <= 0) {
