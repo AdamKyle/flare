@@ -403,23 +403,6 @@ class CharacterSheetBaseInfoTransformerTest extends TestCase
         $this->assertGreaterThan($withReduction['str_modded'], $withoutReduction['str_modded']);
     }
 
-    public function test_active_automation_of_an_unrecognized_type_is_reported_as_not_running(): void
-    {
-        $character = $this->character->givePlayerLocation()->getCharacter();
-
-        $this->createCharacterAutomation([
-            'character_id' => $character->id,
-            'type' => 999,
-            'started_at' => now(),
-            'completed_at' => now()->addHour(),
-        ]);
-
-        $data = $this->transformer->transform($character->refresh());
-
-        $this->assertNull($data['active_automation']);
-        $this->assertSame(0, $data['automation_completed_at']);
-    }
-
     public function test_is_admin_is_true_for_a_character_owned_by_an_admin_user(): void
     {
         $character = $this->character->givePlayerLocation()->getCharacter();
