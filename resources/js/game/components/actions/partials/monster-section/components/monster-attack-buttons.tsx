@@ -41,20 +41,24 @@ const MonsterAttackButtons = ({
     onAttack(AttackType.DEFEND);
   };
 
+  const handleAttackAgain = () => {
+    if (lastAttackType === null) {
+      return;
+    }
+
+    onAttack(lastAttackType);
+  };
+
   const renderAttackAgainButton = (): ReactNode => {
     if (lastAttackType === null) {
       return null;
     }
 
-    const handleAttackAgain = () => {
-      onAttack(lastAttackType);
-    };
-
     return (
       <AttackButtonsContainer>
         <Button
           label={`Attack again: ${resolveAttackTypeLabel(lastAttackType)}`}
-          variant={ButtonVariant.SUCCESS}
+          variant={ButtonVariant.PRIMARY}
           additional_css="w-full lg:w-2/3"
           on_click={handleAttackAgain}
           disabled={isDisabled}

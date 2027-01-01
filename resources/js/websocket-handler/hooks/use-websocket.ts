@@ -16,7 +16,10 @@ export const useWebsocket = <T>({
   const { echoInitialization } = useEchoInitializer();
 
   const onEventRef = useRef(onEvent);
-  onEventRef.current = onEvent;
+
+  useEffect(() => {
+    onEventRef.current = onEvent;
+  }, [onEvent]);
 
   const listenerRef = useRef<(eventData: T) => void>((eventData) => {
     onEventRef.current(eventData);

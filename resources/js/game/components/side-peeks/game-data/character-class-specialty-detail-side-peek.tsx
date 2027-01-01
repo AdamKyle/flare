@@ -78,6 +78,40 @@ const CharacterClassSpecialtyDetailSidePeek = ({
     classSpecialtiesApi.error ??
     'Unable to load Class Specialty details.';
 
+  const handleUnequip = (): void => {
+    if (!equippedRow) {
+      return;
+    }
+
+    void classSpecialtiesApi.unequipSpecialty(equippedRow.id);
+  };
+
+  const handleEquip = (): void => {
+    void classSpecialtiesApi.equipSpecialty(gameClassSpecialId);
+  };
+
+  const handleReplaceDamageSpecialty = (): void => {
+    if (!equippedDamageSpecialty) {
+      return;
+    }
+
+    void classSpecialtiesApi.swapSpecialty(
+      gameClassSpecialId,
+      equippedDamageSpecialty.id
+    );
+  };
+
+  const handleReplaceSpecialty = (): void => {
+    if (selectedReplacementId === null) {
+      return;
+    }
+
+    void classSpecialtiesApi.swapSpecialty(
+      gameClassSpecialId,
+      selectedReplacementId
+    );
+  };
+
   const resolveFooterOptions = (): SidePeekOptionDefinition[] => {
     if (!targetRow) {
       return [];
@@ -92,8 +126,7 @@ const CharacterClassSpecialtyDetailSidePeek = ({
           variant: ButtonVariant.DANGER,
           disabled: isRestricted,
           loading: isBusy,
-          on_click: () =>
-            void classSpecialtiesApi.unequipSpecialty(equippedRow.id),
+          on_click: handleUnequip,
         },
       ];
     }
@@ -114,8 +147,7 @@ const CharacterClassSpecialtyDetailSidePeek = ({
           variant: ButtonVariant.PRIMARY,
           disabled: isRestricted,
           loading: isBusy,
-          on_click: () =>
-            void classSpecialtiesApi.equipSpecialty(gameClassSpecialId),
+          on_click: handleEquip,
         },
       ];
     }
@@ -129,11 +161,7 @@ const CharacterClassSpecialtyDetailSidePeek = ({
           variant: ButtonVariant.PRIMARY,
           disabled: isRestricted,
           loading: isBusy,
-          on_click: () =>
-            void classSpecialtiesApi.swapSpecialty(
-              gameClassSpecialId,
-              equippedDamageSpecialty.id
-            ),
+          on_click: handleReplaceDamageSpecialty,
         },
       ];
     }
@@ -146,12 +174,7 @@ const CharacterClassSpecialtyDetailSidePeek = ({
         variant: ButtonVariant.PRIMARY,
         disabled: selectedReplacementId === null || isRestricted,
         loading: isBusy,
-        on_click: () =>
-          selectedReplacementId !== null &&
-          void classSpecialtiesApi.swapSpecialty(
-            gameClassSpecialId,
-            selectedReplacementId
-          ),
+        on_click: handleReplaceSpecialty,
       },
     ];
   };

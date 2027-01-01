@@ -48,6 +48,14 @@ const CharacterClassRankDetailSidePeek = ({
     setNestedGameClassId(null);
   };
 
+  const handleSwitchSelectedClass = (): void => {
+    if (!selectedRank) {
+      return;
+    }
+
+    handleSwitchClass(selectedRank.game_class_id);
+  };
+
   const resolveFooterOptions = (): SidePeekOptionDefinition[] => {
     if (!selectedRank || selectedRank.is_active || nestedGameClassId !== null) {
       return [];
@@ -61,7 +69,7 @@ const CharacterClassRankDetailSidePeek = ({
         variant: ButtonVariant.PRIMARY,
         disabled: selectedRank.is_locked || automationRestricted,
         loading: isSwitching,
-        on_click: () => handleSwitchClass(selectedRank.game_class_id),
+        on_click: handleSwitchSelectedClass,
       },
     ];
   };
