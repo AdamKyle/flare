@@ -4,6 +4,7 @@ namespace Tests\Unit\Game\Character\CharacterInventory\Services;
 
 use App\Flare\Models\Character;
 use App\Game\Character\CharacterInventory\Services\MultiInventoryActionService;
+use App\Game\Core\Currency\Services\CurrencyLimit;
 use App\Game\Core\Events\UpdateBaseCharacterInformation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
@@ -53,6 +54,39 @@ class MultiInventoryActionInventoryServiceTest extends TestCase
 
         $this->assertSame(0, $character->refresh()->inventory->slots()->count());
         $this->assertSame(295, $character->refresh()->gold);
+    }
+
+    public function test_bulk_inventory_selling_caps_gold_at_the_gold_limit(): void
+    {
+        $item = $this->createItem(['cost' => 100]);
+        $character = (new CharacterFactory)
+            ->createBaseCharacter()
+            ->inventoryManagement()
+            ->giveItem($item)
+            ->getCharacter();
+        $character->update(['gold' => CurrencyLimit::MAX_GOLD - 50]);
+
+        $this->multiInventoryActionService->sellManyItems($character->refresh(), []);
+
+        $this->assertSame(CurrencyLimit::MAX_GOLD, $character->refresh()->gold);
+    }
+
+    public function test_selling_set_slots_caps_gold_at_the_gold_limit(): void
+    {
+        $item = $this->createItem(['cost' => 100]);
+        $inventorySetManagement = (new CharacterFactory)
+            ->createBaseCharacter()
+            ->inventorySetManagement()
+            ->createInventorySets()
+            ->putItemInSet($item, 0);
+        $character = $inventorySetManagement->getCharacter();
+        $setId = $inventorySetManagement->getInventorySetId(0);
+        $setSlotIds = $character->inventorySets()->find($setId)->slots()->pluck('id')->all();
+        $character->update(['gold' => CurrencyLimit::MAX_GOLD - 50]);
+
+        $this->multiInventoryActionService->sellManySetSlots($character->refresh(), $setId, $setSlotIds);
+
+        $this->assertSame(CurrencyLimit::MAX_GOLD, $character->refresh()->gold);
     }
 
     public function test_bulk_inventory_selling_sends_the_new_gold_on_the_character_channel(): void
