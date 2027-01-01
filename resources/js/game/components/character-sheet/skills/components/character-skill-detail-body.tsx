@@ -26,6 +26,7 @@ const CharacterSkillDetailBody = ({
   skill_id: skillId,
   on_training_skills_changed: onTrainingSkillsChanged,
   on_training_result: onTrainingResult,
+  current_training_skill: currentTrainingSkill,
 }: CharacterSkillDetailBodyProps): ReactNode => {
   const { completeRequiredEvent } = useGuideWalkthrough();
   const { gameData } = useGameData();
@@ -110,6 +111,7 @@ const CharacterSkillDetailBody = ({
           success_message={trainingMessage}
           on_train={handleTrainClick}
           on_cancel={handleCancelClick}
+          current_training_skill={currentTrainingSkill}
         />
       </>
     );

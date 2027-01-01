@@ -7,4 +7,5 @@ export default interface CharacterSkillDetailBodyProps {
     trainingSkills: CharacterSkillDefinition[]
   ) => void;
   on_training_result?: (message: string) => void;
+  current_training_skill: CharacterSkillDefinition | null;
 }

@@ -98,7 +98,12 @@ const CharacterSkills = (): ReactNode => {
       return;
     }
 
-    openCharacterSkillDetail(characterId, skill, replaceTrainingSkills);
+    openCharacterSkillDetail(
+      characterId,
+      skill,
+      replaceTrainingSkills,
+      currentTrainingSkill
+    );
   };
 
   const handleClearSearch = (): void => {
@@ -180,6 +185,7 @@ const CharacterSkills = (): ReactNode => {
           skill_id={paneSkillId}
           on_training_skills_changed={replaceTrainingSkills}
           on_training_result={setTrainingMessage}
+          current_training_skill={currentTrainingSkill}
         />
       </div>
     );

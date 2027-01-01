@@ -6,6 +6,7 @@ import { useGuideWalkthrough } from '../../../guide-quests/walkthrough/hooks/use
 import { GuideTargets } from '../../../guide-quests/walkthrough/registry/guide-targets';
 import { skillXpSacrificeOptions } from '../constants/skill-xp-sacrifice-options';
 import { formatSkillPercentage } from '../utils/format-skill-percentage';
+import { formatXpShare } from '../utils/format-xp-share';
 
 import { Alert } from 'ui/alerts/alert';
 import { AlertVariant } from 'ui/alerts/enums/alert-variant';
@@ -21,12 +22,21 @@ const SkillTrainingForm = ({
   success_message: successMessage,
   on_train: onTrain,
   on_cancel: onCancel,
+  current_training_skill: currentTrainingSkill,
 }: SkillTrainingFormProps): ReactNode => {
   const { completeTargetInteraction } = useGuideWalkthrough();
   const [xpPercentage, setXpPercentage] = useState<number | null>(null);
 
   const labelId = useId();
   const helpId = useId();
+
+  const isRestricted = !skill.can_manage_training;
+  const otherTrainingSkill =
+    currentTrainingSkill !== null && currentTrainingSkill.id !== skill.id
+      ? currentTrainingSkill
+      : null;
+  const trainButtonLabel =
+    otherTrainingSkill === null ? 'Train Skill' : `Switch to ${skill.name}`;
 
   const handleSelect = (item: DropdownItem) => {
     const selectedPercentage = Number(item.value);
@@ -60,6 +70,33 @@ const SkillTrainingForm = ({
     return null;
   };
 
+  const renderRestriction = (): ReactNode => {
+    if (!isRestricted || skill.training_restriction_message === null) {
+      return null;
+    }
+
+    return (
+      <Alert variant={AlertVariant.WARNING}>
+        {skill.training_restriction_message}
+      </Alert>
+    );
+  };
+
+  const renderSwitchWarning = (): ReactNode => {
+    if (otherTrainingSkill === null) {
+      return null;
+    }
+
+    return (
+      <Alert variant={AlertVariant.WARNING}>
+        You are training {otherTrainingSkill.name} (
+        {formatXpShare(otherTrainingSkill.xp_towards)}). Training {skill.name}{' '}
+        stops {otherTrainingSkill.name}. {otherTrainingSkill.name} keeps its{' '}
+        {otherTrainingSkill.xp} / {otherTrainingSkill.xp_max} XP.
+      </Alert>
+    );
+  };
+
   const renderTrainingControls = (): ReactNode => {
     if (skill.is_training) {
       return (
@@ -68,17 +105,12 @@ const SkillTrainingForm = ({
             You are sacrificing {formatSkillPercentage(skill.xp_towards)} of the
             XP you earn to train this Skill.
           </p>
-          {!skill.can_manage_training &&
-            skill.training_restriction_message !== null && (
-              <Alert variant={AlertVariant.WARNING}>
-                {skill.training_restriction_message}
-              </Alert>
-            )}
+          {renderRestriction()}
           <Button
             label="Cancel Training"
             variant={ButtonVariant.DANGER}
             additional_css="w-full"
-            disabled={submitting || !skill.can_manage_training}
+            disabled={submitting || isRestricted}
             on_click={onCancel}
           />
         </div>
@@ -90,6 +122,8 @@ const SkillTrainingForm = ({
         className="flex flex-col gap-3"
         data-guide-target={GuideTargets.SKILL_TRAINING_SECTION}
       >
+        {renderRestriction()}
+        {renderSwitchWarning()}
         <label
           id={labelId}
           className="text-sm font-medium text-gray-800 dark:text-gray-200"
@@ -102,7 +136,7 @@ const SkillTrainingForm = ({
           items={skillXpSacrificeOptions}
           on_select={handleSelect}
           selection_placeholder="Select an XP percentage"
-          disabled={submitting}
+          disabled={submitting || isRestricted}
           data_guide_target={GuideTargets.SKILL_TRAINING_PERCENTAGE}
           data_guide_target_complete={
             xpPercentage !== null &&
@@ -118,10 +152,10 @@ const SkillTrainingForm = ({
           Character. Only one Skill can be trained at a time.
         </p>
         <Button
-          label="Train Skill"
+          label={trainButtonLabel}
           variant={ButtonVariant.SUCCESS}
           additional_css="w-full"
-          disabled={submitting || xpPercentage === null}
+          disabled={submitting || isRestricted || xpPercentage === null}
           on_click={handleTrain}
           data_guide_target={GuideTargets.SKILL_TRAINING_SUBMIT}
         />

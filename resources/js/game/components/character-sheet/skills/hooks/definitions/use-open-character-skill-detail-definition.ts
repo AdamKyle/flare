@@ -6,6 +6,7 @@ export default interface UseOpenCharacterSkillDetailDefinition {
     skill: CharacterSkillDefinition,
     onTrainingSkillsChanged: (
       trainingSkills: CharacterSkillDefinition[]
-    ) => void
+    ) => void,
+    currentTrainingSkill: CharacterSkillDefinition | null
   ) => void;
 }

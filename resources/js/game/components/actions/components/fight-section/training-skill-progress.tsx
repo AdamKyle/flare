@@ -89,7 +89,8 @@ const TrainingSkillProgress = (): ReactNode => {
           openCharacterSkillDetail(
             character.id,
             trainingSkill,
-            replaceTrainingSkills
+            replaceTrainingSkills,
+            trainingSkill
           )
         }
       />

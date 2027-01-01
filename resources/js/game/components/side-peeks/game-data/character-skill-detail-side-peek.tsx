@@ -6,12 +6,14 @@ import CharacterSkillDetailBody from '../../character-sheet/skills/components/ch
 const CharacterSkillDetailSidePeek = ({
   character_id,
   skill_id,
+  current_training_skill,
   on_training_skills_changed,
 }: CharacterSkillDetailSidePeekProps): ReactNode => {
   return (
     <CharacterSkillDetailBody
       character_id={character_id}
       skill_id={skill_id}
+      current_training_skill={current_training_skill}
       on_training_skills_changed={on_training_skills_changed}
     />
   );
