@@ -1,6 +1,5 @@
 import React, { ReactNode } from 'react';
 
-import ExplorationDetailSection from './exploration-detail-section';
 import { GuideTargets } from '../../../../../guide-quests/walkthrough/registry/guide-targets';
 import ExplorationChartPointDefinition from '../types/exploration-chart-point-definition';
 import ExplorationCombatSummarySectionProps from '../types/exploration-combat-summary-section-props';
@@ -108,12 +107,12 @@ const ExplorationCombatSummarySection = (
 ): ReactNode => {
   const tabs = [
     {
-      label: 'Combat Summary Chart',
+      label: 'Chart',
       component: ExplorationCombatSummaryChart,
       props,
     },
     {
-      label: 'Combat Summary Break Down',
+      label: 'Break Down',
       component: ExplorationCombatSummaryBreakDown,
       props,
       data_guide_target: GuideTargets.EXPLORATION_COMBAT_SUMMARY,
@@ -121,14 +120,12 @@ const ExplorationCombatSummarySection = (
   ] as const;
 
   return (
-    <ExplorationDetailSection title="Combat Summary">
-      <PillTabs
-        tabs={tabs}
-        ariaLabel="Combat Summary views"
-        additional_tab_css="w-full"
-        initialIndex={0}
-      />
-    </ExplorationDetailSection>
+    <PillTabs
+      tabs={tabs}
+      ariaLabel="Combat Summary views"
+      additional_tab_css="w-full"
+      initialIndex={0}
+    />
   );
 };
 
