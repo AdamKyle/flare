@@ -1,11 +1,10 @@
-import React, { ReactNode, useEffect } from 'react';
+import React, { ReactNode } from 'react';
 import { match, P } from 'ts-pattern';
 
 import CharacterClassRanks from './character-class-ranks';
 import CharacterInventoryManagement from './character-inventory-management';
 import CharacterReincarnation from './character-reincarnation';
 import CharacterSheetDetails from './character-sheet-details';
-import CharacterSkills from './character-skills';
 import { AttackTypes } from './enums/attack-types';
 import { useAttackDetailsVisibility } from './hooks/use-attack-details-visibility';
 import { useManageCharacterInventoryVisibility } from './hooks/use-manage-character-inventory-visibility';
@@ -28,13 +27,9 @@ const CharacterSheet = (props: CharacterSheetProps): ReactNode => {
     useManageClassRanksVisibility();
   const { showInventory, openInventory, closeInventory } =
     useManageCharacterInventoryVisibility();
-  const { showSkills, openSkills, closeSkills } = useManageSkillsVisibility();
+  const { openSkills } = useManageSkillsVisibility();
   const { showAttackType, attackType, closeAttackDetails } =
     useAttackDetailsVisibility();
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-  }, [showSkills]);
 
   const { gameData } = useGameData();
 
@@ -58,7 +53,6 @@ const CharacterSheet = (props: CharacterSheetProps): ReactNode => {
       showReincarnation,
       showClassRanks,
       showInventory,
-      showSkills,
     })
       .with({ showReincarnation: true }, () => (
         <CharacterReincarnation
@@ -69,7 +63,6 @@ const CharacterSheet = (props: CharacterSheetProps): ReactNode => {
       .with({ showInventory: true }, () => (
         <CharacterInventoryManagement character_id={characterData.id} />
       ))
-      .with({ showSkills: true }, () => <CharacterSkills />)
       .otherwise(() => (
         <CharacterSheetDetails
           openReincarnationSystem={openReincarnation}
@@ -88,7 +81,6 @@ const CharacterSheet = (props: CharacterSheetProps): ReactNode => {
       showReincarnation,
       showClassRanks,
       showInventory,
-      showSkills,
       showAttackType,
       attackType,
     })
@@ -98,7 +90,6 @@ const CharacterSheet = (props: CharacterSheetProps): ReactNode => {
       )
       .with({ showClassRanks: true }, () => `${characterData.name} Class Ranks`)
       .with({ showInventory: true }, () => `${characterData.name} Inventory`)
-      .with({ showSkills: true }, () => `${characterData.name} Skills`)
       .with(
         { showAttackType: true, attackType: AttackTypes.WEAPON },
         () => `${characterData.name}: Weapon Attack Details`
@@ -131,14 +122,12 @@ const CharacterSheet = (props: CharacterSheetProps): ReactNode => {
       showReincarnation,
       showClassRanks,
       showInventory,
-      showSkills,
       showAttackType,
       attackType,
     })
       .with({ showReincarnation: true }, () => closeReincarnation)
       .with({ showClassRanks: true }, () => closeClassRanks)
       .with({ showInventory: true }, () => closeInventory)
-      .with({ showSkills: true }, () => closeSkills)
       .with(
         {
           showAttackType: true,

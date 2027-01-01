@@ -6,6 +6,7 @@ export const Screens = {
   CHARACTER_INVENTORY: 'character-investment',
   CHARACTER_STAT_DETAILS: 'character-stat-details',
   CHARACTER_ATTACK_DETAILS: 'character-attack-details',
+  CHARACTER_SKILLS: 'character-skills',
   MONSTER_DETAILS: 'monster-details',
   ANNOUNCEMENTS: 'announcements',
   ANNOUNCEMENT_DETAILS: 'announcements-details',

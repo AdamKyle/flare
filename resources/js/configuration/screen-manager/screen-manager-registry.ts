@@ -9,6 +9,7 @@ import CharacterSheet from '../../game/components/character-sheet/character-shee
 import ManageClassSpecialtiesScreen from '../../game/components/character-sheet/class-ranks/screens/manage-class-specialties-screen';
 import CharacterAttackTypeBreakdown from '../../game/components/character-sheet/partials/character-attack-details/character-attack-type-breakdown';
 import CharacterStatTypeBreakDown from '../../game/components/character-sheet/partials/character-stat-types/character-stat-type-breakdown';
+import CharacterSkillsScreen from '../../game/components/character-sheet/screens/character-skills-screen';
 import Donations from '../../game/components/donations/dontations';
 import GoblinShopScreen from '../../game/components/goblin-shop/goblin-shop-screen';
 import GuideQuest from '../../game/components/guide-quests/guide-quest';
@@ -33,6 +34,7 @@ export const appScreenRegistry: {
   [Screens.ANNOUNCEMENT_DETAILS]: AnnouncementDetails,
   [Screens.CHARACTER_STAT_DETAILS]: CharacterStatTypeBreakDown,
   [Screens.CHARACTER_ATTACK_DETAILS]: CharacterAttackTypeBreakdown,
+  [Screens.CHARACTER_SKILLS]: CharacterSkillsScreen,
   [Screens.QUEST_LOG]: QuestLogScreen,
   [Screens.QUEST_DETAIL]: QuestDetailScreen,
   [Screens.CLASS_SPECIALTIES]: ManageClassSpecialtiesScreen,

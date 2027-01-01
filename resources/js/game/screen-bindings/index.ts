@@ -3,6 +3,7 @@ import BindAnnouncementsSection from './announcement-bindings/bind-announcements
 import BindCharacterAttackDetails from './character-bindings/bind-character-attack-details';
 import BindCharacterInventory from './character-bindings/bind-character-inventory';
 import BindCharacterSheet from './character-bindings/bind-character-sheet';
+import BindCharacterSkills from './character-bindings/bind-character-skills';
 import BindCharacterStatDetails from './character-bindings/bind-character-stat-details';
 import BindDonationsSection from './donations-bindings/bind-donations-section';
 import BindGuideQuestsSection from './guide-quest-bindings/bind-guide-quests-section';
@@ -20,6 +21,7 @@ export const gameScreenBindings = [
   BindCharacterInventory,
   BindCharacterStatDetails,
   BindCharacterAttackDetails,
+  BindCharacterSkills,
   BindMonsterStatSection,
   BindAnnouncementsSection,
   BindAnnouncementDetailsSection,
