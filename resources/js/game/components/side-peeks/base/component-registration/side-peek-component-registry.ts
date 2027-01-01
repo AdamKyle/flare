@@ -74,6 +74,7 @@ import Teleport from '../../map-actions/teleport/teleport';
 import Traverse from '../../map-actions/traverse/traverse';
 import ServerChatItem from '../../server-chat-item/server-chat-item';
 import ServerChatQuestItem from '../../server-chat-quest-item/server-chat-quest-item';
+import SkillTrainingSidePeek from '../../skill-training/skill-training-side-peek';
 import { SidePeekContentScrollMode } from '../enums/side-peek-content-scroll-mode';
 
 export const SidePeekComponentRegistry: {
@@ -177,6 +178,9 @@ export const SidePeekComponentRegistry: {
   },
   [SidePeekComponentRegistrationEnum.CHARACTER_SKILL_DETAIL]: {
     component: CharacterSkillDetailSidePeek,
+  },
+  [SidePeekComponentRegistrationEnum.SKILL_TRAINING]: {
+    component: SkillTrainingSidePeek,
   },
   [SidePeekComponentRegistrationEnum.CHARACTER_CLASS_SPECIALTY_DETAIL]: {
     component: CharacterClassSpecialtyDetailSidePeek,

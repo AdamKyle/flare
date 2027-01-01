@@ -63,6 +63,7 @@ export enum SidePeekComponentRegistrationEnum {
    * Character Skills
    */
   CHARACTER_SKILL_DETAIL = 'CHARACTER_SKILL_DETAIL',
+  SKILL_TRAINING = 'SKILL_TRAINING',
 
   /**
    * Admin Monitoring
