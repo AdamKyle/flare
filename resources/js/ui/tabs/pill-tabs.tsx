@@ -43,6 +43,9 @@ const PillTabs = <PTuple extends readonly object[]>({
 
   const alignmentClassName =
     alignment === PillTabsAlignment.START ? 'items-start' : 'items-center';
+  const overflowContainerClassName = clsx(
+    overflow === PillTabsOverflow.ROWS && '@container'
+  );
 
   const handleSelectTab = (index: number): void => {
     const isOutOfRange = index < 0 || index >= tabs.length;
@@ -72,6 +75,7 @@ const PillTabs = <PTuple extends readonly object[]>({
         className={clsx(
           'flex w-full flex-col',
           alignmentClassName,
+          overflowContainerClassName,
           additional_css
         )}
       >
