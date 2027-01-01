@@ -183,7 +183,7 @@ class BattleRewardService
     }
 
     /**
-     * Run one not yet completed ledger step and emit the request's stored messages once it succeeds, returning the failure when it fails.
+     * Run the ledger step unless it is already completed, emitting the request's stored messages when it succeeds and returning the failure when it fails.
      *
      * @param CharacterBattleRewardRequest $request
      * @param CharacterBattleRewardRequestStep $step

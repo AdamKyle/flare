@@ -10,7 +10,7 @@ use App\Flare\Models\GameClass;
 use App\Flare\Models\Item;
 use App\Flare\Models\Location;
 use App\Flare\Transformers\BaseTransformer;
-use App\Game\Automation\Services\AutomationActionRestrictionService;
+use App\Game\Automation\Contracts\AutomationActionRestrictions;
 use App\Game\Automation\Services\AutomationRestrictionService;
 use App\Game\Automation\Values\AutomationType;
 use App\Game\Battle\Services\AttackTimerService;
@@ -31,14 +31,14 @@ class CharacterSheetBaseInfoTransformer extends BaseTransformer
      * @param AttackTimerService $attackTimerService
      * @param CharacterInventoryCountTransformer $characterInventoryCountTransformer
      * @param AutomationRestrictionService $automationRestrictionService
-     * @param AutomationActionRestrictionService $automationActionRestrictionService
+     * @param AutomationActionRestrictions $automationActionRestrictions
      */
     public function __construct(
         private readonly CharacterStatBuilder $characterStatBuilder,
         private readonly AttackTimerService $attackTimerService,
         private readonly CharacterInventoryCountTransformer $characterInventoryCountTransformer,
         private readonly AutomationRestrictionService $automationRestrictionService,
-        private readonly AutomationActionRestrictionService $automationActionRestrictionService,
+        private readonly AutomationActionRestrictions $automationActionRestrictions,
     ) {}
 
     /**
@@ -111,10 +111,6 @@ class CharacterSheetBaseInfoTransformer extends BaseTransformer
             'can_attack_again_at' => $this->remainingSecondsUntil($character->can_attack_again_at),
             'can_craft_again_at' => $this->remainingSecondsUntil($character->can_craft_again_at),
             'can_spin_again_at' => $this->remainingSecondsUntil($character->can_spin_again_at),
-            'is_automation_running' => $character->currentAutomations()
-                ->where('character_id', $character->id)
-                ->where('completed_at', '>', now())
-                ->exists(),
             'is_faction_loyalty_automation_running' => $character->isFactionLoyaltyAutomationRunning(),
             'is_delve_running' => $character->currentAutomations()
                 ->where('character_id', $character->id)
@@ -125,7 +121,7 @@ class CharacterSheetBaseInfoTransformer extends BaseTransformer
             'can_set_delve_pack' => $this->canSetPactOptionsForDelve($character),
             'is_at_delve_location' => $this->isAtDelveLocation($character),
             'active_automation' => $this->activeAutomation($character),
-            'automation_restrictions' => $this->automationActionRestrictionService->messagesFor($character),
+            'automation_restrictions' => $this->automationActionRestrictions->messagesFor($character),
             'automation_completed_at' => $this->getTimeLeftOnAutomation($character),
             'is_silenced' => $character->user->is_silenced,
             'can_talk_again_at' => $character->user->can_talk_again_at,

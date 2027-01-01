@@ -3,8 +3,9 @@
 namespace App\Game\Automation\Services;
 
 use App\Flare\Models\Character;
+use App\Game\Automation\Contracts\AutomationActionRestrictions;
 
-class AutomationActionRestrictionService
+class AutomationActionRestrictionService implements AutomationActionRestrictions
 {
     /**
      * @param AutomationRestrictionService $automationRestrictionService
