@@ -92,6 +92,7 @@ const BackpackItems = ({
     setSearchText,
     onEndReached,
     setRefresh,
+    setPage,
     setFilters,
   } = UsePaginatedApiHandler<EquippableItemWithBase, BackpackFilterDefinition>({
     url: CharacterInventoryApiUrls.CHARACTER_INVENTORY,
@@ -136,6 +137,7 @@ const BackpackItems = ({
   };
 
   const refreshBackpack = (): void => {
+    setPage(1);
     setRefresh((previous) => !previous);
   };
 
@@ -238,7 +240,7 @@ const BackpackItems = ({
   const handleItemActionSuccess = (successMessage: string): void => {
     setEquippedItemSuccessMessage(successMessage);
     setSlotId(null);
-    setRefresh((previous) => !previous);
+    refreshBackpack();
     on_equipment_changed?.();
   };
 
