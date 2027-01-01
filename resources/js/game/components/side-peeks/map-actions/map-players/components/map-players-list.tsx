@@ -60,20 +60,14 @@ const MapPlayersList = ({
   const showEmptyState = hasLoadedPlayers && hasNoPlayers;
   const isAloneOnMap = showEmptyState && !hasSearchInput && !hasAppliedSearch;
   const showSearch = !isAloneOnMap;
-  const emptyStateMessage = hasAppliedSearch
-    ? NO_MATCHING_PLAYERS_MESSAGE
-    : NOBODY_ELSE_MESSAGE;
 
   const playerNoun = playerCount === 1 ? 'player' : 'players';
   const announcement = hasNoPlayers
     ? ''
     : `${formatNumberWithCommas(playerCount)} ${playerNoun} shown`;
-  const loadStatusAnnouncement = showEmptyState
-    ? emptyStateMessage
-    : announcement;
   const statusAnnouncement = hasChanged
     ? PLAYER_LIST_CHANGED_MESSAGE
-    : loadStatusAnnouncement;
+    : announcement;
 
   const handleRefreshPlayers = (): void => {
     resetBaseline();
