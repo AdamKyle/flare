@@ -11,6 +11,7 @@ use App\Game\Automation\BatchCrafting\Values\BatchCraftingOperationResult;
 use App\Game\Character\CharacterInventory\Services\BatchCraftingSetService;
 use App\Game\Character\CharacterInventory\Services\CharacterInventoryService;
 use App\Game\Character\CharacterInventory\Services\InventorySetService;
+use App\Game\Core\Currency\Services\CurrencyLimit;
 use App\Game\Messages\Handlers\ServerMessageHandler;
 use App\Game\Skills\Services\CraftingService;
 use App\Game\Skills\Values\CraftingFailureReason;
@@ -108,7 +109,7 @@ class CraftingBatchAttemptService
         $itemName = $item->affix_name ?? $item->name;
         $goldGained = max(0, SellItemCalculator::fetchSalePriceWithAffixes($item));
 
-        $character->increment('gold', $goldGained);
+        $character->refresh()->update(['gold' => min($character->gold + $goldGained, CurrencyLimit::MAX_GOLD)]);
 
         $this->serverMessageHandler->sendBasicMessage($character->user, 'Sold: '.$itemName.' for: '.number_format($goldGained).' Gold.');
 

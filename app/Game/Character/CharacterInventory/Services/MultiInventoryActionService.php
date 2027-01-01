@@ -282,7 +282,7 @@ class MultiInventoryActionService
         $character = $character->refresh();
 
         return $this->successResult([
-            'message' => 'Destroyed all selected selected items (with exception of artifacts. You must manually delete these powerful items. Click the item, click delete and confirm you want to do this, if you have the item.)',
+            'message' => 'Destroyed all selected items (with exception of artifacts. You must manually delete these powerful items. Click the item, click delete and confirm you want to do this, if you have the item.)',
             'inventory_count' => $this->inventoryCount($character),
         ]);
     }

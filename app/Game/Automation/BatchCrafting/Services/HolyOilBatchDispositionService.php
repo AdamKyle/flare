@@ -7,6 +7,7 @@ use App\Flare\Models\InventorySlot;
 use App\Flare\Models\SetSlot;
 use App\Game\Automation\BatchCrafting\Enums\BatchCraftingDisposition;
 use App\Game\Automation\BatchCrafting\Values\BatchCraftingOperationResult;
+use App\Game\Core\Currency\Services\CurrencyLimit;
 use App\Game\Core\Events\UpdateCharacterInventoryCountEvent;
 use App\Game\Market\Services\MarketBoard;
 use App\Game\Shop\Events\SellItemEvent;
@@ -52,7 +53,7 @@ class HolyOilBatchDispositionService
         $goldGained = max(0, SellItemCalculator::fetchSalePriceWithAffixes($slot->item));
 
         if ($slot instanceof SetSlot) {
-            $character->increment('gold', $goldGained);
+            $character->refresh()->update(['gold' => min($character->gold + $goldGained, CurrencyLimit::MAX_GOLD)]);
             $slot->delete();
             event(new UpdateCharacterInventoryCountEvent($character->refresh()));
 
