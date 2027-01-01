@@ -145,7 +145,7 @@ const GenericItem = ({
         />
         <div>
           <div className="text-lg font-semibold">{item.name}</div>
-          <p className="my-2">{item.description}</p>
+          <p className="my-2 whitespace-pre-line">{item.description}</p>
           <div id={detailsId} className="text-sm">
             {renderEquippableDetails(item)}
           </div>

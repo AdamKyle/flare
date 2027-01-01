@@ -35,7 +35,9 @@ const ItemMetaSection = ({
 
         <Separator />
 
-        <p className="my-4 text-gray-800 dark:text-gray-300">{description}</p>
+        <p className="my-4 whitespace-pre-line text-gray-800 dark:text-gray-300">
+          {description}
+        </p>
         {renderEffect()}
         <Separator />
       </div>
