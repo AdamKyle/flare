@@ -85,6 +85,10 @@ class ShopService
             return $this->errorResult('Item not found.');
         }
 
+        if ($this->hasAffixOrSpecialty($item)) {
+            return $this->errorResult($this->affixedItemMessage());
+        }
+
         if ($item->craft_only) {
             return $this->errorResult($this->craftOnlyMessage());
         }
@@ -112,6 +116,10 @@ class ShopService
      */
     public function purchaseMultiple(Character $character, Item $item, int $amount): array
     {
+        if ($this->hasAffixOrSpecialty($item)) {
+            return $this->errorResult($this->affixedItemMessage());
+        }
+
         if ($item->craft_only) {
             return $this->errorResult($this->craftOnlyMessage());
         }
@@ -332,6 +340,10 @@ class ShopService
      */
     private function resolveReplacementPurchaseBlocker(Character $character, Item $item, array $requestData): ?string
     {
+        if ($this->hasAffixOrSpecialty($item)) {
+            return $this->affixedItemMessage();
+        }
+
         if ($item->craft_only) {
             return $this->craftOnlyMessage();
         }
@@ -468,6 +480,27 @@ class ShopService
         }
 
         return $soldMessage.' You now have total amount of gold: '.number_format($newGold).' Gold.';
+    }
+
+    /**
+     * Determine whether the Item has a prefix, a suffix or a specialty, which the Shop never sells.
+     *
+     * @param Item $item
+     * @return bool
+     */
+    private function hasAffixOrSpecialty(Item $item): bool
+    {
+        return ! is_null($item->item_prefix_id) || ! is_null($item->item_suffix_id) || ! is_null($item->specialty_type);
+    }
+
+    /**
+     * Describe a purchase of an Item with affixes or a specialty.
+     *
+     * @return string
+     */
+    private function affixedItemMessage(): string
+    {
+        return 'The shop does not sell items with affixes or specialties.';
     }
 
     /**
