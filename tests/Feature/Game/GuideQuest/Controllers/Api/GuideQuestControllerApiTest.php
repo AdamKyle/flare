@@ -63,11 +63,8 @@ class GuideQuestControllerApiTest extends TestCase
         $jsonData = json_decode($response->getContent(), true);
 
         $this->assertCount(1, $jsonData['completed_requirements']);
-        $this->assertIsArray($jsonData['can_hand_in']);
-
-        foreach ($jsonData['can_hand_in'] as $canHandIn) {
-            $this->assertFalse($canHandIn['can_hand_in']);
-        }
+        $this->assertCount(1, $jsonData['can_hand_in']);
+        $this->assertFalse($jsonData['can_hand_in'][0]['can_hand_in']);
     }
 
     public function test_get_current_quest()
@@ -87,11 +84,8 @@ class GuideQuestControllerApiTest extends TestCase
         $jsonData = json_decode($response->getContent(), true);
 
         $this->assertCount(1, $jsonData['completed_requirements']);
-        $this->assertIsArray($jsonData['can_hand_in']);
-
-        foreach ($jsonData['can_hand_in'] as $canHandIn) {
-            $this->assertTrue($canHandIn['can_hand_in']);
-        }
+        $this->assertCount(1, $jsonData['can_hand_in']);
+        $this->assertTrue($jsonData['can_hand_in'][0]['can_hand_in']);
     }
 
     public function test_current_quest_response_sends_guide_disabled_for_a_user_with_the_guide_off(): void
@@ -224,9 +218,11 @@ class GuideQuestControllerApiTest extends TestCase
                 ['source' => 'inventory', 'item_id' => $chest->id, 'amount' => 1, 'must_be_enchanted' => true],
             ],
         ]);
-        $character = $this->character->updateUser(['guide_enabled' => true])->getCharacter();
-        $character->inventory->slots()->create(['inventory_id' => $character->inventory->id, 'item_id' => $enchantedMace->id]);
-        $character->inventory->slots()->create(['inventory_id' => $character->inventory->id, 'item_id' => $enchantedMace->id]);
+        $character = $this->character->updateUser(['guide_enabled' => true])
+            ->inventoryManagement()
+            ->giveItem($enchantedMace)
+            ->giveItem($enchantedMace)
+            ->getCharacter();
 
         $response = $this->actingAs($character->user)
             ->call('GET', '/api/character/guide-quest/'.$character->user->id, [
@@ -295,12 +291,33 @@ class GuideQuestControllerApiTest extends TestCase
 
         $this->assertContains('required_training_xp_sacrifice', $completedRequirements);
         $this->assertNotContains('required_skill_level', $completedRequirements);
+    }
 
-        $accuracy->update([
-            'level' => 3,
-            'currently_training' => true,
-            'xp_towards' => 0.10,
+    public function test_training_skill_guide_quest_can_be_handed_in_once_training_and_skill_level_are_met(): void
+    {
+        $accuracyGameSkill = GameSkill::where('name', 'Accuracy')->firstOrFail();
+
+        $guideQuest = $this->createGuideQuest([
+            'name' => 'Training Skill',
+            'required_training_skill' => $accuracyGameSkill->id,
+            'required_training_xp_sacrifice' => 0.10,
+            'required_skill' => $accuracyGameSkill->id,
+            'required_skill_level' => 3,
+            'xp_reward' => 20,
         ]);
+
+        $character = $this->character
+            ->updateUser(['guide_enabled' => true])
+            ->getCharacter();
+
+        $character->skills()
+            ->where('game_skill_id', $accuracyGameSkill->id)
+            ->firstOrFail()
+            ->update([
+                'level' => 3,
+                'currently_training' => true,
+                'xp_towards' => 0.10,
+            ]);
 
         $response = $this->actingAs($character->user)
             ->getJson('/api/character/guide-quest/'.$character->user->id);
