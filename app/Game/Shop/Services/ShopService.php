@@ -15,6 +15,7 @@ use App\Game\Character\CharacterInventory\Services\EquipItemService;
 use App\Game\Character\CharacterInventory\Transformers\CharacterInventoryCountTransformer;
 use App\Game\Core\Currency\Services\CurrencyLimit;
 use App\Game\Core\Items\Transformers\ItemTransformer;
+use App\Game\Core\Items\Values\ItemCatalogType;
 use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Messages\Events\ServerMessageEvent;
 use App\Game\Shop\Events\BuyItemEvent;
@@ -181,7 +182,7 @@ class ShopService
 
         $item = $inventorySlot->item;
 
-        if ($item->type === 'trinket' || $item->type === 'artifact') {
+        if ($item->type === ItemCatalogType::TRINKET->value || $item->type === ItemCatalogType::ARTIFACT->value) {
             return $this->errorResult('The shop keeper will not accept this item (Trinkets/Artifacts cannot be sold to the shop).');
         }
 
@@ -199,57 +200,6 @@ class ShopService
                 'inventory' => $inventory->getInventoryForType('inventory'),
             ],
         ]);
-    }
-
-    /**
-     * Sell every sellable unequipped inventory Item to the Shop.
-     *
-     * @param Character $character
-     * @return array
-     */
-    public function sellAllItems(Character $character): array
-    {
-        $totalSoldFor = $this->sellAllItemsInInventory($character);
-
-        $character->update([
-            'gold' => min($character->gold + $totalSoldFor, CurrencyLimit::MAX_GOLD),
-        ]);
-
-        $character = $character->refresh();
-
-        $inventory = $this->characterInventoryService->setCharacter($character);
-
-        if ($totalSoldFor === 0) {
-            return $this->successResult([
-                'message' => 'Could not sell any items ...',
-                'inventory' => [
-                    'inventory' => $inventory->getInventoryForType('inventory'),
-                ],
-            ]);
-        }
-
-        return $this->successResult([
-            'message' => 'Sold all your items for a total of: '.number_format($totalSoldFor).' gold.',
-            'inventory' => [
-                'inventory' => $inventory->getInventoryForType('inventory'),
-            ],
-        ]);
-    }
-
-    /**
-     * Sell an inventory slot's Item to the Shop and return the Gold it sold for.
-     *
-     * @param InventorySlot $inventorySlot
-     * @param Character $character
-     * @return int
-     */
-    public function sellItem(InventorySlot $inventorySlot, Character $character): int
-    {
-        $totalSoldFor = SellItemCalculator::fetchSalePriceWithAffixes($inventorySlot->item);
-
-        event(new SellItemEvent($inventorySlot, $character));
-
-        return $totalSoldFor;
     }
 
     /**
@@ -413,28 +363,6 @@ class ShopService
     }
 
     /**
-     * Remove every sellable unequipped Item from the inventory and return the Gold they sold for after the Shop fee.
-     *
-     * @param Character $character
-     * @return int
-     */
-    private function sellAllItemsInInventory(Character $character): int
-    {
-        $itemsToSell = $character->inventory->slots()->with('item')->get()
-            ->filter(fn (InventorySlot $slot) => ! $slot->equipped && ! in_array($slot->item->type, ['alchemy', 'quest', 'trinket']));
-
-        if ($itemsToSell->isEmpty()) {
-            return 0;
-        }
-
-        $totalSalePrice = $itemsToSell->sum(fn (InventorySlot $slot) => SellItemCalculator::fetchSalePriceWithAffixes($slot->item));
-
-        $character->inventory->slots()->whereIn('id', $itemsToSell->pluck('id'))->delete();
-
-        return intdiv($totalSalePrice * 95, 100);
-    }
-
-    /**
      * Query the Shop Items for the requested type or, when none is requested, the character's class types.
      *
      * @param Character $character
@@ -450,7 +378,7 @@ class ShopService
         $costDirection = $sortCost === 'desc' ? 'desc' : 'asc';
 
         return Item::where('cost', '<=', 2000000000)
-            ->whereNotIn('type', ['quest', 'alchemy', 'trinket', 'artifact'])
+            ->whereNotIn('type', [ItemCatalogType::QUEST->value, ItemCatalogType::ALCHEMY->value, ItemCatalogType::TRINKET->value, ItemCatalogType::ARTIFACT->value])
             ->whereNull('item_suffix_id')
             ->whereNull('item_prefix_id')
             ->whereNull('specialty_type')

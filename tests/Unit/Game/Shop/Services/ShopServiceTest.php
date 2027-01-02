@@ -43,56 +43,6 @@ class ShopServiceTest extends TestCase
         $this->shopService = null;
     }
 
-    public function test_sell_all_items()
-    {
-        $trinket = $this->createItem(['type' => 'trinket']);
-        $alchemy = $this->createItem(['type' => 'alchemy']);
-        $quest = $this->createItem(['type' => 'quest']);
-        $regular = $this->createItem(['type' => 'stave', 'cost' => 1000]);
-
-        $character = $this->character->inventoryManagement()
-            ->giveItem($trinket)
-            ->giveItem($alchemy)
-            ->giveItem($quest)
-            ->giveItem($regular)
-            ->getCharacter();
-
-        $soldFor = $this->shopService->sellAllItems($character);
-
-        $this->assertGreaterThan(0, $soldFor);
-
-        $character = $character->refresh();
-
-        $this->assertCount(3, $character->inventory->slots);
-        $this->assertNotNull($character->inventory->slots->firstWhere('item_id', $trinket->id));
-        $this->assertNotNull($character->inventory->slots->firstWhere('item_id', $alchemy->id));
-        $this->assertNotNull($character->inventory->slots->firstWhere('item_id', $quest->id));
-    }
-
-    public function test_sell_all_items_with_no_items()
-    {
-        $trinket = $this->createItem(['type' => 'trinket']);
-        $alchemy = $this->createItem(['type' => 'alchemy']);
-        $quest = $this->createItem(['type' => 'quest']);
-
-        $character = $this->character->inventoryManagement()
-            ->giveItem($trinket)
-            ->giveItem($alchemy)
-            ->giveItem($quest)
-            ->getCharacter();
-
-        $response = $this->shopService->sellAllItems($character);
-
-        $this->assertEquals('Could not sell any items ...', $response['message']);
-
-        $character = $character->refresh();
-
-        $this->assertCount(3, $character->inventory->slots);
-        $this->assertNotNull($character->inventory->slots->firstWhere('item_id', $trinket->id));
-        $this->assertNotNull($character->inventory->slots->firstWhere('item_id', $alchemy->id));
-        $this->assertNotNull($character->inventory->slots->firstWhere('item_id', $quest->id));
-    }
-
     public function test_buy_and_replace_item()
     {
         $existingShield = $this->createItem(['type' => 'shield']);
@@ -136,23 +86,6 @@ class ShopServiceTest extends TestCase
 
         $this->assertSame(25000, $character->gold);
         $this->assertCount(75, $character->inventory->slots->toArray());
-    }
-
-    public function test_sell_item()
-    {
-        $shield = $this->createItem(['type' => 'shield']);
-        $character = $this->character->inventoryManagement()->giveItem($shield)->getCharacter();
-
-        $character->update(['gold' => 0]);
-
-        $character = $character->refresh();
-
-        $this->shopService->sellItem($character->inventory->slots()->where('item_id', $shield->id)->first(), $character);
-
-        $character = $character->refresh();
-
-        $this->assertNull($character->inventory->slots()->where('item_id', $shield->id)->first());
-        $this->assertGreaterThan(0, $character->gold);
     }
 
     public function test_buy_and_replace_with_another_unique_item_is_rejected(): void
@@ -272,23 +205,6 @@ class ShopServiceTest extends TestCase
         $this->assertCount(0, $response['data']);
     }
 
-    public function test_sell_item_do_not_go_above_max_gold()
-    {
-        $shield = $this->createItem(['type' => 'shield']);
-        $character = $this->character->inventoryManagement()->giveItem($shield)->getCharacter();
-
-        $character->update(['gold' => CurrencyLimit::MAX_GOLD]);
-
-        $character = $character->refresh();
-
-        $this->shopService->sellItem($character->inventory->slots()->where('item_id', $shield->id)->first(), $character);
-
-        $character = $character->refresh();
-
-        $this->assertNull($character->inventory->slots()->where('item_id', $shield->id)->first());
-        $this->assertEquals(CurrencyLimit::MAX_GOLD, $character->gold);
-    }
-
     public function test_sell_specific_item_returns_error_when_slot_not_found()
     {
         $character = $this->character->getCharacter();
@@ -320,19 +236,6 @@ class ShopServiceTest extends TestCase
 
         $this->assertStringStartsWith('Sold:', $result['message']);
         $this->assertNull($character->refresh()->inventory->slots()->where('item_id', $shield->id)->first());
-    }
-
-    public function test_sell_all_items_caps_gold_at_max_gold()
-    {
-        $expensiveItem = $this->createItem(['type' => 'stave', 'cost' => 1000000]);
-        $character = $this->character->inventoryManagement()->giveItem($expensiveItem)->getCharacter();
-
-        $character->update(['gold' => CurrencyLimit::MAX_GOLD]);
-        $character = $character->refresh();
-
-        $this->shopService->sellAllItems($character);
-
-        $this->assertSame(CurrencyLimit::MAX_GOLD, $character->refresh()->gold);
     }
 
     public function test_buy_multiple_items_rejects_more_items_than_the_inventory_can_hold()
