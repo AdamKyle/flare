@@ -420,6 +420,30 @@ class BatchCraftingAutomationProcessingTest extends TestCase
         $this->assertSame(1, $refreshed->progress['disenchanted_count']);
     }
 
+    public function test_process_increments_the_crafted_and_listed_counts_for_a_listed_result(): void
+    {
+        $batchCrafting = $this->createBatchCrafting([
+            'character_id' => $this->character->id,
+            'user_id' => $this->character->user_id,
+            'disposition' => BatchCraftingDisposition::DESTROY->value,
+            'progress' => [...$this->progress, 'specific_item_id' => 1],
+        ]);
+        $orchestrator = Mockery::mock(BatchCraftingOrchestrator::class);
+        $orchestrator->shouldReceive('orchestrate')->once()->andReturn(
+            BatchCraftingOperationResult::listed(10)->withEndReason(BatchCraftingEndReason::AMOUNT_REACHED)
+        );
+        $orchestratorFactory = Mockery::mock(BatchCraftingOrchestratorFactory::class, function (MockInterface $mock) use ($orchestrator) {
+            $mock->shouldReceive('make')->once()->andReturn($orchestrator);
+        });
+        $this->app->instance(BatchCraftingOrchestratorFactory::class, $orchestratorFactory);
+
+        resolve(BatchCraftingAutomationService::class)->process($batchCrafting);
+
+        $refreshed = $batchCrafting->refresh();
+        $this->assertSame(1, $refreshed->crafted_count);
+        $this->assertSame(1, $refreshed->listed_count);
+    }
+
     public function test_process_increments_the_used_progress_counter_for_a_used_result(): void
     {
         $batchCrafting = $this->createBatchCrafting([
