@@ -15,6 +15,7 @@ use App\Game\Automation\BatchCrafting\Services\BatchCraftingAutomationService;
 use App\Game\Automation\BatchCrafting\Services\Setup\BatchCraftingSetupResolver;
 use App\Game\Automation\Events\AutomationLogUpdate;
 use App\Game\Automation\Values\AutomationType;
+use App\Game\Battle\Events\UpdateCharacterStatus;
 use App\Game\Core\Items\Values\ItemSpecialtyType;
 use App\Game\Events\Values\EventType;
 use App\Game\Events\Values\GlobalEventSteps;
@@ -170,6 +171,27 @@ class BatchCraftingAutomationStartTest extends TestCase
             return $payload['status']['is_scheduled'] === true
                 && $payload['status']['batch']['chart_points'] === []
                 && $payload['chart_point'] === null;
+        });
+    }
+
+    public function test_start_sends_the_character_status_with_the_batch_crafting_notice(): void
+    {
+        Queue::fake([BatchCraftingJob::class]);
+        Event::fake([UpdateCharacterStatus::class]);
+        $item = $this->createItem(['name' => 'Service Dagger', 'type' => 'dagger', 'crafting_type' => 'weapon', 'default_position' => 'dagger', 'can_craft' => true, 'cost' => 10, 'skill_level_required' => 1, 'skill_level_trivial' => 5]);
+        $validated = [
+            'batch_type' => BatchCraftingType::CRAFT->value,
+            'disposition' => BatchCraftingDisposition::KEEP->value,
+            'progress' => ['craft_mode' => 'specific_item', 'specific_crafting_type' => 'dagger', 'specific_item_id' => $item->id, 'craft_amount' => 5, 'output_destination' => 'crafted_items_set'],
+        ];
+
+        $this->service->start($this->character, $validated);
+
+        Event::assertDispatched(function (UpdateCharacterStatus $event) {
+            $restrictions = $event->characterStatuses['automation_restrictions'];
+
+            return $restrictions['class_ranks'] === 'You cannot do that while Batch Crafting is running. Cancel it first.'
+                && $restrictions['player_skills'] === 'You cannot do that while Batch Crafting is running. Cancel it first.';
         });
     }
 
