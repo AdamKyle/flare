@@ -25,6 +25,10 @@ export interface GuideWalkthroughContextDefinition {
     target: GuideTarget,
     cleanup: () => void
   ) => () => void;
+  registerTargetPreparation: (
+    target: GuideTarget,
+    prepare: () => void
+  ) => () => void;
 }
 
 export const GuideWalkthroughContext =

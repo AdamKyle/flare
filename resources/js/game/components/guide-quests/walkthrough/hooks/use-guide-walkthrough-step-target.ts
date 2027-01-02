@@ -9,6 +9,7 @@ import {
 
 export const useGuideWalkthroughStepTarget = ({
   step,
+  on_prepare_target,
   on_target_resolved,
   on_optional_target_missing,
   on_required_target_missing,
@@ -20,6 +21,10 @@ export const useGuideWalkthroughStepTarget = ({
     }
 
     const controller = new AbortController();
+
+    if (step.target) {
+      on_prepare_target(step.target);
+    }
 
     const resolveStepTarget = async (): Promise<void> => {
       const target = step.target
@@ -57,6 +62,7 @@ export const useGuideWalkthroughStepTarget = ({
       on_step_cleanup();
     };
   }, [
+    on_prepare_target,
     on_optional_target_missing,
     on_required_target_missing,
     on_step_cleanup,

@@ -15,6 +15,7 @@ import { useGuideWalkthroughProgress } from '../hooks/use-guide-walkthrough-prog
 import { useGuideWalkthroughStepTarget } from '../hooks/use-guide-walkthrough-step-target';
 import { useWalkthroughScrollLock } from '../hooks/use-walkthrough-scroll-lock';
 import { GuideTarget } from '../registry/guide-targets';
+import { registerGuideTargetCallback } from '../utils/register-guide-target-callback';
 import { resolveActiveGuideTarget } from '../utils/resolve-active-guide-target';
 import { resolveGuideStepInteraction } from '../utils/resolve-guide-step-interaction';
 import { resolveNextAvailableGuideStepIndex } from '../utils/resolve-next-available-guide-step-index';
@@ -43,6 +44,7 @@ const GuideWalkthroughProvider = ({
 
   const advancingRef = useRef(false);
   const targetCleanupRef = useRef(new Map<GuideTarget, Set<() => void>>());
+  const targetPreparationRef = useRef(new Map<GuideTarget, Set<() => void>>());
 
   const activeStep =
     activeGuideQuestId === null ? null : (steps[stepIndex] ?? null);
@@ -56,21 +58,24 @@ const GuideWalkthroughProvider = ({
   }, [destroyDriver, unbindStepEvent, unbindTargetClick]);
 
   const registerTargetCleanup = useCallback(
-    (target: GuideTarget, cleanup: () => void): (() => void) => {
-      const cleanups = targetCleanupRef.current.get(target) ?? new Set();
-      cleanups.add(cleanup);
-      targetCleanupRef.current.set(target, cleanups);
-
-      return () => {
-        cleanups.delete(cleanup);
-
-        if (cleanups.size === 0) {
-          targetCleanupRef.current.delete(target);
-        }
-      };
-    },
+    (target: GuideTarget, cleanup: () => void): (() => void) =>
+      registerGuideTargetCallback(targetCleanupRef.current, target, cleanup),
     []
   );
+
+  const registerTargetPreparation = useCallback(
+    (target: GuideTarget, prepare: () => void): (() => void) =>
+      registerGuideTargetCallback(
+        targetPreparationRef.current,
+        target,
+        prepare
+      ),
+    []
+  );
+
+  const prepareTarget = useCallback((target: GuideTarget): void => {
+    targetPreparationRef.current.get(target)?.forEach((prepare) => prepare());
+  }, []);
 
   const runTargetCleanup = useCallback(
     (
@@ -267,6 +272,7 @@ const GuideWalkthroughProvider = ({
 
   useGuideWalkthroughStepTarget({
     step: activeStep,
+    on_prepare_target: prepareTarget,
     on_target_resolved: presentStep,
     on_optional_target_missing: skipOptionalStep,
     on_required_target_missing: failMissingTarget,
@@ -275,7 +281,9 @@ const GuideWalkthroughProvider = ({
 
   const isStepReachable = useCallback(
     (step: GuideQuestWalkthroughStepDefinition): boolean =>
-      !step.target || resolveActiveGuideTarget(step.target) !== null,
+      !step.target ||
+      targetPreparationRef.current.has(step.target) ||
+      resolveActiveGuideTarget(step.target) !== null,
     []
   );
 
@@ -302,6 +310,7 @@ const GuideWalkthroughProvider = ({
         completeTargetInteraction,
         completeRequiredEvent,
         registerTargetCleanup,
+        registerTargetPreparation,
       }}
     >
       <div aria-live="polite" className="sr-only">
