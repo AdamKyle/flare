@@ -124,6 +124,67 @@ class GuideQuestControllerApiTest extends TestCase
             ->assertJsonPath('guide_enabled', true);
     }
 
+    public function test_acknowledging_attention_clears_it_from_the_current_guide_quest_response(): void
+    {
+        $this->createGuideQuest([
+            'name' => 'hand in',
+            'required_level' => 1,
+        ]);
+
+        $character = $this->character->updateUser(['guide_enabled' => true])->getCharacter();
+
+        $this->actingAs($character->user)
+            ->getJson('/api/character/guide-quest/'.$character->user->id)
+            ->assertJsonPath('has_activity_attention', true);
+
+        $this->actingAs($character->user)
+            ->postJson('/api/character/guide-quest/'.$character->user->id.'/acknowledge-attention')
+            ->assertOk();
+
+        $this->actingAs($character->user)
+            ->getJson('/api/character/guide-quest/'.$character->user->id)
+            ->assertJsonPath('has_activity_attention', false);
+    }
+
+    public function test_current_quest_response_marks_a_started_walkthrough_in_progress(): void
+    {
+        $guideQuest = $this->createGuideQuest([
+            'required_level' => 2,
+        ]);
+
+        $character = $this->character->updateUser(['guide_enabled' => true])->getCharacter();
+
+        $this->createCharacterGuideQuestProgress([
+            'character_id' => $character->id,
+            'guide_quest_id' => $guideQuest->id,
+            'started_at' => now(),
+        ]);
+
+        $this->actingAs($character->user)
+            ->getJson('/api/character/guide-quest/'.$character->user->id)
+            ->assertJsonPath('quests.0.walkthrough_status', 'in_progress');
+    }
+
+    public function test_current_quest_response_marks_a_finished_walkthrough_completed(): void
+    {
+        $guideQuest = $this->createGuideQuest([
+            'required_level' => 2,
+        ]);
+
+        $character = $this->character->updateUser(['guide_enabled' => true])->getCharacter();
+
+        $this->createCharacterGuideQuestProgress([
+            'character_id' => $character->id,
+            'guide_quest_id' => $guideQuest->id,
+            'started_at' => now(),
+            'walkthrough_completed_at' => now(),
+        ]);
+
+        $this->actingAs($character->user)
+            ->getJson('/api/character/guide-quest/'.$character->user->id)
+            ->assertJsonPath('quests.0.walkthrough_status', 'completed');
+    }
+
     public function test_walkthrough_steps_are_loaded_only_from_the_dedicated_endpoint(): void
     {
         $guideQuest = $this->createGuideQuest([
