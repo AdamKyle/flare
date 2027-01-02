@@ -271,6 +271,63 @@ class SkillServiceTest extends TestCase
         $this->assertEquals(resolve(BuildCharacterAttackTypes::class)->buildCache($character->refresh()), $attackData);
     }
 
+    public function test_reward_skill_xp_that_levels_twice_queues_one_attack_data_rebuild()
+    {
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
+
+        $character = $this->character->getCharacter();
+
+        $skill = $character->skills->first();
+
+        $skill->update([
+            'currently_training' => true,
+            'xp_towards' => 0.10,
+            'level' => 1,
+            'xp' => 0,
+            'xp_max' => 10,
+        ]);
+
+        Cache::forget('character-attack-data-'.$character->id);
+
+        $character = $character->refresh();
+
+        $this->skillService->setSkillInTraining($character)->giveXpToTrainingSkill($character, 35);
+
+        $skill = $skill->refresh();
+
+        $this->assertSame(3, $skill->level);
+        $this->assertSame(5, $skill->xp);
+        $this->assertFalse(Cache::has('character-attack-data-'.$character->id));
+        Queue::assertPushed(CharacterAttackTypesCacheBuilder::class, 1);
+    }
+
+    public function test_kill_skill_xp_that_levels_queues_one_attack_data_rebuild()
+    {
+        Queue::fake([CharacterAttackTypesCacheBuilder::class]);
+
+        $character = $this->character->getCharacter();
+
+        $skill = $character->skills->first();
+
+        $skill->update([
+            'currently_training' => true,
+            'xp_towards' => 0.0,
+            'level' => 1,
+            'xp' => 0,
+            'xp_max' => 10,
+        ]);
+
+        Cache::forget('character-attack-data-'.$character->id);
+
+        $character = $character->refresh();
+
+        $this->skillService->setSkillInTraining($character)->assignXPToTrainingSkill($character, 10);
+
+        $this->assertGreaterThan(1, $skill->refresh()->level);
+        $this->assertFalse(Cache::has('character-attack-data-'.$character->id));
+        Queue::assertPushed(CharacterAttackTypesCacheBuilder::class, 1);
+    }
+
     public function test_level_skill_where_skill_bonus_will_not_go_above_one()
     {
         Event::fake();
