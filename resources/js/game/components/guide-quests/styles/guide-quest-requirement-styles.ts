@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import { match } from 'ts-pattern';
 
 import { GuideQuestRequirementTone } from '../enums/guide-quest-requirement-tone';
@@ -17,8 +18,9 @@ export const requirementLabelStyles = (
 export const requirementIconStyles = (
   tone: GuideQuestRequirementTone,
   isDone: boolean
-): string => {
-  const iconClass = isDone ? 'fas fa-check-circle' : 'far fa-circle';
-
-  return `${iconClass} mt-1 ${requirementLabelStyles(tone, isDone)}`;
-};
+): string =>
+  clsx(
+    isDone ? 'fas fa-check-circle' : 'far fa-circle',
+    'mt-1',
+    requirementLabelStyles(tone, isDone)
+  );

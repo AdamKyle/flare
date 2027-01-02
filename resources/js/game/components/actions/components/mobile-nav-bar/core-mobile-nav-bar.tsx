@@ -161,10 +161,10 @@ const CoreMobileNavBar = (): ReactNode => {
       <motion.div
         className={clsx(
           contentClassName,
-          '[--activity-pulse-accent:var(--color-emerald-700)] [--activity-pulse-base:var(--color-gray-800)] dark:[--activity-pulse-accent:var(--color-emerald-400)] dark:[--activity-pulse-base:var(--color-gray-100)]'
+          '[--guide-pulse-accent:var(--color-emerald-700)] [--guide-pulse-base:var(--color-gray-800)] dark:[--guide-pulse-accent:var(--color-emerald-400)] dark:[--guide-pulse-base:var(--color-gray-100)]'
         )}
         animate={{
-          color: ['var(--activity-pulse-base)', 'var(--activity-pulse-accent)'],
+          color: ['var(--guide-pulse-base)', 'var(--guide-pulse-accent)'],
         }}
         transition={{
           duration: 1.2,
