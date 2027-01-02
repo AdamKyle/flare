@@ -6,4 +6,5 @@ export enum ButtonVariant {
   DONATIONS,
   ACTIVE,
   ALCHEMY,
+  READABLE_LINK,
 }

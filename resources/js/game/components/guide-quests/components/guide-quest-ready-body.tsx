@@ -1,5 +1,6 @@
 import React, { ReactNode } from 'react';
 
+import GuideQuestHandInButton from './guide-quest-hand-in-button';
 import GuideQuestRequirements from './guide-quest-requirements';
 import GuideQuestRewardChips from './guide-quest-reward-chips';
 import GuideQuestReadyBodyProps from './types/guide-quest-ready-body-props';
@@ -8,8 +9,6 @@ import { formatGuideQuestRewardText } from '../utils/format-guide-quest-reward-t
 
 import ActionBox from 'ui/action-boxes/action-box-base';
 import { ActionBoxVariant } from 'ui/action-boxes/enums/action-box-varient';
-import Button from 'ui/buttons/button';
-import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
 
 const GuideQuestReadyBody = ({
   card,
@@ -17,7 +16,6 @@ const GuideQuestReadyBody = ({
   on_hand_in,
 }: GuideQuestReadyBodyProps): ReactNode => {
   const hasRewards = formatGuideQuestRewardText(card.quest) !== '';
-  const handInLabel = handing_in ? 'Handing in…' : 'Hand In';
 
   const renderRewards = () => {
     if (!hasRewards) {
@@ -42,12 +40,10 @@ const GuideQuestReadyBody = ({
             tone={GuideQuestRequirementTone.READY_BAND}
           />
           {renderRewards()}
-          <Button
-            label={handInLabel}
-            aria_busy={handing_in}
-            disabled={handing_in}
+          <GuideQuestHandInButton
+            handing_in={handing_in}
+            disabled={false}
             on_click={on_hand_in}
-            variant={ButtonVariant.SUCCESS}
             additional_css="w-full py-3 text-base"
           />
         </div>

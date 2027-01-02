@@ -6,11 +6,12 @@ import GuideQuestDefinition, {
   GuideQuestContentBlockDefinition,
 } from './api/definitions/guide-quest-definition';
 import GuideQuestHandInAlert from './components/guide-quest-hand-in-alert';
-import GuideQuestLinkButton from './components/guide-quest-link-button';
+import GuideQuestHandInButton from './components/guide-quest-hand-in-button';
 import GuideQuestRequirements from './components/guide-quest-requirements';
 import GuideQuestRequirementsProgress from './components/guide-quest-requirements-progress';
 import GuideQuestRewards from './components/guide-quest-rewards';
 import GuideQuestSelector from './components/guide-quest-selector';
+import GuideQuestShowMeButton from './components/guide-quest-show-me-button';
 import { GuideQuestRequirementTone } from './enums/guide-quest-requirement-tone';
 import { GuideQuestWalkthroughStatus } from './enums/guide-quest-walkthrough-status';
 import { useGuideQuestData } from './hooks/use-guide-quest-data';
@@ -21,8 +22,8 @@ import { useGuideWalkthrough } from './walkthrough/hooks/use-guide-walkthrough';
 
 import ActionBox from 'ui/action-boxes/action-box-base';
 import { ActionBoxVariant } from 'ui/action-boxes/enums/action-box-varient';
-import Button from 'ui/buttons/button';
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
+import LinkButton from 'ui/buttons/link-button';
 import Card from 'ui/cards/card';
 import ContainerWithTitle from 'ui/container/container-with-title';
 import EmptyState from 'ui/empty-state/empty-state';
@@ -51,9 +52,6 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
     data?.quests.find((quest) => quest.id === selectedQuestId) ??
     data?.quests[0] ??
     null;
-  const showMeLabel = walkthrough.loading ? 'Loading guide…' : 'Show me';
-  const handInLabel = handing_in ? 'Handing in…' : 'Hand In';
-
   const { clearWalkthroughError } = walkthrough;
 
   useEffect(() => clearHandInResult, [clearHandInResult]);
@@ -149,12 +147,9 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
     }
 
     return (
-      <Button
-        label={showMeLabel}
-        aria_busy={walkthrough.loading}
-        disabled={walkthrough.loading}
+      <GuideQuestShowMeButton
+        loading={walkthrough.loading}
         on_click={() => void handleStartWalkthrough(false)}
-        variant={ButtonVariant.PRIMARY}
       />
     );
   };
@@ -168,11 +163,13 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
     }
 
     return (
-      <GuideQuestLinkButton
+      <LinkButton
         label="Start over"
         aria_label="Start Show me over from the first step"
         disabled={walkthrough.loading}
         on_click={() => void handleStartWalkthrough(true)}
+        variant={ButtonVariant.READABLE_LINK}
+        additional_css="self-center"
       />
     );
   };
@@ -181,12 +178,10 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
     quest: GuideQuestDefinition,
     canHandIn: boolean
   ) => (
-    <Button
-      label={handInLabel}
-      aria_busy={handing_in}
-      disabled={!canHandIn || handing_in}
+    <GuideQuestHandInButton
+      handing_in={handing_in}
+      disabled={!canHandIn}
       on_click={() => handleHandIn(quest.id)}
-      variant={ButtonVariant.SUCCESS}
     />
   );
 

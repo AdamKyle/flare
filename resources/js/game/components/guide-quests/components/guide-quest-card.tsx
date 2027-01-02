@@ -3,11 +3,12 @@ import clsx from 'clsx';
 import React, { ReactNode, useState } from 'react';
 
 import GuideQuestHandInAlert from './guide-quest-hand-in-alert';
-import GuideQuestLinkButton from './guide-quest-link-button';
+import GuideQuestHandInButton from './guide-quest-hand-in-button';
 import GuideQuestReadyBody from './guide-quest-ready-body';
 import GuideQuestRequirements from './guide-quest-requirements';
 import GuideQuestRequirementsProgress from './guide-quest-requirements-progress';
 import GuideQuestRewards from './guide-quest-rewards';
+import GuideQuestShowMeButton from './guide-quest-show-me-button';
 import GuideQuestCardProps from './types/guide-quest-card-props';
 import { FloatingCardHeaderVariant } from '../../actions/components/icon-section/enums/floating-card-header-variant';
 import FloatingCard from '../../actions/components/icon-section/floating-card';
@@ -19,12 +20,13 @@ import GuideCardQuestDefinition from '../types/guide-card-quest-definition';
 import { resolveGuideCardQuest } from '../utils/resolve-guide-card-quest';
 import { useGuideWalkthrough } from '../walkthrough/hooks/use-guide-walkthrough';
 
-import Button from 'ui/buttons/button';
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
+import LinkButton from 'ui/buttons/link-button';
 
 const GuideQuestCard = ({ is_compact }: GuideQuestCardProps): ReactNode => {
   const {
     data,
+    error,
     handing_in,
     hand_in_result,
     handInGuideQuest,
@@ -42,8 +44,6 @@ const GuideQuestCard = ({ is_compact }: GuideQuestCardProps): ReactNode => {
   const headerVariant = isReady
     ? FloatingCardHeaderVariant.SUCCESS
     : FloatingCardHeaderVariant.DEFAULT;
-  const showMeLabel = walkthrough.loading ? 'Loading guide…' : 'Show me';
-  const handInLabel = handing_in ? 'Handing in…' : 'Hand In';
 
   const handleHandIn = (guideQuestId: number): void => {
     walkthrough.clearWalkthroughError();
@@ -90,15 +90,20 @@ const GuideQuestCard = ({ is_compact }: GuideQuestCardProps): ReactNode => {
     </div>
   );
 
-  const renderHandInButton = (card: GuideCardQuestDefinition) => (
-    <Button
-      label={handInLabel}
-      aria_busy={handing_in}
-      disabled={!card.can_hand_in || handing_in}
-      on_click={() => handleHandIn(card.quest.id)}
-      variant={ButtonVariant.SUCCESS}
-    />
+  const renderErrors = () => (
+    <>
+      {renderError(walkthrough.error)}
+      {renderError(error)}
+    </>
   );
+
+  const renderError = (message: string | null) => {
+    if (!message) {
+      return null;
+    }
+
+    return <ApiErrorAlert apiError={message} />;
+  };
 
   const renderShowMeButton = (card: GuideCardQuestDefinition) => {
     if (!card.quest.has_walkthrough) {
@@ -106,23 +111,21 @@ const GuideQuestCard = ({ is_compact }: GuideQuestCardProps): ReactNode => {
     }
 
     return (
-      <Button
-        label={showMeLabel}
-        aria_busy={walkthrough.loading}
-        disabled={walkthrough.loading}
+      <GuideQuestShowMeButton
+        loading={walkthrough.loading}
         on_click={() => handleShowMe(card.quest.id)}
-        variant={ButtonVariant.PRIMARY}
       />
     );
   };
 
-  const renderWalkthroughError = () => {
-    if (!walkthrough.error) {
-      return null;
-    }
-
-    return <ApiErrorAlert apiError={walkthrough.error} />;
-  };
+  const renderReadLink = () => (
+    <LinkButton
+      label="Read the story and instructions"
+      on_click={openGuideQuestsScreen}
+      variant={ButtonVariant.READABLE_LINK}
+      additional_css="self-start"
+    />
+  );
 
   const renderHideDetails = () => {
     if (!is_compact) {
@@ -130,9 +133,11 @@ const GuideQuestCard = ({ is_compact }: GuideQuestCardProps): ReactNode => {
     }
 
     return (
-      <GuideQuestLinkButton
+      <LinkButton
         label="Hide quest details"
         on_click={handleHideDetails}
+        variant={ButtonVariant.READABLE_LINK}
+        additional_css="self-start"
         aria_expanded
       />
     );
@@ -140,11 +145,13 @@ const GuideQuestCard = ({ is_compact }: GuideQuestCardProps): ReactNode => {
 
   const renderShort = (card: GuideCardQuestDefinition) => (
     <div className="flex flex-col gap-3">
-      {renderWalkthroughError()}
+      {renderErrors()}
       {renderHeading(card)}
-      <GuideQuestLinkButton
+      <LinkButton
         label="Show quest details"
         on_click={handleShowDetails}
+        variant={ButtonVariant.READABLE_LINK}
+        additional_css="self-start"
         aria_expanded={false}
       />
     </div>
@@ -156,7 +163,7 @@ const GuideQuestCard = ({ is_compact }: GuideQuestCardProps): ReactNode => {
         result={hand_in_result}
         on_close={clearHandInResult}
       />
-      {renderWalkthroughError()}
+      {renderErrors()}
       {renderHeading(card)}
       <div>
         <GuideQuestRequirementsProgress
@@ -176,28 +183,26 @@ const GuideQuestCard = ({ is_compact }: GuideQuestCardProps): ReactNode => {
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
         {renderShowMeButton(card)}
-        {renderHandInButton(card)}
+        <GuideQuestHandInButton
+          handing_in={handing_in}
+          disabled={!card.can_hand_in}
+          on_click={() => handleHandIn(card.quest.id)}
+        />
       </div>
-      <GuideQuestLinkButton
-        label="Read the story and instructions"
-        on_click={openGuideQuestsScreen}
-      />
+      {renderReadLink()}
       {renderHideDetails()}
     </div>
   );
 
   const renderReady = (card: GuideCardQuestDefinition) => (
     <div className="flex flex-col gap-4">
-      {renderWalkthroughError()}
+      {renderErrors()}
       <GuideQuestReadyBody
         card={card}
         handing_in={handing_in}
         on_hand_in={() => handleHandIn(card.quest.id)}
       />
-      <GuideQuestLinkButton
-        label="Read the story and instructions"
-        on_click={openGuideQuestsScreen}
-      />
+      {renderReadLink()}
     </div>
   );
 

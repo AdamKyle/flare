@@ -4,6 +4,8 @@ import ChatEventsProps from './types/chat-events-props';
 import AnnouncementMessageDefinition from '../../../../api-definitions/chat/annoucement-message-definition';
 import AnnouncementCard from '../../../announcements/announcement-card';
 
+import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
+import LinkButton from 'ui/buttons/link-button';
 import EmptyState from 'ui/empty-state/empty-state';
 
 const ChatEvents = ({
@@ -36,15 +38,13 @@ const ChatEvents = ({
   return (
     <div className="mx-auto my-4 w-full lg:w-3/4">
       {renderAnnouncements()}
-      <p className="mt-2 text-center text-sm text-gray-700 dark:text-gray-300">
-        <button
-          type="button"
-          onClick={on_open_donations}
-          className="text-danube-800 hover:text-danube-700 focus-visible:ring-danube-400 dark:text-danube-200 dark:hover:text-danube-100 dark:focus-visible:ring-danube-200 rounded-sm underline focus:outline-none focus-visible:ring-2"
-        >
-          Tlessa needs your help: donate
-        </button>
-      </p>
+      <div className="mt-2 flex justify-center">
+        <LinkButton
+          label="Tlessa needs your help: donate"
+          on_click={on_open_donations}
+          variant={ButtonVariant.READABLE_LINK}
+        />
+      </div>
     </div>
   );
 };
