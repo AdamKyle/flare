@@ -10,7 +10,7 @@ export const useManageGuideQuestsVisibility =
 
     const [showGuideQuests, setShowGuideQuests] = useState(false);
 
-    const manageInventoryEmitter = eventSystem.fetchOrCreateEventEmitter<{
+    const manageGuideQuestsEmitter = eventSystem.fetchOrCreateEventEmitter<{
       [key: string]: boolean;
     }>(GuideQuestEventTypes.OPEN_GUIDE_QUEST);
 
@@ -19,25 +19,31 @@ export const useManageGuideQuestsVisibility =
         setShowGuideQuests(visible);
       };
 
-      manageInventoryEmitter.on(
+      manageGuideQuestsEmitter.on(
         GuideQuestEventTypes.OPEN_GUIDE_QUEST,
         updateVisibility
       );
 
       return () => {
-        manageInventoryEmitter.off(
+        manageGuideQuestsEmitter.off(
           GuideQuestEventTypes.OPEN_GUIDE_QUEST,
           updateVisibility
         );
       };
-    }, [manageInventoryEmitter]);
+    }, [manageGuideQuestsEmitter]);
 
     const openGuideQuestsScreen = () => {
-      manageInventoryEmitter.emit(GuideQuestEventTypes.OPEN_GUIDE_QUEST, true);
+      manageGuideQuestsEmitter.emit(
+        GuideQuestEventTypes.OPEN_GUIDE_QUEST,
+        true
+      );
     };
 
     const closeGuideQuestsScreen = () => {
-      manageInventoryEmitter.emit(GuideQuestEventTypes.OPEN_GUIDE_QUEST, false);
+      manageGuideQuestsEmitter.emit(
+        GuideQuestEventTypes.OPEN_GUIDE_QUEST,
+        false
+      );
     };
 
     return {
