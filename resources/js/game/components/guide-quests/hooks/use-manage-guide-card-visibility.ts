@@ -3,9 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 
 import UseManageGuideCardVisibilityDefinition from './definitions/use-manage-guide-card-visibility-definition';
 import { useGuideQuestData } from './use-guide-quest-data';
+import { MOBILE_LAYOUT_MAX_WIDTH } from '../../actions/partials/actions/constants/mobile-layout-max-width';
 import { GuideQuestEventTypes } from '../event-types/guide-quest-event-types';
-
-const DESKTOP_MIN_WIDTH = 1024;
 
 export const useManageGuideCardVisibility =
   (): UseManageGuideCardVisibilityDefinition => {
@@ -13,7 +12,7 @@ export const useManageGuideCardVisibility =
     const { data } = useGuideQuestData();
 
     const [isOpen, setIsOpen] = useState<boolean>(
-      () => window.innerWidth > DESKTOP_MIN_WIDTH
+      () => window.innerWidth > MOBILE_LAYOUT_MAX_WIDTH
     );
 
     const guideCardEmitter = eventSystem.fetchOrCreateEventEmitter<{
