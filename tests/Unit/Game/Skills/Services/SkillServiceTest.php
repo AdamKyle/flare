@@ -224,7 +224,7 @@ class SkillServiceTest extends TestCase
 
         $skill = $character->skills->firstWhere('game_skill_id', $this->skill->id);
 
-        $skill->update(['level' => $skill->baseSkill->max_level, 'xp' => 5, 'xp_towards' => 0.10]);
+        $skill->update(['level' => $skill->baseSkill->max_level, 'xp' => 5, 'currently_training' => true, 'xp_towards' => 0.10]);
 
         $result = $this->skillService->trainSkill($character->refresh(), $skill->id, 0.10);
 
@@ -267,8 +267,12 @@ class SkillServiceTest extends TestCase
 
         $xp = $this->skillService->setSkillInTraining($character)->getXpForSkillIntraining($character, 50);
 
+        $skill = $skill->refresh();
+
         $this->assertSame(0, $xp);
-        $this->assertFalse($skill->refresh()->currently_training);
+        $this->assertFalse($skill->currently_training);
+        $this->assertSame(0, $skill->xp);
+        $this->assertSame($skill->baseSkill->max_level, $skill->level);
     }
 
     public function test_training_reduction_for_a_max_level_skill_keeps_the_xp_and_stops_its_training()
@@ -283,8 +287,36 @@ class SkillServiceTest extends TestCase
 
         $xp = $this->skillService->setSkillInTraining($character)->getCharacterXpWithSkillTrainingReduction($character, 50);
 
+        $skill = $skill->refresh();
+
         $this->assertSame(50, $xp);
-        $this->assertFalse($skill->refresh()->currently_training);
+        $this->assertFalse($skill->currently_training);
+        $this->assertSame(0, $skill->xp);
+        $this->assertSame($skill->baseSkill->max_level, $skill->level);
+    }
+
+    public function test_crafting_xp_that_reaches_max_level_returns_only_the_xp_kept()
+    {
+        $craftingSkill = $this->createGameSkill([
+            'type' => SkillTypeValue::CRAFTING->value,
+            'name' => 'Weapon Crafting',
+            'max_level' => 400,
+            'can_train' => false,
+        ]);
+
+        $character = $this->character->assignSkill($craftingSkill, 399, false, [
+            'xp' => 0,
+            'xp_max' => 10,
+        ])->getCharacter();
+        $skill = $character->skills->where('game_skill_id', $craftingSkill->id)->first();
+
+        $xpGained = $this->skillService->assignXpToCraftingSkill($character->map->gameMap, $skill);
+
+        $skill = $skill->refresh();
+
+        $this->assertSame(10, $xpGained);
+        $this->assertSame(400, $skill->level);
+        $this->assertSame(0, $skill->xp);
     }
 
     public function test_training_xp_without_a_level_up_queues_no_attack_data_rebuild()
@@ -416,6 +448,8 @@ class SkillServiceTest extends TestCase
         $skill = $character->refresh()->skills->first();
 
         $this->assertEquals($skill->baseSkill->max_level, $skill->level);
+        $this->assertFalse($skill->currently_training);
+        $this->assertSame(0, $skill->xp);
         $this->assertEquals(1, resolve(SkillBonusService::class)->skillBonus($skill));
 
         Event::assertDispatched(SkillLeveledUpServerMessageEvent::class);
