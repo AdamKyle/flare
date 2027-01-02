@@ -26,7 +26,6 @@ export default interface GuideQuestResponseDefinition {
   quests: GuideQuestDefinition[];
   completed_requirements: GuideQuestRequirementProgressDefinition[];
   can_hand_in: GuideQuestHandInDefinition[];
-  has_activity_attention: boolean;
   guide_enabled: boolean;
   message?: string;
 }

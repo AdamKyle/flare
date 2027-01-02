@@ -172,16 +172,6 @@ const GameDataProvider = (props: GameDataProviderProps) => {
     });
   }, []);
 
-  const setGuideQuestAttention = useCallback((active: boolean): void => {
-    setGameData((previous): GameDataDefinition | null => {
-      if (!previous || previous.hasGuideQuestAttention === active) {
-        return previous;
-      }
-
-      return { ...previous, hasGuideQuestAttention: active };
-    });
-  }, []);
-
   const handleOnExplorationOutputUpdate = (
     data: ExplorationOutputResponseDefinition
   ): void => {
@@ -350,7 +340,6 @@ const GameDataProvider = (props: GameDataProviderProps) => {
         updateCharacter,
         listenForMonsterUpdates,
         markAnnouncementsSeen,
-        setGuideQuestAttention,
         clearExplorationOutput,
       }}
     >
