@@ -1,8 +1,19 @@
+import clsx from 'clsx';
 import React from 'react';
 
+import { FloatingCardHeaderVariant } from './enums/floating-card-header-variant';
+import {
+  floatingCardBorderStyles,
+  floatingCardCloseIconStyles,
+  floatingCardHeaderStyles,
+} from './styles/floating-card-styles';
 import FloatingCardProps from './types/floating-card-props';
 
 const FloatingCard = (props: FloatingCardProps) => {
+  const headerVariant =
+    props.header_variant ?? FloatingCardHeaderVariant.DEFAULT;
+  const isSuccess = headerVariant === FloatingCardHeaderVariant.SUCCESS;
+
   const renderBackButton = () => {
     if (!props.back_action) {
       return null;
@@ -22,11 +33,34 @@ const FloatingCard = (props: FloatingCardProps) => {
     );
   };
 
+  const renderSuccessBadge = () => {
+    if (!isSuccess) {
+      return null;
+    }
+
+    return (
+      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-emerald-700 dark:bg-white dark:text-emerald-800">
+        <i className="fas fa-check" aria-hidden="true" />
+      </span>
+    );
+  };
+
   return (
-    <div className="z-20 w-full max-w-[40rem] rounded-md border border-gray-500 text-black shadow-lg lg:max-w-none dark:border-gray-700 dark:text-gray-300">
-      <div className="flex items-center justify-between border-b-2 border-b-gray-500 bg-gray-400 px-4 py-3 dark:border-b-gray-600 dark:bg-gray-800">
+    <div
+      className={clsx(
+        'z-20 w-full max-w-[40rem] rounded-md border text-black shadow-lg lg:max-w-none dark:text-gray-300',
+        floatingCardBorderStyles(headerVariant)
+      )}
+    >
+      <div
+        className={clsx(
+          'flex items-center justify-between border-b-2 px-4 py-3',
+          floatingCardHeaderStyles(headerVariant)
+        )}
+      >
         <div className="flex items-center gap-2">
           {renderBackButton()}
+          {renderSuccessBadge()}
           <h3 className="mb-0 text-lg font-semibold">{props.title}</h3>
         </div>
         <button
@@ -37,7 +71,10 @@ const FloatingCard = (props: FloatingCardProps) => {
           data-guide-target={props.close_button_data_guide_target}
         >
           <i
-            className="fas fa-times-circle rounded-full p-1 text-lg text-rose-600 dark:text-rose-500"
+            className={clsx(
+              'fas fa-times-circle rounded-full p-1 text-lg',
+              floatingCardCloseIconStyles(headerVariant)
+            )}
             aria-hidden="true"
           ></i>
         </button>

@@ -1,12 +1,15 @@
 import ApiErrorAlert from 'api-handler/components/api-error-alert';
+import clsx from 'clsx';
 import React, { ReactNode, useState } from 'react';
 
 import GuideQuestHandInAlert from './guide-quest-hand-in-alert';
 import GuideQuestLinkButton from './guide-quest-link-button';
+import GuideQuestReadyBody from './guide-quest-ready-body';
 import GuideQuestRequirements from './guide-quest-requirements';
 import GuideQuestRequirementsProgress from './guide-quest-requirements-progress';
 import GuideQuestRewards from './guide-quest-rewards';
 import GuideQuestCardProps from './types/guide-quest-card-props';
+import { FloatingCardHeaderVariant } from '../../actions/components/icon-section/enums/floating-card-header-variant';
 import FloatingCard from '../../actions/components/icon-section/floating-card';
 import { GuideQuestRequirementTone } from '../enums/guide-quest-requirement-tone';
 import { useGuideQuestData } from '../hooks/use-guide-quest-data';
@@ -33,7 +36,12 @@ const GuideQuestCard = ({ is_compact }: GuideQuestCardProps): ReactNode => {
   const [showDetails, setShowDetails] = useState(false);
 
   const cardQuest = resolveGuideCardQuest(data);
+  const isReady = cardQuest?.can_hand_in ?? false;
   const isShort = is_compact && !showDetails;
+  const cardTitle = isReady ? 'Guide Quest complete' : 'Guide Quest';
+  const headerVariant = isReady
+    ? FloatingCardHeaderVariant.SUCCESS
+    : FloatingCardHeaderVariant.DEFAULT;
   const showMeLabel = walkthrough.loading ? 'Loading guide…' : 'Show me';
   const handInLabel = handing_in ? 'Handing in…' : 'Hand In';
 
@@ -130,24 +138,17 @@ const GuideQuestCard = ({ is_compact }: GuideQuestCardProps): ReactNode => {
     );
   };
 
-  const renderShort = (card: GuideCardQuestDefinition) => {
-    const handInButton = card.can_hand_in ? renderHandInButton(card) : null;
-
-    return (
-      <div className="flex flex-col gap-3">
-        {renderWalkthroughError()}
-        {renderHeading(card)}
-        <div className="flex flex-wrap items-center gap-3">
-          {handInButton}
-          <GuideQuestLinkButton
-            label="Show quest details"
-            on_click={handleShowDetails}
-            aria_expanded={false}
-          />
-        </div>
-      </div>
-    );
-  };
+  const renderShort = (card: GuideCardQuestDefinition) => (
+    <div className="flex flex-col gap-3">
+      {renderWalkthroughError()}
+      {renderHeading(card)}
+      <GuideQuestLinkButton
+        label="Show quest details"
+        on_click={handleShowDetails}
+        aria_expanded={false}
+      />
+    </div>
+  );
 
   const renderFull = (card: GuideCardQuestDefinition) => (
     <div className="flex flex-col gap-4">
@@ -185,14 +186,49 @@ const GuideQuestCard = ({ is_compact }: GuideQuestCardProps): ReactNode => {
     </div>
   );
 
+  const renderReady = (card: GuideCardQuestDefinition) => (
+    <div className="flex flex-col gap-4">
+      {renderWalkthroughError()}
+      <GuideQuestReadyBody
+        card={card}
+        handing_in={handing_in}
+        on_hand_in={() => handleHandIn(card.quest.id)}
+      />
+      <GuideQuestLinkButton
+        label="Read the story and instructions"
+        on_click={openGuideQuestsScreen}
+      />
+    </div>
+  );
+
+  const renderBody = (card: GuideCardQuestDefinition) => {
+    if (card.can_hand_in) {
+      return renderReady(card);
+    }
+
+    if (isShort) {
+      return renderShort(card);
+    }
+
+    return renderFull(card);
+  };
+
   if (!cardQuest) {
     return null;
   }
 
   return (
-    <FloatingCard title="Guide Quest" close_action={handleClose}>
-      {isShort ? renderShort(cardQuest) : renderFull(cardQuest)}
-    </FloatingCard>
+    <div
+      className={clsx('w-full rounded-md', { 'guide-card-ready-pop': isReady })}
+    >
+      <FloatingCard
+        title={cardTitle}
+        close_action={handleClose}
+        header_variant={headerVariant}
+      >
+        {renderBody(cardQuest)}
+      </FloatingCard>
+    </div>
   );
 };
 

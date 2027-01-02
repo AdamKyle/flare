@@ -25,17 +25,22 @@ const BindGuideQuestsSection = () => {
 
   const activeRef = useRef(false);
   const autoOpenedRef = useRef(false);
-  const { gameData, setGuideQuestAttention } = useGameData();
+  const { gameData } = useGameData();
   const characterId = gameData?.character?.id ?? 0;
   const { data, loading } = useGuideQuestData();
   const { error: walkthroughError } = useGuideWalkthrough();
   const { openGuideCard } = useManageGuideCardVisibility();
   const hasGuideQuestReadyToHandIn =
     data?.can_hand_in.some((quest) => quest.can_hand_in) ?? false;
+  const isGuideEnabled = data?.guide_enabled ?? false;
 
   useEffect(() => {
-    setGuideQuestAttention(hasGuideQuestReadyToHandIn);
-  }, [hasGuideQuestReadyToHandIn, setGuideQuestAttention]);
+    if (!hasGuideQuestReadyToHandIn || !isGuideEnabled) {
+      return;
+    }
+
+    openGuideCard();
+  }, [hasGuideQuestReadyToHandIn, isGuideEnabled, openGuideCard]);
 
   useEffect(() => {
     if (!walkthroughError) {

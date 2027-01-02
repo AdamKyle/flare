@@ -46,6 +46,41 @@ body.driver-active [data-guide-interaction-owner] * {
   scroll-margin-top: 6rem;
 }
 
+/* The guide card's one pop and three soft green rings when a guide quest
+   becomes ready to hand in. */
+@keyframes guide-card-ready-pop {
+  from {
+    transform: scale(0.94);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes guide-card-ready-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-emerald-500) 45%, transparent);
+  }
+}
+
+.guide-card-ready-pop {
+  animation:
+    guide-card-ready-pop 0.3s ease-out,
+    guide-card-ready-glow 1.2s ease-in-out 0.3s 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-card-ready-pop {
+    animation: none;
+  }
+}
+
 .tlessa-guide-popover.driver-popover {
   width: min(24rem, calc(100vw - 2rem));
   max-width: calc(100vw - 2rem);
