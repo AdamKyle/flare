@@ -1,8 +1,5 @@
 import { Screens } from 'configuration/screen-manager/screen-manager-constants';
-import {
-  useBindScreen,
-  useScreenNavigation,
-} from 'configuration/screen-manager/screen-manager-kit';
+import { useBindScreen } from 'configuration/screen-manager/screen-manager-kit';
 import { ScreenPropsOf } from 'configuration/screen-manager/screen-manager-props';
 import { useEffect, useRef } from 'react';
 
@@ -19,11 +16,9 @@ import { useGuideWalkthrough } from '../../components/guide-quests/walkthrough/h
 import { useGameData } from 'game-data/hooks/use-game-data';
 
 const BindGuideQuestsSection = () => {
-  const { pop } = useScreenNavigation();
   const { closeGuideQuestsScreen, openGuideQuestsScreen, showGuideQuests } =
     useManageGuideQuestsVisibility();
 
-  const activeRef = useRef(false);
   const autoOpenedRef = useRef(false);
   const { gameData } = useGameData();
   const characterId = gameData?.character?.id ?? 0;
@@ -77,13 +72,7 @@ const BindGuideQuestsSection = () => {
     when: showGuideQuests,
     to: Screens.GUIDE_QUESTS,
     props: (): ScreenPropsOf<typeof Screens.GUIDE_QUESTS> => ({
-      on_close: () => {
-        if (activeRef.current) {
-          pop();
-        }
-        closeGuideQuestsScreen();
-        activeRef.current = false;
-      },
+      on_close: closeGuideQuestsScreen,
     }),
     mode: 'push',
     dedupeKey: 'guide-quests',
