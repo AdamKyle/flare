@@ -33,6 +33,7 @@ export const useGuideWalkthroughDriver =
     const pendingAnimationFrameRef = useRef<number | null>(null);
     const mutationObserverRef = useRef<MutationObserver | null>(null);
     const resizeObserverRef = useRef<ResizeObserver | null>(null);
+    const targetLostRef = useRef<(() => void) | null>(null);
 
     const scheduleGeometryRefresh = useCallback((): void => {
       if (pendingAnimationFrameRef.current !== null) {
@@ -45,7 +46,14 @@ export const useGuideWalkthroughDriver =
         const driverInstance = driverRef.current;
         const target = activeTargetRef.current;
 
-        if (!driverInstance || !target || !target.isConnected) {
+        if (!driverInstance || !target) {
+          return;
+        }
+
+        if (!target.isConnected) {
+          activeTargetRef.current = null;
+          targetLostRef.current?.();
+
           return;
         }
 
@@ -102,6 +110,7 @@ export const useGuideWalkthroughDriver =
       window.removeEventListener('resize', scheduleGeometryRefresh);
       activeTargetRef.current = null;
       targetRectRef.current = null;
+      targetLostRef.current = null;
 
       driverRef.current?.destroy();
       driverRef.current = null;
@@ -111,6 +120,7 @@ export const useGuideWalkthroughDriver =
       (params: PresentGuideStepParams): void => {
         destroyDriver();
         driverRef.current = presentGuideStep(params);
+        targetLostRef.current = params.on_target_lost;
 
         if (!params.element) {
           return;

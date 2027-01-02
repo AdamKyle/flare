@@ -3,6 +3,7 @@ import { GuideTarget } from '../../registry/guide-targets';
 
 export default interface UseGuideWalkthroughStepTargetParams {
   step: GuideQuestWalkthroughStepDefinition | null;
+  recovery_key: number;
   on_prepare_target: (target: GuideTarget) => void;
   on_target_resolved: (
     step: GuideQuestWalkthroughStepDefinition,

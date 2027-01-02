@@ -48,6 +48,7 @@ const GuideWalkthroughProvider = ({
   const [targetBlockers, setTargetBlockers] = useState<
     Partial<Record<GuideTarget, string>>
   >({});
+  const [targetRecoveryKey, setTargetRecoveryKey] = useState(0);
 
   const activeStep =
     activeGuideQuestId === null ? null : (steps[stepIndex] ?? null);
@@ -211,6 +212,14 @@ const GuideWalkthroughProvider = ({
     [activeStep, advance]
   );
 
+  const recoverLostTarget = useCallback((): void => {
+    if (advancingRef.current) {
+      return;
+    }
+
+    setTargetRecoveryKey((key) => key + 1);
+  }, []);
+
   const presentStep = useCallback(
     (
       step: GuideQuestWalkthroughStepDefinition,
@@ -235,6 +244,7 @@ const GuideWalkthroughProvider = ({
         step,
         element: target,
         on_continue: handleAdvance,
+        on_target_lost: recoverLostTarget,
       });
 
       if (
@@ -252,7 +262,13 @@ const GuideWalkthroughProvider = ({
         bindStepEvent(step.required_event, handleAdvance);
       }
     },
-    [advance, bindStepEvent, bindTargetClick, presentDriverStep]
+    [
+      advance,
+      bindStepEvent,
+      bindTargetClick,
+      presentDriverStep,
+      recoverLostTarget,
+    ]
   );
 
   const skipOptionalStep = useCallback(
@@ -292,6 +308,7 @@ const GuideWalkthroughProvider = ({
 
   useGuideWalkthroughStepTarget({
     step: activeStep,
+    recovery_key: targetRecoveryKey,
     on_prepare_target: prepareTarget,
     on_target_resolved: presentStep,
     on_optional_target_missing: skipOptionalStep,

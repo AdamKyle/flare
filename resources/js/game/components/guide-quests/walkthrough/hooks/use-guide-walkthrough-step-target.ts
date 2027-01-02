@@ -9,12 +9,14 @@ import {
 
 export const useGuideWalkthroughStepTarget = ({
   step,
+  recovery_key,
   on_prepare_target,
   on_target_resolved,
   on_optional_target_missing,
   on_required_target_missing,
   on_step_cleanup,
 }: UseGuideWalkthroughStepTargetParams): void => {
+  // recovery_key re-runs the lookup when the highlighted target left the page mid-step.
   useEffect(() => {
     if (!step) {
       return;
@@ -67,6 +69,7 @@ export const useGuideWalkthroughStepTarget = ({
     on_required_target_missing,
     on_step_cleanup,
     on_target_resolved,
+    recovery_key,
     step,
   ]);
 };
