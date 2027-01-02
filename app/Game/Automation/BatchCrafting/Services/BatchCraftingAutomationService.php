@@ -17,6 +17,7 @@ use App\Game\Automation\BatchCrafting\Jobs\BatchCraftingJob;
 use App\Game\Automation\BatchCrafting\Services\Setup\BatchCraftingSetupResolver;
 use App\Game\Automation\BatchCrafting\Values\BatchCraftingOperationResult;
 use App\Game\Automation\Events\AutomationLogUpdate;
+use App\Game\Battle\Events\UpdateCharacterStatus;
 use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Messages\Handlers\ServerMessageHandler;
 use Carbon\Carbon;
@@ -113,6 +114,7 @@ class BatchCraftingAutomationService
         $this->serverMessageHandler->sendBasicMessage($character->user, $scheduledMessage);
         event(new AutomationLogUpdate($character->user_id, $scheduledMessage));
         $this->broadcastStatus($character);
+        event(new UpdateCharacterStatus($character));
         event(new BatchCraftingMonitoringUpdated($character->id));
 
         BatchCraftingJob::dispatch($batchCrafting->id)->delay($scheduledFor);
@@ -573,6 +575,7 @@ class BatchCraftingAutomationService
         $batchCrafting->refresh();
 
         $this->broadcastStatus($batchCrafting->character, $chartPoint);
+        event(new UpdateCharacterStatus($batchCrafting->character));
         event(new BatchCraftingMonitoringUpdated($batchCrafting->character_id));
     }
 
