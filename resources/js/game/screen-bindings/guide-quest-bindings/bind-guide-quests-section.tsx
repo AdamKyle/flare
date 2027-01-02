@@ -7,12 +7,14 @@ import { ScreenPropsOf } from 'configuration/screen-manager/screen-manager-props
 import { useEffect, useRef } from 'react';
 
 import { useGuideQuestData } from '../../components/guide-quests/hooks/use-guide-quest-data';
+import { useManageGuideCardVisibility } from '../../components/guide-quests/hooks/use-manage-guide-card-visibility';
 import { useManageGuideQuestsVisibility } from '../../components/guide-quests/hooks/use-manage-guide-quests-visibility';
 import {
   hasSeenGuideQuest,
   markGuideQuestSeen,
 } from '../../components/guide-quests/utils/guide-quest-seen-storage';
 import { hasUnseenGuideQuest } from '../../components/guide-quests/utils/has-unseen-guide-quest';
+import { useGuideWalkthrough } from '../../components/guide-quests/walkthrough/hooks/use-guide-walkthrough';
 
 import { useGameData } from 'game-data/hooks/use-game-data';
 
@@ -26,12 +28,22 @@ const BindGuideQuestsSection = () => {
   const { gameData, setGuideQuestAttention } = useGameData();
   const characterId = gameData?.character?.id ?? 0;
   const { data, loading } = useGuideQuestData();
+  const { error: walkthroughError } = useGuideWalkthrough();
+  const { openGuideCard } = useManageGuideCardVisibility();
   const hasGuideQuestReadyToHandIn =
     data?.can_hand_in.some((quest) => quest.can_hand_in) ?? false;
 
   useEffect(() => {
     setGuideQuestAttention(hasGuideQuestReadyToHandIn);
   }, [hasGuideQuestReadyToHandIn, setGuideQuestAttention]);
+
+  useEffect(() => {
+    if (!walkthroughError) {
+      return;
+    }
+
+    openGuideCard();
+  }, [openGuideCard, walkthroughError]);
 
   useEffect(() => {
     if (!showGuideQuests || loading || characterId <= 0 || !data) {

@@ -46,6 +46,11 @@ const GuideQuestCard = ({ is_compact }: GuideQuestCardProps): ReactNode => {
     void walkthrough.startWalkthrough(guideQuestId, false);
   };
 
+  const handleClose = (): void => {
+    walkthrough.clearWalkthroughError();
+    closeGuideCard();
+  };
+
   const handleShowDetails = (): void => setShowDetails(true);
   const handleHideDetails = (): void => setShowDetails(false);
 
@@ -185,7 +190,7 @@ const GuideQuestCard = ({ is_compact }: GuideQuestCardProps): ReactNode => {
   }
 
   return (
-    <FloatingCard title="Guide Quest" close_action={closeGuideCard}>
+    <FloatingCard title="Guide Quest" close_action={handleClose}>
       {isShort ? renderShort(cardQuest) : renderFull(cardQuest)}
     </FloatingCard>
   );
