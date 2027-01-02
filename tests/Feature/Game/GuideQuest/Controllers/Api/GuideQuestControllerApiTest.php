@@ -94,6 +94,36 @@ class GuideQuestControllerApiTest extends TestCase
         }
     }
 
+    public function test_current_quest_response_sends_guide_disabled_for_a_user_with_the_guide_off(): void
+    {
+        $this->createGuideQuest([
+            'name' => 'hand in',
+            'required_level' => 1,
+        ]);
+
+        $character = $this->character->updateUser(['guide_enabled' => false])->getCharacter();
+
+        $this->actingAs($character->user)
+            ->getJson('/api/character/guide-quest/'.$character->user->id)
+            ->assertOk()
+            ->assertJsonPath('guide_enabled', false);
+    }
+
+    public function test_current_quest_response_sends_guide_enabled_for_a_user_with_the_guide_on(): void
+    {
+        $this->createGuideQuest([
+            'name' => 'hand in',
+            'required_level' => 1,
+        ]);
+
+        $character = $this->character->updateUser(['guide_enabled' => true])->getCharacter();
+
+        $this->actingAs($character->user)
+            ->getJson('/api/character/guide-quest/'.$character->user->id)
+            ->assertOk()
+            ->assertJsonPath('guide_enabled', true);
+    }
+
     public function test_walkthrough_steps_are_loaded_only_from_the_dedicated_endpoint(): void
     {
         $guideQuest = $this->createGuideQuest([
