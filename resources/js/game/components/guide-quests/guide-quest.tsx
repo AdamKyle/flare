@@ -11,6 +11,7 @@ import GuideQuestRequirementsProgress from './components/guide-quest-requirement
 import GuideQuestRewards from './components/guide-quest-rewards';
 import GuideQuestSelector from './components/guide-quest-selector';
 import { GuideQuestRequirementTone } from './enums/guide-quest-requirement-tone';
+import { GuideQuestWalkthroughStatus } from './enums/guide-quest-walkthrough-status';
 import { useGuideQuestData } from './hooks/use-guide-quest-data';
 import GuideQuestProps from './types/guide-quest-props';
 import { buildGuideQuestRequirementRows } from './utils/build-guide-quest-requirement-rows';
@@ -21,6 +22,7 @@ import ActionBox from 'ui/action-boxes/action-box-base';
 import { ActionBoxVariant } from 'ui/action-boxes/enums/action-box-varient';
 import Button from 'ui/buttons/button';
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
+import LinkButton from 'ui/buttons/link-button';
 import Card from 'ui/cards/card';
 import ContainerWithTitle from 'ui/container/container-with-title';
 import EmptyState from 'ui/empty-state/empty-state';
@@ -52,18 +54,32 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
   const showMeLabel = walkthrough.loading ? 'Loading guide…' : 'Show me';
   const handInLabel = handing_in ? 'Handing in…' : 'Hand In';
 
+  const { clearWalkthroughError } = walkthrough;
+
   useEffect(() => clearHandInResult, [clearHandInResult]);
 
-  const handleStartWalkthrough = async (): Promise<void> => {
+  useEffect(() => {
+    clearWalkthroughError();
+  }, [clearWalkthroughError]);
+
+  const handleStartWalkthrough = async (startOver: boolean): Promise<void> => {
     if (!selectedQuest) {
       return;
     }
 
-    const started = await walkthrough.startWalkthrough(selectedQuest.id);
+    const started = await walkthrough.startWalkthrough(
+      selectedQuest.id,
+      startOver
+    );
 
     if (started) {
       on_close();
     }
+  };
+
+  const handleHandIn = (guideQuestId: number): void => {
+    clearWalkthroughError();
+    void handInGuideQuest(guideQuestId);
   };
 
   const renderSection = (id: string, title: string, content: ReactNode) => (
@@ -137,8 +153,28 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
         label={showMeLabel}
         aria_busy={walkthrough.loading}
         disabled={walkthrough.loading}
-        on_click={() => void handleStartWalkthrough()}
+        on_click={() => void handleStartWalkthrough(false)}
         variant={ButtonVariant.PRIMARY}
+      />
+    );
+  };
+
+  const renderStartOverButton = (quest: GuideQuestDefinition) => {
+    const isInProgress =
+      quest.walkthrough_status === GuideQuestWalkthroughStatus.IN_PROGRESS;
+
+    if (!quest.has_walkthrough || !isInProgress) {
+      return null;
+    }
+
+    return (
+      <LinkButton
+        label="Start over"
+        aria_label="Start Show me over from the first step"
+        disabled={walkthrough.loading}
+        on_click={() => void handleStartWalkthrough(true)}
+        variant={ButtonVariant.PRIMARY}
+        additional_css="self-center"
       />
     );
   };
@@ -151,7 +187,7 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
       label={handInLabel}
       aria_busy={handing_in}
       disabled={!canHandIn || handing_in}
-      on_click={() => void handInGuideQuest(quest.id)}
+      on_click={() => handleHandIn(quest.id)}
       variant={ButtonVariant.SUCCESS}
     />
   );
@@ -162,6 +198,7 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
         <div className="flex flex-col gap-3 sm:flex-row">
           {renderHandInButton(quest, canHandIn)}
           {renderShowMeButton(quest)}
+          {renderStartOverButton(quest)}
         </div>
       );
     }
@@ -170,6 +207,7 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
       <div className="flex flex-col gap-3 sm:flex-row">
         {renderShowMeButton(quest)}
         {renderHandInButton(quest, canHandIn)}
+        {renderStartOverButton(quest)}
       </div>
     );
   };

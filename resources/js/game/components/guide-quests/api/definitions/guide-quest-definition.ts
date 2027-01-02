@@ -1,4 +1,5 @@
 import { GuideQuestBatchItemSource } from '../../enums/guide-quest-batch-item-source';
+import { GuideQuestWalkthroughStatus } from '../../enums/guide-quest-walkthrough-status';
 
 export interface GuideQuestContentBlockDefinition {
   id: string;
@@ -105,5 +106,5 @@ export default interface GuideQuestDefinition {
   shards_reward: number | null;
   xp_reward: number | null;
   has_walkthrough: boolean;
-  walkthrough_status: 'not_started' | 'in_progress' | 'completed';
+  walkthrough_status: GuideQuestWalkthroughStatus;
 }

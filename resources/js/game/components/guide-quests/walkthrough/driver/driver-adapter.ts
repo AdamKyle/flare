@@ -22,7 +22,7 @@ export const presentGuideStep = ({
     popoverClass: 'tlessa-guide-popover',
     allowClose: true,
     allowKeyboardControl: !isOpenAndSelect,
-    overlayClickBehavior: isOpenAndSelect ? () => undefined : 'close',
+    overlayClickBehavior: () => undefined,
     disableActiveInteraction: false,
     showButtons: ['next', 'close'],
     nextBtnText: 'Continue',

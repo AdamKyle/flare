@@ -15,6 +15,7 @@ import { useGuideWalkthroughProgress } from '../hooks/use-guide-walkthrough-prog
 import { useGuideWalkthroughStepTarget } from '../hooks/use-guide-walkthrough-step-target';
 import { useWalkthroughScrollLock } from '../hooks/use-walkthrough-scroll-lock';
 import { GuideTarget } from '../registry/guide-targets';
+import { resolveActiveGuideTarget } from '../utils/resolve-active-guide-target';
 import { resolveGuideStepInteraction } from '../utils/resolve-guide-step-interaction';
 import { resolveNextAvailableGuideStepIndex } from '../utils/resolve-next-available-guide-step-index';
 import { resolveVisibleGuideStepIndex } from '../utils/resolve-visible-guide-step-index';
@@ -32,6 +33,7 @@ const GuideWalkthroughProvider = ({
     advanceToStep,
     resetWalkthrough,
     reportWalkthroughError,
+    clearWalkthroughError,
   } = useGuideWalkthroughProgress();
   const { presentDriverStep, destroyDriver } = useGuideWalkthroughDriver();
   const { bindTargetClick, unbindTargetClick } =
@@ -271,13 +273,19 @@ const GuideWalkthroughProvider = ({
     on_step_cleanup: cleanPresentation,
   });
 
+  const isStepReachable = useCallback(
+    (step: GuideQuestWalkthroughStepDefinition): boolean =>
+      !step.target || resolveActiveGuideTarget(step.target) !== null,
+    []
+  );
+
   const startWalkthrough = useCallback(
-    (guideQuestId: number): Promise<boolean> => {
+    (guideQuestId: number, startOver: boolean): Promise<boolean> => {
       closeWalkthrough();
 
-      return loadWalkthrough(guideQuestId);
+      return loadWalkthrough(guideQuestId, startOver, isStepReachable);
     },
-    [closeWalkthrough, loadWalkthrough]
+    [closeWalkthrough, isStepReachable, loadWalkthrough]
   );
 
   return (
@@ -288,6 +296,7 @@ const GuideWalkthroughProvider = ({
         loading,
         error,
         startWalkthrough,
+        clearWalkthroughError,
         pauseWalkthrough: closeWalkthrough,
         closeWalkthrough,
         completeTargetInteraction,

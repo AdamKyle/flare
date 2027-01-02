@@ -9,7 +9,11 @@ export interface GuideWalkthroughContextDefinition {
   active_target: GuideTarget | null;
   loading: boolean;
   error: string | null;
-  startWalkthrough: (guideQuestId: number) => Promise<boolean>;
+  startWalkthrough: (
+    guideQuestId: number,
+    start_over: boolean
+  ) => Promise<boolean>;
+  clearWalkthroughError: () => void;
   pauseWalkthrough: () => void;
   closeWalkthrough: () => void;
   completeTargetInteraction: (
