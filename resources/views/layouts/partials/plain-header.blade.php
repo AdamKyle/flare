@@ -48,7 +48,7 @@
                 <div>
                     <a
                         href="{{ route('tlessa.donations') }}"
-                        class="text-danube-700 dark:text-danube-300 focus:ring-danube inline-flex items-center gap-2 px-4 hover:underline focus:ring-2 focus:ring-offset-2 focus:outline-none"
+                        class="text-danube-700 dark:text-danube-300 focus:ring-danube-500 dark:focus:ring-danube-300 dark:focus:ring-offset-gray-900 inline-flex items-center gap-2 px-4 hover:underline focus:ring-2 focus:ring-offset-2 focus:outline-none"
                     >
                         <i class="fas fa-hand-holding-usd" aria-hidden="true"></i>
                         Donate
