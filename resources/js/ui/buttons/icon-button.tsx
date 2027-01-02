@@ -14,12 +14,15 @@ const IconButton = ({
   additional_css,
   aria_label,
   aria_busy,
+  aria_pressed,
   center_content,
   status_indicator,
   data_guide_target: dataGuideTarget,
   data_guide_target_complete: dataGuideTargetComplete,
 }: IconButtonProps) => {
   const hasIcon = Boolean(icon);
+  const accessibleLabel = aria_label || label || 'Icon Button';
+  const guideTargetComplete = dataGuideTargetComplete ? 'true' : undefined;
 
   const renderIcon = () => {
     if (!icon) {
@@ -69,13 +72,14 @@ const IconButton = ({
         'py-3',
         additional_css
       )}
-      aria-label={aria_label || label || 'Icon Button'}
+      aria-label={accessibleLabel}
       disabled={disabled}
       aria-busy={aria_busy}
+      aria-pressed={aria_pressed}
       role="button"
       type="button"
       data-guide-target={dataGuideTarget}
-      data-guide-target-complete={dataGuideTargetComplete ? 'true' : undefined}
+      data-guide-target-complete={guideTargetComplete}
     >
       {renderContent()}
     </button>
