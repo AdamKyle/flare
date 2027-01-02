@@ -1,6 +1,6 @@
 ---
 name: play-test
-description: Plays the real game in the browser, two ways. QA mode runs the plan's QA steps (set up the state, prove the change works, prove what it touches still works) and checks accessibility, screen readers and the four screen sizes on the screens the change touched. Player mode signs up a new player and plays as a real person until a wall or a goal the user names, never reading code. Writes a dated Notion page first, files bugs in Bugs only after the user approves them, and never edits code.
+description: Plays the real game in the browser, two ways. QA mode runs the plan's QA steps (set up the state, prove the change works, prove what it touches still works) and checks accessibility, screen readers and the four screen sizes on the screens the change touched. Player mode signs up a new player and plays as a real person until a wall or a goal the user names, never reading code, keeping local notes it can resume from and writing Notion once at the end. Files bugs in Bugs only after the user approves them, and never edits code.
 argument-hint: <QA: an entry URL; or "player" with a wall or a goal, e.g. "player, stop at guide quest 17" or "player, reach Purgatory">
 ---
 
@@ -20,9 +20,14 @@ Look at the game the way a player does and report only what was seen: pass, fail
 ## Cost rules (both modes)
 
 - Read pages as text: `get_page_text` (with `max_chars`), `find`, and `read_page` limited by `ref_id` or `filter: "interactive"`. Never a full unlimited `read_page`.
-- A screenshot only for a failure, a check about layout or colour, or a Player feedback item. Never to "look around".
+- A screenshot only for a failure, a check about layout or colour, or a Player feedback item. Never to "look around". Take it at `scale: 0.5` unless small text is the evidence.
 - No code reading during play. QA mode has its steps already; player mode never reads code, not even when stuck (see "When stuck").
-- Batch predictable actions with `browser_batch`.
+- **Batching, without overwhelming the server or its middleware:**
+  - Batch with `browser_batch` only steps that move around the screens and send few or no requests: opening menus, switching tabs, opening or closing side peeks and cards, typing into a search or form field.
+  - Never batch a game action: attack, move, teleport, traverse, set sail, craft, enchant, buy, sell, equip, train, hand in, start or stop exploration. Send each one on its own, then read the result before the next.
+  - At most 5 steps per batch. The batch stops on its first error.
+  - Wait out every cooldown or timer a button shows. Never click ahead of it.
+  - A "too many requests" refusal: stop, wait at least a minute, note it as a finding, and never retry quickly.
 - Notion is written at fixed points only (see each mode), never after every action.
 
 ## Screen sizes
@@ -109,7 +114,19 @@ Player mode never uses the QA side: no QA steps, no QA-only commands, no accessi
 
 **The end:** stop at the wall the user named, when the goal is reached, or when every way forward needs something not built (kingdoms excepted: they are skipped, not a wall). Write the chain: what was wanted, what blocked it, each way tried.
 
-**Notes.** The play-test page "Play test <date>" is created at the start and updated every five guide quests and at the end, with sections: Bugs, Blockers, Missing, Show me (fail lines only), Where it stopped, Characters created (names only). A second page, **"Player feedback <date>"**, linked from the first, holds every confusing thing a player would hit (unclear text, a missing explanation, a Show me pointing at the wrong thing, an accessibility or phone problem met along the way), each with a screenshot, the size and the page. Player feedback is for the user to read; it never goes to Bugs.
+**Model.** Player mode runs on Opus (user ruling).
+
+**Local notes as you go.** Keep `~/.claude/play-test/<date>/notes.md` and save it after every finding and every guide quest handed in. Screenshots go in the same folder. At the top, keep a "Where I am" block, rewritten each save: the character name, level, plane and position, the current goal and the next step, and anything still running in the game (exploration, a batch craft, a timer), with when it started. Notes are plain local files; saving them is cheap and never touches Notion.
+
+**Resume.** When the run stops partway (out of tokens, the app closed, the computer asleep) and the user says continue, do this first:
+1. Read `notes.md`.
+2. Sign in as the character from `accounts.md`.
+3. Check the screen against "Where I am".
+Then carry on from the next step. Never start a new character on a resume.
+
+**Notion is written once, at the end** (user ruling). Player mode does not create or update a Notion page during play. At the end, build both pages from `notes.md` and the screenshots.
+
+**Notes.** The play-test page "Play test <date>" has these sections: Bugs, Blockers, Missing, Show me (fail lines only), Where it stopped, Characters created (names only). A second page, **"Player feedback <date>"**, linked from the first, holds every confusing thing a player would hit (unclear text, a missing explanation, a Show me pointing at the wrong thing, an accessibility or phone problem met along the way), each with a screenshot, the size and the page. Player feedback is for the user to read; it never goes to Bugs.
 
 ## Bugs
 
@@ -132,7 +149,7 @@ Mail must go to Mailpit: check `grep -n '^MAIL_DRIVER\|^MAIL_HOST\|^MAIL_PORT' .
 
 ## End of run
 
-Zip only the log lines written during the run (from `storage/logs`) into the working folder, attach the zip and the screenshots to the pages, then delete `~/.claude/play-test/<date>/` once the pages are published.
+Zip only the log lines written during the run (from `storage/logs`) into the working folder, attach the zip and the screenshots to the pages, then delete `~/.claude/play-test/<date>/` once the pages are published. Never delete it before then: a Player mode run resumes from it.
 
 ## Hard rules
 
