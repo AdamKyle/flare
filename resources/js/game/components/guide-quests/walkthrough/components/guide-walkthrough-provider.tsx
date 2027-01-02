@@ -2,6 +2,7 @@ import React, { useCallback, useRef } from 'react';
 
 import GuideWalkthroughProviderProps from './types/guide-walkthrough-provider-props';
 import { GuideQuestWalkthroughStepDefinition } from '../../api/definitions/guide-quest-walkthrough-definition';
+import { useGuideQuestData } from '../../hooks/use-guide-quest-data';
 import { GuideWalkthroughContext } from '../context/guide-walkthrough-context';
 import { GuideWalkthroughAdvanceResult } from '../enums/guide-walkthrough-advance-result';
 import { GuideWalkthroughInteraction } from '../enums/guide-walkthrough-interaction';
@@ -34,6 +35,7 @@ const GuideWalkthroughProvider = ({
     reportWalkthroughError,
     clearWalkthroughError,
   } = useGuideWalkthroughProgress();
+  const { fetchGuideQuests } = useGuideQuestData();
   const { presentDriverStep, destroyDriver } = useGuideWalkthroughDriver();
   const { bindTargetClick, unbindTargetClick } =
     useGuideTargetClickAdvancement();
@@ -144,6 +146,10 @@ const GuideWalkthroughProvider = ({
       try {
         const result = await advanceToStep(nextIndex);
 
+        if (result === GuideWalkthroughAdvanceResult.COMPLETED) {
+          void fetchGuideQuests();
+        }
+
         if (
           result === GuideWalkthroughAdvanceResult.COMPLETED ||
           result === GuideWalkthroughAdvanceResult.FAILED
@@ -159,6 +165,7 @@ const GuideWalkthroughProvider = ({
       activeStep,
       advanceToStep,
       closeWalkthrough,
+      fetchGuideQuests,
       stepIndex,
       steps,
       runTargetCleanup,
@@ -286,12 +293,22 @@ const GuideWalkthroughProvider = ({
   );
 
   const startWalkthrough = useCallback(
-    (guideQuestId: number, startOver: boolean): Promise<boolean> => {
+    async (guideQuestId: number, startOver: boolean): Promise<boolean> => {
       closeWalkthrough();
 
-      return loadWalkthrough(guideQuestId, startOver, isStepReachable);
+      const started = await loadWalkthrough(
+        guideQuestId,
+        startOver,
+        isStepReachable
+      );
+
+      if (started) {
+        void fetchGuideQuests();
+      }
+
+      return started;
     },
-    [closeWalkthrough, isStepReachable, loadWalkthrough]
+    [closeWalkthrough, fetchGuideQuests, isStepReachable, loadWalkthrough]
   );
 
   return (
