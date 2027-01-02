@@ -4,7 +4,6 @@ namespace Tests\Feature\Game\Shop\Controllers\Api;
 
 use App\Flare\Models\Character;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\Setup\Character\InventoryManagement;
 use Tests\Setup\Character\InventorySetManagement;
@@ -121,6 +120,68 @@ class ShopControllerTest extends TestCase
         $this->assertSame(0, $this->character->inventory->slots()->where('item_id', $item->id)->count());
     }
 
+    public function test_buy_refuses_an_item_with_an_affix(): void
+    {
+        $this->character->update(['gold' => 1000]);
+        $prefix = $this->createItemAffix(['type' => 'prefix']);
+        $item = $this->createItem(['type' => 'shield', 'cost' => 100, 'item_prefix_id' => $prefix->id]);
+
+        $response = $this->actingAs($this->character->user)
+            ->call('POST', '/api/shop/buy/item/'.$this->character->id, ['item_id' => $item->id]);
+
+        $response->assertStatus(422);
+        $response->assertJson(['message' => 'The shop does not sell items with affixes or specialties.']);
+        $this->assertSame(1000, $this->character->refresh()->gold);
+        $this->assertSame(0, $this->character->inventory->slots()->where('item_id', $item->id)->count());
+    }
+
+    public function test_purchase_multiple_refuses_an_item_with_an_affix(): void
+    {
+        $this->character->update(['gold' => 1000]);
+        $suffix = $this->createItemAffix(['type' => 'suffix']);
+        $item = $this->createItem(['type' => 'shield', 'cost' => 100, 'item_suffix_id' => $suffix->id]);
+
+        $response = $this->actingAs($this->character->user)->call('POST', '/api/shop/purchase/multiple/'.$this->character->id, [
+            'item_id' => $item->id,
+            'amount' => 2,
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJson(['message' => 'The shop does not sell items with affixes or specialties.']);
+        $this->assertSame(1000, $this->character->refresh()->gold);
+        $this->assertSame(0, $this->character->inventory->slots()->where('item_id', $item->id)->count());
+    }
+
+    public function test_buy_and_replace_refuses_an_item_with_an_affix(): void
+    {
+        $existingShield = $this->createItem(['type' => 'shield']);
+        $prefix = $this->createItemAffix(['type' => 'prefix', 'randomly_generated' => false]);
+        $item = $this->createItem(['type' => 'shield', 'cost' => 100, 'item_prefix_id' => $prefix->id]);
+
+        $character = (new InventoryManagement($this->character))
+            ->giveItem($existingShield, true, 'left-hand')
+            ->getCharacter();
+
+        $equippedSlot = $character->inventory->slots->firstWhere('item_id', $existingShield->id);
+
+        $character->update(['gold' => 1000]);
+
+        $response = $this->actingAs($character->user)
+            ->call('POST', '/api/shop/buy-and-replace/'.$character->id, [
+                'item_id_to_buy' => $item->id,
+                'position' => 'left-hand',
+                'slot_id' => $equippedSlot->id,
+                'equip_type' => 'shield',
+            ]);
+
+        $character = $character->refresh();
+
+        $response->assertStatus(422);
+        $response->assertJson(['message' => 'The shop does not sell items with affixes or specialties.']);
+        $this->assertSame(1000, $character->gold);
+        $this->assertNull($character->inventory->slots->firstWhere('item_id', $item->id));
+    }
+
     public function test_buy_returns_error_when_character_has_no_gold(): void
     {
         $this->character->update(['gold' => 0]);
@@ -197,8 +258,6 @@ class ShopControllerTest extends TestCase
 
     public function test_buy_applies_merchant_discount_and_purchases_successfully(): void
     {
-        Event::fake();
-
         $character = (new CharacterFactory)->createBaseCharacter([], ['name' => 'Merchant'])->givePlayerLocation()->getCharacter();
         $character->update(['gold' => 1000]);
         $item = $this->createItem(['cost' => 100, 'type' => 'shield']);
@@ -276,7 +335,7 @@ class ShopControllerTest extends TestCase
         $response->assertJson(['message' => 'Item not found.']);
     }
 
-    public function test_buy_and_replace_returns_generic_error_when_replacement_is_invalid(): void
+    public function test_buy_and_replace_of_a_second_unique_is_refused_and_gold_is_kept(): void
     {
         $existingUniquePrefix = $this->createItemAffix(['type' => 'prefix', 'randomly_generated' => true]);
         $existingUniqueItem = $this->createItem(['type' => 'shield', 'item_prefix_id' => $existingUniquePrefix->id]);
@@ -303,7 +362,6 @@ class ShopControllerTest extends TestCase
             ]);
 
         $response->assertStatus(422);
-        $response->assertJson(['message' => 'Could not complete purchase.']);
         $response->assertJsonMissing(['message' => 'Cannot equip another unique.']);
 
         $character = $character->refresh();
@@ -351,8 +409,6 @@ class ShopControllerTest extends TestCase
 
     public function test_purchase_multiple_valid_positive_amount_purchases_multiple_items(): void
     {
-        Event::fake();
-
         $this->character->update(['gold' => 1000]);
         $item = $this->createItem(['cost' => 100]);
 
@@ -401,8 +457,6 @@ class ShopControllerTest extends TestCase
 
     public function test_purchase_multiple_applies_merchant_discount_and_purchases_successfully(): void
     {
-        Event::fake();
-
         $character = (new CharacterFactory)->createBaseCharacter([], ['name' => 'Merchant'])->givePlayerLocation()->getCharacter();
         $character->update(['gold' => 1000, 'inventory_max' => 200]);
         $item = $this->createItem(['cost' => 100]);

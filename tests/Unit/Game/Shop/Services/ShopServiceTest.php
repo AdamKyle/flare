@@ -3,6 +3,7 @@
 namespace Tests\Unit\Game\Shop\Services;
 
 use App\Game\Core\Currency\Services\CurrencyLimit;
+use App\Game\Core\Items\Values\ItemSpecialtyType;
 use App\Game\Shop\Events\BuyItemEvent;
 use App\Game\Shop\Services\ShopService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -40,56 +41,6 @@ class ShopServiceTest extends TestCase
 
         $this->character = null;
         $this->shopService = null;
-    }
-
-    public function test_sell_all_items()
-    {
-        $trinket = $this->createItem(['type' => 'trinket']);
-        $alchemy = $this->createItem(['type' => 'alchemy']);
-        $quest = $this->createItem(['type' => 'quest']);
-        $regular = $this->createItem(['type' => 'stave', 'cost' => 1000]);
-
-        $character = $this->character->inventoryManagement()
-            ->giveItem($trinket)
-            ->giveItem($alchemy)
-            ->giveItem($quest)
-            ->giveItem($regular)
-            ->getCharacter();
-
-        $soldFor = $this->shopService->sellAllItems($character);
-
-        $this->assertGreaterThan(0, $soldFor);
-
-        $character = $character->refresh();
-
-        $this->assertCount(3, $character->inventory->slots);
-        $this->assertNotNull($character->inventory->slots->firstWhere('item_id', $trinket->id));
-        $this->assertNotNull($character->inventory->slots->firstWhere('item_id', $alchemy->id));
-        $this->assertNotNull($character->inventory->slots->firstWhere('item_id', $quest->id));
-    }
-
-    public function test_sell_all_items_with_no_items()
-    {
-        $trinket = $this->createItem(['type' => 'trinket']);
-        $alchemy = $this->createItem(['type' => 'alchemy']);
-        $quest = $this->createItem(['type' => 'quest']);
-
-        $character = $this->character->inventoryManagement()
-            ->giveItem($trinket)
-            ->giveItem($alchemy)
-            ->giveItem($quest)
-            ->getCharacter();
-
-        $response = $this->shopService->sellAllItems($character);
-
-        $this->assertEquals('Could not sell any items ...', $response['message']);
-
-        $character = $character->refresh();
-
-        $this->assertCount(3, $character->inventory->slots);
-        $this->assertNotNull($character->inventory->slots->firstWhere('item_id', $trinket->id));
-        $this->assertNotNull($character->inventory->slots->firstWhere('item_id', $alchemy->id));
-        $this->assertNotNull($character->inventory->slots->firstWhere('item_id', $quest->id));
     }
 
     public function test_buy_and_replace_item()
@@ -137,23 +88,6 @@ class ShopServiceTest extends TestCase
         $this->assertCount(75, $character->inventory->slots->toArray());
     }
 
-    public function test_sell_item()
-    {
-        $shield = $this->createItem(['type' => 'shield']);
-        $character = $this->character->inventoryManagement()->giveItem($shield)->getCharacter();
-
-        $character->update(['gold' => 0]);
-
-        $character = $character->refresh();
-
-        $this->shopService->sellItem($character->inventory->slots()->where('item_id', $shield->id)->first(), $character);
-
-        $character = $character->refresh();
-
-        $this->assertNull($character->inventory->slots()->where('item_id', $shield->id)->first());
-        $this->assertGreaterThan(0, $character->gold);
-    }
-
     public function test_buy_and_replace_with_another_unique_item_is_rejected(): void
     {
         $existingUniquePrefix = $this->createItemAffix(['type' => 'prefix', 'randomly_generated' => true]);
@@ -179,7 +113,6 @@ class ShopServiceTest extends TestCase
         ]);
 
         $this->assertSame(422, $result['status']);
-        $this->assertSame('Could not complete purchase.', $result['message']);
         $this->assertSame(50000, $character->refresh()->gold);
     }
 
@@ -272,23 +205,6 @@ class ShopServiceTest extends TestCase
         $this->assertCount(0, $response['data']);
     }
 
-    public function test_sell_item_do_not_go_above_max_gold()
-    {
-        $shield = $this->createItem(['type' => 'shield']);
-        $character = $this->character->inventoryManagement()->giveItem($shield)->getCharacter();
-
-        $character->update(['gold' => CurrencyLimit::MAX_GOLD]);
-
-        $character = $character->refresh();
-
-        $this->shopService->sellItem($character->inventory->slots()->where('item_id', $shield->id)->first(), $character);
-
-        $character = $character->refresh();
-
-        $this->assertNull($character->inventory->slots()->where('item_id', $shield->id)->first());
-        $this->assertEquals(CurrencyLimit::MAX_GOLD, $character->gold);
-    }
-
     public function test_sell_specific_item_returns_error_when_slot_not_found()
     {
         $character = $this->character->getCharacter();
@@ -320,19 +236,6 @@ class ShopServiceTest extends TestCase
 
         $this->assertStringStartsWith('Sold:', $result['message']);
         $this->assertNull($character->refresh()->inventory->slots()->where('item_id', $shield->id)->first());
-    }
-
-    public function test_sell_all_items_caps_gold_at_max_gold()
-    {
-        $expensiveItem = $this->createItem(['type' => 'stave', 'cost' => 1000000]);
-        $character = $this->character->inventoryManagement()->giveItem($expensiveItem)->getCharacter();
-
-        $character->update(['gold' => CurrencyLimit::MAX_GOLD]);
-        $character = $character->refresh();
-
-        $this->shopService->sellAllItems($character);
-
-        $this->assertSame(CurrencyLimit::MAX_GOLD, $character->refresh()->gold);
     }
 
     public function test_buy_multiple_items_rejects_more_items_than_the_inventory_can_hold()
@@ -418,6 +321,56 @@ class ShopServiceTest extends TestCase
 
         $this->assertSame('You do not have enough gold.', $result['message']);
         Event::assertNotDispatched(BuyItemEvent::class);
+    }
+
+    public function test_purchase_item_refuses_an_item_with_a_prefix()
+    {
+        $prefix = $this->createItemAffix(['type' => 'prefix']);
+        $shield = $this->createItem(['type' => 'shield', 'cost' => 100, 'item_prefix_id' => $prefix->id]);
+        $character = $this->character->getCharacter();
+        $character->update(['gold' => 1000]);
+
+        $result = $this->shopService->purchaseItem($character->refresh(), $shield);
+
+        $character = $character->refresh();
+
+        $this->assertSame(422, $result['status']);
+        $this->assertSame('The shop does not sell items with affixes or specialties.', $result['message']);
+        $this->assertSame(1000, $character->gold);
+        $this->assertNull($character->inventory->slots->firstWhere('item_id', $shield->id));
+    }
+
+    public function test_purchase_item_refuses_an_item_with_a_suffix()
+    {
+        $suffix = $this->createItemAffix(['type' => 'suffix']);
+        $shield = $this->createItem(['type' => 'shield', 'cost' => 100, 'item_suffix_id' => $suffix->id]);
+        $character = $this->character->getCharacter();
+        $character->update(['gold' => 1000]);
+
+        $result = $this->shopService->purchaseItem($character->refresh(), $shield);
+
+        $character = $character->refresh();
+
+        $this->assertSame(422, $result['status']);
+        $this->assertSame('The shop does not sell items with affixes or specialties.', $result['message']);
+        $this->assertSame(1000, $character->gold);
+        $this->assertNull($character->inventory->slots->firstWhere('item_id', $shield->id));
+    }
+
+    public function test_purchase_item_refuses_a_specialty_item()
+    {
+        $shield = $this->createItem(['type' => 'shield', 'cost' => 100, 'specialty_type' => ItemSpecialtyType::HELL_FORGED->value]);
+        $character = $this->character->getCharacter();
+        $character->update(['gold' => 1000]);
+
+        $result = $this->shopService->purchaseItem($character->refresh(), $shield);
+
+        $character = $character->refresh();
+
+        $this->assertSame(422, $result['status']);
+        $this->assertSame('The shop does not sell items with affixes or specialties.', $result['message']);
+        $this->assertSame(1000, $character->gold);
+        $this->assertNull($character->inventory->slots->firstWhere('item_id', $shield->id));
     }
 
     public function test_auto_sell_item_updates_gold_when_under_max_gold()

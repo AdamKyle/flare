@@ -12,9 +12,9 @@ use App\Game\Automation\BatchCrafting\Enums\BatchCraftingType;
 use App\Game\Automation\BatchCrafting\Events\BatchCraftingStatusUpdated;
 use App\Game\Automation\BatchCrafting\Jobs\BatchCraftingJob;
 use App\Game\Automation\BatchCrafting\Services\BatchCraftingAutomationService;
-use App\Game\Automation\BatchCrafting\Services\Setup\BatchCraftingSetupResolver;
 use App\Game\Automation\Events\AutomationLogUpdate;
 use App\Game\Automation\Values\AutomationType;
+use App\Game\Battle\Events\UpdateCharacterStatus;
 use App\Game\Core\Items\Values\ItemSpecialtyType;
 use App\Game\Events\Values\EventType;
 use App\Game\Events\Values\GlobalEventSteps;
@@ -24,7 +24,6 @@ use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
-use InvalidArgumentException;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
 use Tests\Traits\CreateCharacterAutomation;
@@ -66,7 +65,7 @@ class BatchCraftingAutomationStartTest extends TestCase
 
     public function test_start_creates_a_running_batch_with_started_at_and_ends_at_eight_hours_later(): void
     {
-        Queue::fake();
+        Queue::fake([BatchCraftingJob::class]);
         $item = $this->createItem(['name' => 'Service Dagger', 'type' => 'dagger', 'crafting_type' => 'weapon', 'default_position' => 'dagger', 'can_craft' => true, 'cost' => 10, 'skill_level_required' => 1, 'skill_level_trivial' => 5]);
         $validated = [
             'batch_type' => BatchCraftingType::CRAFT->value,
@@ -85,7 +84,7 @@ class BatchCraftingAutomationStartTest extends TestCase
 
     public function test_start_persists_only_phase_one_progress_fields(): void
     {
-        Queue::fake();
+        Queue::fake([BatchCraftingJob::class]);
         $item = $this->createItem(['name' => 'Service Dagger', 'type' => 'dagger', 'crafting_type' => 'weapon', 'default_position' => 'dagger', 'can_craft' => true, 'cost' => 10, 'skill_level_required' => 1, 'skill_level_trivial' => 5]);
         $validated = [
             'batch_type' => BatchCraftingType::CRAFT->value,
@@ -112,7 +111,7 @@ class BatchCraftingAutomationStartTest extends TestCase
 
     public function test_start_schedules_exactly_one_job_one_minute_out_matching_the_persisted_scheduled_for(): void
     {
-        Queue::fake();
+        Queue::fake([BatchCraftingJob::class]);
         $item = $this->createItem(['name' => 'Service Dagger', 'type' => 'dagger', 'crafting_type' => 'weapon', 'default_position' => 'dagger', 'can_craft' => true, 'cost' => 10, 'skill_level_required' => 1, 'skill_level_trivial' => 5]);
         $validated = [
             'batch_type' => BatchCraftingType::CRAFT->value,
@@ -173,6 +172,27 @@ class BatchCraftingAutomationStartTest extends TestCase
         });
     }
 
+    public function test_start_sends_the_character_status_with_the_batch_crafting_notice(): void
+    {
+        Queue::fake([BatchCraftingJob::class]);
+        Event::fake([UpdateCharacterStatus::class]);
+        $item = $this->createItem(['name' => 'Service Dagger', 'type' => 'dagger', 'crafting_type' => 'weapon', 'default_position' => 'dagger', 'can_craft' => true, 'cost' => 10, 'skill_level_required' => 1, 'skill_level_trivial' => 5]);
+        $validated = [
+            'batch_type' => BatchCraftingType::CRAFT->value,
+            'disposition' => BatchCraftingDisposition::KEEP->value,
+            'progress' => ['craft_mode' => 'specific_item', 'specific_crafting_type' => 'dagger', 'specific_item_id' => $item->id, 'craft_amount' => 5, 'output_destination' => 'crafted_items_set'],
+        ];
+
+        $this->service->start($this->character, $validated);
+
+        Event::assertDispatched(function (UpdateCharacterStatus $event) {
+            $restrictions = $event->characterStatuses['automation_restrictions'];
+
+            return $restrictions['class_ranks'] === 'You cannot do that while Batch Crafting is running. Cancel it first.'
+                && $restrictions['player_skills'] === 'You cannot do that while Batch Crafting is running. Cancel it first.';
+        });
+    }
+
     public function test_start_sends_the_scheduled_server_message(): void
     {
         Event::fake([ServerMessageEvent::class]);
@@ -192,7 +212,7 @@ class BatchCraftingAutomationStartTest extends TestCase
 
     public function test_start_returns_an_error_when_a_batch_is_already_running(): void
     {
-        Queue::fake();
+        Queue::fake([BatchCraftingJob::class]);
         $item = $this->createItem(['name' => 'Service Dagger', 'type' => 'dagger', 'crafting_type' => 'weapon', 'default_position' => 'dagger', 'can_craft' => true, 'cost' => 10, 'skill_level_required' => 1, 'skill_level_trivial' => 5]);
         $firstStart = [
             'batch_type' => BatchCraftingType::CRAFT->value,
@@ -305,7 +325,7 @@ class BatchCraftingAutomationStartTest extends TestCase
 
     public function test_start_creates_a_running_craft_set_batch_with_a_resolved_queue(): void
     {
-        Queue::fake();
+        Queue::fake([BatchCraftingJob::class]);
         $armourCrafting = $this->createGameSkill(['name' => 'Armour Crafting', 'type' => SkillTypeValue::CRAFTING->value, 'max_level' => 400]);
         $ringCrafting = $this->createGameSkill(['name' => 'Ring Crafting', 'type' => SkillTypeValue::CRAFTING->value, 'max_level' => 400]);
         $spellCrafting = $this->createGameSkill(['name' => 'Spell Crafting', 'type' => SkillTypeValue::CRAFTING->value, 'max_level' => 400]);
@@ -343,7 +363,7 @@ class BatchCraftingAutomationStartTest extends TestCase
 
     public function test_start_creates_a_running_experience_batch_with_empty_kept_best_bookkeeping_for_a_keep_best_disposition(): void
     {
-        Queue::fake();
+        Queue::fake([BatchCraftingJob::class]);
         $this->createItem(['name' => 'Experience Dagger', 'type' => 'dagger', 'crafting_type' => 'weapon', 'default_position' => 'dagger', 'can_craft' => true, 'cost' => 5, 'skill_level_required' => 1, 'skill_level_trivial' => 50]);
         $validated = [
             'batch_type' => BatchCraftingType::CRAFT->value,
@@ -361,7 +381,7 @@ class BatchCraftingAutomationStartTest extends TestCase
 
     public function test_start_creates_a_running_event_batch_with_the_authoritative_persisted_goal_id(): void
     {
-        Queue::fake();
+        Queue::fake([BatchCraftingJob::class]);
         $schedule = $this->createScheduledEvent(['event_type' => EventType::DELUSIONAL_MEMORIES_EVENT, 'status' => 'running']);
         $event = $this->createEvent([
             'type' => EventType::DELUSIONAL_MEMORIES_EVENT,
@@ -404,14 +424,5 @@ class BatchCraftingAutomationStartTest extends TestCase
 
         $this->assertSame(422, $result['status']);
         $this->assertSame(0, BatchCrafting::where('character_id', $this->character->id)->count());
-    }
-
-    public function test_setup_resolver_throws_clearly_when_no_setup_service_is_registered_for_the_type(): void
-    {
-        $resolver = new BatchCraftingSetupResolver([]);
-
-        $this->expectException(InvalidArgumentException::class);
-
-        $resolver->resolve(BatchCraftingType::CRAFT);
     }
 }

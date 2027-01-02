@@ -10,6 +10,7 @@ use App\Game\Automation\BatchCrafting\Enums\BatchCraftingEndReason;
 use App\Game\Automation\BatchCrafting\Enums\BatchCraftingStatus;
 use App\Game\Automation\BatchCrafting\Events\BatchCraftingStatusUpdated;
 use App\Game\Automation\BatchCrafting\Services\BatchCraftingAutomationService;
+use App\Game\Battle\Events\UpdateCharacterStatus;
 use App\Game\Skills\Values\SkillTypeValue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
@@ -80,6 +81,25 @@ class BatchCraftingAutomationLifecycleTest extends TestCase
         $this->assertSame(BatchCraftingEndReason::CANCELLED->value, $batchCrafting->ended_reason);
         Event::assertDispatched(BatchCraftingStatusUpdated::class);
         Event::assertDispatched(BatchCraftingMonitoringUpdated::class);
+    }
+
+    public function test_cancel_sends_the_character_status_without_the_batch_crafting_notice(): void
+    {
+        Event::fake([UpdateCharacterStatus::class]);
+        $this->createBatchCrafting([
+            'character_id' => $this->character->id,
+            'user_id' => $this->character->user_id,
+            'disposition' => 'destroy',
+            'progress' => $this->progress,
+        ]);
+
+        $this->service->cancel($this->character);
+
+        Event::assertDispatched(function (UpdateCharacterStatus $event) {
+            $restrictions = $event->characterStatuses['automation_restrictions'];
+
+            return is_null($restrictions['class_ranks']) && is_null($restrictions['player_skills']);
+        });
     }
 
     public function test_cancel_returns_an_error_when_nothing_is_running(): void
