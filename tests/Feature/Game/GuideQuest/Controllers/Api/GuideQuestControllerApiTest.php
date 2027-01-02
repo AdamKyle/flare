@@ -219,6 +219,47 @@ class GuideQuestControllerApiTest extends TestCase
             ->assertJsonPath('steps.0.title', 'Start a Fight');
     }
 
+    public function test_current_quest_response_lists_the_walkthrough_targets_in_step_order(): void
+    {
+        $guideQuest = $this->createGuideQuest([
+            'required_level' => 2,
+        ]);
+        $this->createGuideQuestWalkthroughStep([
+            'guide_quest_id' => $guideQuest->id,
+            'position' => 2,
+            'target' => 'exploration-monster',
+        ]);
+        $this->createGuideQuestWalkthroughStep([
+            'guide_quest_id' => $guideQuest->id,
+            'position' => 1,
+            'target' => 'exploration-open',
+        ]);
+        $this->createGuideQuestWalkthroughStep([
+            'guide_quest_id' => $guideQuest->id,
+            'position' => 3,
+            'target' => 'exploration-begin',
+        ]);
+        $character = $this->character->updateUser(['guide_enabled' => true])->getCharacter();
+
+        $this->actingAs($character->user)
+            ->getJson('/api/character/guide-quest/'.$character->user->id)
+            ->assertOk()
+            ->assertJsonPath('quests.0.walkthrough_targets', ['exploration-open', 'exploration-monster', 'exploration-begin']);
+    }
+
+    public function test_current_quest_response_lists_no_walkthrough_targets_for_a_quest_without_steps(): void
+    {
+        $this->createGuideQuest([
+            'required_level' => 2,
+        ]);
+        $character = $this->character->updateUser(['guide_enabled' => true])->getCharacter();
+
+        $this->actingAs($character->user)
+            ->getJson('/api/character/guide-quest/'.$character->user->id)
+            ->assertOk()
+            ->assertJsonPath('quests.0.walkthrough_targets', []);
+    }
+
     public function test_current_quest_response_includes_independent_batch_crafted_item_requirements(): void
     {
         $prefix = $this->createItemAffix(['type' => 'prefix']);
