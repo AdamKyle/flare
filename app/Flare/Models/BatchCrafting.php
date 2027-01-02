@@ -2,6 +2,8 @@
 
 namespace App\Flare\Models;
 
+use App\Game\Automation\BatchCrafting\Enums\BatchCraftingType;
+use App\Game\Automation\BatchCrafting\Enums\CraftingBatchMode;
 use Database\Factories\BatchCraftingFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -90,19 +92,19 @@ class BatchCrafting extends Model
     }
 
     /**
-     * Determine whether the batch was started in its type's experience mode.
+     * Determine whether the batch was started in its type's experience mode, not counting Craft and Enchant.
      *
      * @return bool
      */
     public function isExperienceRun(): bool
     {
-        $modeKey = match ($this->batch_type) {
-            'alchemy' => 'alchemy_mode',
-            'trinketry' => 'trinketry_mode',
-            default => 'craft_mode',
-        };
+        $batchType = BatchCraftingType::from($this->batch_type);
 
-        return ($this->progress[$modeKey] ?? null) === 'experience';
+        if ($batchType === BatchCraftingType::CRAFT_AND_ENCHANT) {
+            return false;
+        }
+
+        return ($this->progress[$batchType->progressModeKey()] ?? null) === CraftingBatchMode::EXPERIENCE->value;
     }
 
     /**
