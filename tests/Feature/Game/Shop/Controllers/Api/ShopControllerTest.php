@@ -4,7 +4,6 @@ namespace Tests\Feature\Game\Shop\Controllers\Api;
 
 use App\Flare\Models\Character;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\Setup\Character\InventoryManagement;
 use Tests\Setup\Character\InventorySetManagement;
@@ -259,8 +258,6 @@ class ShopControllerTest extends TestCase
 
     public function test_buy_applies_merchant_discount_and_purchases_successfully(): void
     {
-        Event::fake();
-
         $character = (new CharacterFactory)->createBaseCharacter([], ['name' => 'Merchant'])->givePlayerLocation()->getCharacter();
         $character->update(['gold' => 1000]);
         $item = $this->createItem(['cost' => 100, 'type' => 'shield']);
@@ -412,8 +409,6 @@ class ShopControllerTest extends TestCase
 
     public function test_purchase_multiple_valid_positive_amount_purchases_multiple_items(): void
     {
-        Event::fake();
-
         $this->character->update(['gold' => 1000]);
         $item = $this->createItem(['cost' => 100]);
 
@@ -462,8 +457,6 @@ class ShopControllerTest extends TestCase
 
     public function test_purchase_multiple_applies_merchant_discount_and_purchases_successfully(): void
     {
-        Event::fake();
-
         $character = (new CharacterFactory)->createBaseCharacter([], ['name' => 'Merchant'])->givePlayerLocation()->getCharacter();
         $character->update(['gold' => 1000, 'inventory_max' => 200]);
         $item = $this->createItem(['cost' => 100]);
