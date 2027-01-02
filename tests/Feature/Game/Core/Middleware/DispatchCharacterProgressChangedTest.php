@@ -7,11 +7,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
+use Tests\Traits\CreateGuideQuest;
 use Tests\Traits\CreateUser;
 
 class DispatchCharacterProgressChangedTest extends TestCase
 {
-    use CreateUser, RefreshDatabase;
+    use CreateGuideQuest, CreateUser, RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -25,7 +26,7 @@ class DispatchCharacterProgressChangedTest extends TestCase
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
 
         $this->actingAs($character->user)
-            ->postJson('/api/character/guide-quest/'.$character->user_id.'/acknowledge-attention')
+            ->postJson('/api/map/gem-world/acknowledge-introduction/'.$character->id)
             ->assertSuccessful();
 
         Event::assertDispatchedTimes(CharacterProgressChanged::class, 1);
@@ -100,10 +101,10 @@ class DispatchCharacterProgressChangedTest extends TestCase
     public function test_a_failed_request_does_not_report_progress(): void
     {
         $character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
-        $otherCharacter = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->getCharacter();
+        $guideQuest = $this->createGuideQuest(['required_level' => 10]);
 
         $this->actingAs($character->user)
-            ->postJson('/api/character/guide-quest/'.$otherCharacter->user_id.'/acknowledge-attention')
+            ->postJson('/api/guide-quests/hand-in/'.$character->user_id.'/'.$guideQuest->id)
             ->assertUnprocessable();
 
         Event::assertNotDispatched(CharacterProgressChanged::class);
