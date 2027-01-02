@@ -218,6 +218,75 @@ class SkillServiceTest extends TestCase
         Event::assertDispatched(SkillLeveledUpServerMessageEvent::class);
     }
 
+    public function test_train_skill_refuses_a_max_level_skill_and_stops_its_training()
+    {
+        $character = $this->character->getCharacter();
+
+        $skill = $character->skills->firstWhere('game_skill_id', $this->skill->id);
+
+        $skill->update(['level' => $skill->baseSkill->max_level, 'xp' => 5, 'xp_towards' => 0.10]);
+
+        $result = $this->skillService->trainSkill($character->refresh(), $skill->id, 0.10);
+
+        $skill = $skill->refresh();
+
+        $this->assertSame('This skill is already at max level.', $result['message']);
+        $this->assertFalse($skill->currently_training);
+        $this->assertSame(0, $skill->xp);
+        $this->assertSame(0.0, $skill->xp_towards);
+    }
+
+    public function test_give_xp_to_a_max_level_training_skill_stops_its_training()
+    {
+        $character = $this->character->getCharacter();
+
+        $skill = $character->skills->firstWhere('game_skill_id', $this->skill->id);
+
+        $skill->update(['level' => $skill->baseSkill->max_level, 'xp' => 5, 'currently_training' => true, 'xp_towards' => 0.10]);
+
+        $character = $character->refresh();
+
+        $this->skillService->setSkillInTraining($character)->giveXpToTrainingSkill($character, 50);
+
+        $skill = $skill->refresh();
+
+        $this->assertSame($skill->baseSkill->max_level, $skill->level);
+        $this->assertFalse($skill->currently_training);
+        $this->assertSame(0, $skill->xp);
+    }
+
+    public function test_xp_for_a_max_level_training_skill_is_zero_and_stops_its_training()
+    {
+        $character = $this->character->getCharacter();
+
+        $skill = $character->skills->firstWhere('game_skill_id', $this->skill->id);
+
+        $skill->update(['level' => $skill->baseSkill->max_level, 'xp' => 5, 'currently_training' => true, 'xp_towards' => 0.10]);
+
+        $character = $character->refresh();
+
+        $xp = $this->skillService->setSkillInTraining($character)->getXpForSkillIntraining($character, 50);
+
+        $this->assertSame(0, $xp);
+        $this->assertFalse($skill->refresh()->currently_training);
+    }
+
+    public function test_training_reduction_for_a_max_level_skill_keeps_the_xp_and_stops_its_training()
+    {
+        $character = $this->character->getCharacter();
+
+        $skill = $character->skills->firstWhere('game_skill_id', $this->skill->id);
+
+        $skill->update(['level' => $skill->baseSkill->max_level, 'xp' => 5, 'currently_training' => true, 'xp_towards' => 0.10]);
+
+        $character = $character->refresh();
+
+        $xp = $this->skillService->setSkillInTraining($character)->getCharacterXpWithSkillTrainingReduction($character, 50);
+
+        $this->assertSame(50, $xp);
+        $this->assertFalse($skill->refresh()->currently_training);
+    }
+
     public function test_training_xp_without_a_level_up_queues_no_attack_data_rebuild()
     {
         Queue::fake([CharacterAttackTypesCacheBuilder::class]);
