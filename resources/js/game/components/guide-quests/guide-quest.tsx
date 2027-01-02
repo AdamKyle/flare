@@ -6,6 +6,7 @@ import GuideQuestDefinition, {
   GuideQuestContentBlockDefinition,
 } from './api/definitions/guide-quest-definition';
 import GuideQuestHandInAlert from './components/guide-quest-hand-in-alert';
+import GuideQuestLinkButton from './components/guide-quest-link-button';
 import GuideQuestRequirements from './components/guide-quest-requirements';
 import GuideQuestRequirementsProgress from './components/guide-quest-requirements-progress';
 import GuideQuestRewards from './components/guide-quest-rewards';
@@ -22,7 +23,6 @@ import ActionBox from 'ui/action-boxes/action-box-base';
 import { ActionBoxVariant } from 'ui/action-boxes/enums/action-box-varient';
 import Button from 'ui/buttons/button';
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
-import LinkButton from 'ui/buttons/link-button';
 import Card from 'ui/cards/card';
 import ContainerWithTitle from 'ui/container/container-with-title';
 import EmptyState from 'ui/empty-state/empty-state';
@@ -168,13 +168,11 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
     }
 
     return (
-      <LinkButton
+      <GuideQuestLinkButton
         label="Start over"
         aria_label="Start Show me over from the first step"
         disabled={walkthrough.loading}
         on_click={() => void handleStartWalkthrough(true)}
-        variant={ButtonVariant.PRIMARY}
-        additional_css="self-center"
       />
     );
   };
