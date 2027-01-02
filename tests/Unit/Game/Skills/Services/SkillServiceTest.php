@@ -33,6 +33,8 @@ class SkillServiceTest extends TestCase
 
     protected function setUp(): void
     {
+        $this->useMockForAttackDataCache = false;
+
         parent::setUp();
 
         $this->skill = $this->createGameSkill([
@@ -41,9 +43,9 @@ class SkillServiceTest extends TestCase
             'can_train' => true,
         ]);
 
-        $this->character = (new CharacterFactory)->createBaseCharacter()->assignSkill(
+        $this->character = (new CharacterFactory)->createBaseCharacter()->givePlayerLocation()->assignSkill(
             $this->skill
-        )->givePlayerLocation();
+        );
 
         $this->skillService = resolve(SkillService::class);
     }
