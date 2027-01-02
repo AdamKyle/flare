@@ -6,14 +6,18 @@ import { useSendChatMessage } from './api/hooks/use-send-chat-message';
 import { useSendPrivateChatMessage } from './api/hooks/use-send-private-chat-message';
 import { useSendPublicEntityCommand } from './api/hooks/use-send-public-entity-command';
 import Chat from './chat';
+import ChatEvents from './components/events/chat-events';
 import ExplorationMessages from './components/exploration-messages/exploration-messages';
 import ServerMessages from './components/server-messages/server-messages';
 import useChatActions from './hooks/use-chat-actions';
 import useUnreadBadges from './hooks/use-unread-badges';
+import buildAdminTabs from './utils/build-admin-tabs';
 import buildTabs from './utils/build-tabs';
 import { toChatTypeFromHistory } from './utils/to-chat-type-from-history';
 import { useChatStream } from './websockets/hooks/use-chat-stream';
 import AnnouncementMessageDefinition from '../../api-definitions/chat/annoucement-message-definition';
+import { UseManageAnnouncementDetailsVisibility } from '../announcements/hooks/use-manage-announcement-details-visibility';
+import { useManageDonationsVisibility } from '../donations/hooks/use-manage-donations-visibility';
 
 import { GameDataError } from 'game-data/components/game-data-error';
 import { useGameData } from 'game-data/hooks/use-game-data';
@@ -21,8 +25,16 @@ import { useGameData } from 'game-data/hooks/use-game-data';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 import PillTabs from 'ui/tabs/pill-tabs';
 
+const EVENTS_TAB_INDEX = 3;
+const ADMIN_EVENTS_TAB_INDEX = 1;
+
 const GameChat = () => {
-  const { gameData } = useGameData();
+  const { gameData, markAnnouncementsSeen } = useGameData();
+  const { openAnnouncementDetails } = UseManageAnnouncementDetailsVisibility();
+  const { openDonationScreen } = useManageDonationsVisibility();
+
+  const hasUnseenAnnouncements =
+    (gameData?.unseenAnnouncementIds.length ?? 0) > 0;
 
   const { data, loading, error } = useFetchChatHistory();
 
@@ -101,6 +113,36 @@ const GameChat = () => {
     initialActiveIndex: 0,
   });
 
+  const chatProps = {
+    is_silenced: isSilenced,
+    can_talk_again_at: canTalkAgainAt,
+    chat: combinedChat.chat,
+    set_tab_to_updated: () => {},
+    push_silenced_message: pushSilencedMessage,
+    push_error_message: pushErrorMessage,
+    on_send: onSend,
+  };
+
+  const eventsProps = {
+    announcements: gameData?.announcements ?? [],
+    on_open_announcement: openAnnouncementDetails,
+    on_open_donations: openDonationScreen,
+  };
+
+  const handleTabChange = (index: number): void => {
+    if (index === EVENTS_TAB_INDEX) {
+      markAnnouncementsSeen();
+    }
+
+    handleActiveIndexChange(index);
+  };
+
+  const handleAdminTabChange = (index: number): void => {
+    if (index === ADMIN_EVENTS_TAB_INDEX) {
+      markAnnouncementsSeen();
+    }
+  };
+
   const renderBody = () => {
     if (!character) {
       return <GameDataError />;
@@ -108,14 +150,17 @@ const GameChat = () => {
 
     if (isAdmin) {
       return (
-        <Chat
-          is_silenced={isSilenced}
-          can_talk_again_at={canTalkAgainAt}
-          chat={combinedChat.chat}
-          set_tab_to_updated={() => {}}
-          push_silenced_message={pushSilencedMessage}
-          push_error_message={pushErrorMessage}
-          on_send={onSend}
+        <PillTabs
+          ariaLabel="Chat channels"
+          tabs={buildAdminTabs({
+            chatComponent: Chat,
+            eventsComponent: ChatEvents,
+            chatProps,
+            eventsProps,
+          })}
+          additional_tab_css="w-full lg:w-2/3"
+          onActiveIndexChange={handleAdminTabChange}
+          compact_icon_spacers
         />
       );
     }
@@ -124,17 +169,10 @@ const GameChat = () => {
       chatComponent: Chat,
       serverComponent: ServerMessages,
       explorationComponent: ExplorationMessages,
+      eventsComponent: ChatEvents,
       bellIconClass: 'far fa-bell',
       bellIconStyles: 'text-mango-tango-600 dark:text-mango-tango-300',
-      chatProps: {
-        is_silenced: isSilenced,
-        can_talk_again_at: canTalkAgainAt,
-        chat: combinedChat.chat,
-        set_tab_to_updated: () => {},
-        push_silenced_message: pushSilencedMessage,
-        push_error_message: pushErrorMessage,
-        on_send: onSend,
-      },
+      chatProps,
       serverProps: {
         server_messages: server,
         character_id: character.id,
@@ -142,8 +180,10 @@ const GameChat = () => {
       explorationProps: {
         exploration_messages: exploration,
       },
+      eventsProps,
       unreadServer,
       unreadExploration,
+      unreadEvents: hasUnseenAnnouncements,
     });
 
     return (
@@ -151,8 +191,9 @@ const GameChat = () => {
         ariaLabel="Chat channels"
         tabs={tabs}
         additional_tab_css="w-full lg:w-2/3"
-        onActiveIndexChange={handleActiveIndexChange}
+        onActiveIndexChange={handleTabChange}
         initialIndex={activeTabIndex}
+        compact_icon_spacers
       />
     );
   };

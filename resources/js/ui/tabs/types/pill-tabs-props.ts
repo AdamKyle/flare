@@ -15,4 +15,5 @@ export default interface PillTabsProps<PTuple extends readonly object[]> {
   alignment?: PillTabsAlignment;
   overflow?: PillTabsOverflow;
   keep_panels_mounted?: boolean;
+  compact_icon_spacers?: boolean;
 }

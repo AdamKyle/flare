@@ -10,4 +10,5 @@ export default interface TabsListProps {
   panelIds: string[];
   additional_tab_css?: string;
   overflow: PillTabsOverflow;
+  compact_icon_spacers: boolean;
 }
