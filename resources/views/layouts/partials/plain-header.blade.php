@@ -1,4 +1,7 @@
-<header id="app-header" class="sticky top-0 z-99999 flex w-full shrink-0 border-gray-200 bg-white lg:border-b dark:border-gray-800 dark:bg-gray-900">
+<header
+    id="app-header"
+    class="sticky top-0 z-99999 flex w-full shrink-0 border-gray-200 bg-white lg:border-b dark:border-gray-800 dark:bg-gray-900"
+>
     <div class="flex grow flex-col items-center justify-between lg:flex-row lg:px-6">
         <div class="flex w-full items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4 dark:border-gray-800">
             <a href="/" class="text-2xl text-gray-900 dark:text-gray-300">
@@ -48,7 +51,7 @@
                 <div>
                     <a
                         href="{{ route('tlessa.donations') }}"
-                        class="text-danube-700 dark:text-danube-300 focus:ring-danube-500 dark:focus:ring-danube-300 dark:focus:ring-offset-gray-900 inline-flex items-center gap-2 px-4 hover:underline focus:ring-2 focus:ring-offset-2 focus:outline-none"
+                        class="text-danube-700 dark:text-danube-300 focus:ring-danube-500 dark:focus:ring-danube-300 inline-flex items-center gap-2 px-4 hover:underline focus:ring-2 focus:ring-offset-2 focus:outline-none dark:focus:ring-offset-gray-900"
                     >
                         <i class="fas fa-hand-holding-usd" aria-hidden="true"></i>
                         Donate

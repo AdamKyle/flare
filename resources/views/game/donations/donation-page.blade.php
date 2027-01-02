@@ -28,8 +28,8 @@
                 </p>
 
                 <p>
-                    For context, the game server costs $52 CAD per month. While I don't expect that level of
-                    generosity, it provides insight into the game's expenses.
+                    For context, the game server costs $52 CAD per month. While I don't expect that level of generosity,
+                    it provides insight into the game's expenses.
                 </p>
             </div>
             <div class="text-center text-4xl">
@@ -48,13 +48,13 @@
             </div>
             <div class="prose dark:prose my-4">
                 <p>
-                    Clicking the button above will take you to a safe and secure site operated and owned by Paypal.
-                    You will see a giant zero. Tap or click the $0 to enter a custom amount.
+                    Clicking the button above will take you to a safe and secure site operated and owned by Paypal. You
+                    will see a giant zero. Tap or click the $0 to enter a custom amount.
                 </p>
 
                 <p>
-                    Paypal may offer the option to cover associated fees with your donation, but you're not obligated
-                    to click the checkbox.
+                    Paypal may offer the option to cover associated fees with your donation, but you're not obligated to
+                    click the checkbox.
                 </p>
 
                 <p>
