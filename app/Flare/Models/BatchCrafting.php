@@ -2,9 +2,12 @@
 
 namespace App\Flare\Models;
 
+use App\Game\Automation\BatchCrafting\Enums\BatchCraftingType;
+use App\Game\Automation\BatchCrafting\Enums\CraftingBatchMode;
 use Database\Factories\BatchCraftingFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BatchCrafting extends Model
 {
@@ -58,22 +61,58 @@ class BatchCrafting extends Model
         'action_log' => 'array',
     ];
 
-    public function character()
+    /**
+     * Return the Character running this batch.
+     *
+     * @return BelongsTo
+     */
+    public function character(): BelongsTo
     {
         return $this->belongsTo(Character::class);
     }
 
-    public function user()
+    /**
+     * Return the User who owns this batch.
+     *
+     * @return BelongsTo
+     */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * Determine whether the batch has neither completed nor been cancelled.
+     *
+     * @return bool
+     */
     public function isRunning(): bool
     {
         return is_null($this->completed_at) && is_null($this->cancelled_at);
     }
 
-    protected static function newFactory()
+    /**
+     * Determine whether the batch was started in its type's experience mode, not counting Craft and Enchant.
+     *
+     * @return bool
+     */
+    public function isExperienceRun(): bool
+    {
+        $batchType = BatchCraftingType::from($this->batch_type);
+
+        if ($batchType === BatchCraftingType::CRAFT_AND_ENCHANT) {
+            return false;
+        }
+
+        return ($this->progress[$batchType->progressModeKey()] ?? null) === CraftingBatchMode::EXPERIENCE->value;
+    }
+
+    /**
+     * Return the factory used to create Batch Crafting records.
+     *
+     * @return BatchCraftingFactory
+     */
+    protected static function newFactory(): BatchCraftingFactory
     {
         return BatchCraftingFactory::new();
     }

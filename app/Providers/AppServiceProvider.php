@@ -24,6 +24,7 @@ use App\Console\DevelopmentCommands\AssignTopEndGearToPlayer;
 use App\Console\DevelopmentCommands\CompleteGuideQuestForCharacter;
 use App\Console\DevelopmentCommands\CreateCharacter;
 use App\Console\DevelopmentCommands\CreateTestCharacters;
+use App\Console\DevelopmentCommands\FastForwardBatchCrafting;
 use App\Console\DevelopmentCommands\GivePlayerAncenstorItem;
 use App\Console\DevelopmentCommands\GivePlayerDelveLocationQuestItems;
 use App\Console\DevelopmentCommands\GivePlayerUniqueItem;
@@ -86,6 +87,7 @@ class AppServiceProvider extends ServiceProvider
             GivePlayerDelveLocationQuestItems::class,
             SetCharacterFaction::class,
             SetCharacterSkill::class,
+            FastForwardBatchCrafting::class,
         ]);
     }
 
