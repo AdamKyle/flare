@@ -43,8 +43,12 @@ const GuideQuestCard = ({ is_compact }: GuideQuestCardProps): ReactNode => {
 
   const cardQuest = resolveGuideCardQuest(data);
   const showMeBlocker = useGuideQuestShowMeBlocker(cardQuest?.quest ?? null);
+  const isPopping = useGuideCardReadyPop(
+    cardQuest?.quest.id ?? null,
+    cardQuest?.can_hand_in ?? false
+  );
+
   const isReady = cardQuest?.can_hand_in ?? false;
-  const isPopping = useGuideCardReadyPop(cardQuest?.quest.id ?? null, isReady);
   const isShort = is_compact && !showDetails;
   const cardTitle = isReady ? 'Guide Quest complete' : 'Guide Quest';
   const headerVariant = isReady
