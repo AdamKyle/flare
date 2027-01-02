@@ -26,6 +26,7 @@ import { useMonsterSectionGuidePreparation } from './hooks/use-monster-section-g
 import MonsterExplorationConfiguration from './monster-exploration-configuration';
 import MonsterSectionProps from './types/monster-section-props';
 import { getImageTierByIndex } from './util/monster-image-tier';
+import { resolveExplorationSetupGuideBlocker } from './utils/resolve-exploration-setup-guide-blocker';
 import FactionLoyaltyAutomationStatus from '../../../factions/components/faction-loyalty-automation-status';
 import { useFactionLoyaltyContext } from '../../../factions/hooks/use-faction-loyalty-context';
 import { GuideWalkthroughInteractionSignal } from '../../../guide-quests/walkthrough/enums/guide-walkthrough-interaction-signal';
@@ -141,6 +142,12 @@ const MonsterSection = ({
   const isBatchCraftingVisible =
     !isNil(batchCraftingStatus) &&
     (batchCraftingStatus.active || batchCraftingStatus.is_visible);
+  const explorationSetupGuideBlocker = resolveExplorationSetupGuideBlocker({
+    active_automation_name: activeAutomation?.name ?? null,
+    is_exploration_panel_visible: showFullExplorationPanel,
+    is_delve_panel_visible: visibleDelveStatus !== null,
+    is_at_delve_location: isAtDelveLocation,
+  });
 
   const explorationRegionRef = useRef<HTMLDivElement | null>(null);
 
@@ -319,7 +326,10 @@ const MonsterSection = ({
     setShowDelveConfiguration(false);
   }, []);
 
-  useMonsterSectionGuidePreparation({ on_prepare: handlePrepareForGuide });
+  useMonsterSectionGuidePreparation({
+    on_prepare: handlePrepareForGuide,
+    exploration_setup_blocker: explorationSetupGuideBlocker,
+  });
 
   if (!gameData) {
     return <GameDataError />;

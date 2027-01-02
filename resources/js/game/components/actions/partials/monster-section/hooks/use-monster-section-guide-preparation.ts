@@ -6,8 +6,10 @@ import { GuideTargets } from '../../../../guide-quests/walkthrough/registry/guid
 
 export const useMonsterSectionGuidePreparation = ({
   on_prepare,
+  exploration_setup_blocker,
 }: UseMonsterSectionGuidePreparationParams): void => {
-  const { registerTargetPreparation } = useGuideWalkthrough();
+  const { registerTargetPreparation, reportTargetBlocker } =
+    useGuideWalkthrough();
 
   useEffect(() => {
     const unregisterFight = registerTargetPreparation(
@@ -24,4 +26,16 @@ export const useMonsterSectionGuidePreparation = ({
       unregisterExploration();
     };
   }, [on_prepare, registerTargetPreparation]);
+
+  useEffect(() => {
+    reportTargetBlocker(
+      GuideTargets.EXPLORATION_OPEN,
+      exploration_setup_blocker
+    );
+  }, [exploration_setup_blocker, reportTargetBlocker]);
+
+  useEffect(
+    () => () => reportTargetBlocker(GuideTargets.EXPLORATION_OPEN, null),
+    [reportTargetBlocker]
+  );
 };

@@ -26,6 +26,8 @@ export interface GuideWalkthroughContextDefinition {
     target: GuideTarget,
     prepare: () => void
   ) => () => void;
+  target_blockers: Partial<Record<GuideTarget, string>>;
+  reportTargetBlocker: (target: GuideTarget, reason: string | null) => void;
 }
 
 export const GuideWalkthroughContext =

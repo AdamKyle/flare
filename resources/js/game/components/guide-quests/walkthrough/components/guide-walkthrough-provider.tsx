@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 
 import GuideWalkthroughProviderProps from './types/guide-walkthrough-provider-props';
 import { GuideQuestWalkthroughStepDefinition } from '../../api/definitions/guide-quest-walkthrough-definition';
@@ -45,6 +45,9 @@ const GuideWalkthroughProvider = ({
   const advancingRef = useRef(false);
   const targetCleanupRef = useRef(new Map<GuideTarget, Set<() => void>>());
   const targetPreparationRef = useRef(new Map<GuideTarget, Set<() => void>>());
+  const [targetBlockers, setTargetBlockers] = useState<
+    Partial<Record<GuideTarget, string>>
+  >({});
 
   const activeStep =
     activeGuideQuestId === null ? null : (steps[stepIndex] ?? null);
@@ -88,6 +91,25 @@ const GuideWalkthroughProvider = ({
     (target: GuideTarget, prepare: () => void): (() => void) =>
       registerTargetCallback(targetPreparationRef.current, target, prepare),
     [registerTargetCallback]
+  );
+
+  const reportTargetBlocker = useCallback(
+    (target: GuideTarget, reason: string | null): void => {
+      setTargetBlockers((blockers) => {
+        if ((blockers[target] ?? null) === reason) {
+          return blockers;
+        }
+
+        const { [target]: _removed, ...remaining } = blockers;
+
+        if (reason === null) {
+          return remaining;
+        }
+
+        return { ...remaining, [target]: reason };
+      });
+    },
+    []
   );
 
   const prepareTarget = useCallback((target: GuideTarget): void => {
@@ -324,6 +346,8 @@ const GuideWalkthroughProvider = ({
         completeTargetInteraction,
         registerTargetCleanup,
         registerTargetPreparation,
+        target_blockers: targetBlockers,
+        reportTargetBlocker,
       }}
     >
       <div aria-live="polite" className="sr-only">
