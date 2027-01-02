@@ -222,13 +222,7 @@ class CraftingGuideQuestRequirementService
             return false;
         }
 
-        $modeKey = match ($batchCrafting->batch_type) {
-            'alchemy' => 'alchemy_mode',
-            'trinketry' => 'trinketry_mode',
-            default => 'craft_mode',
-        };
-
-        if (($batchCrafting->progress[$modeKey] ?? null) !== 'experience') {
+        if (! $batchCrafting->isExperienceRun()) {
             return false;
         }
 
