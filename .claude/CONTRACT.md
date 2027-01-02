@@ -1,6 +1,6 @@
 # Harness contract
 
-Rules every harness skill and agent follows: `investigate-and-report`, `plan-commits`, `implement-commits`, `branch-review`, `play-test` and their agents. A skill adds its own steps on top. When a skill and this file disagree, this file wins. `CLAUDE.md` still applies to everything.
+Rules every harness skill and agent follows: `investigate-and-report`, `plan-commits`, `implement-commits`, `branch-review`, `play-test`, `design-mockups` and their agents. A skill adds its own steps on top. When a skill and this file disagree, this file wins. `CLAUDE.md` still applies to everything.
 
 ## 1. Where we read and write
 
@@ -10,6 +10,7 @@ Rules every harness skill and agent follows: `investigate-and-report`, `plan-com
   - **Bugs** (`collection://2a881e09-a481-803f-b51f-000b5b19e39a`): one entry per bug, with Game Version (`2.0.0` for 2.0 work). A play-test bug goes here only after the user approves it.
   - **Feature pages** (`collection://42381e09-a481-8123-bd74-000bbf09cfe5`, on "Planes of Tlessa 2.0 - Whats left."): one row per 2.0 feature, change, refactor or chore.
   - **Play test pages**: under the private "Play tests" page.
+  - **Layout library page**: the top-level "Layout library" page (https://app.notion.com/p/44781e09a481813eb8f9ed4315fadf75) that outlines the layout library artifact. Mockup links go under their item on the item's own page.
 - Never write to the Features page's "New database" (`collection://37081e09-a481-801f-a72a-000bab20ef32`). It is the user's own list.
 
 ## 2. Branches
@@ -21,7 +22,7 @@ Rules every harness skill and agent follows: `investigate-and-report`, `plan-com
 ## 3. Working folder
 
 - Before the work branch exists (an investigation), use `~/.claude/harness/<entry-slug>/` and keep using it for that entry.
-- Working files live only in `~/.claude/harness/<work-branch>/`: a copy of the plan, the progress file, mockups, screenshots and scratch notes. `play-test` uses `~/.claude/play-test/<date>/`.
+- Working files live only in `~/.claude/harness/<work-branch>/`: a copy of the plan, the progress file, mockups, screenshots and scratch notes. `play-test` uses `~/.claude/play-test/<date>/`. `design-mockups` keeps the layout library's working copy in `~/.claude/harness/layout-library/`, which the cleanup never deletes.
 - Nothing about Claude, plans, progress or reviews is ever written into the repository, including git-ignored folders.
 - Every run starts by cleaning up: `git branch --merged master` and `git branch --merged 2.0-phoniex`, then delete `~/.claude/harness/<branch>/` for each merged branch. An entry-slug folder counts as merged once its entry's Work branch is merged. Never delete the folder of `master`, `2.0-phoniex` or the checked-out branch, and never delete a `harness-notes.md` (the main session compares runs with it; it deletes those itself). A folder left holding only `harness-notes.md` stays. This delete needs no further permission.
 - Notion is the source of truth. The working folder is a copy for speed and resuming.
@@ -41,6 +42,7 @@ Each stage is reviewed once. The package given to a reviewer must already be rig
 | Entry build (all red/green commits) | one `implementation-reviewer` | the author applies all findings and runs the checks; one fresh `implementation-reviewer` checks off each fix |
 | Refactor step | one `implementation-reviewer` | same fix and check-off as above |
 | Whole run | `branch-review` (post-implement mode) | report only; risk lines are added to the plan's QA steps for `play-test` |
+| Mockups (`design-mockups`) | the user, by picking one option per item | no reviewer agent; the chosen option's layout contract counts as a user-supplied mockup for `investigate-and-report` |
 
 There is no second round at any stage. A finding still open after the check-off goes in the report for the user.
 
@@ -73,6 +75,7 @@ Read these in full for the work in hand, plus every skill they point to. Read th
 | Tests only lose lines (a removed assertion, key or test, nothing added) | only `phpunit-testing` and `phpunit-suite-reduction` |
 | Any front-end change (core) | `front-end-conventions`, `front-end-project-layout-and-command-rules`, `front-end-components-and-rendering`, `front-end-quality-gates-and-review-checklist` |
 | Front-end change a player can see (markup, classes, text) | add `front-end-styling-colors-and-tailwind`, `front-end-accessibility-and-screen-readers` |
+| Mockups (`design-mockups`) | `front-end-conventions`, `front-end-styling-colors-and-tailwind`, `front-end-accessibility-and-screen-readers`, `front-end-mobile-first-responsive-layout`, `front-end-components-and-rendering`, `front-end-shared-ui-components`, `front-end-screen-manager-and-side-peeks`; add `front-end-icons-markdown-and-rich-content` when icons or rich text are designed, `front-end-performance-motion-and-loading` when motion or loading is designed |
 | Front end, only when the work touches it | API calls: `front-end-api-hooks-and-data-flow`. Character data or websockets: `front-end-game-data-and-websockets`. Screens or side peeks: `front-end-screen-manager-and-side-peeks`. Forms: `front-end-forms-validation-and-errors`. `resources/js/ui`: `front-end-shared-ui-components`. Any new file or folder: `front-end-feature-layout`. Types and definitions: `front-end-type-safety-and-derived-values`. Hooks and utils: `front-end-utility-hooks-and-pure-utils`. Layout and breakpoints: `front-end-mobile-first-responsive-layout`. Loading and motion: `front-end-performance-motion-and-loading`. Icons and markdown: `front-end-icons-markdown-and-rich-content`. Admin: `front-end-admin-features`. Providers, including `GameDataProvider`: `front-end-architecture-and-providers`. Shared game data views: `front-end-factual-presentation-and-context-adapters`. Comments: `front-end-comments-and-documentation`. |
 
 Who reads what:

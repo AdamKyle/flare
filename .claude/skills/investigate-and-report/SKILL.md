@@ -68,7 +68,7 @@ Only when the work shows something on screen.
 
 - **Component discovery:** for each element (title with action, card, badge, row, stat, table, tabs, alert, button, loader, chart), run `ls resources/js/ui resources/js/game/reusable-components resources/views/components/core` and `rg -il "<concern words>"` over `resources/js` and `resources/views/components`. Write the matches and the one chosen. When several fit, list them for the user. Never pick silently.
 - **Colors:** run `rg -o "(bg|text|border|ring|divide|fill|stroke|scrollbar-thumb|scrollbar-track)-[a-z-]+-[0-9]{2,3}" <files>`; each palette and shade must be a `--color-*` token in `resources/css/tailwind.css`.
-- **Mockup** (only when the user supplies one; never invent or ask for one):
+- **Mockup** (only when the user supplies one; never invent or ask for one). An option the user picked from a `design-mockups` artifact counts as user-supplied; its layout contract is in the artifact's notes panel:
   1. Save it in the working folder (`mockups/`). Read the markup, CSS and script, and screenshot it at 375, 768, 1024 and 1440 px.
   2. **Layout contract:** numbered, checkable statements per breakpoint (shell and width, grids and columns, which component sits where, order, stacking, stretching, scrolling, spacing).
   3. **Token legend:** every color, font, radius, shadow and spacing mapped to a token in `resources/css/tailwind.css` or a Tailwind utility. A value with no token is an Unknown.
