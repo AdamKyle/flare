@@ -1,5 +1,7 @@
 import React from 'react';
 
+import GuideQuestCard from '../../../guide-quests/components/guide-quest-card';
+import { useManageGuideCardVisibility } from '../../../guide-quests/hooks/use-manage-guide-card-visibility';
 import CharacterCard from '../floating-cards/character-details/character-card';
 import { useManageCharacterCardVisibility } from '../floating-cards/character-details/hooks/use-manage-character-card-visibility';
 import CraftingCard from '../floating-cards/crafting-section/crafting-card';
@@ -17,6 +19,19 @@ const ActionSection = () => {
   const { showMapCard } = useManageMapSectionVisibility();
 
   const { showShopCard } = useManageShopVisibility();
+
+  const { is_visible: showGuideCard } = useManageGuideCardVisibility();
+
+  const isOtherCardOpen =
+    showCharacterCard || showCraftingCard || showMapCard || showShopCard;
+
+  const renderGuideCard = () => {
+    if (!showGuideCard) {
+      return null;
+    }
+
+    return <GuideQuestCard is_compact={isOtherCardOpen} />;
+  };
 
   const renderCharacterSheetSection = () => {
     if (!showCharacterCard) {
@@ -51,7 +66,8 @@ const ActionSection = () => {
   };
 
   return (
-    <aside className="flex w-full justify-center p-4 md:w-auto lg:p-0">
+    <aside className="flex w-full flex-col items-center gap-4 p-4 md:w-auto lg:items-stretch lg:p-0">
+      {renderGuideCard()}
       {renderCharacterSheetSection()}
       {renderCraftingSection()}
       {renderShowMapSection()}
