@@ -15,10 +15,13 @@ import GuideQuestShowMeButton from './components/guide-quest-show-me-button';
 import { GuideQuestRequirementTone } from './enums/guide-quest-requirement-tone';
 import { GuideQuestWalkthroughStatus } from './enums/guide-quest-walkthrough-status';
 import { useGuideQuestData } from './hooks/use-guide-quest-data';
+import { useGuideQuestShowMeBlocker } from './hooks/use-guide-quest-show-me-blocker';
 import GuideQuestProps from './types/guide-quest-props';
 import { buildGuideQuestRequirementRows } from './utils/build-guide-quest-requirement-rows';
 import { useGuideWalkthrough } from './walkthrough/hooks/use-guide-walkthrough';
 
+import { Alert } from 'ui/alerts/alert';
+import { AlertVariant } from 'ui/alerts/enums/alert-variant';
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
 import LinkButton from 'ui/buttons/link-button';
 import Card from 'ui/cards/card';
@@ -46,6 +49,7 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
     data?.quests.find((quest) => quest.id === selectedQuestId) ??
     data?.quests[0] ??
     null;
+  const showMeBlocker = useGuideQuestShowMeBlocker(selectedQuest);
   const { clearWalkthroughError } = walkthrough;
 
   useEffect(() => clearHandInResult, [clearHandInResult]);
@@ -110,6 +114,7 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
     return (
       <GuideQuestShowMeButton
         loading={walkthrough.loading}
+        disabled={showMeBlocker !== null}
         on_click={() => handleStartWalkthrough(false)}
       />
     );
@@ -127,7 +132,7 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
       <LinkButton
         label="Start over"
         aria_label="Start Show me over from the first step"
-        disabled={walkthrough.loading}
+        disabled={walkthrough.loading || showMeBlocker !== null}
         on_click={() => handleStartWalkthrough(true)}
         variant={ButtonVariant.READABLE_LINK}
         additional_css="self-center"
@@ -146,7 +151,15 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
     />
   );
 
-  const renderActions = (quest: GuideQuestDefinition, canHandIn: boolean) => {
+  const renderShowMeBlocker = () => {
+    if (!showMeBlocker) {
+      return null;
+    }
+
+    return <Alert variant={AlertVariant.WARNING}>{showMeBlocker}</Alert>;
+  };
+
+  const renderButtons = (quest: GuideQuestDefinition, canHandIn: boolean) => {
     if (canHandIn) {
       return (
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -165,6 +178,13 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
       </div>
     );
   };
+
+  const renderActions = (quest: GuideQuestDefinition, canHandIn: boolean) => (
+    <div className="flex flex-col gap-3">
+      {renderShowMeBlocker()}
+      {renderButtons(quest, canHandIn)}
+    </div>
+  );
 
   const renderQuest = (quest: GuideQuestDefinition) => {
     const handIn = data?.can_hand_in.find(

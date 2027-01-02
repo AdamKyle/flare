@@ -7,6 +7,7 @@ import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
 
 const GuideQuestShowMeButton = ({
   loading,
+  disabled,
   on_click,
 }: GuideQuestShowMeButtonProps): ReactNode => {
   const label = loading ? 'Loading guide…' : 'Show me';
@@ -15,7 +16,7 @@ const GuideQuestShowMeButton = ({
     <Button
       label={label}
       aria_busy={loading}
-      disabled={loading}
+      disabled={loading || disabled}
       on_click={on_click}
       variant={ButtonVariant.PRIMARY}
     />

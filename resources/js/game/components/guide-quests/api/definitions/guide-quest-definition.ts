@@ -1,5 +1,6 @@
 import { GuideQuestBatchItemSource } from '../../enums/guide-quest-batch-item-source';
 import { GuideQuestWalkthroughStatus } from '../../enums/guide-quest-walkthrough-status';
+import { GuideTarget } from '../../walkthrough/registry/guide-targets';
 
 export interface GuideQuestContentBlockDefinition {
   id: string;
@@ -107,4 +108,5 @@ export default interface GuideQuestDefinition {
   xp_reward: number | null;
   has_walkthrough: boolean;
   walkthrough_status: GuideQuestWalkthroughStatus;
+  walkthrough_targets: GuideTarget[];
 }

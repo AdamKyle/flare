@@ -14,12 +14,15 @@ import { FloatingCardHeaderVariant } from '../../actions/components/icon-section
 import FloatingCard from '../../actions/components/icon-section/floating-card';
 import { GuideQuestRequirementTone } from '../enums/guide-quest-requirement-tone';
 import { useGuideQuestData } from '../hooks/use-guide-quest-data';
+import { useGuideQuestShowMeBlocker } from '../hooks/use-guide-quest-show-me-blocker';
 import { useManageGuideCardVisibility } from '../hooks/use-manage-guide-card-visibility';
 import { useManageGuideQuestsVisibility } from '../hooks/use-manage-guide-quests-visibility';
 import GuideCardQuestDefinition from '../types/guide-card-quest-definition';
 import { resolveGuideCardQuest } from '../utils/resolve-guide-card-quest';
 import { useGuideWalkthrough } from '../walkthrough/hooks/use-guide-walkthrough';
 
+import { Alert } from 'ui/alerts/alert';
+import { AlertVariant } from 'ui/alerts/enums/alert-variant';
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
 import LinkButton from 'ui/buttons/link-button';
 
@@ -38,6 +41,7 @@ const GuideQuestCard = ({ is_compact }: GuideQuestCardProps): ReactNode => {
   const [showDetails, setShowDetails] = useState(false);
 
   const cardQuest = resolveGuideCardQuest(data);
+  const showMeBlocker = useGuideQuestShowMeBlocker(cardQuest?.quest ?? null);
   const isReady = cardQuest?.can_hand_in ?? false;
   const isShort = is_compact && !showDetails;
   const cardTitle = isReady ? 'Guide Quest complete' : 'Guide Quest';
@@ -113,9 +117,18 @@ const GuideQuestCard = ({ is_compact }: GuideQuestCardProps): ReactNode => {
     return (
       <GuideQuestShowMeButton
         loading={walkthrough.loading}
+        disabled={showMeBlocker !== null}
         on_click={() => handleShowMe(card.quest.id)}
       />
     );
+  };
+
+  const renderShowMeBlocker = () => {
+    if (!showMeBlocker) {
+      return null;
+    }
+
+    return <Alert variant={AlertVariant.WARNING}>{showMeBlocker}</Alert>;
   };
 
   const renderReadLink = () => (
@@ -181,6 +194,7 @@ const GuideQuestCard = ({ is_compact }: GuideQuestCardProps): ReactNode => {
         </p>
         <GuideQuestRewards quest={card.quest} />
       </div>
+      {renderShowMeBlocker()}
       <div className="flex flex-col gap-3 sm:flex-row">
         {renderShowMeButton(card)}
         <GuideQuestHandInButton
