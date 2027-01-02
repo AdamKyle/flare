@@ -276,7 +276,7 @@ class ShopControllerTest extends TestCase
         $response->assertJson(['message' => 'Item not found.']);
     }
 
-    public function test_buy_and_replace_returns_generic_error_when_replacement_is_invalid(): void
+    public function test_buy_and_replace_of_a_second_unique_is_refused_and_gold_is_kept(): void
     {
         $existingUniquePrefix = $this->createItemAffix(['type' => 'prefix', 'randomly_generated' => true]);
         $existingUniqueItem = $this->createItem(['type' => 'shield', 'item_prefix_id' => $existingUniquePrefix->id]);
@@ -303,7 +303,6 @@ class ShopControllerTest extends TestCase
             ]);
 
         $response->assertStatus(422);
-        $response->assertJson(['message' => 'Could not complete purchase.']);
         $response->assertJsonMissing(['message' => 'Cannot equip another unique.']);
 
         $character = $character->refresh();

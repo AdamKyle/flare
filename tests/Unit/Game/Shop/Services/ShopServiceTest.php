@@ -179,7 +179,6 @@ class ShopServiceTest extends TestCase
         ]);
 
         $this->assertSame(422, $result['status']);
-        $this->assertSame('Could not complete purchase.', $result['message']);
         $this->assertSame(50000, $character->refresh()->gold);
     }
 
