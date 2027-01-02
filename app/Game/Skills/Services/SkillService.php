@@ -49,9 +49,10 @@ class SkillService
     ) {}
 
     /**
-     * Set the current skill in training
+     * Remember the Character's Skill that is currently training.
      *
-     * @param Character $character The character whose training skill is being resolved.
+     * @param Character $character
+     * @return SkillService
      */
     public function setSkillInTraining(Character $character): SkillService
     {
@@ -61,11 +62,11 @@ class SkillService
     }
 
     /**
-     * Gets the skills for a player.
+     * Return the Character's non-hidden Skills for the given game skill ids, transformed for display.
      *
-     * @param Character $character The character whose skills are being fetched.
-     * @param array $gameSkillIds The game skill ids to filter by.
-     * @return array The transformed, non-hidden matching skills.
+     * @param Character $character
+     * @param array $gameSkillIds
+     * @return array
      */
     public function getSkills(Character $character, array $gameSkillIds): array
     {
@@ -79,10 +80,10 @@ class SkillService
     }
 
     /**
-     * Fetch Skill Info.
+     * Return one Skill transformed for its details view.
      *
-     * @param Skill $skill The skill to fetch info for.
-     * @return array The transformed skill payload.
+     * @param Skill $skill
+     * @return array
      */
     public function getSkill(Skill $skill): array
     {
@@ -94,18 +95,15 @@ class SkillService
     }
 
     /**
-     * Sets a skill to training.
+     * Start training the chosen Skill, taking any other Skill out of training.
      *
-     * If a skill is in training, remove it from training.
-     *
-     * @param Character $character The character setting a skill to train.
-     * @param int $skillId The id of the skill to train.
-     * @param float $xpPercentage The XP percentage to direct towards training.
-     * @return array The train-skill result.
+     * @param Character $character
+     * @param int $skillId
+     * @param float $xpPercentage
+     * @return array
      */
     public function trainSkill(Character $character, int $skillId, float $xpPercentage): array
     {
-        // Find the skill we want to train.
         $skill = $character->skills->filter(function ($skill) use ($skillId) {
             return $skill->id === $skillId && ! $skill->is_hidden;
         })->first();
@@ -114,13 +112,8 @@ class SkillService
             return $this->errorResult('Invalid Input.');
         }
 
-        if ($skill->level >= $skill->baseSkill->max_level) {
-            $skill->update([
-                'level' => $skill->baseSkill->max_level,
-                'currently_training' => false,
-                'xp' => 0,
-                'xp_towards' => 0.0,
-            ]);
+        if ($this->isAtMaxLevel($skill)) {
+            $this->stopTrainingAtMaxLevel($skill);
 
             return $this->errorResult('This skill is already at max level.');
         }
@@ -136,7 +129,6 @@ class SkillService
             ]);
         }
 
-        // Begin training
         $skill->update([
             'currently_training' => true,
             'xp_towards' => $xpPercentage,
@@ -149,11 +141,11 @@ class SkillService
     }
 
     /**
-     * Assign XP to a training skill.
+     * Give the training Skill the XP earned from a kill, after its training bonuses, and level it up.
      *
-     * @param Character $character The character whose training skill is being assigned XP.
-     * @param int $xp The base XP amount before training-specific adjustments.
-     * @return void This method does not return a value.
+     * @param Character $character
+     * @param int $xp
+     * @return void
      */
     public function assignXPToTrainingSkill(Character $character, int $xp): void
     {
@@ -161,13 +153,8 @@ class SkillService
             return;
         }
 
-        if ($this->skillInTraining->level >= $this->skillInTraining->baseSkill->max_level) {
-            $this->skillInTraining->update([
-                'level' => $this->skillInTraining->baseSkill->max_level,
-                'currently_training' => false,
-                'xp' => 0,
-                'xp_towards' => 0.0,
-            ]);
+        if ($this->isAtMaxLevel($this->skillInTraining)) {
+            $this->stopTrainingAtMaxLevel($this->skillInTraining);
 
             return;
         }
@@ -185,10 +172,11 @@ class SkillService
     }
 
     /**
-     * Give a specific amount of xp to a skill in training
+     * Give the training Skill an exact amount of XP and level it up.
      *
-     * @param Character $character The character whose training skill receives the XP.
-     * @param int $totalXpToGive The exact XP amount to give.
+     * @param Character $character
+     * @param int $totalXpToGive
+     * @return void
      */
     public function giveXpToTrainingSkill(Character $character, int $totalXpToGive): void
     {
@@ -196,13 +184,8 @@ class SkillService
             return;
         }
 
-        if ($this->skillInTraining->level >= $this->skillInTraining->baseSkill->max_level) {
-            $this->skillInTraining->update([
-                'level' => $this->skillInTraining->baseSkill->max_level,
-                'currently_training' => false,
-                'xp' => 0,
-                'xp_towards' => 0.0,
-            ]);
+        if ($this->isAtMaxLevel($this->skillInTraining)) {
+            $this->stopTrainingAtMaxLevel($this->skillInTraining);
 
             return;
         }
@@ -230,13 +213,8 @@ class SkillService
             return 0;
         }
 
-        if ($this->skillInTraining->level >= $this->skillInTraining->baseSkill->max_level) {
-            $this->skillInTraining->update([
-                'level' => $this->skillInTraining->baseSkill->max_level,
-                'currently_training' => false,
-                'xp' => 0,
-                'xp_towards' => 0.0,
-            ]);
+        if ($this->isAtMaxLevel($this->skillInTraining)) {
+            $this->stopTrainingAtMaxLevel($this->skillInTraining);
 
             return 0;
         }
@@ -255,11 +233,11 @@ class SkillService
     }
 
     /**
-     * Get the XP after being reduced from any skill in training.
+     * Return the Character XP left after the training Skill takes its share.
      *
-     * @param Character $character The character whose training skill reduction applies.
-     * @param int $xp The XP amount before the training reduction.
-     * @return int The XP amount after the training reduction.
+     * @param Character $character
+     * @param int $xp
+     * @return int
      */
     public function getCharacterXpWithSkillTrainingReduction(Character $character, int $xp): int
     {
@@ -267,13 +245,8 @@ class SkillService
             return $xp;
         }
 
-        if ($this->skillInTraining->level >= $this->skillInTraining->baseSkill->max_level) {
-            $this->skillInTraining->update([
-                'level' => $this->skillInTraining->baseSkill->max_level,
-                'currently_training' => false,
-                'xp' => 0,
-                'xp_towards' => 0.0,
-            ]);
+        if ($this->isAtMaxLevel($this->skillInTraining)) {
+            $this->stopTrainingAtMaxLevel($this->skillInTraining);
 
             return $xp;
         }
@@ -308,80 +281,62 @@ class SkillService
         $xp = $xp + $xp * ($this->skillBonusService->skillTrainingBonus($skill) + $gameMap->skill_training_bonus + $craftingSkillBonus);
 
         $newXp = $skill->xp + $xp;
-        $discardedXp = 0;
 
-        while ($newXp >= $skill->xp_max) {
+        while ($newXp >= $skill->xp_max && ! $this->isAtMaxLevel($skill)) {
             $skill->update(['xp' => $skill->xp_max]);
 
             $newXp -= $skill->xp_max;
-            $skill = $skill->refresh();
 
-            $skill = $this->levelUpSkill($skill);
-
-            if ($skill->level >= $maxLevel) {
-                $discardedXp = $newXp;
-                $newXp = 0;
-                break;
-            }
+            $skill = $this->levelUpSkill($skill->refresh());
         }
 
-        $skill->update(['xp' => $newXp]);
+        $discardedXp = $this->isAtMaxLevel($skill) ? $newXp : 0;
+
+        $skill->update(['xp' => $newXp - $discardedXp]);
 
         return $xp - $discardedXp;
     }
 
     /**
-     * Handle possibly leveling up the skill.
+     * Level up the training Skill for every full XP bar in the new XP total, then queue one attack data rebuild.
      *
-     * @param Skill $skillInTraining The skill currently in training.
-     * @param int $newXp The skill's new XP total before resolving any level ups.
-     * @return void This method does not return a value.
+     * @param Skill $skillInTraining
+     * @param int $newXp
+     * @return void
      */
     private function handlePossibleLevelUpForSkill(Skill $skillInTraining, int $newXp): void
     {
-        if ($skillInTraining->level >= $skillInTraining->baseSkill->max_level) {
-            $skillInTraining->update([
-                'level' => $skillInTraining->baseSkill->max_level,
-                'currently_training' => false,
-                'xp' => 0,
-                'xp_towards' => 0.0,
-            ]);
-
-            return;
-        }
-
         $startingLevel = $skillInTraining->level;
 
-        while ($newXp >= $skillInTraining->xp_max) {
+        while ($newXp >= $skillInTraining->xp_max && ! $this->isAtMaxLevel($skillInTraining)) {
             $newXp -= $skillInTraining->xp_max;
 
-            $skillInTraining = $this->levelUpSkill($skillInTraining);
-
-            if ($skillInTraining->level >= $skillInTraining->baseSkill->max_level) {
-                $newXp = 0;
-
-                $skillInTraining->update([
-                    'level' => $skillInTraining->baseSkill->max_level,
-                    'currently_training' => false,
-                    'xp' => $newXp,
-                    'xp_towards' => 0.0,
-                ]);
-
-                $skillInTraining = $skillInTraining->refresh();
-
-                break;
-            }
-
-            $skillInTraining->update(['xp' => $newXp]);
-
-            $skillInTraining = $skillInTraining->refresh();
-        }
-
-        if ($newXp > 0) {
-            $skillInTraining->update(['xp' => $newXp]);
+            $skillInTraining = $this->levelUpTrainingSkill($skillInTraining, $newXp);
         }
 
         $this->queueAttackDataRebuildWhenLeveled($skillInTraining, $startingLevel);
+    }
+
+    /**
+     * Raise the training Skill one level and keep the remaining XP, stopping training at its max level.
+     *
+     * @param Skill $skill
+     * @param int $remainingXp
+     * @return Skill
+     */
+    private function levelUpTrainingSkill(Skill $skill, int $remainingXp): Skill
+    {
+        $skill = $this->levelUpSkill($skill);
+
+        if ($this->isAtMaxLevel($skill)) {
+            $this->stopTrainingAtMaxLevel($skill);
+
+            return $skill->refresh();
+        }
+
+        $skill->update(['xp' => $remainingXp]);
+
+        return $skill->refresh();
     }
 
     /**
@@ -401,28 +356,13 @@ class SkillService
     }
 
     /**
-     * Raise the Skill one level when its XP has filled, stopping training once it reaches its max level.
+     * Raise the Skill one level, reset its XP and announce the new level.
      *
      * @param Skill $skill
      * @return Skill
      */
     private function levelUpSkill(Skill $skill): Skill
     {
-        if ($skill->level >= $skill->baseSkill->max_level) {
-            $skill->update([
-                'level' => $skill->baseSkill->max_level,
-                'currently_training' => false,
-                'xp' => 0,
-                'xp_towards' => 0.0,
-            ]);
-
-            return $skill->refresh();
-        }
-
-        if ($skill->xp < $skill->xp_max) {
-            return $skill->refresh();
-        }
-
         $level = min($skill->level + 1, $skill->baseSkill->max_level);
 
         $skill->update([
@@ -434,5 +374,32 @@ class SkillService
         event(new SkillLeveledUpServerMessageEvent($skill->character->user, $skill->refresh()));
 
         return $skill->refresh();
+    }
+
+    /**
+     * Determine whether the Skill has reached its max level.
+     *
+     * @param Skill $skill
+     * @return bool
+     */
+    private function isAtMaxLevel(Skill $skill): bool
+    {
+        return $skill->level >= $skill->baseSkill->max_level;
+    }
+
+    /**
+     * Hold the Skill at its max level and take it out of training.
+     *
+     * @param Skill $skill
+     * @return void
+     */
+    private function stopTrainingAtMaxLevel(Skill $skill): void
+    {
+        $skill->update([
+            'level' => $skill->baseSkill->max_level,
+            'currently_training' => false,
+            'xp' => 0,
+            'xp_towards' => 0.0,
+        ]);
     }
 }
