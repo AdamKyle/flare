@@ -3,7 +3,7 @@ import React, { ReactNode, useEffect } from 'react';
 
 import { useGameLoader } from './hooks/use-game-loader';
 import { useGuideQuestData } from '../guide-quests/hooks/use-guide-quest-data';
-import { hasUnseenGuideQuest } from '../guide-quests/utils/has-unseen-guide-quest';
+import { hasUnseenGuideQuest } from '../guide-quests/utils/guide-quest-seen-storage';
 import { useManageGameLoaderVisibility } from '../hooks/use-manage-game-loader-visibility';
 
 import { useGameData } from 'game-data/hooks/use-game-data';

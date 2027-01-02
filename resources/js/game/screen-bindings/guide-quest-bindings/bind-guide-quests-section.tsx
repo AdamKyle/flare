@@ -11,9 +11,9 @@ import { useManageGuideCardVisibility } from '../../components/guide-quests/hook
 import { useManageGuideQuestsVisibility } from '../../components/guide-quests/hooks/use-manage-guide-quests-visibility';
 import {
   hasSeenGuideQuest,
+  hasUnseenGuideQuest,
   markGuideQuestSeen,
 } from '../../components/guide-quests/utils/guide-quest-seen-storage';
-import { hasUnseenGuideQuest } from '../../components/guide-quests/utils/has-unseen-guide-quest';
 import { useGuideWalkthrough } from '../../components/guide-quests/walkthrough/hooks/use-guide-walkthrough';
 
 import { useGameData } from 'game-data/hooks/use-game-data';

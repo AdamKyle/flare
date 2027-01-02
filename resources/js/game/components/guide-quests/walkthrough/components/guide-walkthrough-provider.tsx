@@ -14,7 +14,6 @@ import { useGuideWalkthroughProgress } from '../hooks/use-guide-walkthrough-prog
 import { useGuideWalkthroughStepTarget } from '../hooks/use-guide-walkthrough-step-target';
 import { useWalkthroughScrollLock } from '../hooks/use-walkthrough-scroll-lock';
 import { GuideTarget } from '../registry/guide-targets';
-import { registerGuideTargetCallback } from '../utils/register-guide-target-callback';
 import { resolveActiveGuideTarget } from '../utils/resolve-active-guide-target';
 import { resolveGuideStepInteraction } from '../utils/resolve-guide-step-interaction';
 import { resolveNextAvailableGuideStepIndex } from '../utils/resolve-next-available-guide-step-index';
@@ -56,20 +55,37 @@ const GuideWalkthroughProvider = ({
     unbindStepEvent();
   }, [destroyDriver, unbindStepEvent, unbindTargetClick]);
 
+  const registerTargetCallback = useCallback(
+    (
+      callbacksByTarget: Map<GuideTarget, Set<() => void>>,
+      target: GuideTarget,
+      callback: () => void
+    ): (() => void) => {
+      const callbacks = callbacksByTarget.get(target) ?? new Set();
+      callbacks.add(callback);
+      callbacksByTarget.set(target, callbacks);
+
+      return () => {
+        callbacks.delete(callback);
+
+        if (callbacks.size === 0) {
+          callbacksByTarget.delete(target);
+        }
+      };
+    },
+    []
+  );
+
   const registerTargetCleanup = useCallback(
     (target: GuideTarget, cleanup: () => void): (() => void) =>
-      registerGuideTargetCallback(targetCleanupRef.current, target, cleanup),
-    []
+      registerTargetCallback(targetCleanupRef.current, target, cleanup),
+    [registerTargetCallback]
   );
 
   const registerTargetPreparation = useCallback(
     (target: GuideTarget, prepare: () => void): (() => void) =>
-      registerGuideTargetCallback(
-        targetPreparationRef.current,
-        target,
-        prepare
-      ),
-    []
+      registerTargetCallback(targetPreparationRef.current, target, prepare),
+    [registerTargetCallback]
   );
 
   const prepareTarget = useCallback((target: GuideTarget): void => {
