@@ -28,6 +28,14 @@ class BatchCraftingAutomationService
 {
     use ResponseBuilder;
 
+    /**
+     * @param BatchCraftingSetupResolver $setupResolver
+     * @param BatchCraftingModeService $batchCraftingModeService
+     * @param BatchCraftingOrchestratorFactory $orchestratorFactory
+     * @param ServerMessageHandler $serverMessageHandler
+     * @param MonitoredBugReportService $monitoredBugReportService
+     * @param BatchCraftingStatusService $batchCraftingStatusService
+     */
     public function __construct(
         private readonly BatchCraftingSetupResolver $setupResolver,
         private readonly BatchCraftingModeService $batchCraftingModeService,
@@ -40,9 +48,9 @@ class BatchCraftingAutomationService
     /**
      * Build the preview result for the validated Batch Crafting request, for modes that support a preview.
      *
-     * @param Character $character The character requesting the preview.
-     * @param array $validated The validated Batch Crafting request data.
-     * @return array The ResponseBuilder success or error result carrying the preview payload.
+     * @param Character $character
+     * @param array $validated
+     * @return array
      */
     public function preview(Character $character, array $validated): array
     {
@@ -59,9 +67,9 @@ class BatchCraftingAutomationService
     /**
      * Start a new Batch Crafting run for the character using the validated request.
      *
-     * @param Character $character The character starting the run.
-     * @param array $validated The validated Batch Crafting request data.
-     * @return array The ResponseBuilder success or error result.
+     * @param Character $character
+     * @param array $validated
+     * @return array
      */
     public function start(Character $character, array $validated): array
     {
@@ -86,18 +94,6 @@ class BatchCraftingAutomationService
 
         $scheduledFor = now()->addMinute();
 
-        $progress = $resolved['progress'];
-        $progress['scheduled_for'] = $scheduledFor->toJSON();
-        $progress['processing_started_at'] = null;
-        $progress['gold_spent_total'] = 0;
-        $progress['gold_gained_total'] = 0;
-        $progress['gold_dust_spent_total'] = 0;
-        $progress['shards_spent_total'] = 0;
-        $progress['copper_coins_spent_total'] = 0;
-        $progress['disenchanted_count'] = 0;
-        $progress['used_count'] = 0;
-        $progress['chart_points'] = [];
-
         $batchCrafting = BatchCrafting::create([
             'character_id' => $character->id,
             'user_id' => $character->user_id,
@@ -106,7 +102,7 @@ class BatchCraftingAutomationService
             'started_at' => now(),
             'ends_at' => now()->addHours(8),
             'status' => BatchCraftingStatus::RUNNING->value,
-            'progress' => $progress,
+            'progress' => $this->initialProgress($resolved['progress'], $scheduledFor),
         ]);
 
         $scheduledMessage = $this->startScheduledMessage();
@@ -126,10 +122,33 @@ class BatchCraftingAutomationService
     }
 
     /**
+     * Add the scheduled time and zeroed run totals to the resolved start progress.
+     *
+     * @param array $progress
+     * @param Carbon $scheduledFor
+     * @return array
+     */
+    private function initialProgress(array $progress, Carbon $scheduledFor): array
+    {
+        return array_merge($progress, [
+            'scheduled_for' => $scheduledFor->toJSON(),
+            'processing_started_at' => null,
+            'gold_spent_total' => 0,
+            'gold_gained_total' => 0,
+            'gold_dust_spent_total' => 0,
+            'shards_spent_total' => 0,
+            'copper_coins_spent_total' => 0,
+            'disenchanted_count' => 0,
+            'used_count' => 0,
+            'chart_points' => [],
+        ]);
+    }
+
+    /**
      * Cancel the character's currently running Batch Crafting run.
      *
-     * @param Character $character The character cancelling the run.
-     * @return array The ResponseBuilder success or error result.
+     * @param Character $character
+     * @return array
      */
     public function cancel(Character $character): array
     {
@@ -147,8 +166,8 @@ class BatchCraftingAutomationService
     /**
      * Dismiss the character's finished Batch Crafting panel.
      *
-     * @param Character $character The character dismissing the panel.
-     * @return array The ResponseBuilder success or error result.
+     * @param Character $character
+     * @return array
      */
     public function dismiss(Character $character): array
     {
@@ -169,8 +188,8 @@ class BatchCraftingAutomationService
     /**
      * Record that the character has acknowledged the Batch Crafting introduction.
      *
-     * @param Character $character The character acknowledging the introduction.
-     * @return array The ResponseBuilder success result.
+     * @param Character $character
+     * @return array
      */
     public function acknowledgeInfo(Character $character): array
     {
@@ -195,8 +214,8 @@ class BatchCraftingAutomationService
     /**
      * Return the character's current visible Batch Crafting panel status.
      *
-     * @param Character $character The character requesting status.
-     * @return array The ResponseBuilder success result carrying the panel status.
+     * @param Character $character
+     * @return array
      */
     public function status(Character $character): array
     {
@@ -206,8 +225,8 @@ class BatchCraftingAutomationService
     /**
      * Complete the character's running Batch Crafting run because the character died.
      *
-     * @param Character $character The character who died.
-     * @return void This method does not return a value.
+     * @param Character $character
+     * @return void
      */
     public function completeForDeath(Character $character): void
     {
@@ -221,14 +240,10 @@ class BatchCraftingAutomationService
     }
 
     /**
-     * Process the active Batch Crafting run's current execution window.
+     * Process the active run's current execution window and return when a recurring mode's next window starts.
      *
-     * Continuous modes process every operation to completion in this call. Recurring modes
-     * process up to their fixed window size and, when still running, return the next
-     * execution time for the caller to schedule.
-     *
-     * @param BatchCrafting $batchCrafting The Batch Crafting record to process.
-     * @return Carbon|null The next execution time when a recurring window remains, otherwise null.
+     * @param BatchCrafting $batchCrafting
+     * @return Carbon|null
      */
     public function process(BatchCrafting $batchCrafting): ?Carbon
     {
@@ -261,8 +276,8 @@ class BatchCraftingAutomationService
     /**
      * Persist and broadcast the processing state at the start of an execution window.
      *
-     * @param BatchCrafting $batchCrafting The Batch Crafting record beginning its execution window.
-     * @return void This method does not return a value.
+     * @param BatchCrafting $batchCrafting
+     * @return void
      */
     private function beginProcessingWindow(BatchCrafting $batchCrafting): void
     {
@@ -289,8 +304,8 @@ class BatchCraftingAutomationService
     /**
      * Persist the recurring waiting state and broadcast it, returning the next execution time.
      *
-     * @param BatchCrafting $batchCrafting The Batch Crafting record whose execution window just finished.
-     * @return Carbon|null The next execution time, or null when the batch is no longer running.
+     * @param BatchCrafting $batchCrafting
+     * @return Carbon|null
      */
     private function scheduleNextWindow(BatchCrafting $batchCrafting): ?Carbon
     {
@@ -315,8 +330,8 @@ class BatchCraftingAutomationService
     /**
      * Run one Batch Crafting attempt against the freshly reloaded run, observing external cancellation.
      *
-     * @param BatchCrafting $batchCrafting The Batch Crafting record being processed.
-     * @return bool True when another attempt should run immediately, false when processing has stopped.
+     * @param BatchCrafting $batchCrafting
+     * @return bool
      */
     private function processNextAttempt(BatchCrafting $batchCrafting): bool
     {
@@ -357,9 +372,9 @@ class BatchCraftingAutomationService
     /**
      * Log and report an unexpected Batch Crafting operation failure.
      *
-     * @param BatchCrafting $batchCrafting The Batch Crafting record that failed.
-     * @param Throwable $throwable The unexpected failure.
-     * @return void This method does not return a value.
+     * @param BatchCrafting $batchCrafting
+     * @param Throwable $throwable
+     * @return void
      */
     private function reportOperationFailure(BatchCrafting $batchCrafting, Throwable $throwable): void
     {
@@ -389,9 +404,9 @@ class BatchCraftingAutomationService
     /**
      * Apply the result of one Batch Crafting attempt to the running batch.
      *
-     * @param BatchCrafting $batchCrafting The Batch Crafting record being processed.
-     * @param BatchCraftingOperationResult $result The outcome of the handled attempt.
-     * @return bool True when another attempt should run immediately, false when processing has stopped.
+     * @param BatchCrafting $batchCrafting
+     * @param BatchCraftingOperationResult $result
+     * @return bool
      */
     private function applyOperationResult(BatchCrafting $batchCrafting, BatchCraftingOperationResult $result): bool
     {
@@ -422,9 +437,9 @@ class BatchCraftingAutomationService
     /**
      * Increment the running batch's action counters for the given operation outcome.
      *
-     * @param BatchCrafting $batchCrafting The Batch Crafting record being updated.
-     * @param BatchCraftingActionStatus $actionStatus The operation's recorded action status.
-     * @return void This method does not return a value.
+     * @param BatchCrafting $batchCrafting
+     * @param BatchCraftingActionStatus $actionStatus
+     * @return void
      */
     private function incrementActionCounters(BatchCrafting $batchCrafting, BatchCraftingActionStatus $actionStatus): void
     {
@@ -478,9 +493,9 @@ class BatchCraftingAutomationService
     /**
      * Increment a counter persisted within the batch's progress data.
      *
-     * @param BatchCrafting $batchCrafting The Batch Crafting record being updated.
-     * @param string $key The progress counter key to increment.
-     * @return void This method does not return a value.
+     * @param BatchCrafting $batchCrafting
+     * @param string $key
+     * @return void
      */
     private function incrementProgressCounter(BatchCrafting $batchCrafting, string $key): void
     {
@@ -492,9 +507,9 @@ class BatchCraftingAutomationService
     /**
      * Apply the operation's additional disposal counters, independently of the primary action counter.
      *
-     * @param BatchCrafting $batchCrafting The Batch Crafting record being updated.
-     * @param BatchCraftingOperationResult $result The outcome of the handled attempt.
-     * @return void This method does not return a value.
+     * @param BatchCrafting $batchCrafting
+     * @param BatchCraftingOperationResult $result
+     * @return void
      */
     private function incrementDisposalCounters(BatchCrafting $batchCrafting, BatchCraftingOperationResult $result): void
     {
@@ -514,12 +529,10 @@ class BatchCraftingAutomationService
     /**
      * Record the cumulative resource totals and append one chart point for an attempted operation.
      *
-     * A skipped Event action slot never reaches this method, so no fake craft attempt is ever charted.
-     *
-     * @param BatchCrafting $batchCrafting The Batch Crafting record being updated.
-     * @param BatchCraftingOperationResult $result The outcome of the attempted operation.
-     * @param BatchCraftingActionStatus $actionStatus The operation's recorded action status.
-     * @return array|null The newly recorded chart point, or null for a skipped action slot.
+     * @param BatchCrafting $batchCrafting
+     * @param BatchCraftingOperationResult $result
+     * @param BatchCraftingActionStatus $actionStatus
+     * @return array|null
      */
     private function recordChartPoint(BatchCrafting $batchCrafting, BatchCraftingOperationResult $result, BatchCraftingActionStatus $actionStatus): ?array
     {
@@ -554,10 +567,10 @@ class BatchCraftingAutomationService
     /**
      * Complete the Batch Crafting run with the supplied end reason.
      *
-     * @param BatchCrafting $batchCrafting The Batch Crafting record being completed.
-     * @param BatchCraftingEndReason $reason The reason the run ended.
-     * @param array|null $chartPoint The latest chart point produced by the final attempt, when applicable.
-     * @return void This method does not return a value.
+     * @param BatchCrafting $batchCrafting
+     * @param BatchCraftingEndReason $reason
+     * @param array|null $chartPoint
+     * @return void
      */
     private function completeBatch(BatchCrafting $batchCrafting, BatchCraftingEndReason $reason, ?array $chartPoint = null): void
     {
@@ -582,9 +595,9 @@ class BatchCraftingAutomationService
     /**
      * Build the authoritative broadcast status snapshot and dispatch it for the character's user.
      *
-     * @param Character $character The character whose status is being broadcast.
-     * @param array|null $chartPoint The latest chart point produced by this update, when one occurred.
-     * @return void This method does not return a value.
+     * @param Character $character
+     * @param array|null $chartPoint
+     * @return void
      */
     private function broadcastStatus(Character $character, ?array $chartPoint = null): void
     {
@@ -596,8 +609,8 @@ class BatchCraftingAutomationService
     /**
      * Return the character's currently running Batch Crafting record, if any.
      *
-     * @param Character $character The character being checked.
-     * @return BatchCrafting|null The running record, or null when nothing is running.
+     * @param Character $character
+     * @return BatchCrafting|null
      */
     private function currentRunningBatchCrafting(Character $character): ?BatchCrafting
     {
@@ -611,8 +624,8 @@ class BatchCraftingAutomationService
     /**
      * Return the character's currently visible Batch Crafting record, if any.
      *
-     * @param Character $character The character being checked.
-     * @return BatchCrafting|null The visible record, or null when nothing is visible.
+     * @param Character $character
+     * @return BatchCrafting|null
      */
     private function currentVisibleBatchCrafting(Character $character): ?BatchCrafting
     {
@@ -635,7 +648,7 @@ class BatchCraftingAutomationService
     /**
      * Return the message sent when a Batch Crafting run is scheduled to begin.
      *
-     * @return string The scheduled-start message text.
+     * @return string
      */
     private function startScheduledMessage(): string
     {
