@@ -2,11 +2,11 @@ import ApiErrorAlert from 'api-handler/components/api-error-alert';
 import React, { ReactNode, useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 
-import GuideQuestDefinition, {
-  GuideQuestContentBlockDefinition,
-} from './api/definitions/guide-quest-definition';
+import GuideQuestDefinition from './api/definitions/guide-quest-definition';
+import GuideQuestContentBlocks from './components/guide-quest-content-blocks';
 import GuideQuestHandInAlert from './components/guide-quest-hand-in-alert';
 import GuideQuestHandInButton from './components/guide-quest-hand-in-button';
+import GuideQuestInstructionsBox from './components/guide-quest-instructions-box';
 import GuideQuestRequirements from './components/guide-quest-requirements';
 import GuideQuestRequirementsProgress from './components/guide-quest-requirements-progress';
 import GuideQuestRewards from './components/guide-quest-rewards';
@@ -17,11 +17,8 @@ import { GuideQuestWalkthroughStatus } from './enums/guide-quest-walkthrough-sta
 import { useGuideQuestData } from './hooks/use-guide-quest-data';
 import GuideQuestProps from './types/guide-quest-props';
 import { buildGuideQuestRequirementRows } from './utils/build-guide-quest-requirement-rows';
-import { formatGuideQuestRewardText } from './utils/format-guide-quest-reward-text';
 import { useGuideWalkthrough } from './walkthrough/hooks/use-guide-walkthrough';
 
-import ActionBox from 'ui/action-boxes/action-box-base';
-import { ActionBoxVariant } from 'ui/action-boxes/enums/action-box-varient';
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
 import LinkButton from 'ui/buttons/link-button';
 import Card from 'ui/cards/card';
@@ -32,9 +29,6 @@ import Separator from 'ui/separator/separator';
 
 const GUIDE_TEXT_PROSE_CLASS_NAME =
   'prose dark:prose-invert max-w-none break-words';
-
-const GUIDE_INSTRUCTIONS_PROSE_CLASS_NAME =
-  'prose dark:prose-invert max-w-none break-words dark:prose-p:text-gray-100 dark:prose-li:text-gray-100 dark:prose-strong:text-gray-100';
 
 const GuideQuest = ({ on_close }: GuideQuestProps) => {
   const {
@@ -60,19 +54,15 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
     clearWalkthroughError();
   }, [clearWalkthroughError]);
 
-  const handleStartWalkthrough = async (startOver: boolean): Promise<void> => {
+  // The guide screen hides the game card, so it closes first: resuming checks
+  // whether the saved step's target is on screen.
+  const handleStartWalkthrough = (startOver: boolean): void => {
     if (!selectedQuest) {
       return;
     }
 
-    const started = await walkthrough.startWalkthrough(
-      selectedQuest.id,
-      startOver
-    );
-
-    if (started) {
-      on_close();
-    }
+    on_close();
+    void walkthrough.startWalkthrough(selectedQuest.id, startOver);
   };
 
   const handleHandIn = (guideQuestId: number): void => {
@@ -91,35 +81,6 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
       {content}
     </section>
   );
-
-  const renderBlockImage = (imageUrl: string | null) => {
-    if (!imageUrl) {
-      return null;
-    }
-
-    return (
-      <img
-        src={imageUrl}
-        alt=""
-        className="max-h-72 max-w-full rounded-sm object-contain"
-      />
-    );
-  };
-
-  const renderBlock = (block: GuideQuestContentBlockDefinition) => (
-    <div key={block.id} className="space-y-3">
-      <ReactMarkdown>{block.content}</ReactMarkdown>
-      {renderBlockImage(block.image_url)}
-    </div>
-  );
-
-  const renderBlocks = (blocks: GuideQuestDefinition['intro_text']) => {
-    if (!blocks || blocks.length === 0) {
-      return null;
-    }
-
-    return blocks.map(renderBlock);
-  };
 
   const renderInformation = (instructions: string | null) => {
     if (!instructions) {
@@ -149,7 +110,7 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
     return (
       <GuideQuestShowMeButton
         loading={walkthrough.loading}
-        on_click={() => void handleStartWalkthrough(false)}
+        on_click={() => handleStartWalkthrough(false)}
       />
     );
   };
@@ -167,7 +128,7 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
         label="Start over"
         aria_label="Start Show me over from the first step"
         disabled={walkthrough.loading}
-        on_click={() => void handleStartWalkthrough(true)}
+        on_click={() => handleStartWalkthrough(true)}
         variant={ButtonVariant.READABLE_LINK}
         additional_css="self-center"
       />
@@ -205,66 +166,6 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
     );
   };
 
-  const renderReadyMessage = (
-    quest: GuideQuestDefinition,
-    canHandIn: boolean
-  ) => {
-    if (!canHandIn) {
-      return null;
-    }
-
-    const rewardText = formatGuideQuestRewardText(quest);
-    const readyText =
-      rewardText === ''
-        ? 'All requirements done. Hand it in now.'
-        : `All requirements done. Hand it in to collect ${rewardText}.`;
-
-    return (
-      <p className="mb-3 flex items-start gap-2 font-semibold">
-        <i className="fas fa-check-circle mt-1" aria-hidden="true" />
-        <span>{readyText}</span>
-      </p>
-    );
-  };
-
-  const renderInstructionsBox = (
-    quest: GuideQuestDefinition,
-    canHandIn: boolean
-  ) => {
-    const variant = canHandIn
-      ? ActionBoxVariant.SUCCESS
-      : ActionBoxVariant.PRIMARY;
-
-    return (
-      <section aria-labelledby="guide-quest-instructions">
-        <ActionBox
-          variant={variant}
-          actions={
-            <>
-              {renderReadyMessage(quest, canHandIn)}
-              {renderActions(quest, canHandIn)}
-            </>
-          }
-        >
-          <h4
-            id="guide-quest-instructions"
-            className="mb-2 text-base font-semibold"
-          >
-            Instructions
-          </h4>
-          <div className={GUIDE_INSTRUCTIONS_PROSE_CLASS_NAME}>
-            <div className="md:hidden">
-              {renderBlocks(quest.mobile_instructions)}
-            </div>
-            <div className="hidden md:block">
-              {renderBlocks(quest.desktop_instructions)}
-            </div>
-          </div>
-        </ActionBox>
-      </section>
-    );
-  };
-
   const renderQuest = (quest: GuideQuestDefinition) => {
     const handIn = data?.can_hand_in.find(
       (entry) => entry.quest_id === quest.id
@@ -289,11 +190,15 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
             Story
           </h4>
           <div className={GUIDE_TEXT_PROSE_CLASS_NAME}>
-            {renderBlocks(quest.intro_text)}
+            <GuideQuestContentBlocks blocks={quest.intro_text} />
           </div>
         </section>
 
-        {renderInstructionsBox(quest, canHandIn)}
+        <GuideQuestInstructionsBox
+          quest={quest}
+          can_hand_in={canHandIn}
+          actions={renderActions(quest, canHandIn)}
+        />
 
         <div className="grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-2">
           {renderSection(
