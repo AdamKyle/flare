@@ -224,7 +224,7 @@ class SkillServiceTest extends TestCase
 
         $character = $this->character->getCharacter();
 
-        $skill = $character->skills->first();
+        $skill = $character->skills->firstWhere('game_skill_id', $this->skill->id);
 
         $skill->update([
             'currently_training' => true,
@@ -250,7 +250,7 @@ class SkillServiceTest extends TestCase
 
         $character = $this->character->getCharacter();
 
-        $skill = $character->skills->first();
+        $skill = $character->skills->firstWhere('game_skill_id', $this->skill->id);
 
         $skill->update([
             'currently_training' => true,
@@ -277,7 +277,7 @@ class SkillServiceTest extends TestCase
 
         $character = $this->character->getCharacter();
 
-        $skill = $character->skills->first();
+        $skill = $character->skills->firstWhere('game_skill_id', $this->skill->id);
 
         $skill->update([
             'currently_training' => true,
@@ -307,7 +307,7 @@ class SkillServiceTest extends TestCase
 
         $character = $this->character->getCharacter();
 
-        $skill = $character->skills->first();
+        $skill = $character->skills->firstWhere('game_skill_id', $this->skill->id);
 
         $skill->update([
             'currently_training' => true,
