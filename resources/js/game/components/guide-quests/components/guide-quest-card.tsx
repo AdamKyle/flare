@@ -13,6 +13,7 @@ import GuideQuestCardProps from './types/guide-quest-card-props';
 import { FloatingCardHeaderVariant } from '../../actions/components/icon-section/enums/floating-card-header-variant';
 import FloatingCard from '../../actions/components/icon-section/floating-card';
 import { GuideQuestRequirementTone } from '../enums/guide-quest-requirement-tone';
+import { useGuideCardReadyPop } from '../hooks/use-guide-card-ready-pop';
 import { useGuideQuestData } from '../hooks/use-guide-quest-data';
 import { useGuideQuestShowMeBlocker } from '../hooks/use-guide-quest-show-me-blocker';
 import { useManageGuideCardVisibility } from '../hooks/use-manage-guide-card-visibility';
@@ -43,6 +44,7 @@ const GuideQuestCard = ({ is_compact }: GuideQuestCardProps): ReactNode => {
   const cardQuest = resolveGuideCardQuest(data);
   const showMeBlocker = useGuideQuestShowMeBlocker(cardQuest?.quest ?? null);
   const isReady = cardQuest?.can_hand_in ?? false;
+  const isPopping = useGuideCardReadyPop(cardQuest?.quest.id ?? null, isReady);
   const isShort = is_compact && !showDetails;
   const cardTitle = isReady ? 'Guide Quest complete' : 'Guide Quest';
   const headerVariant = isReady
@@ -238,7 +240,9 @@ const GuideQuestCard = ({ is_compact }: GuideQuestCardProps): ReactNode => {
 
   return (
     <div
-      className={clsx('w-full rounded-md', { 'guide-card-ready-pop': isReady })}
+      className={clsx('w-full rounded-md', {
+        'guide-card-ready-pop': isPopping,
+      })}
     >
       <FloatingCard
         title={cardTitle}
