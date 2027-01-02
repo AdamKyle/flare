@@ -7,7 +7,7 @@ use App\Flare\Models\GameMap;
 use App\Flare\Models\Skill;
 use App\Flare\Transformers\Serializer\PlainDataSerializer;
 use App\Game\BattleRewardProcessing\Handlers\BattleMessageHandler;
-use App\Game\Character\Builders\AttackBuilders\Handler\UpdateCharacterAttackTypesHandler;
+use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilder;
 use App\Game\Core\Chance\RandomNumberGenerator;
 use App\Game\Core\Traits\ResponseBuilder;
 use App\Game\Gems\Contracts\CharacterGemEffects;
@@ -29,7 +29,6 @@ class SkillService
      * @param Manager $manager
      * @param BasicSkillsTransformer $basicSkillsTransformer
      * @param SkillsTransformer $skillsTransformer
-     * @param UpdateCharacterAttackTypesHandler $updateCharacterAttackTypes
      * @param BattleMessageHandler $battleMessageHandler
      * @param PlainDataSerializer $plainDataSerializer
      * @param RandomNumberGenerator $randomNumberGenerator
@@ -41,7 +40,6 @@ class SkillService
         private readonly Manager $manager,
         private readonly BasicSkillsTransformer $basicSkillsTransformer,
         private readonly SkillsTransformer $skillsTransformer,
-        private readonly UpdateCharacterAttackTypesHandler $updateCharacterAttackTypes,
         private readonly BattleMessageHandler $battleMessageHandler,
         private readonly PlainDataSerializer $plainDataSerializer,
         private readonly RandomNumberGenerator $randomNumberGenerator,
@@ -352,6 +350,8 @@ class SkillService
             return;
         }
 
+        $startingLevel = $skillInTraining->level;
+
         while ($newXp >= $skillInTraining->xp_max) {
             $newXp -= $skillInTraining->xp_max;
 
@@ -380,6 +380,24 @@ class SkillService
         if ($newXp > 0) {
             $skillInTraining->update(['xp' => $newXp]);
         }
+
+        $this->queueAttackDataRebuildWhenLeveled($skillInTraining, $startingLevel);
+    }
+
+    /**
+     * Queue one rebuild of the Character's attack data when the Skill gained a level.
+     *
+     * @param Skill $skill
+     * @param int $startingLevel
+     * @return void
+     */
+    private function queueAttackDataRebuildWhenLeveled(Skill $skill, int $startingLevel): void
+    {
+        if ($skill->level === $startingLevel) {
+            return;
+        }
+
+        CharacterAttackTypesCacheBuilder::dispatch($skill->character);
     }
 
     /**
@@ -413,13 +431,7 @@ class SkillService
             'xp' => 0,
         ]);
 
-        $character = $skill->character->refresh();
-
         event(new SkillLeveledUpServerMessageEvent($skill->character->user, $skill->refresh()));
-
-        if ($skill->can_train) {
-            $this->updateCharacterAttackTypes->updateCache($character);
-        }
 
         return $skill->refresh();
     }
