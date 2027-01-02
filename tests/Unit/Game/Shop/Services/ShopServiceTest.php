@@ -3,6 +3,7 @@
 namespace Tests\Unit\Game\Shop\Services;
 
 use App\Game\Core\Currency\Services\CurrencyLimit;
+use App\Game\Core\Items\Values\ItemSpecialtyType;
 use App\Game\Shop\Events\BuyItemEvent;
 use App\Game\Shop\Services\ShopService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -417,6 +418,56 @@ class ShopServiceTest extends TestCase
 
         $this->assertSame('You do not have enough gold.', $result['message']);
         Event::assertNotDispatched(BuyItemEvent::class);
+    }
+
+    public function test_purchase_item_refuses_an_item_with_a_prefix()
+    {
+        $prefix = $this->createItemAffix(['type' => 'prefix']);
+        $shield = $this->createItem(['type' => 'shield', 'cost' => 100, 'item_prefix_id' => $prefix->id]);
+        $character = $this->character->getCharacter();
+        $character->update(['gold' => 1000]);
+
+        $result = $this->shopService->purchaseItem($character->refresh(), $shield);
+
+        $character = $character->refresh();
+
+        $this->assertSame(422, $result['status']);
+        $this->assertSame('The shop does not sell items with affixes or specialties.', $result['message']);
+        $this->assertSame(1000, $character->gold);
+        $this->assertNull($character->inventory->slots->firstWhere('item_id', $shield->id));
+    }
+
+    public function test_purchase_item_refuses_an_item_with_a_suffix()
+    {
+        $suffix = $this->createItemAffix(['type' => 'suffix']);
+        $shield = $this->createItem(['type' => 'shield', 'cost' => 100, 'item_suffix_id' => $suffix->id]);
+        $character = $this->character->getCharacter();
+        $character->update(['gold' => 1000]);
+
+        $result = $this->shopService->purchaseItem($character->refresh(), $shield);
+
+        $character = $character->refresh();
+
+        $this->assertSame(422, $result['status']);
+        $this->assertSame('The shop does not sell items with affixes or specialties.', $result['message']);
+        $this->assertSame(1000, $character->gold);
+        $this->assertNull($character->inventory->slots->firstWhere('item_id', $shield->id));
+    }
+
+    public function test_purchase_item_refuses_a_specialty_item()
+    {
+        $shield = $this->createItem(['type' => 'shield', 'cost' => 100, 'specialty_type' => ItemSpecialtyType::HELL_FORGED->value]);
+        $character = $this->character->getCharacter();
+        $character->update(['gold' => 1000]);
+
+        $result = $this->shopService->purchaseItem($character->refresh(), $shield);
+
+        $character = $character->refresh();
+
+        $this->assertSame(422, $result['status']);
+        $this->assertSame('The shop does not sell items with affixes or specialties.', $result['message']);
+        $this->assertSame(1000, $character->gold);
+        $this->assertNull($character->inventory->slots->firstWhere('item_id', $shield->id));
     }
 
     public function test_auto_sell_item_updates_gold_when_under_max_gold()
