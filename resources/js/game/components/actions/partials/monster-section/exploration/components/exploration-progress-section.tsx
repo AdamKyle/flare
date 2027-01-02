@@ -129,7 +129,7 @@ const ExplorationProgressSection = (
       props,
     },
     {
-      label: 'Break Down',
+      label: 'Breakdown',
       component: ExplorationProgressBreakDown,
       props,
       data_guide_target: GuideTargets.EXPLORATION_PROGRESS,

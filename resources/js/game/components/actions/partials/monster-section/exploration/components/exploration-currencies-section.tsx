@@ -206,7 +206,7 @@ const ExplorationCurrenciesSection = (
       props,
     },
     {
-      label: 'Break Down',
+      label: 'Breakdown',
       component: ExplorationCurrenciesBreakDown,
       props,
       data_guide_target: GuideTargets.EXPLORATION_CURRENCIES,

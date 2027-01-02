@@ -40,6 +40,12 @@ body.driver-active [data-guide-interaction-owner] * {
   pointer-events: auto !important;
 }
 
+/* Driver scrolls a target taller than the viewport to its top edge; keep that
+   edge below the sticky game header. */
+[data-guide-target] {
+  scroll-margin-top: 6rem;
+}
+
 .tlessa-guide-popover.driver-popover {
   width: min(24rem, calc(100vw - 2rem));
   max-width: calc(100vw - 2rem);

@@ -5,6 +5,26 @@ import UseGuideWalkthroughDriverDefinition from './definitions/use-guide-walkthr
 import { presentGuideStep } from '../driver/driver-adapter';
 import PresentGuideStepParams from '../types/present-guide-step-params';
 
+const resolveStickyHeaderBottom = (): number =>
+  document.getElementById('app-header')?.getBoundingClientRect().bottom ?? 0;
+
+const isTargetOutOfView = (targetRect: DOMRect): boolean =>
+  targetRect.bottom <= 0 ||
+  targetRect.right <= 0 ||
+  targetRect.top >= window.innerHeight ||
+  targetRect.left >= window.innerWidth ||
+  targetRect.top < resolveStickyHeaderBottom();
+
+// The game scrolls inside <main>, which driver.js does not listen to, so the
+// scroll is instant and the popover is refreshed on the next frame.
+const scrollTargetIntoView = (target: HTMLElement): void => {
+  target.scrollIntoView({
+    block: 'center',
+    inline: 'center',
+    behavior: 'auto',
+  });
+};
+
 export const useGuideWalkthroughDriver =
   (): UseGuideWalkthroughDriverDefinition => {
     const driverRef = useRef<Driver | null>(null);
@@ -45,27 +65,13 @@ export const useGuideWalkthroughDriver =
 
         targetRectRef.current = nextRect;
 
-        const isOutsideViewport =
-          nextRect.bottom <= 0 ||
-          nextRect.right <= 0 ||
-          nextRect.top >= window.innerHeight ||
-          nextRect.left >= window.innerWidth;
-
-        if (!isOutsideViewport) {
+        if (!isTargetOutOfView(nextRect)) {
           driverInstance.refresh();
 
           return;
         }
 
-        const reduceMotion = window.matchMedia(
-          '(prefers-reduced-motion: reduce)'
-        ).matches;
-
-        target.scrollIntoView({
-          block: 'center',
-          inline: 'center',
-          behavior: reduceMotion ? 'auto' : 'smooth',
-        });
+        scrollTargetIntoView(target);
 
         pendingAnimationFrameRef.current = window.requestAnimationFrame(() => {
           pendingAnimationFrameRef.current = null;
@@ -128,6 +134,12 @@ export const useGuideWalkthroughDriver =
 
         activeTargetRef.current = params.element;
         targetRectRef.current = params.element.getBoundingClientRect();
+
+        if (isTargetOutOfView(targetRectRef.current)) {
+          scrollTargetIntoView(params.element);
+          targetRectRef.current = null;
+          scheduleGeometryRefresh();
+        }
 
         resizeObserverRef.current = new ResizeObserver(scheduleGeometryRefresh);
         resizeObserverRef.current.observe(params.element);
