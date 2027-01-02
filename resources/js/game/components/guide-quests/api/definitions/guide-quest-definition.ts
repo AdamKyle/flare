@@ -1,3 +1,6 @@
+import { GuideQuestBatchItemSource } from '../../enums/guide-quest-batch-item-source';
+import { GuideQuestWalkthroughStatus } from '../../enums/guide-quest-walkthrough-status';
+
 export interface GuideQuestContentBlockDefinition {
   id: string;
   content: string;
@@ -5,7 +8,7 @@ export interface GuideQuestContentBlockDefinition {
 }
 
 export interface GuideQuestRequiredBatchCraftedItemDefinition {
-  source: string;
+  source: GuideQuestBatchItemSource;
   item_id: number;
   amount: number;
   must_be_enchanted: boolean;
@@ -13,7 +16,7 @@ export interface GuideQuestRequiredBatchCraftedItemDefinition {
 
 export interface GuideQuestRequiredBatchCraftedItemDisplayDefinition {
   requirement_index: number;
-  source: string;
+  source: GuideQuestBatchItemSource;
   item_id: number;
   name: string;
   type: string;
@@ -103,5 +106,5 @@ export default interface GuideQuestDefinition {
   shards_reward: number | null;
   xp_reward: number | null;
   has_walkthrough: boolean;
-  walkthrough_status: 'not_started' | 'in_progress' | 'completed';
+  walkthrough_status: GuideQuestWalkthroughStatus;
 }

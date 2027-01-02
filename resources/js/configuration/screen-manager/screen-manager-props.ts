@@ -1,7 +1,6 @@
 import { Screens } from './screen-manager-constants';
 import MonsterStatSectionProps from '../../game/components/actions/partials/monster-stat-section/types/monster-stat-section-props';
 import AnnouncementDetailsProps from '../../game/components/announcements/types/announcement-details-props';
-import AnnouncementsProps from '../../game/components/announcements/types/announcements-props';
 import ManageClassSpecialtiesScreenProps from '../../game/components/character-sheet/class-ranks/screens/types/manage-class-specialties-screen-props';
 import CharacterAttackTypeBreakdownProps from '../../game/components/character-sheet/partials/character-attack-details/types/character-attack-type-breakdown-props';
 import CharacterStatTypeBreakdownProps from '../../game/components/character-sheet/partials/character-stat-types/types/character-stat-type-breakdown-props';
@@ -25,7 +24,6 @@ export interface AppScreenPropsMap {
   [Screens.GOBLIN_SHOP]: GoblinShopProps;
   [Screens.CHARACTER_INVENTORY]: CharacterInventoryProps;
   [Screens.MONSTER_DETAILS]: MonsterStatSectionProps;
-  [Screens.ANNOUNCEMENTS]: AnnouncementsProps;
   [Screens.DONATIONS]: DonationsProps;
   [Screens.GUIDE_QUESTS]: GuideQuestProps;
   [Screens.ANNOUNCEMENT_DETAILS]: AnnouncementDetailsProps;

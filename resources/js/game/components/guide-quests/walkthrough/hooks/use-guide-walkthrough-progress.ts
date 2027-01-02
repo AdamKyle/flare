@@ -7,6 +7,7 @@ import UseGuideWalkthroughProgressDefinition from './definitions/use-guide-walkt
 import { GuideQuestWalkthroughStepDefinition } from '../../api/definitions/guide-quest-walkthrough-definition';
 import { useGuideQuestWalkthroughApi } from '../../api/hooks/use-guide-quest-walkthrough-api';
 import { GuideWalkthroughAdvanceResult } from '../enums/guide-walkthrough-advance-result';
+import { resolveResumeGuideStepIndex } from '../utils/resolve-resume-guide-step-index';
 
 import { useGameData } from 'game-data/hooks/use-game-data';
 
@@ -40,7 +41,11 @@ export const useGuideWalkthroughProgress =
     }, [abortWalkthroughRequests]);
 
     const loadWalkthrough = useCallback(
-      async (guideQuestId: number): Promise<boolean> => {
+      async (
+        guideQuestId: number,
+        startOver: boolean,
+        isStepReachable: (step: GuideQuestWalkthroughStepDefinition) => boolean
+      ): Promise<boolean> => {
         loadRequestRef.current += 1;
         const loadRequest = loadRequestRef.current;
 
@@ -49,26 +54,37 @@ export const useGuideWalkthroughProgress =
 
         try {
           const walkthrough = await fetchWalkthrough(guideQuestId);
-          const firstStep = walkthrough.steps[0];
 
           if (loadRequestRef.current !== loadRequest) {
             return false;
           }
 
-          if (!firstStep) {
+          if (walkthrough.steps.length === 0) {
             setError('This walkthrough has no steps.');
 
             return false;
           }
 
-          await saveProgress(guideQuestId, firstStep.id, false);
+          const startIndex = startOver
+            ? 0
+            : resolveResumeGuideStepIndex(
+                walkthrough.steps,
+                walkthrough.current_step_id,
+                isStepReachable
+              );
+
+          await saveProgress(
+            guideQuestId,
+            walkthrough.steps[startIndex].id,
+            false
+          );
 
           if (loadRequestRef.current !== loadRequest) {
             return false;
           }
 
           setSteps(walkthrough.steps);
-          setStepIndex(0);
+          setStepIndex(startIndex);
           setActiveGuideQuestId(guideQuestId);
 
           return true;
@@ -143,6 +159,10 @@ export const useGuideWalkthroughProgress =
       setError(message);
     }, []);
 
+    const clearWalkthroughError = useCallback((): void => {
+      setError(null);
+    }, []);
+
     return {
       steps,
       stepIndex,
@@ -153,5 +173,6 @@ export const useGuideWalkthroughProgress =
       advanceToStep,
       resetWalkthrough,
       reportWalkthroughError,
+      clearWalkthroughError,
     };
   };

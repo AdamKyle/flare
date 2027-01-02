@@ -7,6 +7,7 @@ export default interface LinkButtonProps {
   variant: ButtonVariant;
   on_click: () => void;
   aria_label?: string;
+  aria_expanded?: boolean;
   additional_css?: string;
   disabled?: boolean;
   is_external?: boolean;

@@ -19,7 +19,7 @@ import UseBattleRewardProgressionUpdateStreamResponse from 'game-data/hooks/defi
 import { useGameData } from 'game-data/hooks/use-game-data';
 
 const GuideQuestProvider = ({ children }: GuideQuestProviderProps) => {
-  const { gameData, setGuideQuestAttention } = useGameData();
+  const { gameData } = useGameData();
   const userId = gameData?.character?.user_id ?? 0;
   const guideQuestData = useGuideQuests(userId);
   const { data, fetchGuideQuests } = guideQuestData;
@@ -36,10 +36,7 @@ const GuideQuestProvider = ({ children }: GuideQuestProviderProps) => {
     void fetchGuideQuests();
   };
 
-  const handleGuideQuestCompleted = (
-    event: GuideQuestCompletedEventDefinition
-  ): void => {
-    setGuideQuestAttention(event.showQuestCompleted);
+  const handleGuideQuestCompleted = (): void => {
     void fetchGuideQuests();
   };
 

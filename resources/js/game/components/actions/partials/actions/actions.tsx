@@ -6,6 +6,7 @@ import { useIsMobile } from './hooks/use-is-mobile';
 import NavigationActionsComponent from './navigation-actions';
 import ActionsProps from './types/actions-props';
 import FactionLoyaltyProvider from '../../../factions/providers/faction-loyalty-provider';
+import { useManageGuideCardVisibility } from '../../../guide-quests/hooks/use-manage-guide-card-visibility';
 import { useManageCharacterCardVisibility } from '../floating-cards/character-details/hooks/use-manage-character-card-visibility';
 import { useManageCraftingCardVisibility } from '../floating-cards/crafting-section/hooks/use-manage-crafting-card-visibility';
 import BatchCraftingStatusProvider from '../floating-cards/crafting-section/sections/batch-crafting/providers/batch-crafting-status-provider';
@@ -23,9 +24,14 @@ const Actions = (props: ActionsProps): ReactNode => {
   const { showCraftingCard } = useManageCraftingCardVisibility();
   const { showMapCard } = useManageMapSectionVisibility();
   const { showShopCard } = useManageShopVisibility();
+  const { is_visible: showGuideCard } = useManageGuideCardVisibility();
 
   const isShowingSideSection =
-    showCharacterCard || showCraftingCard || showMapCard || showShopCard;
+    showGuideCard ||
+    showCharacterCard ||
+    showCraftingCard ||
+    showMapCard ||
+    showShopCard;
 
   const renderActionSection = () => {
     if (isMobile && isShowingSideSection) {

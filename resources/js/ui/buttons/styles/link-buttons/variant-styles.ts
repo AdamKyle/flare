@@ -24,5 +24,10 @@ export const variantStyles = (variant: ButtonVariant): string => {
       () =>
         'text-danube-300 dark:text-danube-200 hover:text-danube-200 dark:hover:text-danube-300 focus:ring-danube-400 dark:focus:ring-danube-200'
     )
+    .with(
+      ButtonVariant.READABLE_LINK,
+      () =>
+        'text-danube-800 dark:text-danube-200 hover:text-danube-700 dark:hover:text-danube-100 focus:ring-danube-400 dark:focus:ring-danube-200'
+    )
     .otherwise(() => '');
 };

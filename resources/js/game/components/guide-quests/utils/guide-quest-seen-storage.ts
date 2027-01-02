@@ -1,3 +1,5 @@
+import GuideQuestDefinition from '../api/definitions/guide-quest-definition';
+
 const guideQuestSeenKey = (characterId: number, guideQuestId: number): string =>
   `guide-quest-seen:${characterId}:${guideQuestId}`;
 
@@ -18,6 +20,11 @@ export const hasSeenGuideQuest = (
     return false;
   }
 };
+
+export const hasUnseenGuideQuest = (
+  characterId: number,
+  quests: GuideQuestDefinition[]
+): boolean => quests.some((quest) => !hasSeenGuideQuest(characterId, quest.id));
 
 /**
  * Unwritable storage is ignored; the Guide Quest may auto-open again later.

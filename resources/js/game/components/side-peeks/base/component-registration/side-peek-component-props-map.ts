@@ -45,7 +45,6 @@ import PassiveSkillImportSidePeekProps from '../../../../../admin/passive-skills
 import AdminQuestDetailSidePeekProps from '../../../../../admin/quests/components/side-peeks/types/admin-quest-detail-side-peek-props';
 import RaceImportSidePeekProps from '../../../../../admin/races/components/side-peeks/types/race-import-side-peek-props';
 import SkillImportSidePeekProps from '../../../../../admin/skills/components/side-peeks/types/skill-import-side-peek-props';
-import ActivitySidePeekProps from '../../activity/types/activity-side-peek-props';
 import BackpackProps from '../../character-inventory/backpack/types/backpack-props';
 import EquippedItemDetailsProps from '../../character-inventory/equipped-item/types/equipped-item-details-props';
 import GemBagProps from '../../character-inventory/gem-bag/types/gem-bag-props';
@@ -98,7 +97,6 @@ export type SidePeekComponentPropsMap = {
   [SidePeekComponentRegistrationEnum.SERVER_CHAT_QUEST_ITEM]: ServerChatItemProps;
   [SidePeekComponentRegistrationEnum.CRAFTED_ITEM]: CraftedItemProps;
   [SidePeekComponentRegistrationEnum.ITEM_DETAILS]: ItemDetailsProps;
-  [SidePeekComponentRegistrationEnum.ACTIVITY]: ActivitySidePeekProps;
   [SidePeekComponentRegistrationEnum.RACE_DETAIL]: RaceDetailSidePeekProps;
   [SidePeekComponentRegistrationEnum.CLASS_DETAIL]: ClassDetailSidePeekProps;
   [SidePeekComponentRegistrationEnum.CLASS_MASTERY_DETAIL]: ClassMasteryDetailSidePeekProps;

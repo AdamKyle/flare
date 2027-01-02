@@ -20,6 +20,7 @@ const PillTabs = <PTuple extends readonly object[]>({
   alignment = PillTabsAlignment.CENTER,
   overflow = PillTabsOverflow.WRAP,
   keep_panels_mounted = false,
+  compact_icon_spacers = false,
 }: PillTabsProps<PTuple>) => {
   const [internalActiveIndex, setInternalActiveIndex] =
     useState<number>(initialIndex);
@@ -88,6 +89,7 @@ const PillTabs = <PTuple extends readonly object[]>({
           panelIds={panelIds}
           additional_tab_css={additional_tab_css}
           overflow={overflow}
+          compact_icon_spacers={compact_icon_spacers}
         />
         <TabsPanels
           tabs={tabs}

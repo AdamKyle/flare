@@ -45,7 +45,6 @@ import PassiveSkillImportSidePeek from '../../../../../admin/passive-skills/comp
 import AdminQuestDetailSidePeek from '../../../../../admin/quests/components/side-peeks/admin-quest-detail-side-peek';
 import RaceImportSidePeek from '../../../../../admin/races/components/side-peeks/race-import-side-peek';
 import SkillImportSidePeek from '../../../../../admin/skills/components/side-peeks/skill-import-side-peek';
-import ActivitySidePeek from '../../activity/activity-side-peek';
 import BackPack from '../../character-inventory/backpack/backpack';
 import EquippedItemDetails from '../../character-inventory/equipped-item/equipped-item-details';
 import GemBag from '../../character-inventory/gem-bag/gem-bag';
@@ -157,9 +156,6 @@ export const SidePeekComponentRegistry: {
   },
   [SidePeekComponentRegistrationEnum.ITEM_DETAILS]: {
     component: ItemDetails,
-  },
-  [SidePeekComponentRegistrationEnum.ACTIVITY]: {
-    component: ActivitySidePeek,
   },
   [SidePeekComponentRegistrationEnum.RACE_DETAIL]: {
     component: RaceDetailSidePeek,

@@ -1,0 +1,1 @@
+export const MOBILE_LAYOUT_MAX_WIDTH = 1024;

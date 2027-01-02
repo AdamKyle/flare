@@ -1,8 +1,9 @@
 import GuideQuestDefinition from './guide-quest-definition';
+import { GuideQuestBatchItemSource } from '../../enums/guide-quest-batch-item-source';
 
-export interface GuideQuestBatchCraftedItemRequirementProgressDefinition {
+export interface BatchCraftedItemProgressDefinition {
   requirement_index: number;
-  source: string;
+  source: GuideQuestBatchItemSource;
   item_id: number | null;
   required_amount: number | null;
   current_amount: number;
@@ -10,13 +11,10 @@ export interface GuideQuestBatchCraftedItemRequirementProgressDefinition {
   is_complete: boolean;
 }
 
-type BatchCraftedItemRequirementProgress =
-  GuideQuestBatchCraftedItemRequirementProgressDefinition;
-
 export interface GuideQuestRequirementProgressDefinition {
   quest_id: number;
   completed_requirements: string[];
-  required_batch_crafted_item_requirements: BatchCraftedItemRequirementProgress[];
+  required_batch_crafted_item_requirements: BatchCraftedItemProgressDefinition[];
 }
 
 export interface GuideQuestHandInDefinition {
@@ -28,6 +26,6 @@ export default interface GuideQuestResponseDefinition {
   quests: GuideQuestDefinition[];
   completed_requirements: GuideQuestRequirementProgressDefinition[];
   can_hand_in: GuideQuestHandInDefinition[];
-  has_activity_attention: boolean;
+  guide_enabled: boolean;
   message?: string;
 }

@@ -7,8 +7,13 @@ export default interface UseGuideWalkthroughProgressDefinition {
   activeGuideQuestId: number | null;
   loading: boolean;
   error: string | null;
-  loadWalkthrough: (guideQuestId: number) => Promise<boolean>;
+  loadWalkthrough: (
+    guideQuestId: number,
+    startOver: boolean,
+    isStepReachable: (step: GuideQuestWalkthroughStepDefinition) => boolean
+  ) => Promise<boolean>;
   advanceToStep: (nextIndex: number) => Promise<GuideWalkthroughAdvanceResult>;
   resetWalkthrough: () => void;
   reportWalkthroughError: (message: string) => void;
+  clearWalkthroughError: () => void;
 }

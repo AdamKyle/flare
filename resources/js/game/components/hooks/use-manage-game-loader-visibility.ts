@@ -1,4 +1,5 @@
 import { useEventSystem } from 'event-system/hooks/use-event-system';
+import { useCallback } from 'react';
 
 import UseManageGameLoaderVisibility from './definitions/use-manage-game-loader-visibility';
 import { GameLoaderEvents } from '../game-loader/event-types/game-loader-events';
@@ -11,9 +12,9 @@ export const useManageGameLoaderVisibility =
       [key: string]: boolean;
     }>(GameLoaderEvents.SHOW_GAME_LOADER);
 
-    const hideGameLoader = () => {
+    const hideGameLoader = useCallback(() => {
       manageGameLoaderEmitter.emit(GameLoaderEvents.SHOW_GAME_LOADER, false);
-    };
+    }, [manageGameLoaderEmitter]);
 
     return {
       hideGameLoader,

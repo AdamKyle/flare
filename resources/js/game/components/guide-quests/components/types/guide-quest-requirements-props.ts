@@ -1,8 +1,7 @@
-import GuideQuestDefinition from '../../api/definitions/guide-quest-definition';
-import { GuideQuestBatchCraftedItemRequirementProgressDefinition } from '../../api/definitions/guide-quest-response-definition';
+import { GuideQuestRequirementTone } from '../../enums/guide-quest-requirement-tone';
+import GuideQuestRequirementRowDefinition from '../../types/guide-quest-requirement-row-definition';
 
 export default interface GuideQuestRequirementsProps {
-  quest: GuideQuestDefinition;
-  completed_requirements: string[];
-  batch_crafted_item_requirements: GuideQuestBatchCraftedItemRequirementProgressDefinition[];
+  rows: GuideQuestRequirementRowDefinition[];
+  tone: GuideQuestRequirementTone;
 }

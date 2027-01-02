@@ -63,14 +63,11 @@ class GuideQuestControllerApiTest extends TestCase
         $jsonData = json_decode($response->getContent(), true);
 
         $this->assertCount(1, $jsonData['completed_requirements']);
-        $this->assertIsArray($jsonData['can_hand_in']);
-
-        foreach ($jsonData['can_hand_in'] as $canHandIn) {
-            $this->assertFalse($canHandIn['can_hand_in']);
-        }
+        $this->assertCount(1, $jsonData['can_hand_in']);
+        $this->assertFalse($jsonData['can_hand_in'][0]['can_hand_in']);
     }
 
-    public function test_get_current_quest()
+    public function test_current_quest_response_marks_a_met_quest_ready_to_hand_in(): void
     {
         $this->createGuideQuest([
             'name' => 'hand in',
@@ -87,11 +84,113 @@ class GuideQuestControllerApiTest extends TestCase
         $jsonData = json_decode($response->getContent(), true);
 
         $this->assertCount(1, $jsonData['completed_requirements']);
-        $this->assertIsArray($jsonData['can_hand_in']);
+        $this->assertCount(1, $jsonData['can_hand_in']);
+        $this->assertTrue($jsonData['can_hand_in'][0]['can_hand_in']);
+    }
 
-        foreach ($jsonData['can_hand_in'] as $canHandIn) {
-            $this->assertTrue($canHandIn['can_hand_in']);
-        }
+    public function test_current_quest_response_sends_guide_disabled_for_a_user_with_the_guide_off(): void
+    {
+        $this->createGuideQuest([
+            'name' => 'hand in',
+            'required_level' => 1,
+        ]);
+
+        $character = $this->character->updateUser(['guide_enabled' => false])->getCharacter();
+
+        $this->actingAs($character->user)
+            ->getJson('/api/character/guide-quest/'.$character->user->id)
+            ->assertOk()
+            ->assertJsonPath('guide_enabled', false);
+    }
+
+    public function test_current_quest_response_sends_guide_enabled_for_a_user_with_the_guide_on(): void
+    {
+        $this->createGuideQuest([
+            'name' => 'hand in',
+            'required_level' => 1,
+        ]);
+
+        $character = $this->character->updateUser(['guide_enabled' => true])->getCharacter();
+
+        $this->actingAs($character->user)
+            ->getJson('/api/character/guide-quest/'.$character->user->id)
+            ->assertOk()
+            ->assertJsonPath('guide_enabled', true);
+    }
+
+    public function test_acknowledging_attention_clears_it_from_the_current_guide_quest_response(): void
+    {
+        $this->createGuideQuest([
+            'name' => 'hand in',
+            'required_level' => 1,
+        ]);
+
+        $character = $this->character->updateUser(['guide_enabled' => true])->getCharacter();
+
+        $this->actingAs($character->user)
+            ->getJson('/api/character/guide-quest/'.$character->user->id)
+            ->assertJsonPath('has_activity_attention', true);
+
+        $this->actingAs($character->user)
+            ->postJson('/api/character/guide-quest/'.$character->user->id.'/acknowledge-attention')
+            ->assertOk()
+            ->assertExactJson(['message' => 'Guide Quest attention acknowledged.']);
+
+        $this->actingAs($character->user)
+            ->getJson('/api/character/guide-quest/'.$character->user->id)
+            ->assertJsonPath('has_activity_attention', false);
+    }
+
+    public function test_current_quest_response_marks_a_quest_with_no_progress_not_started(): void
+    {
+        $this->createGuideQuest([
+            'required_level' => 2,
+        ]);
+
+        $character = $this->character->updateUser(['guide_enabled' => true])->getCharacter();
+
+        $this->actingAs($character->user)
+            ->getJson('/api/character/guide-quest/'.$character->user->id)
+            ->assertJsonPath('quests.0.walkthrough_status', 'not_started');
+    }
+
+    public function test_current_quest_response_marks_a_started_walkthrough_in_progress(): void
+    {
+        $guideQuest = $this->createGuideQuest([
+            'required_level' => 2,
+        ]);
+
+        $character = $this->character->updateUser(['guide_enabled' => true])->getCharacter();
+
+        $this->createCharacterGuideQuestProgress([
+            'character_id' => $character->id,
+            'guide_quest_id' => $guideQuest->id,
+            'started_at' => now(),
+        ]);
+
+        $this->actingAs($character->user)
+            ->getJson('/api/character/guide-quest/'.$character->user->id)
+            ->assertJsonPath('quests.0.walkthrough_status', 'in_progress');
+    }
+
+    public function test_current_quest_response_marks_a_finished_walkthrough_completed(): void
+    {
+        $guideQuest = $this->createGuideQuest([
+            'required_level' => 2,
+        ]);
+
+        $character = $this->character->updateUser(['guide_enabled' => true])->getCharacter();
+
+        $this->createCharacterGuideQuestProgress([
+            'character_id' => $character->id,
+            'guide_quest_id' => $guideQuest->id,
+            'started_at' => now(),
+            'walkthrough_completed_at' => now(),
+        ]);
+
+        $this->actingAs($character->user)
+            ->getJson('/api/character/guide-quest/'.$character->user->id)
+            ->assertJsonPath('quests.0.walkthrough_status', 'completed');
     }
 
     public function test_walkthrough_steps_are_loaded_only_from_the_dedicated_endpoint(): void
@@ -133,9 +232,10 @@ class GuideQuestControllerApiTest extends TestCase
                 ['source' => 'inventory', 'item_id' => $chest->id, 'amount' => 1, 'must_be_enchanted' => true],
             ],
         ]);
-        $character = $this->character->updateUser(['guide_enabled' => true])->getCharacter();
-        $character->inventory->slots()->create(['inventory_id' => $character->inventory->id, 'item_id' => $enchantedMace->id]);
-        $character->inventory->slots()->create(['inventory_id' => $character->inventory->id, 'item_id' => $enchantedMace->id]);
+        $character = $this->character->updateUser(['guide_enabled' => true])
+            ->inventoryManagement()
+            ->giveItemMultipleTimes($enchantedMace, 2)
+            ->getCharacter();
 
         $response = $this->actingAs($character->user)
             ->call('GET', '/api/character/guide-quest/'.$character->user->id, [
@@ -204,12 +304,33 @@ class GuideQuestControllerApiTest extends TestCase
 
         $this->assertContains('required_training_xp_sacrifice', $completedRequirements);
         $this->assertNotContains('required_skill_level', $completedRequirements);
+    }
 
-        $accuracy->update([
-            'level' => 3,
-            'currently_training' => true,
-            'xp_towards' => 0.10,
+    public function test_training_skill_guide_quest_can_be_handed_in_once_training_and_skill_level_are_met(): void
+    {
+        $accuracyGameSkill = GameSkill::where('name', 'Accuracy')->firstOrFail();
+
+        $guideQuest = $this->createGuideQuest([
+            'name' => 'Training Skill',
+            'required_training_skill' => $accuracyGameSkill->id,
+            'required_training_xp_sacrifice' => 0.10,
+            'required_skill' => $accuracyGameSkill->id,
+            'required_skill_level' => 3,
+            'xp_reward' => 20,
         ]);
+
+        $character = $this->character
+            ->updateUser(['guide_enabled' => true])
+            ->getCharacter();
+
+        $character->skills()
+            ->where('game_skill_id', $accuracyGameSkill->id)
+            ->firstOrFail()
+            ->update([
+                'level' => 3,
+                'currently_training' => true,
+                'xp_towards' => 0.10,
+            ]);
 
         $response = $this->actingAs($character->user)
             ->getJson('/api/character/guide-quest/'.$character->user->id);

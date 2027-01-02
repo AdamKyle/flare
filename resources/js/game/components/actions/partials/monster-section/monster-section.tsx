@@ -22,6 +22,7 @@ import MonsterImageProgression from './enums/monster-images';
 import { useExplorationStatus } from './exploration/api/hooks/use-exploration-status';
 import ExplorationSection from './exploration/components/exploration-section';
 import { isExplorationDeathWarningOutput } from './exploration/types/exploration-output-response-definition';
+import { useMonsterSectionGuidePreparation } from './hooks/use-monster-section-guide-preparation';
 import MonsterExplorationConfiguration from './monster-exploration-configuration';
 import MonsterSectionProps from './types/monster-section-props';
 import { getImageTierByIndex } from './util/monster-image-tier';
@@ -310,6 +311,15 @@ const MonsterSection = ({
   const handleCloseDelveConfiguration = useCallback(() => {
     setShowDelveConfiguration(false);
   }, []);
+
+  const handlePrepareForGuide = useCallback(() => {
+    setMonsterToFight(null);
+    setLastAttackType(null);
+    setShowExplorationConfiguration(false);
+    setShowDelveConfiguration(false);
+  }, []);
+
+  useMonsterSectionGuidePreparation({ on_prepare: handlePrepareForGuide });
 
   if (!gameData) {
     return <GameDataError />;

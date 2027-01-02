@@ -10,7 +10,6 @@ export const Screens = {
   CHARACTER_CLASS_RANKS: 'character-class-ranks',
   CHARACTER_REINCARNATION: 'character-reincarnation',
   MONSTER_DETAILS: 'monster-details',
-  ANNOUNCEMENTS: 'announcements',
   ANNOUNCEMENT_DETAILS: 'announcements-details',
   DONATIONS: 'donations',
   GUIDE_QUESTS: 'guide-quests',

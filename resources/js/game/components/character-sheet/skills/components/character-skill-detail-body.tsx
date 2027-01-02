@@ -6,8 +6,9 @@ import SkillItemsAffectingList from './skill-items-affecting-list';
 import SkillTrainingForm from './skill-training-form';
 import CharacterSkillDetailBodyProps from './types/character-skill-detail-body-props';
 import { GuideWalkthroughEvent } from '../../../guide-quests/walkthrough/enums/guide-walkthrough-event';
-import { useGuideWalkthrough } from '../../../guide-quests/walkthrough/hooks/use-guide-walkthrough';
+import { useGuideWalkthroughEventEmitter } from '../../../guide-quests/walkthrough/hooks/use-guide-walkthrough-event-emitter';
 import { GuideTargets } from '../../../guide-quests/walkthrough/registry/guide-targets';
+import { isGuideSkillTrainingStarted } from '../../../guide-quests/walkthrough/utils/is-guide-skill-training-started';
 import InventoryItemDetailStack from '../../../side-peeks/character-inventory/inventory-item/inventory-item-detail-stack';
 import QuestItemSlotDetailStack from '../../../side-peeks/character-inventory/inventory-item/quest-item-slot-detail-stack';
 import SkillItemContributionDefinition from '../api/definitions/skill-item-contribution-definition';
@@ -28,7 +29,7 @@ const CharacterSkillDetailBody = ({
   on_training_result: onTrainingResult,
   current_training_skill: currentTrainingSkill,
 }: CharacterSkillDetailBodyProps): ReactNode => {
-  const { completeRequiredEvent } = useGuideWalkthrough();
+  const guideWalkthroughEventEmitter = useGuideWalkthroughEventEmitter();
   const { gameData } = useGameData();
   const userId = gameData?.character?.user_id ?? 0;
   const { skill, loading, error, refetch } = useSkillDetail(
@@ -64,15 +65,14 @@ const CharacterSkillDetailBody = ({
     setTrainingMessage(null);
     const response = await train(skillId, xpPercentage);
 
-    const accuracy = response?.skills.training_skills.find(
-      (trainingSkill) => trainingSkill.name === 'Accuracy'
-    );
-
     if (
-      accuracy?.is_training &&
-      Math.abs(accuracy.xp_towards - 0.1) < Number.EPSILON
+      response &&
+      isGuideSkillTrainingStarted(response.skills.training_skills)
     ) {
-      await completeRequiredEvent(GuideWalkthroughEvent.SKILL_TRAINING_STARTED);
+      guideWalkthroughEventEmitter.emit(
+        GuideWalkthroughEvent.SKILL_TRAINING_STARTED,
+        undefined
+      );
     }
 
     applyTrainingResponse(response);

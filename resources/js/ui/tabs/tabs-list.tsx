@@ -14,6 +14,7 @@ const TabsList = ({
   panelIds,
   additional_tab_css,
   overflow,
+  compact_icon_spacers,
 }: TabsListProps) => {
   const tabButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -76,8 +77,13 @@ const TabsList = ({
     selectAndFocusTab(targetIndex);
   };
 
+  const iconSpacerClassName = clsx(
+    'w-4 shrink-0 sm:w-5',
+    compact_icon_spacers ? 'hidden sm:block' : 'block'
+  );
+
   const renderIconSpacer = (): ReactNode => (
-    <span className="block w-4 shrink-0 sm:w-5" aria-hidden="true" />
+    <span className={iconSpacerClassName} aria-hidden="true" />
   );
 
   const renderActivityIcon = (tabItem: TabItemPresentation): ReactNode => {

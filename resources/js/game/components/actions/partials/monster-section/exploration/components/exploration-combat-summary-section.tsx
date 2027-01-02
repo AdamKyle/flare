@@ -112,7 +112,7 @@ const ExplorationCombatSummarySection = (
       props,
     },
     {
-      label: 'Break Down',
+      label: 'Breakdown',
       component: ExplorationCombatSummaryBreakDown,
       props,
       data_guide_target: GuideTargets.EXPLORATION_COMBAT_SUMMARY,

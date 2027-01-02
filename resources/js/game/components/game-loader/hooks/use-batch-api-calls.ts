@@ -17,7 +17,6 @@ export const useBatchApiCalls = (
     monsters: [],
     announcements: [],
     unseenAnnouncementIds: [],
-    hasGuideQuestAttention: false,
     explorationOutput: null,
     battleRewardProgression: null,
   });

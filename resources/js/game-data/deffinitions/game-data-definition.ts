@@ -14,7 +14,6 @@ export default interface GameDataDefinition {
   monsters: MonsterDefinition[] | [];
   announcements: AnnouncementMessageDefinition[] | [];
   unseenAnnouncementIds: number[];
-  hasGuideQuestAttention: boolean;
   explorationOutput: ExplorationOutputResponseDefinition | null;
   battleRewardProgression: BattleRewardProgressionDefinition | null;
 }

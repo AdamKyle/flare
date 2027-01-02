@@ -1,5 +1,4 @@
 import BindAnnouncementDetailsSection from './announcement-bindings/bind-announcement-details-section';
-import BindAnnouncementsSection from './announcement-bindings/bind-announcements-section';
 import BindCharacterAttackDetails from './character-bindings/bind-character-attack-details';
 import BindCharacterClassRanks from './character-bindings/bind-character-class-ranks';
 import BindCharacterInventory from './character-bindings/bind-character-inventory';
@@ -27,7 +26,6 @@ export const gameScreenBindings = [
   BindCharacterClassRanks,
   BindCharacterReincarnation,
   BindMonsterStatSection,
-  BindAnnouncementsSection,
   BindAnnouncementDetailsSection,
   BindDonationsSection,
   BindGuideQuestsSection,

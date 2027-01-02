@@ -2,9 +2,9 @@ import React, { useCallback, useRef } from 'react';
 
 import GuideWalkthroughProviderProps from './types/guide-walkthrough-provider-props';
 import { GuideQuestWalkthroughStepDefinition } from '../../api/definitions/guide-quest-walkthrough-definition';
+import { useGuideQuestData } from '../../hooks/use-guide-quest-data';
 import { GuideWalkthroughContext } from '../context/guide-walkthrough-context';
 import { GuideWalkthroughAdvanceResult } from '../enums/guide-walkthrough-advance-result';
-import { GuideWalkthroughEvent } from '../enums/guide-walkthrough-event';
 import { GuideWalkthroughInteraction } from '../enums/guide-walkthrough-interaction';
 import { GuideWalkthroughInteractionSignal } from '../enums/guide-walkthrough-interaction-signal';
 import { GuideWalkthroughStepType } from '../enums/guide-walkthrough-step-type';
@@ -15,6 +15,7 @@ import { useGuideWalkthroughProgress } from '../hooks/use-guide-walkthrough-prog
 import { useGuideWalkthroughStepTarget } from '../hooks/use-guide-walkthrough-step-target';
 import { useWalkthroughScrollLock } from '../hooks/use-walkthrough-scroll-lock';
 import { GuideTarget } from '../registry/guide-targets';
+import { resolveActiveGuideTarget } from '../utils/resolve-active-guide-target';
 import { resolveGuideStepInteraction } from '../utils/resolve-guide-step-interaction';
 import { resolveNextAvailableGuideStepIndex } from '../utils/resolve-next-available-guide-step-index';
 import { resolveVisibleGuideStepIndex } from '../utils/resolve-visible-guide-step-index';
@@ -32,7 +33,9 @@ const GuideWalkthroughProvider = ({
     advanceToStep,
     resetWalkthrough,
     reportWalkthroughError,
+    clearWalkthroughError,
   } = useGuideWalkthroughProgress();
+  const { fetchGuideQuests } = useGuideQuestData();
   const { presentDriverStep, destroyDriver } = useGuideWalkthroughDriver();
   const { bindTargetClick, unbindTargetClick } =
     useGuideTargetClickAdvancement();
@@ -41,6 +44,7 @@ const GuideWalkthroughProvider = ({
 
   const advancingRef = useRef(false);
   const targetCleanupRef = useRef(new Map<GuideTarget, Set<() => void>>());
+  const targetPreparationRef = useRef(new Map<GuideTarget, Set<() => void>>());
 
   const activeStep =
     activeGuideQuestId === null ? null : (steps[stepIndex] ?? null);
@@ -53,22 +57,42 @@ const GuideWalkthroughProvider = ({
     unbindStepEvent();
   }, [destroyDriver, unbindStepEvent, unbindTargetClick]);
 
-  const registerTargetCleanup = useCallback(
-    (target: GuideTarget, cleanup: () => void): (() => void) => {
-      const cleanups = targetCleanupRef.current.get(target) ?? new Set();
-      cleanups.add(cleanup);
-      targetCleanupRef.current.set(target, cleanups);
+  const registerTargetCallback = useCallback(
+    (
+      callbacksByTarget: Map<GuideTarget, Set<() => void>>,
+      target: GuideTarget,
+      callback: () => void
+    ): (() => void) => {
+      const callbacks = callbacksByTarget.get(target) ?? new Set();
+      callbacks.add(callback);
+      callbacksByTarget.set(target, callbacks);
 
       return () => {
-        cleanups.delete(cleanup);
+        callbacks.delete(callback);
 
-        if (cleanups.size === 0) {
-          targetCleanupRef.current.delete(target);
+        if (callbacks.size === 0) {
+          callbacksByTarget.delete(target);
         }
       };
     },
     []
   );
+
+  const registerTargetCleanup = useCallback(
+    (target: GuideTarget, cleanup: () => void): (() => void) =>
+      registerTargetCallback(targetCleanupRef.current, target, cleanup),
+    [registerTargetCallback]
+  );
+
+  const registerTargetPreparation = useCallback(
+    (target: GuideTarget, prepare: () => void): (() => void) =>
+      registerTargetCallback(targetPreparationRef.current, target, prepare),
+    [registerTargetCallback]
+  );
+
+  const prepareTarget = useCallback((target: GuideTarget): void => {
+    targetPreparationRef.current.get(target)?.forEach((prepare) => prepare());
+  }, []);
 
   const runTargetCleanup = useCallback(
     (
@@ -122,6 +146,10 @@ const GuideWalkthroughProvider = ({
       try {
         const result = await advanceToStep(nextIndex);
 
+        if (result === GuideWalkthroughAdvanceResult.COMPLETED) {
+          void fetchGuideQuests();
+        }
+
         if (
           result === GuideWalkthroughAdvanceResult.COMPLETED ||
           result === GuideWalkthroughAdvanceResult.FAILED
@@ -137,6 +165,7 @@ const GuideWalkthroughProvider = ({
       activeStep,
       advanceToStep,
       closeWalkthrough,
+      fetchGuideQuests,
       stepIndex,
       steps,
       runTargetCleanup,
@@ -156,23 +185,6 @@ const GuideWalkthroughProvider = ({
       }
 
       void advance();
-    },
-    [activeStep, advance]
-  );
-
-  const completeRequiredEvent = useCallback(
-    async (event: GuideWalkthroughEvent): Promise<boolean> => {
-      if (
-        !activeStep ||
-        activeStep.step_type !== GuideWalkthroughStepType.EVENT ||
-        activeStep.required_event !== event
-      ) {
-        return false;
-      }
-
-      await advance();
-
-      return true;
     },
     [activeStep, advance]
   );
@@ -265,19 +277,38 @@ const GuideWalkthroughProvider = ({
 
   useGuideWalkthroughStepTarget({
     step: activeStep,
+    on_prepare_target: prepareTarget,
     on_target_resolved: presentStep,
     on_optional_target_missing: skipOptionalStep,
     on_required_target_missing: failMissingTarget,
     on_step_cleanup: cleanPresentation,
   });
 
+  const isStepReachable = useCallback(
+    (step: GuideQuestWalkthroughStepDefinition): boolean =>
+      !step.target ||
+      targetPreparationRef.current.has(step.target) ||
+      resolveActiveGuideTarget(step.target) !== null,
+    []
+  );
+
   const startWalkthrough = useCallback(
-    (guideQuestId: number): Promise<boolean> => {
+    async (guideQuestId: number, startOver: boolean): Promise<boolean> => {
       closeWalkthrough();
 
-      return loadWalkthrough(guideQuestId);
+      const started = await loadWalkthrough(
+        guideQuestId,
+        startOver,
+        isStepReachable
+      );
+
+      if (started) {
+        void fetchGuideQuests();
+      }
+
+      return started;
     },
-    [closeWalkthrough, loadWalkthrough]
+    [closeWalkthrough, fetchGuideQuests, isStepReachable, loadWalkthrough]
   );
 
   return (
@@ -288,11 +319,11 @@ const GuideWalkthroughProvider = ({
         loading,
         error,
         startWalkthrough,
-        pauseWalkthrough: closeWalkthrough,
+        clearWalkthroughError,
         closeWalkthrough,
         completeTargetInteraction,
-        completeRequiredEvent,
         registerTargetCleanup,
+        registerTargetPreparation,
       }}
     >
       <div aria-live="polite" className="sr-only">

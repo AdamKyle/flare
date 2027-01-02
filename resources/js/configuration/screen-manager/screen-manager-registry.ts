@@ -4,7 +4,6 @@ import { Screens } from './screen-manager-constants';
 import { AppScreenPropsMap, AppScreenName } from './screen-manager-props';
 import { MonsterStatSection } from '../../game/components/actions/partials/monster-stat-section/monster-stat-section';
 import AnnouncementDetails from '../../game/components/announcements/announcement-details';
-import Announcements from '../../game/components/announcements/announcements';
 import CharacterSheet from '../../game/components/character-sheet/character-sheet';
 import ManageClassSpecialtiesScreen from '../../game/components/character-sheet/class-ranks/screens/manage-class-specialties-screen';
 import CharacterAttackTypeBreakdown from '../../game/components/character-sheet/partials/character-attack-details/character-attack-type-breakdown';
@@ -30,7 +29,6 @@ export const appScreenRegistry: {
   [Screens.GOBLIN_SHOP]: GoblinShopScreen,
   [Screens.CHARACTER_INVENTORY]: CharacterInventory,
   [Screens.MONSTER_DETAILS]: MonsterStatSection,
-  [Screens.ANNOUNCEMENTS]: Announcements,
   [Screens.DONATIONS]: Donations,
   [Screens.GUIDE_QUESTS]: GuideQuest,
   [Screens.ANNOUNCEMENT_DETAILS]: AnnouncementDetails,

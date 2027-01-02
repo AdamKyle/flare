@@ -1,6 +1,9 @@
+import { useScreenNavigation } from 'configuration/screen-manager/screen-manager-kit';
 import React, { ReactNode, useEffect } from 'react';
 
 import { useGameLoader } from './hooks/use-game-loader';
+import { useGuideQuestData } from '../guide-quests/hooks/use-guide-quest-data';
+import { hasUnseenGuideQuest } from '../guide-quests/utils/guide-quest-seen-storage';
 import { useManageGameLoaderVisibility } from '../hooks/use-manage-game-loader-visibility';
 
 import { useGameData } from 'game-data/hooks/use-game-data';
@@ -14,38 +17,36 @@ import ProgressBar from 'ui/loading-bar/progress-bar';
 const GameLoader = (): ReactNode => {
   const { loading, progress, error, data } = useGameLoader();
   const { hideGameLoader } = useManageGameLoaderVisibility();
+  const { gameData, setGameData } = useGameData();
+  const { data: guideQuestData, initial_load_complete: guideQuestsLoaded } =
+    useGuideQuestData();
+  const { stackDepth } = useScreenNavigation();
 
-  const { setGameData } = useGameData();
+  const characterId = gameData?.character?.id ?? 0;
+  const isGuideQuestSettled =
+    !guideQuestData?.guide_enabled ||
+    !hasUnseenGuideQuest(characterId, guideQuestData.quests) ||
+    stackDepth > 0;
+  const canShowGame =
+    !loading && !error && guideQuestsLoaded && isGuideQuestSettled;
 
-  useEffect(
-    () => {
-      if (!loading) {
-        setGameData(data);
+  useEffect(() => {
+    if (loading) {
+      return;
+    }
 
-        if (!error) {
-          hideGameLoader();
-        }
-      }
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [loading, data, error]
-  );
+    setGameData(data);
+  }, [loading, data, setGameData]);
 
-  if (loading) {
-    return (
-      <div className="fixed top-0 right-0 bottom-0 left-0 z-50 flex items-center justify-center bg-transparent">
-        <ContainerWrapper>
-          <ProgressBar
-            progress={progress}
-            label={'Loading Game ...'}
-            variant={ProgressBarHeightVariant.MEDIUM}
-          />
-        </ContainerWrapper>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (!canShowGame) {
+      return;
+    }
 
-  if (error) {
+    hideGameLoader();
+  }, [canShowGame, hideGameLoader]);
+
+  if (!loading && error) {
     return (
       <div className="fixed top-0 right-0 bottom-0 left-0 z-50 flex items-center justify-center bg-transparent">
         <ContainerWrapper>
@@ -57,7 +58,17 @@ const GameLoader = (): ReactNode => {
     );
   }
 
-  return null;
+  return (
+    <div className="fixed top-0 right-0 bottom-0 left-0 z-50 flex items-center justify-center bg-transparent">
+      <ContainerWrapper>
+        <ProgressBar
+          progress={progress}
+          label={'Loading Game ...'}
+          variant={ProgressBarHeightVariant.MEDIUM}
+        />
+      </ContainerWrapper>
+    </div>
+  );
 };
 
 export default GameLoader;

@@ -37,7 +37,7 @@ class GuideQuestService
     }
 
     /**
-     * Build current Guide Quests with readiness, progress, and attention.
+     * Build current Guide Quests with readiness, progress, attention and the guide setting.
      *
      * @param Character $character
      * @return array
@@ -69,6 +69,7 @@ class GuideQuestService
             'completed_requirements' => $completedRequirements,
             'can_hand_in' => $canHandIn,
             'has_activity_attention' => $this->guideQuestAttentionService->hasUnacknowledgedAttention($character, $quests),
+            'guide_enabled' => $character->user->guide_enabled,
         ];
     }
 
@@ -107,19 +108,6 @@ class GuideQuestService
     public function processQueuedRewards(Character $character, GuideQuest $quest): void
     {
         $this->guideQuestRewardService->processQueuedRewards($character, $quest);
-    }
-
-    /**
-     * Determine whether the Guide Quest can be handed in.
-     *
-     * @param Character $character
-     * @param GuideQuest $quest
-     * @param bool $ignoreAutomation
-     * @return bool
-     */
-    public function canHandInQuest(Character $character, GuideQuest $quest, bool $ignoreAutomation = false): bool
-    {
-        return $this->guideQuestReadinessService->canHandIn($character, $quest, $ignoreAutomation);
     }
 
     /**

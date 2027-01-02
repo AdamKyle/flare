@@ -3,8 +3,9 @@ import React, { ReactNode } from 'react';
 
 import CharacterActiveBoonIndicator from './character-active-boon-indicator';
 import { useCharacterActiveBoonStatus } from './hooks/use-character-active-boon-status';
-import { useActivityActions } from '../../../activity/hooks/use-activity-actions';
-import { useOpenActivitySidePeek } from '../../../activity/hooks/use-open-activity-side-peek';
+import { useGuideQuestData } from '../../../guide-quests/hooks/use-guide-quest-data';
+import { useManageGuideCardVisibility } from '../../../guide-quests/hooks/use-manage-guide-card-visibility';
+import { resolveGuideCardQuest } from '../../../guide-quests/utils/resolve-guide-card-quest';
 import { GuideTargets } from '../../../guide-quests/walkthrough/registry/guide-targets';
 import { useManageQuestLogVisibility } from '../../../quests/hooks/use-manage-quest-log-visibility';
 import { useManageCharacterCardVisibility } from '../floating-cards/character-details/hooks/use-manage-character-card-visibility';
@@ -30,13 +31,44 @@ export const IconSection = (): ReactNode => {
 
   const { has_active_boons: hasActiveBoons } = useCharacterActiveBoonStatus();
 
-  const { open_activity } = useOpenActivitySidePeek();
+  const { data } = useGuideQuestData();
 
-  const { has_activity_attention } = useActivityActions();
+  const {
+    is_open: isGuideCardOpen,
+    is_guide_available: isGuideAvailable,
+    toggleGuideCard,
+  } = useManageGuideCardVisibility();
 
-  const activityAriaLabel = has_activity_attention
-    ? 'Activity, attention required'
-    : 'Activity';
+  const guideCardQuest = resolveGuideCardQuest(data);
+  const isGuideReady = guideCardQuest?.can_hand_in ?? false;
+  const guideQuestName = guideCardQuest?.quest.name ?? '';
+  const guideLabel = isGuideReady ? 'Hand in guide quest' : 'Guide Quest';
+  const guideAriaLabel = isGuideReady
+    ? `Guide Quest, ${guideQuestName}, ready to hand in`
+    : `Guide Quest, ${guideQuestName}`;
+  const guideIconClass = clsx('text-sm', {
+    'fas fa-check-circle animate-pulse motion-reduce:animate-none':
+      isGuideReady,
+    'ra ra-scroll-unfurled': !isGuideReady,
+  });
+
+  const renderGuideQuestButton = (): ReactNode => {
+    if (!isGuideAvailable) {
+      return null;
+    }
+
+    return (
+      <IconButton
+        label={guideLabel}
+        icon={<i className={guideIconClass} aria-hidden="true"></i>}
+        variant={ButtonVariant.SUCCESS}
+        on_click={toggleGuideCard}
+        additional_css="w-full lg:w-auto"
+        aria_label={guideAriaLabel}
+        aria_pressed={isGuideCardOpen}
+      />
+    );
+  };
 
   return (
     <IconContainer>
@@ -81,22 +113,7 @@ export const IconSection = (): ReactNode => {
         on_click={openShop}
         additional_css="w-full lg:w-auto"
       />
-      <IconButton
-        label="Activity"
-        icon={
-          <i
-            className={clsx('far fa-bell text-sm', {
-              'text-mango-tango-600 dark:text-mango-tango-400 animate-pulse motion-reduce:animate-none':
-                has_activity_attention,
-            })}
-            aria-hidden="true"
-          ></i>
-        }
-        variant={ButtonVariant.PRIMARY}
-        on_click={open_activity}
-        additional_css="w-full lg:w-auto"
-        aria_label={activityAriaLabel}
-      />
+      {renderGuideQuestButton()}
     </IconContainer>
   );
 };

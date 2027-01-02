@@ -9,6 +9,7 @@ import GameChat from './components/chat-section/game-chat';
 import { GameCard } from './components/game-card';
 import ScreenBindingHost from '../screen-manager/screen-binding-host';
 import GameLoader from './components/game-loader/game-loader';
+import GuideQuestNoticeBand from './components/guide-quests/components/guide-quest-notice-band';
 import { useGameLoaderVisibility } from './components/hooks/use-game-loader-visibility';
 import { gameScreenBindings } from './screen-bindings';
 
@@ -18,10 +19,7 @@ const GameSection = () => {
 
   const hasStackedScreen = stackDepth > 0;
   const gameCardOpacity = hasStackedScreen ? 0 : 1;
-
-  if (showGameLoader) {
-    return <GameLoader />;
-  }
+  const isNoticeBandAvailable = hasStackedScreen && !showGameLoader;
 
   const renderGameChatAndNav = () => {
     return (
@@ -41,17 +39,20 @@ const GameSection = () => {
     );
   };
 
-  const renderShell = () => {
-    return (
-      <div className="mobile-shell">
-        <ScreenBindingHost bindings={gameScreenBindings} />
+  const renderGame = () => {
+    if (showGameLoader) {
+      return <GameLoader />;
+    }
 
+    return (
+      <>
         <div className="grid">
           <div className="relative z-10 col-start-1 row-start-1">
             <motion.div
               className={clsx({
                 'pointer-events-none absolute inset-0': hasStackedScreen,
               })}
+              initial={false}
               animate={{ opacity: gameCardOpacity }}
               aria-hidden={hasStackedScreen}
             >
@@ -65,11 +66,19 @@ const GameSection = () => {
         </div>
 
         {renderGameChatAndNav()}
-      </div>
+      </>
     );
   };
 
-  return renderShell();
+  return (
+    <div className="mobile-shell">
+      <ScreenBindingHost bindings={gameScreenBindings} />
+
+      <GuideQuestNoticeBand is_screen_stacked={isNoticeBandAvailable} />
+
+      {renderGame()}
+    </div>
+  );
 };
 
 export default GameSection;
