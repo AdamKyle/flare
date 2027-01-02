@@ -111,19 +111,6 @@ class GuideQuestService
     }
 
     /**
-     * Determine whether the Guide Quest can be handed in.
-     *
-     * @param Character $character
-     * @param GuideQuest $quest
-     * @param bool $ignoreAutomation
-     * @return bool
-     */
-    public function canHandInQuest(Character $character, GuideQuest $quest, bool $ignoreAutomation = false): bool
-    {
-        return $this->guideQuestReadinessService->canHandIn($character, $quest, $ignoreAutomation);
-    }
-
-    /**
      * Append lightweight Character walkthrough status.
      *
      * @param Character $character
