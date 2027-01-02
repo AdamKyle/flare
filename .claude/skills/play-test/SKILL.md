@@ -1,7 +1,7 @@
 ---
 name: play-test
-description: Plays the real game in the browser, two ways. QA mode runs the plan's QA steps (set up the state, prove the change works, prove what it touches still works) and checks accessibility, screen readers and the four screen sizes on the screens the change touched. Player mode signs up a new player and plays as a real person until a wall the user names. Writes a dated Notion page first, files bugs in Bugs only after the user approves them, and never edits code.
-argument-hint: <QA: an entry URL; or "player" with the wall, e.g. "player, stop at kingdoms">
+description: Plays the real game in the browser, two ways. QA mode runs the plan's QA steps (set up the state, prove the change works, prove what it touches still works) and checks accessibility, screen readers and the four screen sizes on the screens the change touched. Player mode signs up a new player and plays as a real person until a wall or a goal the user names, never reading code. Writes a dated Notion page first, files bugs in Bugs only after the user approves them, and never edits code.
+argument-hint: <QA: an entry URL; or "player" with a wall or a goal, e.g. "player, stop at guide quest 17" or "player, reach Purgatory">
 ---
 
 # Play Test
@@ -15,13 +15,13 @@ Look at the game the way a player does and report only what was seen: pass, fail
 ## Two modes
 
 - **QA mode:** called by `implement-commits` after `branch-review`, or by the user with an entry. It runs the entry's "QA steps" (written by `plan-commits`, with the branch review's risks added) and nothing else. See "QA mode".
-- **Player mode:** when the user asks. A new player plays the game until the wall the user named. See "Player mode".
+- **Player mode:** when the user asks. A new player plays the game until the wall or goal the user named. It never uses anything from QA mode. See "Player mode".
 
 ## Cost rules (both modes)
 
 - Read pages as text: `get_page_text` (with `max_chars`), `find`, and `read_page` limited by `ref_id` or `filter: "interactive"`. Never a full unlimited `read_page`.
 - A screenshot only for a failure, a check about layout or colour, or a Player feedback item. Never to "look around".
-- No code reading during play. QA mode has its steps already; player mode reads code only when stuck (see "When stuck").
+- No code reading during play. QA mode has its steps already; player mode never reads code, not even when stuck (see "When stuck").
 - Batch predictable actions with `browser_batch`.
 - Notion is written at fixed points only (see each mode), never after every action.
 
@@ -43,7 +43,7 @@ Tinker is read-only: `php artisan tinker --execute="<expression>"` with only rea
 
 ## Allowed commands
 
-One command per call, plain, with every argument spelled out. Add `--no-interaction` to every command except `create:character`. Before the first use of a command in a session, read its file under `app/Console/DevelopmentCommands` and confirm it touches only the character named in the call.
+One command per call, plain, with every argument spelled out. Add `--no-interaction` to every command except `create:character`. In QA mode, before the first use of a command in a session, read its file under `app/Console/DevelopmentCommands` and confirm it touches only the character named in the call. Player mode reads no code: it uses only the commands in this table as their Notes say, each already proven by the `dev-command-reviewer`.
 
 New `DevelopmentCommands` commands that set a character's state are allowed once they exist: each acts only on one named `@test.com` character and refuses anything else, and each was proven by the `dev-command-reviewer` when it was built.
 
@@ -53,6 +53,7 @@ New `DevelopmentCommands` commands that set a character's state are allowed once
 | `level:character <id> <levels>` | levels a character | |
 | `set:character-faction <name> <map> <level> <pointsShort>` | one faction's level and points | faction loyalty time only |
 | `set:character-skill <name> <skill> <level> <xpShort>` | one skill's level and XP | exploration time (combat skills) or batch-crafting-for-levels time (crafting skills) only |
+| `fast-forward:batch-crafting <name> <hours>` | moves the running (or most recent) experience batch's start back by 1 to 24 hours; nothing else | batch-crafting-for-experience time only: start the batch for real in the game first, then the command covers the hours |
 | `max-out:character <name>` | max skills, factions, class ranks, currencies | QA mode only |
 | `reincarnate:character <name>`, `complete:guide-quest-for-character <name>`, `assign:top-end-gear <name>`, `give:player-unique-item <name>`, `give-player:ancenstor-item <name>`, `give-player:delve-location-quest-items <name>`, `max:out-characters-passive-skills <name>` | one character's state | QA mode only; read the file first |
 
@@ -84,23 +85,31 @@ Input: the entry. Its "Agent plan" holds a **QA steps** section, one block per i
 
 ## Player mode
 
-Input: the wall, named by the user ("stop at kingdoms", "stop at guide quest 17"). With no wall named, it stops at the first thing that is not built and blocks all progress.
+Input: a wall or a goal, named by the user.
+
+- **A wall** ("stop at guide quest 17"): play until it. With neither a wall nor a goal named, stop at the first thing that is not built and blocks all progress.
+- **A goal**: play until it is reached. The first goal is: get all the way down to Purgatory, completing quests and upgrading gear, training skills, learning class masteries, investigating affixes and playing like a real player, ending with buying and equipping a full Purgatory chain gear set. If the goal truly cannot be reached, stop and state clearly on the play-test page why not: what was wanted, what blocked it, each way tried.
+
+Player mode never uses the QA side: no QA steps, no QA-only commands, no accessibility, size or theme pass beyond what "Play like a person" says.
+
+**Kingdoms are not built.** Skip them; they are never a wall. Note anything that needs a kingdom (a quest, a guide quest, a requirement) under Missing, and move on to something else.
 
 **Play like a person.**
 
 - **Sign up** through the real sign-up page with a new `@test.com` email and a generated password, recorded in the accounts file. Always a new character. One sign-up, no retries: a failure is the first finding.
 - **Watch the intro** to the end.
-- **Follow the guide quests** one after another. Press "Show me" on every step and do what it points to. Check "Show me" at all four sizes on the first five steps, then at 1920x1080 only, plus all four on any step whose target is in a different layout (a mobile nav item, a side peek).
+- **Go through all the guide quests** one after another. Press "Show me" on every step and do what it points to. Check "Show me" at all four sizes on the first five steps, then at 1920x1080 only, plus all four on any step whose target is in a different layout (a mobile nav item, a side peek). A guide quest with missing story or instructions is not a bug; play it from its requirements.
 - **After the guide quests**, pick goals the way a player would: better gear (compare, equip, enchant, build a set), crafting and alchemy, currencies, travel and other planes, any reachable quest. Read the text on every screen.
 - **Play at 1920x1080.** Each new screen gets one look at 375x667.
+- **Note as you go:** every bug and issue on the play-test page, and every place that is not clear on the Player feedback page (see "Notes").
 
-**Never cheat.** Commands stand in for time only: exploration (`level:character`, `set:character-skill` on combat skills), faction loyalty (`set:character-faction`), delve, and batch crafting done to level a crafting skill (`set:character-skill` on that skill). Play the first real step (Start exploration, Train, Assist) and the last (one fight, one hand-in); the command covers the middle and leaves the character one step short. Never in player mode: `max-out:character`, `assign:top-end-gear`, `complete:guide-quest-for-character`, `reincarnate:character`, `max:out-characters-passive-skills`, any command that gives items, gear or currency, tinker writes, API calls outside the screens, changing requests, URLs or the page to skip a rule, or working around rate limits, cooldowns and timers. Being unable to pass something without these is a finding.
+**Never cheat.** Commands stand in for time only: exploration (`level:character`, `set:character-skill` on combat skills), faction loyalty (`set:character-faction`), delve, batch crafting done to level a crafting skill (`set:character-skill` on that skill), and batch crafting run for experience (`fast-forward:batch-crafting`). Play the first real step (Start exploration, Train, Assist, start the batch) and the last (one fight, one hand-in); the command covers the middle and leaves the character one step short. Never in player mode: `max-out:character`, `assign:top-end-gear`, `complete:guide-quest-for-character`, `reincarnate:character`, `max:out-characters-passive-skills`, any command that gives items, gear or currency, tinker writes, API calls outside the screens, changing requests, URLs or the page to skip a rule, or working around rate limits, cooldowns and timers. Being unable to pass something without these is a finding.
 
-**When stuck:** find the cause from the screen and the battle messages first, then the code (only to understand how it is meant to work, never to get around a rule). List every way a player could get past and try them. Something broken that does not stop progress is noted, and play moves to another goal.
+**When stuck:** never look at the code. Note what the screen and the battle messages show, then list every other way a player could get past and try them. Something broken that does not stop progress is noted, and play moves to another goal.
 
-**The wall:** stop at the wall the user named, or when every way forward needs something not built. Write the chain: what was wanted, what blocked it, each way tried.
+**The end:** stop at the wall the user named, when the goal is reached, or when every way forward needs something not built (kingdoms excepted: they are skipped, not a wall). Write the chain: what was wanted, what blocked it, each way tried.
 
-**Notes.** The play-test page "Play test <date>" is created at the start and updated every five guide quests and at the wall, with sections: Bugs, Blockers, Missing, Show me (fail lines only), Where it stopped, Characters created (names only). A second page, **"Player feedback <date>"**, linked from the first, holds every confusing thing a player would hit (unclear text, a missing explanation, a Show me pointing at the wrong thing, an accessibility or phone problem met along the way), each with a screenshot, the size and the page. Player feedback is for the user to read; it never goes to Bugs.
+**Notes.** The play-test page "Play test <date>" is created at the start and updated every five guide quests and at the end, with sections: Bugs, Blockers, Missing, Show me (fail lines only), Where it stopped, Characters created (names only). A second page, **"Player feedback <date>"**, linked from the first, holds every confusing thing a player would hit (unclear text, a missing explanation, a Show me pointing at the wrong thing, an accessibility or phone problem met along the way), each with a screenshot, the size and the page. Player feedback is for the user to read; it never goes to Bugs.
 
 ## Bugs
 
