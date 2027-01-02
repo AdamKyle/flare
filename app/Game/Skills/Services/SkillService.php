@@ -298,7 +298,7 @@ class SkillService
     }
 
     /**
-     * Level up the training Skill for every full XP bar in the new XP total, then queue one attack data rebuild.
+     * Level up the training Skill for every full XP bar in the new XP total, queueing one attack data rebuild when it gained a level.
      *
      * @param Skill $skillInTraining
      * @param int $newXp
