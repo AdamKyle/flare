@@ -4,5 +4,4 @@ export default interface PresentGuideStepParams {
   step: GuideQuestWalkthroughStepDefinition;
   element: HTMLElement | null;
   on_continue: () => void;
-  on_close: () => void;
 }

@@ -5,11 +5,11 @@ import { GuideWalkthroughInteraction } from '../enums/guide-walkthrough-interact
 import PresentGuideStepParams from '../types/present-guide-step-params';
 import { resolveGuideStepInteraction } from '../utils/resolve-guide-step-interaction';
 
+// Show me cannot be dismissed: no close button, Escape or overlay click ends it.
 export const presentGuideStep = ({
   step,
   element,
   on_continue,
-  on_close,
 }: PresentGuideStepParams): Driver => {
   const reduceMotion = window.matchMedia(
     '(prefers-reduced-motion: reduce)'
@@ -20,15 +20,13 @@ export const presentGuideStep = ({
   const driverInstance = driver({
     animate: !reduceMotion,
     popoverClass: 'tlessa-guide-popover',
-    allowClose: true,
+    allowClose: false,
     allowKeyboardControl: !isOpenAndSelect,
     overlayClickBehavior: () => undefined,
     disableActiveInteraction: false,
-    showButtons: ['next', 'close'],
+    showButtons: ['next'],
     nextBtnText: 'Continue',
     doneBtnText: 'Finish',
-    onDestroyStarted: on_close,
-    onCloseClick: on_close,
     onNextClick: on_continue,
   });
 
@@ -41,8 +39,8 @@ export const presentGuideStep = ({
       align: presentation.popover_align,
       showButtons:
         presentation.interaction === GuideWalkthroughInteraction.CONTINUE
-          ? ['next', 'close']
-          : ['close'],
+          ? ['next']
+          : [],
     },
   });
 

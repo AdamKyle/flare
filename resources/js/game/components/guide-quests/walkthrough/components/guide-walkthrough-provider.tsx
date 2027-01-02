@@ -235,7 +235,6 @@ const GuideWalkthroughProvider = ({
         step,
         element: target,
         on_continue: handleAdvance,
-        on_close: closeWalkthrough,
       });
 
       if (
@@ -253,13 +252,7 @@ const GuideWalkthroughProvider = ({
         bindStepEvent(step.required_event, handleAdvance);
       }
     },
-    [
-      advance,
-      bindStepEvent,
-      bindTargetClick,
-      closeWalkthrough,
-      presentDriverStep,
-    ]
+    [advance, bindStepEvent, bindTargetClick, presentDriverStep]
   );
 
   const skipOptionalStep = useCallback(
@@ -285,7 +278,7 @@ const GuideWalkthroughProvider = ({
     }
 
     reportWalkthroughError(
-      'This walkthrough target is not available. You can close the guide and keep playing.'
+      'This walkthrough target is not available, so the guide has closed. You can keep playing.'
     );
     closeWalkthrough();
   }, [

@@ -33,7 +33,6 @@ export const useGuideWalkthroughDriver =
     const pendingAnimationFrameRef = useRef<number | null>(null);
     const mutationObserverRef = useRef<MutationObserver | null>(null);
     const resizeObserverRef = useRef<ResizeObserver | null>(null);
-    const internalDestroyRef = useRef(false);
 
     const scheduleGeometryRefresh = useCallback((): void => {
       if (pendingAnimationFrameRef.current !== null) {
@@ -104,29 +103,14 @@ export const useGuideWalkthroughDriver =
       activeTargetRef.current = null;
       targetRectRef.current = null;
 
-      internalDestroyRef.current = true;
-
-      try {
-        driverRef.current?.destroy();
-      } finally {
-        internalDestroyRef.current = false;
-        driverRef.current = null;
-      }
+      driverRef.current?.destroy();
+      driverRef.current = null;
     }, [scheduleGeometryRefresh]);
 
     const presentDriverStep = useCallback(
       (params: PresentGuideStepParams): void => {
         destroyDriver();
-        driverRef.current = presentGuideStep({
-          ...params,
-          on_close: () => {
-            if (internalDestroyRef.current) {
-              return;
-            }
-
-            params.on_close();
-          },
-        });
+        driverRef.current = presentGuideStep(params);
 
         if (!params.element) {
           return;
