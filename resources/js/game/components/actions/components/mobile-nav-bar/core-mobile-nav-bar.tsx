@@ -1,9 +1,10 @@
 import clsx from 'clsx';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import React, { ReactNode, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import React, { ReactNode } from 'react';
 
-import MobileActivityPanel from '../../../activity/components/mobile-activity-panel';
-import { useActivityActions } from '../../../activity/hooks/use-activity-actions';
+import { useGuideQuestData } from '../../../guide-quests/hooks/use-guide-quest-data';
+import { useManageGuideCardVisibility } from '../../../guide-quests/hooks/use-manage-guide-card-visibility';
+import { resolveGuideCardQuest } from '../../../guide-quests/utils/resolve-guide-card-quest';
 import { useManageQuestLogVisibility } from '../../../quests/hooks/use-manage-quest-log-visibility';
 import { useQuestLogVisibility } from '../../../quests/hooks/use-quest-log-visibility';
 import { useIsMobile } from '../../partials/actions/hooks/use-is-mobile';
@@ -15,7 +16,7 @@ import CharacterActiveBoonIndicator from '../../partials/icon-section/character-
 import { useCharacterActiveBoonStatus } from '../../partials/icon-section/hooks/use-character-active-boon-status';
 
 type ActiveKey =
-  'character' | 'craft' | 'map' | 'shop' | 'quests' | 'activity' | null;
+  'character' | 'craft' | 'map' | 'shop' | 'quests' | 'guide' | null;
 
 const CoreMobileNavBar = (): ReactNode => {
   const { isMobile } = useIsMobile();
@@ -35,27 +36,25 @@ const CoreMobileNavBar = (): ReactNode => {
   const { showQuestLog } = useQuestLogVisibility();
   const { openQuestLog } = useManageQuestLogVisibility();
 
-  const { has_activity_attention } = useActivityActions();
+  const { data } = useGuideQuestData();
+  const {
+    is_visible: isGuideCardVisible,
+    is_guide_available: isGuideAvailable,
+    toggleGuideCard,
+  } = useManageGuideCardVisibility();
   const reduceMotion = useReducedMotion();
-  const [isActivityOpen, setIsActivityOpen] = useState(false);
 
-  const activityAriaLabel = has_activity_attention
-    ? 'Activity, attention required'
-    : 'Activity';
-
-  const handleOpenActivity = (): void => {
-    setIsActivityOpen(true);
-  };
-
-  const handleCloseActivity = (): void => {
-    setIsActivityOpen(false);
-  };
+  const isGuideReady = resolveGuideCardQuest(data)?.can_hand_in ?? false;
+  const guideLabel = isGuideReady ? 'Hand in' : 'Guide';
+  const guideIconClass = isGuideReady
+    ? 'fas fa-check-circle'
+    : 'ra ra-scroll-unfurled';
+  const guideAriaLabel = isGuideReady
+    ? 'Guide Quest, ready to hand in'
+    : 'Guide Quest';
+  const navGridClassName = isGuideAvailable ? 'grid-cols-6' : 'grid-cols-5';
 
   const getActiveKey = (): ActiveKey => {
-    if (isActivityOpen) {
-      return 'activity';
-    }
-
     if (showCharacterCard) {
       return 'character';
     }
@@ -76,6 +75,10 @@ const CoreMobileNavBar = (): ReactNode => {
       return 'quests';
     }
 
+    if (isGuideCardVisible) {
+      return 'guide';
+    }
+
     return null;
   };
 
@@ -89,6 +92,7 @@ const CoreMobileNavBar = (): ReactNode => {
     ariaLabel?: string,
     isPulsing = false
   ): ReactNode => {
+    const ariaCurrent = isActive ? 'page' : undefined;
     const itemContent = (
       <>
         <span className="relative inline-flex">
@@ -121,7 +125,7 @@ const CoreMobileNavBar = (): ReactNode => {
           type="button"
           onClick={onClick}
           aria-label={ariaLabel ?? label}
-          aria-current={isActive ? 'page' : undefined}
+          aria-current={ariaCurrent}
           className="w-full focus:outline-none"
         >
           {renderItemContent(itemContent, isPulsing)}
@@ -145,7 +149,7 @@ const CoreMobileNavBar = (): ReactNode => {
         <div
           className={clsx(
             contentClassName,
-            'text-mango-tango-600 dark:text-mango-tango-400'
+            'font-semibold text-emerald-700 dark:text-emerald-400'
           )}
         >
           {itemContent}
@@ -157,7 +161,7 @@ const CoreMobileNavBar = (): ReactNode => {
       <motion.div
         className={clsx(
           contentClassName,
-          '[--activity-pulse-accent:var(--color-mango-tango-600)] [--activity-pulse-base:var(--color-gray-800)] dark:[--activity-pulse-accent:var(--color-mango-tango-400)] dark:[--activity-pulse-base:var(--color-gray-100)]'
+          '[--activity-pulse-accent:var(--color-emerald-700)] [--activity-pulse-base:var(--color-gray-800)] dark:[--activity-pulse-accent:var(--color-emerald-400)] dark:[--activity-pulse-base:var(--color-gray-100)]'
         )}
         animate={{
           color: ['var(--activity-pulse-base)', 'var(--activity-pulse-accent)'],
@@ -174,16 +178,20 @@ const CoreMobileNavBar = (): ReactNode => {
     );
   };
 
-  const renderActivityPanel = (): ReactNode => {
-    if (!isActivityOpen) {
+  const renderGuideItem = (activeKey: ActiveKey): ReactNode => {
+    if (!isGuideAvailable) {
       return null;
     }
 
-    return (
-      <MobileActivityPanel
-        key="mobile-activity-panel"
-        on_close={handleCloseActivity}
-      />
+    return renderItem(
+      'guide',
+      guideLabel,
+      guideIconClass,
+      toggleGuideCard,
+      activeKey === 'guide',
+      undefined,
+      guideAriaLabel,
+      isGuideReady
     );
   };
 
@@ -200,10 +208,14 @@ const CoreMobileNavBar = (): ReactNode => {
           className="mobile-bottom-nav-spacer block h-16 sm:hidden"
           aria-hidden="true"
         />
-        <AnimatePresence>{renderActivityPanel()}</AnimatePresence>
         <div className="mobile-bottom-nav fixed right-0 bottom-0 left-0 z-40 h-16 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_12px_rgba(0,0,0,0.08)] sm:hidden dark:border-gray-700 dark:bg-gray-900">
           <nav role="navigation" aria-label="Primary" className="h-full">
-            <ul className="grid h-full grid-cols-6 text-gray-800 dark:text-gray-100">
+            <ul
+              className={clsx(
+                'grid h-full text-gray-800 dark:text-gray-100',
+                navGridClassName
+              )}
+            >
               {renderItem(
                 'character',
                 'Character',
@@ -240,16 +252,7 @@ const CoreMobileNavBar = (): ReactNode => {
                 openShop,
                 activeKey === 'shop'
               )}
-              {renderItem(
-                'activity',
-                'Activity',
-                'far fa-bell',
-                handleOpenActivity,
-                activeKey === 'activity',
-                undefined,
-                activityAriaLabel,
-                has_activity_attention
-              )}
+              {renderGuideItem(activeKey)}
             </ul>
           </nav>
         </div>
