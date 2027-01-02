@@ -1,3 +1,5 @@
+import { GuideQuestBatchItemSource } from '../../enums/guide-quest-batch-item-source';
+
 export interface GuideQuestContentBlockDefinition {
   id: string;
   content: string;
@@ -5,7 +7,7 @@ export interface GuideQuestContentBlockDefinition {
 }
 
 export interface GuideQuestRequiredBatchCraftedItemDefinition {
-  source: string;
+  source: GuideQuestBatchItemSource;
   item_id: number;
   amount: number;
   must_be_enchanted: boolean;
@@ -13,7 +15,7 @@ export interface GuideQuestRequiredBatchCraftedItemDefinition {
 
 export interface GuideQuestRequiredBatchCraftedItemDisplayDefinition {
   requirement_index: number;
-  source: string;
+  source: GuideQuestBatchItemSource;
   item_id: number;
   name: string;
   type: string;

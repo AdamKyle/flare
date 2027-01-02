@@ -7,8 +7,10 @@ import GuideQuestDefinition, {
 } from './api/definitions/guide-quest-definition';
 import GuideQuestRequirements from './components/guide-quest-requirements';
 import GuideQuestSelector from './components/guide-quest-selector';
+import { GuideQuestRequirementTone } from './enums/guide-quest-requirement-tone';
 import { useGuideQuestData } from './hooks/use-guide-quest-data';
 import GuideQuestProps from './types/guide-quest-props';
+import { buildGuideQuestRequirementRows } from './utils/build-guide-quest-requirement-rows';
 import { useGuideWalkthrough } from './walkthrough/hooks/use-guide-walkthrough';
 import CurrencyDisplay from '../../reusable-components/currency/currency-display';
 import { CurrencyDisplayMode } from '../../reusable-components/currency/enums/currency-display-mode';
@@ -206,9 +208,11 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
     const completed = data?.completed_requirements.find(
       (entry) => entry.quest_id === quest.id
     );
-    const completedRequirements = completed?.completed_requirements ?? [];
-    const batchCraftedItemRequirements =
-      completed?.required_batch_crafted_item_requirements ?? [];
+    const requirementRows = buildGuideQuestRequirementRows(
+      quest,
+      completed?.completed_requirements ?? [],
+      completed?.required_batch_crafted_item_requirements ?? []
+    );
     const canHandIn = handIn?.can_hand_in ?? false;
 
     return (
@@ -245,11 +249,14 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
         <Separator additional_css="my-1" />
 
         <DetailGridRow>
-          <GuideQuestRequirements
-            quest={quest}
-            completed_requirements={completedRequirements}
-            batch_crafted_item_requirements={batchCraftedItemRequirements}
-          />
+          {renderSection(
+            'guide-quest-requirements',
+            'Requirements',
+            <GuideQuestRequirements
+              rows={requirementRows}
+              tone={GuideQuestRequirementTone.DEFAULT}
+            />
+          )}
           {renderRewards(quest)}
         </DetailGridRow>
       </div>
