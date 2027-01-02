@@ -53,6 +53,7 @@ class GuideQuestService
             $questCompletedRequirements = $this->guideQuestReadinessService->completedRequirements($character, $quest);
 
             $this->appendWalkthroughStatus($character, $quest);
+            $this->appendWalkthroughTargets($quest);
             $this->guideQuestAttentionService->recordReadyState($character, $quest, $questCanBeHandedIn);
 
             $canHandIn[] = ['quest_id' => $quest->id, 'can_hand_in' => $questCanBeHandedIn];
@@ -136,5 +137,16 @@ class GuideQuestService
         }
 
         $guideQuest->setAttribute('walkthrough_status', GuideQuestWalkthroughStatus::NOT_STARTED->value);
+    }
+
+    /**
+     * Append the targets of the Guide Quest's walkthrough steps in step order.
+     *
+     * @param GuideQuest $guideQuest
+     * @return void
+     */
+    private function appendWalkthroughTargets(GuideQuest $guideQuest): void
+    {
+        $guideQuest->setAttribute('walkthrough_targets', $guideQuest->walkthroughSteps()->pluck('target')->all());
     }
 }
