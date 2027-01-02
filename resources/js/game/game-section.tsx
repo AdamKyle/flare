@@ -9,6 +9,7 @@ import GameChat from './components/chat-section/game-chat';
 import { GameCard } from './components/game-card';
 import ScreenBindingHost from '../screen-manager/screen-binding-host';
 import GameLoader from './components/game-loader/game-loader';
+import GuideQuestNoticeBand from './components/guide-quests/components/guide-quest-notice-band';
 import { useGameLoaderVisibility } from './components/hooks/use-game-loader-visibility';
 import { gameScreenBindings } from './screen-bindings';
 
@@ -18,6 +19,7 @@ const GameSection = () => {
 
   const hasStackedScreen = stackDepth > 0;
   const gameCardOpacity = hasStackedScreen ? 0 : 1;
+  const isNoticeBandAvailable = hasStackedScreen && !showGameLoader;
 
   const renderGameChatAndNav = () => {
     return (
@@ -71,6 +73,8 @@ const GameSection = () => {
   return (
     <div className="mobile-shell">
       <ScreenBindingHost bindings={gameScreenBindings} />
+
+      <GuideQuestNoticeBand is_screen_stacked={isNoticeBandAvailable} />
 
       {renderGame()}
     </div>
