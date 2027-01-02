@@ -6,7 +6,6 @@ use App\Flare\Models\GameSkill;
 use App\Game\Character\Builders\AttackBuilders\Jobs\CharacterAttackTypesCacheBuilder;
 use App\Game\Character\Builders\AttackBuilders\Services\BuildCharacterAttackTypes;
 use App\Game\Skills\Events\SkillLeveledUpServerMessageEvent;
-use App\Game\Skills\Services\SkillBonusContextService;
 use App\Game\Skills\Services\SkillBonusService;
 use App\Game\Skills\Services\SkillService;
 use App\Game\Skills\Values\SkillTypeValue;
@@ -16,6 +15,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Tests\Setup\Character\CharacterFactory;
 use Tests\TestCase;
+use Tests\Traits\CreateCharacterBoon;
 use Tests\Traits\CreateClass;
 use Tests\Traits\CreateEvent;
 use Tests\Traits\CreateGameSkill;
@@ -23,7 +23,7 @@ use Tests\Traits\CreateItem;
 
 class SkillServiceTest extends TestCase
 {
-    use CreateClass, CreateEvent, CreateGameSkill, CreateItem, RefreshDatabase;
+    use CreateCharacterBoon, CreateClass, CreateEvent, CreateGameSkill, CreateItem, RefreshDatabase;
 
     private ?CharacterFactory $character;
 
@@ -196,7 +196,7 @@ class SkillServiceTest extends TestCase
 
     public function test_level_skill()
     {
-        Event::fake();
+        Event::fake([SkillLeveledUpServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -399,7 +399,7 @@ class SkillServiceTest extends TestCase
 
     public function test_level_skill_where_skill_bonus_will_not_go_above_one()
     {
-        Event::fake();
+        Event::fake([SkillLeveledUpServerMessageEvent::class]);
 
         $character = $this->character->getCharacter();
 
@@ -416,7 +416,7 @@ class SkillServiceTest extends TestCase
         $skill = $character->refresh()->skills->first();
 
         $this->assertEquals($skill->baseSkill->max_level, $skill->level);
-        $this->assertEquals(1, (new SkillBonusService(new SkillBonusContextService))->skillBonus($skill));
+        $this->assertEquals(1, resolve(SkillBonusService::class)->skillBonus($skill));
 
         Event::assertDispatched(SkillLeveledUpServerMessageEvent::class);
     }
@@ -583,7 +583,7 @@ class SkillServiceTest extends TestCase
             'can_stack' => true,
         ]);
 
-        $character->boons()->create([
+        $this->createCharacterBoon([
             'character_id' => $character->id,
             'item_id' => $boon->id,
             'started' => now(),
@@ -609,7 +609,7 @@ class SkillServiceTest extends TestCase
             'can_stack' => true,
         ]);
 
-        $character->boons()->create([
+        $this->createCharacterBoon([
             'character_id' => $character->id,
             'item_id' => $boon->id,
             'started' => now(),
@@ -643,7 +643,7 @@ class SkillServiceTest extends TestCase
             'can_stack' => true,
         ]);
 
-        $character->boons()->create([
+        $this->createCharacterBoon([
             'character_id' => $character->id,
             'item_id' => $boon->id,
             'started' => now(),
