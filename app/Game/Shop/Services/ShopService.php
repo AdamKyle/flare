@@ -116,12 +116,12 @@ class ShopService
      */
     public function purchaseMultiple(Character $character, Item $item, int $amount): array
     {
-        if ($this->hasAffixOrSpecialty($item)) {
-            return $this->errorResult($this->affixedItemMessage());
-        }
-
         if ($item->craft_only) {
             return $this->errorResult($this->craftOnlyMessage());
+        }
+
+        if ($this->hasAffixOrSpecialty($item)) {
+            return $this->errorResult($this->affixedItemMessage());
         }
 
         if ($amount > $character->inventory_max || $character->isInventoryFull()) {
@@ -340,12 +340,12 @@ class ShopService
      */
     private function resolveReplacementPurchaseBlocker(Character $character, Item $item, array $requestData): ?string
     {
-        if ($this->hasAffixOrSpecialty($item)) {
-            return $this->affixedItemMessage();
-        }
-
         if ($item->craft_only) {
             return $this->craftOnlyMessage();
+        }
+
+        if ($this->hasAffixOrSpecialty($item)) {
+            return $this->affixedItemMessage();
         }
 
         if ($this->costForCharacter($character, $item->cost) > $character->gold) {
