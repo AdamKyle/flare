@@ -4,7 +4,6 @@ import GuideWalkthroughProviderProps from './types/guide-walkthrough-provider-pr
 import { GuideQuestWalkthroughStepDefinition } from '../../api/definitions/guide-quest-walkthrough-definition';
 import { GuideWalkthroughContext } from '../context/guide-walkthrough-context';
 import { GuideWalkthroughAdvanceResult } from '../enums/guide-walkthrough-advance-result';
-import { GuideWalkthroughEvent } from '../enums/guide-walkthrough-event';
 import { GuideWalkthroughInteraction } from '../enums/guide-walkthrough-interaction';
 import { GuideWalkthroughInteractionSignal } from '../enums/guide-walkthrough-interaction-signal';
 import { GuideWalkthroughStepType } from '../enums/guide-walkthrough-step-type';
@@ -167,23 +166,6 @@ const GuideWalkthroughProvider = ({
     [activeStep, advance]
   );
 
-  const completeRequiredEvent = useCallback(
-    async (event: GuideWalkthroughEvent): Promise<boolean> => {
-      if (
-        !activeStep ||
-        activeStep.step_type !== GuideWalkthroughStepType.EVENT ||
-        activeStep.required_event !== event
-      ) {
-        return false;
-      }
-
-      await advance();
-
-      return true;
-    },
-    [activeStep, advance]
-  );
-
   const presentStep = useCallback(
     (
       step: GuideQuestWalkthroughStepDefinition,
@@ -305,10 +287,8 @@ const GuideWalkthroughProvider = ({
         error,
         startWalkthrough,
         clearWalkthroughError,
-        pauseWalkthrough: closeWalkthrough,
         closeWalkthrough,
         completeTargetInteraction,
-        completeRequiredEvent,
         registerTargetCleanup,
         registerTargetPreparation,
       }}
