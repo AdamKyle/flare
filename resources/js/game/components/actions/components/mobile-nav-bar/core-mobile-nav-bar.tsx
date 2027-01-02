@@ -82,8 +82,15 @@ const CoreMobileNavBar = (): ReactNode => {
     return null;
   };
 
+  const renderStatusIndicator = (statusIndicator?: ReactNode): ReactNode => {
+    if (!statusIndicator) {
+      return null;
+    }
+
+    return <span className="absolute -top-1 -right-1">{statusIndicator}</span>;
+  };
+
   const renderItem = (
-    _key: Exclude<ActiveKey, null>,
     label: string,
     iconClass: string,
     onClick: () => void,
@@ -93,6 +100,7 @@ const CoreMobileNavBar = (): ReactNode => {
     isPulsing = false
   ): ReactNode => {
     const ariaCurrent = isActive ? 'page' : undefined;
+    const accessibleLabel = ariaLabel ?? label;
     const itemContent = (
       <>
         <span className="relative inline-flex">
@@ -104,9 +112,7 @@ const CoreMobileNavBar = (): ReactNode => {
             )}
             aria-hidden="true"
           />
-          {statusIndicator && (
-            <span className="absolute -top-1 -right-1">{statusIndicator}</span>
-          )}
+          {renderStatusIndicator(statusIndicator)}
         </span>
         <span
           className={clsx(
@@ -124,9 +130,9 @@ const CoreMobileNavBar = (): ReactNode => {
         <button
           type="button"
           onClick={onClick}
-          aria-label={ariaLabel ?? label}
+          aria-label={accessibleLabel}
           aria-current={ariaCurrent}
-          className="w-full focus:outline-none"
+          className="focus-visible:ring-danube-500 dark:focus-visible:ring-danube-300 w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-inset"
         >
           {renderItemContent(itemContent, isPulsing)}
         </button>
@@ -184,7 +190,6 @@ const CoreMobileNavBar = (): ReactNode => {
     }
 
     return renderItem(
-      'guide',
       guideLabel,
       guideIconClass,
       toggleGuideCard,
@@ -217,7 +222,6 @@ const CoreMobileNavBar = (): ReactNode => {
               )}
             >
               {renderItem(
-                'character',
                 'Character',
                 'ra ra-player',
                 openCharacterCard,
@@ -225,28 +229,24 @@ const CoreMobileNavBar = (): ReactNode => {
                 <CharacterActiveBoonIndicator active={hasActiveBoons} />
               )}
               {renderItem(
-                'craft',
                 'Craft',
                 'ra ra-anvil',
                 openCraftingCard,
                 activeKey === 'craft'
               )}
               {renderItem(
-                'quests',
                 'Quests',
                 'far fa-comments',
                 openQuestLog,
                 activeKey === 'quests'
               )}
               {renderItem(
-                'map',
                 'Map',
                 'ra ra-compass',
                 openMapCard,
                 activeKey === 'map'
               )}
               {renderItem(
-                'shop',
                 'Shop',
                 'fas fa-store',
                 openShop,
