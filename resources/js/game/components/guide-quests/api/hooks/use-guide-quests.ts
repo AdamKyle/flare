@@ -3,32 +3,35 @@ import { resolveApiErrorMessage } from 'api-handler/utils/resolve-api-error-mess
 import axios, { AxiosRequestConfig } from 'axios';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import GuideQuestMessageResponseDefinition from '../definitions/guide-quest-message-response-definition';
 import GuideQuestResponseDefinition from '../definitions/guide-quest-response-definition';
 import { GuideQuestApiUrls } from '../enums/guide-quest-api-urls';
+import GuideQuestHandInResultDefinition from './definitions/guide-quest-hand-in-result-definition';
 import UseGuideQuestsDefinition from './definitions/use-guide-quests-definition';
 
 export const useGuideQuests = (userId: number): UseGuideQuestsDefinition => {
   const { apiHandler, getUrl } = useApiHandler();
   const [data, setData] = useState<GuideQuestResponseDefinition | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(userId > 0);
+  const [fetching, setFetching] = useState(userId > 0);
+  const [handingIn, setHandingIn] = useState(false);
+  const [handInResult, setHandInResult] =
+    useState<GuideQuestHandInResultDefinition | null>(null);
 
   const fetchControllerRef = useRef<AbortController | null>(null);
   const handInControllerRef = useRef<AbortController | null>(null);
-  const acknowledgeControllerRef = useRef<AbortController | null>(null);
+
+  const loading = fetching && data === null;
+  const initialLoadComplete = data !== null || error !== null;
 
   useEffect(() => {
     return () => {
       const activeControllers = [
         fetchControllerRef.current,
         handInControllerRef.current,
-        acknowledgeControllerRef.current,
       ];
 
       fetchControllerRef.current = null;
       handInControllerRef.current = null;
-      acknowledgeControllerRef.current = null;
       activeControllers.forEach((controller) => controller?.abort());
     };
   }, []);
@@ -42,7 +45,7 @@ export const useGuideQuests = (userId: number): UseGuideQuestsDefinition => {
     const controller = new AbortController();
     fetchControllerRef.current = controller;
 
-    setLoading(true);
+    setFetching(true);
     setError(null);
 
     try {
@@ -76,7 +79,7 @@ export const useGuideQuests = (userId: number): UseGuideQuestsDefinition => {
     } finally {
       if (fetchControllerRef.current === controller) {
         fetchControllerRef.current = null;
-        setLoading(false);
+        setFetching(false);
       }
     }
   }, [apiHandler, getUrl, userId]);
@@ -87,11 +90,18 @@ export const useGuideQuests = (userId: number): UseGuideQuestsDefinition => {
 
   const handInGuideQuest = useCallback(
     async (guideQuestId: number): Promise<void> => {
-      handInControllerRef.current?.abort();
+      if (handInControllerRef.current) {
+        return;
+      }
+
+      const handedInQuest =
+        data?.quests.find((quest) => quest.id === guideQuestId) ?? null;
       const controller = new AbortController();
       handInControllerRef.current = controller;
 
+      setHandingIn(true);
       setError(null);
+      setHandInResult(null);
 
       try {
         const result = await apiHandler.post<
@@ -112,6 +122,10 @@ export const useGuideQuests = (userId: number): UseGuideQuestsDefinition => {
         }
 
         setData(result);
+
+        if (handedInQuest && result.message) {
+          setHandInResult({ message: result.message, quest: handedInQuest });
+        }
       } catch (requestError) {
         if (axios.isCancel(requestError)) {
           return;
@@ -130,71 +144,26 @@ export const useGuideQuests = (userId: number): UseGuideQuestsDefinition => {
       } finally {
         if (handInControllerRef.current === controller) {
           handInControllerRef.current = null;
+          setHandingIn(false);
         }
       }
     },
-    [apiHandler, getUrl, userId]
+    [apiHandler, data, getUrl, userId]
   );
 
-  const acknowledgeAttention = useCallback(async (): Promise<boolean> => {
-    if (userId <= 0) {
-      return false;
-    }
-
-    acknowledgeControllerRef.current?.abort();
-    const controller = new AbortController();
-    acknowledgeControllerRef.current = controller;
-
-    try {
-      await apiHandler.post<
-        GuideQuestMessageResponseDefinition,
-        AxiosRequestConfig,
-        Record<string, never>
-      >(
-        getUrl(GuideQuestApiUrls.ACKNOWLEDGE_ATTENTION, { user: userId }),
-        {},
-        { signal: controller.signal }
-      );
-
-      if (acknowledgeControllerRef.current !== controller) {
-        return false;
-      }
-
-      setData((previous) =>
-        previous ? { ...previous, has_activity_attention: false } : previous
-      );
-
-      return true;
-    } catch (requestError) {
-      if (axios.isCancel(requestError)) {
-        return false;
-      }
-
-      if (acknowledgeControllerRef.current !== controller) {
-        return false;
-      }
-
-      setError(
-        resolveApiErrorMessage(
-          requestError,
-          'Unable to acknowledge the Guide Quest update.'
-        )
-      );
-
-      return false;
-    } finally {
-      if (acknowledgeControllerRef.current === controller) {
-        acknowledgeControllerRef.current = null;
-      }
-    }
-  }, [apiHandler, getUrl, userId]);
+  const clearHandInResult = useCallback((): void => {
+    setHandInResult(null);
+  }, []);
 
   return {
     data,
     error,
     loading,
+    initial_load_complete: initialLoadComplete,
+    handing_in: handingIn,
+    hand_in_result: handInResult,
     fetchGuideQuests,
     handInGuideQuest,
-    acknowledgeAttention,
+    clearHandInResult,
   };
 };
