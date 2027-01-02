@@ -19,10 +19,6 @@ const GameSection = () => {
   const hasStackedScreen = stackDepth > 0;
   const gameCardOpacity = hasStackedScreen ? 0 : 1;
 
-  if (showGameLoader) {
-    return <GameLoader />;
-  }
-
   const renderGameChatAndNav = () => {
     return (
       <>
@@ -41,17 +37,20 @@ const GameSection = () => {
     );
   };
 
-  const renderShell = () => {
-    return (
-      <div className="mobile-shell">
-        <ScreenBindingHost bindings={gameScreenBindings} />
+  const renderGame = () => {
+    if (showGameLoader) {
+      return <GameLoader />;
+    }
 
+    return (
+      <>
         <div className="grid">
           <div className="relative z-10 col-start-1 row-start-1">
             <motion.div
               className={clsx({
                 'pointer-events-none absolute inset-0': hasStackedScreen,
               })}
+              initial={false}
               animate={{ opacity: gameCardOpacity }}
               aria-hidden={hasStackedScreen}
             >
@@ -65,11 +64,17 @@ const GameSection = () => {
         </div>
 
         {renderGameChatAndNav()}
-      </div>
+      </>
     );
   };
 
-  return renderShell();
+  return (
+    <div className="mobile-shell">
+      <ScreenBindingHost bindings={gameScreenBindings} />
+
+      {renderGame()}
+    </div>
+  );
 };
 
 export default GameSection;

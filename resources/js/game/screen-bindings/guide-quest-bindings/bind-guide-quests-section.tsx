@@ -12,6 +12,7 @@ import {
   hasSeenGuideQuest,
   markGuideQuestSeen,
 } from '../../components/guide-quests/utils/guide-quest-seen-storage';
+import { hasUnseenGuideQuest } from '../../components/guide-quests/utils/has-unseen-guide-quest';
 
 import { useGameData } from 'game-data/hooks/use-game-data';
 
@@ -47,11 +48,7 @@ const BindGuideQuestsSection = () => {
       return;
     }
 
-    const hasUnseenQuest = data.quests.some(
-      (quest) => !hasSeenGuideQuest(characterId, quest.id)
-    );
-
-    if (!hasUnseenQuest) {
+    if (!data.guide_enabled || !hasUnseenGuideQuest(characterId, data.quests)) {
       return;
     }
 
