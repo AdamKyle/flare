@@ -1,10 +1,11 @@
 import ApiErrorAlert from 'api-handler/components/api-error-alert';
-import React, { ReactNode, useState } from 'react';
+import React, { ReactNode, useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 
 import GuideQuestDefinition, {
   GuideQuestContentBlockDefinition,
 } from './api/definitions/guide-quest-definition';
+import GuideQuestHandInAlert from './components/guide-quest-hand-in-alert';
 import GuideQuestRequirements from './components/guide-quest-requirements';
 import GuideQuestRequirementsProgress from './components/guide-quest-requirements-progress';
 import GuideQuestRewards from './components/guide-quest-rewards';
@@ -33,8 +34,15 @@ const GUIDE_INSTRUCTIONS_PROSE_CLASS_NAME =
   'prose dark:prose-invert max-w-none break-words dark:prose-p:text-gray-100 dark:prose-li:text-gray-100 dark:prose-strong:text-gray-100';
 
 const GuideQuest = ({ on_close }: GuideQuestProps) => {
-  const { data, error, loading, handing_in, handInGuideQuest } =
-    useGuideQuestData();
+  const {
+    data,
+    error,
+    loading,
+    handing_in,
+    hand_in_result,
+    handInGuideQuest,
+    clearHandInResult,
+  } = useGuideQuestData();
   const walkthrough = useGuideWalkthrough();
   const [selectedQuestId, setSelectedQuestId] = useState<number | null>(null);
   const selectedQuest =
@@ -43,6 +51,8 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
     null;
   const showMeLabel = walkthrough.loading ? 'Loading guide…' : 'Show me';
   const handInLabel = handing_in ? 'Handing in…' : 'Hand In';
+
+  useEffect(() => clearHandInResult, [clearHandInResult]);
 
   const handleStartWalkthrough = async (): Promise<void> => {
     if (!selectedQuest) {
@@ -300,16 +310,26 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
 
     if (!data || !selectedQuest) {
       return (
-        <EmptyState
-          icon_class="ra ra-scroll-unfurled"
-          title="You're all caught up"
-          text="You have no available Guide Quests right now. New guides will appear as you unlock features."
-        />
+        <>
+          <GuideQuestHandInAlert
+            result={hand_in_result}
+            on_close={clearHandInResult}
+          />
+          <EmptyState
+            icon_class="ra ra-scroll-unfurled"
+            title="You're all caught up"
+            text="You have no available Guide Quests right now. New guides will appear as you unlock features."
+          />
+        </>
       );
     }
 
     return (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+        <GuideQuestHandInAlert
+          result={hand_in_result}
+          on_close={clearHandInResult}
+        />
         <GuideQuestSelector
           quests={data.quests}
           selected_quest_id={selectedQuest.id}
