@@ -13,7 +13,7 @@ const isTargetOutOfView = (targetRect: DOMRect): boolean =>
   targetRect.right <= 0 ||
   targetRect.top >= window.innerHeight ||
   targetRect.left >= window.innerWidth ||
-  targetRect.top < resolveStickyHeaderBottom();
+  targetRect.bottom <= resolveStickyHeaderBottom();
 
 // The game scrolls inside <main>, which driver.js does not listen to, so the
 // scroll is instant and the popover is refreshed on the next frame.
