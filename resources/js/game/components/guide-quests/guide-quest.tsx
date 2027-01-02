@@ -7,35 +7,34 @@ import GuideQuestDefinition, {
 } from './api/definitions/guide-quest-definition';
 import GuideQuestRequirements from './components/guide-quest-requirements';
 import GuideQuestRequirementsProgress from './components/guide-quest-requirements-progress';
+import GuideQuestRewards from './components/guide-quest-rewards';
 import GuideQuestSelector from './components/guide-quest-selector';
 import { GuideQuestRequirementTone } from './enums/guide-quest-requirement-tone';
 import { useGuideQuestData } from './hooks/use-guide-quest-data';
 import GuideQuestProps from './types/guide-quest-props';
 import { buildGuideQuestRequirementRows } from './utils/build-guide-quest-requirement-rows';
+import { formatGuideQuestRewardText } from './utils/format-guide-quest-reward-text';
 import { useGuideWalkthrough } from './walkthrough/hooks/use-guide-walkthrough';
-import CurrencyDisplay from '../../reusable-components/currency/currency-display';
-import { CurrencyDisplayMode } from '../../reusable-components/currency/enums/currency-display-mode';
-import { CurrencyType } from '../../reusable-components/currency/enums/currency-type';
-import QuestCurrencyRow from '../../reusable-components/quest/types/quest-currency-row';
 
-import { formatNumberWithCommas } from 'game-utils/format-number';
-
+import ActionBox from 'ui/action-boxes/action-box-base';
+import { ActionBoxVariant } from 'ui/action-boxes/enums/action-box-varient';
 import Button from 'ui/buttons/button';
 import { ButtonVariant } from 'ui/buttons/enums/button-variant-enum';
 import Card from 'ui/cards/card';
 import ContainerWithTitle from 'ui/container/container-with-title';
-import DetailGridRow from 'ui/detail-grid/detail-grid-row';
-import Dd from 'ui/dl/dd';
-import Dl from 'ui/dl/dl';
-import Dt from 'ui/dl/dt';
+import EmptyState from 'ui/empty-state/empty-state';
 import InfiniteLoader from 'ui/loading-bar/infinite-loader';
 import Separator from 'ui/separator/separator';
 
 const GUIDE_TEXT_PROSE_CLASS_NAME =
   'prose dark:prose-invert max-w-none break-words';
 
+const GUIDE_INSTRUCTIONS_PROSE_CLASS_NAME =
+  'prose dark:prose-invert max-w-none break-words dark:prose-p:text-gray-100 dark:prose-li:text-gray-100 dark:prose-strong:text-gray-100';
+
 const GuideQuest = ({ on_close }: GuideQuestProps) => {
-  const { data, error, loading, handInGuideQuest } = useGuideQuestData();
+  const { data, error, loading, handing_in, handInGuideQuest } =
+    useGuideQuestData();
   const walkthrough = useGuideWalkthrough();
   const [selectedQuestId, setSelectedQuestId] = useState<number | null>(null);
   const selectedQuest =
@@ -43,6 +42,7 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
     data?.quests[0] ??
     null;
   const showMeLabel = walkthrough.loading ? 'Loading guide…' : 'Show me';
+  const handInLabel = handing_in ? 'Handing in…' : 'Hand In';
 
   const handleStartWalkthrough = async (): Promise<void> => {
     if (!selectedQuest) {
@@ -104,6 +104,8 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
 
     return (
       <>
+        <Separator additional_css="my-1" />
+
         {renderSection(
           'guide-quest-information',
           'Information',
@@ -111,8 +113,6 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
             <ReactMarkdown>{instructions}</ReactMarkdown>
           </div>
         )}
-
-        <Separator additional_css="my-1" />
       </>
     );
   };
@@ -133,72 +133,94 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
     );
   };
 
-  const renderActions = (quest: GuideQuestDefinition, canHandIn: boolean) => (
-    <div className="flex flex-col gap-3 sm:flex-row">
-      {renderShowMeButton(quest)}
-      <Button
-        label="Hand In"
-        disabled={!canHandIn}
-        on_click={() => void handInGuideQuest(quest.id)}
-        variant={ButtonVariant.SUCCESS}
-      />
-    </div>
+  const renderHandInButton = (
+    quest: GuideQuestDefinition,
+    canHandIn: boolean
+  ) => (
+    <Button
+      label={handInLabel}
+      aria_busy={handing_in}
+      disabled={!canHandIn || handing_in}
+      on_click={() => void handInGuideQuest(quest.id)}
+      variant={ButtonVariant.SUCCESS}
+    />
   );
 
-  const renderCurrencyRow = (row: QuestCurrencyRow) => (
-    <React.Fragment key={row.label}>
-      <Dt>{row.label}</Dt>
-      <Dd>
-        <CurrencyDisplay
-          currency={row.currency}
-          amount={row.value}
-          display_mode={CurrencyDisplayMode.EXACT}
-          show_label={false}
-        />
-      </Dd>
-    </React.Fragment>
-  );
-
-  const renderXpReward = (xpReward: number) => {
-    if (xpReward === 0) {
-      return null;
+  const renderActions = (quest: GuideQuestDefinition, canHandIn: boolean) => {
+    if (canHandIn) {
+      return (
+        <div className="flex flex-col gap-3 sm:flex-row">
+          {renderHandInButton(quest, canHandIn)}
+          {renderShowMeButton(quest)}
+        </div>
+      );
     }
 
     return (
-      <>
-        <Dt>XP</Dt>
-        <Dd>{formatNumberWithCommas(xpReward)}</Dd>
-      </>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        {renderShowMeButton(quest)}
+        {renderHandInButton(quest, canHandIn)}
+      </div>
     );
   };
 
-  const renderRewards = (quest: GuideQuestDefinition) => {
-    const currencyRows: QuestCurrencyRow[] = [
-      {
-        label: 'Gold',
-        currency: CurrencyType.GOLD,
-        value: quest.gold_reward ?? 0,
-      },
-      {
-        label: 'Gold Dust',
-        currency: CurrencyType.GOLD_DUST,
-        value: quest.gold_dust_reward ?? 0,
-      },
-      {
-        label: 'Shards',
-        currency: CurrencyType.SHARDS,
-        value: quest.shards_reward ?? 0,
-      },
-    ].filter((row) => row.value !== 0);
-    const xpReward = quest.xp_reward ?? 0;
+  const renderReadyMessage = (
+    quest: GuideQuestDefinition,
+    canHandIn: boolean
+  ) => {
+    if (!canHandIn) {
+      return null;
+    }
 
-    return renderSection(
-      'guide-quest-rewards',
-      'Rewards',
-      <Dl>
-        {currencyRows.map(renderCurrencyRow)}
-        {renderXpReward(xpReward)}
-      </Dl>
+    const rewardText = formatGuideQuestRewardText(quest);
+    const readyText =
+      rewardText === ''
+        ? 'All requirements done. Hand it in now.'
+        : `All requirements done. Hand it in to collect ${rewardText}.`;
+
+    return (
+      <p className="mb-3 flex items-start gap-2 font-semibold">
+        <i className="fas fa-check-circle mt-1" aria-hidden="true" />
+        <span>{readyText}</span>
+      </p>
+    );
+  };
+
+  const renderInstructionsBox = (
+    quest: GuideQuestDefinition,
+    canHandIn: boolean
+  ) => {
+    const variant = canHandIn
+      ? ActionBoxVariant.SUCCESS
+      : ActionBoxVariant.PRIMARY;
+
+    return (
+      <section aria-labelledby="guide-quest-instructions">
+        <ActionBox
+          variant={variant}
+          actions={
+            <>
+              {renderReadyMessage(quest, canHandIn)}
+              {renderActions(quest, canHandIn)}
+            </>
+          }
+        >
+          <h4
+            id="guide-quest-instructions"
+            className="mb-2 text-base font-semibold"
+          >
+            Instructions
+          </h4>
+          <div className={GUIDE_INSTRUCTIONS_PROSE_CLASS_NAME}>
+            <div className="md:hidden">
+              {renderBlocks(quest.mobile_instructions)}
+            </div>
+            <div className="hidden md:block">
+              {renderBlocks(quest.desktop_instructions)}
+            </div>
+          </div>
+        </ActionBox>
+      </section>
     );
   };
 
@@ -217,39 +239,22 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
     const canHandIn = handIn?.can_hand_in ?? false;
 
     return (
-      <div className="flex flex-col gap-6">
-        {renderActions(quest, canHandIn)}
-
-        <Separator additional_css="my-1" />
-
-        {renderSection(
-          'guide-quest-story',
-          'Story',
+      <>
+        <section aria-labelledby="guide-quest-story">
+          <h3 className="text-glacier-900 dark:text-glacier-100 mb-2 text-xl font-semibold">
+            {quest.name}
+          </h3>
+          <h4 id="guide-quest-story" className="sr-only">
+            Story
+          </h4>
           <div className={GUIDE_TEXT_PROSE_CLASS_NAME}>
             {renderBlocks(quest.intro_text)}
           </div>
-        )}
+        </section>
 
-        <Separator additional_css="my-1" />
+        {renderInstructionsBox(quest, canHandIn)}
 
-        {renderInformation(quest.instructions)}
-
-        {renderSection(
-          'guide-quest-instructions',
-          'Instructions',
-          <div className={GUIDE_TEXT_PROSE_CLASS_NAME}>
-            <div className="md:hidden">
-              {renderBlocks(quest.mobile_instructions)}
-            </div>
-            <div className="hidden md:block">
-              {renderBlocks(quest.desktop_instructions)}
-            </div>
-          </div>
-        )}
-
-        <Separator additional_css="my-1" />
-
-        <DetailGridRow>
+        <div className="grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-2">
           {renderSection(
             'guide-quest-requirements',
             'Requirements',
@@ -264,9 +269,15 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
               />
             </>
           )}
-          {renderRewards(quest)}
-        </DetailGridRow>
-      </div>
+          {renderSection(
+            'guide-quest-rewards',
+            'Rewards',
+            <GuideQuestRewards quest={quest} />
+          )}
+        </div>
+
+        {renderInformation(quest.instructions)}
+      </>
     );
   };
 
@@ -289,29 +300,24 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
 
     if (!data || !selectedQuest) {
       return (
-        <div className="py-8 text-center">
-          <h4 className="text-lg font-semibold">You&apos;re all caught up</h4>
-          <p className="mt-2 text-gray-700 dark:text-gray-300">
-            You have no available Guide Quests right now. New guides will appear
-            as you unlock features.
-          </p>
-        </div>
+        <EmptyState
+          icon_class="ra ra-scroll-unfurled"
+          title="You're all caught up"
+          text="You have no available Guide Quests right now. New guides will appear as you unlock features."
+        />
       );
     }
 
     return (
-      <>
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
         <GuideQuestSelector
           quests={data.quests}
           selected_quest_id={selectedQuest.id}
           on_select={setSelectedQuestId}
         />
-        <h3 className="text-glacier-900 dark:text-glacier-100 mb-5 text-xl font-semibold">
-          {selectedQuest.name}
-        </h3>
         {renderWalkthroughError()}
         {renderQuest(selectedQuest)}
-      </>
+      </div>
     );
   };
 
