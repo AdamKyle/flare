@@ -115,7 +115,7 @@ class FastForwardBatchCraftingTest extends TestCase
             'started_at' => now()->subMinutes(10),
             'completed_at' => null,
             'cancelled_at' => null,
-            'progress' => ['craft_mode' => 'gold'],
+            'progress' => ['craft_mode' => 'specific_item'],
         ]);
 
         $this->artisan('fast-forward:batch-crafting', ['name' => $character->name, 'hours' => 1])->assertExitCode(0);

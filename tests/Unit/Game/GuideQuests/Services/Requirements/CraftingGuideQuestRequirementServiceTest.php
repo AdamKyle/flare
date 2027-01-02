@@ -135,6 +135,32 @@ class CraftingGuideQuestRequirementServiceTest extends TestCase
         $this->assertNotContains('required_batch_crafting_hours', $finishedRequirements);
     }
 
+    public function test_craft_and_enchant_experience_batch_at_required_hours_does_not_count(): void
+    {
+        $character = $this->character->getCharacter();
+
+        $guideQuest = $this->createGuideQuest([
+            'required_batch_crafting_type' => 'craft_and_enchant',
+            'required_batch_crafting_hours' => 2,
+        ]);
+
+        $this->createBatchCrafting([
+            'character_id' => $character->id,
+            'user_id' => $character->user_id,
+            'batch_type' => 'craft_and_enchant',
+            'started_at' => now()->subHours(3),
+            'completed_at' => null,
+            'cancelled_at' => null,
+            'progress' => [
+                'craft_enchant_mode' => 'experience',
+            ],
+        ]);
+
+        $finishedRequirements = $this->guideQuestRequirementsService->completedRequirements($character->refresh(), $guideQuest);
+
+        $this->assertNotContains('required_batch_crafting_hours', $finishedRequirements);
+    }
+
     public function test_trinketry_experience_batch_at_required_hours_passes(): void
     {
         $character = $this->character->getCharacter();
