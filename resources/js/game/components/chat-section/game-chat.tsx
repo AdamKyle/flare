@@ -113,6 +113,17 @@ const GameChat = () => {
     initialActiveIndex: 0,
   });
 
+  const eventsTabIndex = isAdmin ? ADMIN_EVENTS_TAB_INDEX : EVENTS_TAB_INDEX;
+  const isEventsTabActive = activeTabIndex === eventsTabIndex;
+
+  useEffect(() => {
+    if (!isEventsTabActive || !hasUnseenAnnouncements) {
+      return;
+    }
+
+    markAnnouncementsSeen();
+  }, [hasUnseenAnnouncements, isEventsTabActive, markAnnouncementsSeen]);
+
   const chatProps = {
     is_silenced: isSilenced,
     can_talk_again_at: canTalkAgainAt,
@@ -127,20 +138,6 @@ const GameChat = () => {
     announcements: gameData?.announcements ?? [],
     on_open_announcement: openAnnouncementDetails,
     on_open_donations: openDonationScreen,
-  };
-
-  const handleTabChange = (index: number): void => {
-    if (index === EVENTS_TAB_INDEX) {
-      markAnnouncementsSeen();
-    }
-
-    handleActiveIndexChange(index);
-  };
-
-  const handleAdminTabChange = (index: number): void => {
-    if (index === ADMIN_EVENTS_TAB_INDEX) {
-      markAnnouncementsSeen();
-    }
   };
 
   const renderBody = () => {
@@ -159,7 +156,8 @@ const GameChat = () => {
             eventsProps,
           })}
           additional_tab_css="w-full lg:w-2/3"
-          onActiveIndexChange={handleAdminTabChange}
+          onActiveIndexChange={handleActiveIndexChange}
+          initialIndex={activeTabIndex}
           compact_icon_spacers
         />
       );
@@ -191,7 +189,7 @@ const GameChat = () => {
         ariaLabel="Chat channels"
         tabs={tabs}
         additional_tab_css="w-full lg:w-2/3"
-        onActiveIndexChange={handleTabChange}
+        onActiveIndexChange={handleActiveIndexChange}
         initialIndex={activeTabIndex}
         compact_icon_spacers
       />
