@@ -443,51 +443,44 @@ class BatchCraftingAutomationService
      */
     private function incrementActionCounters(BatchCrafting $batchCrafting, BatchCraftingActionStatus $actionStatus): void
     {
-        if ($actionStatus === BatchCraftingActionStatus::FAILED) {
-            $batchCrafting->increment('failed_count');
-
-            return;
-        }
-
-        if ($actionStatus === BatchCraftingActionStatus::SKIPPED) {
-            $batchCrafting->increment('skipped_count');
-
-            return;
-        }
-
-        if ($actionStatus === BatchCraftingActionStatus::APPLIED) {
-            $batchCrafting->increment('applied_count');
-
-            return;
-        }
-
-        if ($actionStatus === BatchCraftingActionStatus::DISENCHANTED) {
-            $batchCrafting->increment('crafted_count');
-            $this->incrementProgressCounter($batchCrafting, 'disenchanted_count');
-
-            return;
-        }
-
-        if ($actionStatus === BatchCraftingActionStatus::USED) {
-            $batchCrafting->increment('crafted_count');
-            $this->incrementProgressCounter($batchCrafting, 'used_count');
-
-            return;
-        }
-
-        $column = match ($actionStatus) {
-            BatchCraftingActionStatus::KEPT => 'kept_count',
-            BatchCraftingActionStatus::SOLD => 'sold_count',
-            BatchCraftingActionStatus::DESTROYED => 'destroyed_count',
-            BatchCraftingActionStatus::LISTED => 'listed_count',
-            BatchCraftingActionStatus::CRAFTED => 'crafted_count',
+        match ($actionStatus) {
+            BatchCraftingActionStatus::FAILED => $batchCrafting->increment('failed_count'),
+            BatchCraftingActionStatus::SKIPPED => $batchCrafting->increment('skipped_count'),
+            BatchCraftingActionStatus::APPLIED => $batchCrafting->increment('applied_count'),
+            BatchCraftingActionStatus::CRAFTED => $batchCrafting->increment('crafted_count'),
+            BatchCraftingActionStatus::DISENCHANTED => $this->incrementCraftedWithProgressCounter($batchCrafting, 'disenchanted_count'),
+            BatchCraftingActionStatus::USED => $this->incrementCraftedWithProgressCounter($batchCrafting, 'used_count'),
+            BatchCraftingActionStatus::KEPT => $this->incrementCraftedWithColumn($batchCrafting, 'kept_count'),
+            BatchCraftingActionStatus::SOLD => $this->incrementCraftedWithColumn($batchCrafting, 'sold_count'),
+            BatchCraftingActionStatus::DESTROYED => $this->incrementCraftedWithColumn($batchCrafting, 'destroyed_count'),
+            BatchCraftingActionStatus::LISTED => $this->incrementCraftedWithColumn($batchCrafting, 'listed_count'),
         };
+    }
 
+    /**
+     * Count one crafted item and one more in the given progress counter.
+     *
+     * @param BatchCrafting $batchCrafting
+     * @param string $key
+     * @return void
+     */
+    private function incrementCraftedWithProgressCounter(BatchCrafting $batchCrafting, string $key): void
+    {
         $batchCrafting->increment('crafted_count');
+        $this->incrementProgressCounter($batchCrafting, $key);
+    }
 
-        if ($column !== 'crafted_count') {
-            $batchCrafting->increment($column);
-        }
+    /**
+     * Count one crafted item and one more in the given outcome column.
+     *
+     * @param BatchCrafting $batchCrafting
+     * @param string $column
+     * @return void
+     */
+    private function incrementCraftedWithColumn(BatchCrafting $batchCrafting, string $column): void
+    {
+        $batchCrafting->increment('crafted_count');
+        $batchCrafting->increment($column);
     }
 
     /**
