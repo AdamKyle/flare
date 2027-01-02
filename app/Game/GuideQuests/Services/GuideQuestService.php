@@ -13,14 +13,12 @@ class GuideQuestService
     /**
      * @param GuideQuestProgressionService $guideQuestProgressionService
      * @param GuideQuestReadinessService $guideQuestReadinessService
-     * @param GuideQuestAttentionService $guideQuestAttentionService
      * @param GuideQuestRewardService $guideQuestRewardService
      * @param CraftingGuideQuestRequirementService $craftingGuideQuestRequirementService
      */
     public function __construct(
         private readonly GuideQuestProgressionService $guideQuestProgressionService,
         private readonly GuideQuestReadinessService $guideQuestReadinessService,
-        private readonly GuideQuestAttentionService $guideQuestAttentionService,
         private readonly GuideQuestRewardService $guideQuestRewardService,
         private readonly CraftingGuideQuestRequirementService $craftingGuideQuestRequirementService,
     ) {}
@@ -37,7 +35,7 @@ class GuideQuestService
     }
 
     /**
-     * Build current Guide Quests with readiness, progress, attention and the guide setting.
+     * Build current Guide Quests with readiness, progress, walkthrough details and the guide setting.
      *
      * @param Character $character
      * @return array
@@ -54,7 +52,6 @@ class GuideQuestService
 
             $this->appendWalkthroughStatus($character, $quest);
             $this->appendWalkthroughTargets($quest);
-            $this->guideQuestAttentionService->recordReadyState($character, $quest, $questCanBeHandedIn);
 
             $canHandIn[] = ['quest_id' => $quest->id, 'can_hand_in' => $questCanBeHandedIn];
             $completedRequirements[] = [
@@ -69,22 +66,8 @@ class GuideQuestService
             'quests' => $quests,
             'completed_requirements' => $completedRequirements,
             'can_hand_in' => $canHandIn,
-            'has_activity_attention' => $this->guideQuestAttentionService->hasUnacknowledgedAttention($character, $quests),
             'guide_enabled' => $character->user->guide_enabled,
         ];
-    }
-
-    /**
-     * Acknowledge attention for current Guide Quests.
-     *
-     * @param Character $character
-     * @return void
-     */
-    public function acknowledgeAttention(Character $character): void
-    {
-        $quests = $this->guideQuestProgressionService->currentQuests($character);
-
-        $this->guideQuestAttentionService->acknowledge($character, $quests);
     }
 
     /**

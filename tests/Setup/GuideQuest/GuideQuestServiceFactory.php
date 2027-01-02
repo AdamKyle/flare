@@ -4,7 +4,6 @@ namespace Tests\Setup\GuideQuest;
 
 use App\Game\BattleRewardProcessing\Services\BattleRewardProcessingQueueManager;
 use App\Game\Events\Services\GlobalEventGoalEligibilityService;
-use App\Game\GuideQuests\Services\GuideQuestAttentionService;
 use App\Game\GuideQuests\Services\GuideQuestProgressionService;
 use App\Game\GuideQuests\Services\GuideQuestReadinessService;
 use App\Game\GuideQuests\Services\GuideQuestRequirementsService;
@@ -40,7 +39,6 @@ class GuideQuestServiceFactory
         return new GuideQuestService(
             new GuideQuestProgressionService,
             $readinessService,
-            new GuideQuestAttentionService,
             $rewardService,
             $craftingRequirements,
         );

@@ -118,29 +118,6 @@ class GuideQuestControllerApiTest extends TestCase
             ->assertJsonPath('guide_enabled', true);
     }
 
-    public function test_acknowledging_attention_clears_it_from_the_current_guide_quest_response(): void
-    {
-        $this->createGuideQuest([
-            'name' => 'hand in',
-            'required_level' => 1,
-        ]);
-
-        $character = $this->character->updateUser(['guide_enabled' => true])->getCharacter();
-
-        $this->actingAs($character->user)
-            ->getJson('/api/character/guide-quest/'.$character->user->id)
-            ->assertJsonPath('has_activity_attention', true);
-
-        $this->actingAs($character->user)
-            ->postJson('/api/character/guide-quest/'.$character->user->id.'/acknowledge-attention')
-            ->assertOk()
-            ->assertExactJson(['message' => 'Guide Quest attention acknowledged.']);
-
-        $this->actingAs($character->user)
-            ->getJson('/api/character/guide-quest/'.$character->user->id)
-            ->assertJsonPath('has_activity_attention', false);
-    }
-
     public function test_current_quest_response_marks_a_quest_with_no_progress_not_started(): void
     {
         $this->createGuideQuest([
