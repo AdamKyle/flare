@@ -6,6 +6,7 @@ import GuideQuestDefinition, {
   GuideQuestContentBlockDefinition,
 } from './api/definitions/guide-quest-definition';
 import GuideQuestRequirements from './components/guide-quest-requirements';
+import GuideQuestRequirementsProgress from './components/guide-quest-requirements-progress';
 import GuideQuestSelector from './components/guide-quest-selector';
 import { GuideQuestRequirementTone } from './enums/guide-quest-requirement-tone';
 import { useGuideQuestData } from './hooks/use-guide-quest-data';
@@ -252,10 +253,16 @@ const GuideQuest = ({ on_close }: GuideQuestProps) => {
           {renderSection(
             'guide-quest-requirements',
             'Requirements',
-            <GuideQuestRequirements
-              rows={requirementRows}
-              tone={GuideQuestRequirementTone.DEFAULT}
-            />
+            <>
+              <GuideQuestRequirementsProgress
+                rows={requirementRows}
+                label_id="guide-quest-screen-requirements-progress"
+              />
+              <GuideQuestRequirements
+                rows={requirementRows}
+                tone={GuideQuestRequirementTone.DEFAULT}
+              />
+            </>
           )}
           {renderRewards(quest)}
         </DetailGridRow>
